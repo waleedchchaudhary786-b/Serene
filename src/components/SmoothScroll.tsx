@@ -16,7 +16,13 @@ export function SmoothScroll() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(pointer: coarse)').matches) return
     lenis = new Lenis({
       lerp: 0.085, wheelMultiplier: 0.9,
-      prevent: (node: HTMLElement) => !!node.closest?.('dialog, [data-lenis-prevent], textarea'),
+      // Popups and marked areas keep native scrolling. A text box only does when it actually has more text than fits;
+      // otherwise wheeling over a form (like the safety plan) would keep switching scroll modes and jitter.
+      prevent: (node: HTMLElement) => {
+        if (node.closest?.('dialog, [data-lenis-prevent]')) return true
+        const ta = node.closest?.('textarea') as HTMLTextAreaElement | null
+        return !!ta && ta.scrollHeight > ta.clientHeight + 2
+      },
     })
     let id = 0
     const raf = (t: number) => { lenis?.raf(t); id = requestAnimationFrame(raf) }

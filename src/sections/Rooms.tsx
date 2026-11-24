@@ -14,17 +14,17 @@ const ROOMS = [
 
 function Card({ r, i }: { r: typeof ROOMS[number]; i: number }) {
   return (
-    <Link to={r.to} className="group relative flex h-[min(34rem,72vh)] w-[min(26rem,82vw)] shrink-0 flex-col overflow-hidden rounded-[2rem] p-7 no-underline sm:p-9"
+    <Link to={r.to} className="group relative flex h-[min(34rem,52svh)] w-[min(26rem,78vw)] shrink-0 lg:h-[min(34rem,72vh)] flex-col overflow-hidden rounded-[2rem] p-7 no-underline sm:p-9"
       style={{ background: r.bg, color: r.fg, ['--on-room' as string]: r.fg }}>
       <div className="flex items-baseline justify-between">
         <span className="font-mono text-sm opacity-70">{r.n} / 05</span>
         <span className="text-2xl transition-transform duration-700 ease-[var(--ease-exhale)] group-hover:translate-x-1 group-hover:-translate-y-1">↗</span>
       </div>
-      <div className="mx-auto my-auto h-44 w-44 transition-transform duration-[1200ms] ease-[var(--ease-exhale)] group-hover:scale-110 sm:h-52 sm:w-52">
+      <div className="mx-auto my-auto h-28 w-28 sm:h-44 sm:w-44 transition-transform duration-[1200ms] ease-[var(--ease-exhale)] group-hover:scale-110 sm:h-52 sm:w-52">
         <RoomArt kind={r.kind} />
       </div>
-      <h3 className="text-[2.6rem] sm:text-[3rem]">{r.title}</h3>
-      <p className="mt-3 text-[1rem] leading-relaxed opacity-85">{r.text}</p>
+      <h3 className="text-[2.2rem] sm:text-[3rem]">{r.title}</h3>
+      <p className="mt-2 text-[0.95rem] leading-relaxed opacity-85 sm:mt-3 sm:text-[1rem]">{r.text}</p>
       <span className="pointer-events-none absolute -right-6 -bottom-10 serif text-[9rem] leading-none opacity-[0.07]">{i + 1}</span>
     </Link>
   )
@@ -37,7 +37,7 @@ export function Rooms() {
   const track = useRef<HTMLDivElement>(null)
   const [dist, setDist] = useState(0)
   useLayoutEffect(() => {
-    const m = () => track.current && setDist(track.current.scrollWidth - innerWidth + 140)
+    const m = () => track.current && setDist(Math.max(0, track.current.scrollWidth - innerWidth + (wide ? 140 : 40)))
     m(); addEventListener('resize', m); return () => removeEventListener('resize', m)
   }, [wide])
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
@@ -45,14 +45,14 @@ export function Rooms() {
   const bar = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
 
   const head = (
-    <div className="mb-10 px-5 lg:mb-0 lg:w-[30rem] lg:shrink-0 lg:pl-[max(1.25rem,calc((100vw-84rem)/2+1.25rem))]">
+    <div className="mb-6 px-5 lg:mb-0 lg:w-[30rem] lg:shrink-0 lg:pl-[max(1.25rem,calc((100vw-84rem)/2+1.25rem))]">
       <p className="label">✦ inside sukoon</p>
-      <SplitText as="h2" inView className="mt-4 block text-[2.8rem] sm:text-[4rem]" words={['Five', 'rooms,', ['open', 'ital text-accent'], ['any', 'ital text-accent'], ['time.', 'ital text-accent']]} />
-      <p className="mt-5 max-w-[34ch] text-muted">No sign-up. Wander in, stay as long as you need, leave whenever you like.</p>
+      <SplitText as="h2" inView className="mt-3 block text-[2.4rem] sm:text-[3.4rem] lg:text-[4rem]" words={['Five', 'rooms,', ['open', 'ital text-accent'], ['any', 'ital text-accent'], ['time.', 'ital text-accent']]} />
+      <p className="mt-3 max-w-[34ch] text-muted lg:mt-5">No sign-up. Wander in, stay as long as you need, leave whenever you like.</p>
     </div>
   )
 
-  if (!wide || reduce) {
+  if (reduce) {
     return (
       <section className="py-24">
         {head}
@@ -64,14 +64,17 @@ export function Rooms() {
     )
   }
 
+  // The cards slide sideways as you scroll down, at every screen size.
+  // Wide screens: the heading rides along at the front of the track. Narrow screens: it stays put above the cards.
   return (
-    <section ref={ref} className="relative" style={{ height: `calc(100vh + ${dist}px)` }}>
-      <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
-        <motion.div ref={track} style={{ x }} className="flex items-center gap-6 pr-10">
-          {head}
+    <section ref={ref} className="relative" style={{ height: `calc(100svh + ${dist}px)` }}>
+      <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden pt-16 lg:pt-0">
+        {!wide && <div className="shrink-0">{head}</div>}
+        <motion.div ref={track} style={{ x }} className="flex items-center gap-4 pr-5 pl-5 lg:gap-6 lg:pr-10 lg:pl-0">
+          {wide && head}
           {ROOMS.map((r, i) => <Card key={r.to} r={r} i={i} />)}
         </motion.div>
-        <div className="mx-auto mt-10 h-px w-[min(84rem,90vw)] bg-line"><motion.div style={{ width: bar }} className="h-px bg-ink" /></div>
+        <div className="mx-auto mt-6 h-px w-[min(84rem,90vw)] bg-line lg:mt-10"><motion.div style={{ width: bar }} className="h-px bg-ink" /></div>
       </div>
     </section>
   )

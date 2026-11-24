@@ -1,16 +1,19 @@
 import type { ReactNode } from 'react'
-import { Reveal } from '../utils/motion'
+import { motion } from 'motion/react'
+import { SplitText, EXHALE } from '../utils/motion'
 
-/** Every page: an h1 and a one-line purpose descriptor directly beneath it. */
-export function PageHeader({ index, label, title, purpose, children }: {
-  index?: string; label: string; title: ReactNode; purpose: string; children?: ReactNode
-}) {
+export function PageHeader({ index, label, title, purpose, children }: { index?: string; label: string; title: string; purpose: string; children?: ReactNode }) {
+  const words = title.split(' ')
   return (
-    <Reveal className="mx-auto max-w-[84rem] px-5 pt-10 pb-8 sm:pt-16">
-      <p className="label">{index && <span className="text-glow-ink">{index} · </span>}{label}</p>
-      <h1 className="mt-3 max-w-[18ch] text-[2.6rem] sm:text-[3.6rem] lg:text-[4.2rem]">{title}</h1>
-      <p className="mt-4 max-w-[60ch] text-[1.1rem] text-muted">{purpose}</p>
+    <header className="relative mx-auto max-w-[84rem] px-5 pt-32 pb-10 sm:pt-44">
+      <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1 }} className="label flex items-center gap-3">
+        <span className="inline-block h-px w-10 bg-ink/40" />{index && <span className="text-glow-ink">{index}</span>}{label}
+      </motion.p>
+      <h1 className="mt-5 max-w-[14ch] text-[3rem] leading-[0.98] sm:text-[5rem] lg:text-[6.4rem]">
+        <SplitText delay={0.15} words={words.map((w, i) => (i === words.length - 1 ? [w, 'ital text-accent'] : w))} />
+      </h1>
+      <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 1, ease: EXHALE }} className="mt-6 max-w-[56ch] text-[1.15rem] text-muted">{purpose}</motion.p>
       {children}
-    </Reveal>
+    </header>
   )
 }

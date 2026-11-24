@@ -1,6 +1,7 @@
 /* One motion kit for the whole site. Slow, organic, exhale-shaped. */
 import { motion, useReducedMotion, type HTMLMotionProps, type Variants } from 'motion/react'
-import { Children, type ReactNode } from 'react'
+import { Children, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useMotionValue, useSpring } from 'motion/react'
 
 export const EXHALE = [0.22, 1, 0.36, 1] as const
 export const DUR = { quick: 0.3, base: 0.45, slow: 0.6 } as const
@@ -63,4 +64,57 @@ export function PageTransition({ children }: { children: ReactNode }) {
 export function Pressable(props: HTMLMotionProps<'button'>) {
   const reduce = useReducedMotion()
   return <motion.button whileTap={reduce ? undefined : { scale: 0.975 }} transition={{ duration: 0.2, ease: EXHALE }} {...props} />
+}
+
+/* ── Richer primitives ─────────────────────────────────────── */
+
+/** Words drift up out of a soft blur, like eyes adjusting to light. Strings or [word, className] tuples. */
+export function SplitText({ words, className = '', delay = 0, step = 0.07, inView = false, as = 'span' }: {
+  words: (string | [string, string])[]; className?: string; delay?: number; step?: number; inView?: boolean; as?: 'span' | 'h1' | 'h2' | 'p'
+}) {
+  const reduce = useReducedMotion()
+  const M = motion[as] as typeof motion.span
+  const trigger = inView ? { whileInView: 'show', viewport: { once: true, margin: '-60px' } } : { animate: 'show' }
+  return (
+    <M className={className} initial="hidden" {...trigger}
+      variants={{ hidden: {}, show: { transition: { staggerChildren: step, delayChildren: delay } } }}>
+      {words.map((w, i) => {
+        const [t, c] = typeof w === 'string' ? [w, ''] : w
+        return (
+          <span key={i} className="inline-block overflow-visible whitespace-pre">
+            <motion.span className={`inline-block ${c}`}
+              variants={{
+                hidden: reduce ? { opacity: 0 } : { opacity: 0, y: '0.45em', filter: 'blur(12px)' },
+                show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 1.1, ease: EXHALE } },
+              }}>{t}</motion.span>{i < words.length - 1 ? ' ' : ''}
+          </span>
+        )
+      })}
+    </M>
+  )
+}
+
+/** Gently pulls toward the cursor on desktop. */
+export function Magnetic({ children, strength = 0.25, className = '' }: { children: ReactNode; strength?: number; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const x = useSpring(useMotionValue(0), { stiffness: 140, damping: 16 })
+  const y = useSpring(useMotionValue(0), { stiffness: 140, damping: 16 })
+  const reduce = useReducedMotion()
+  return (
+    <motion.div ref={ref} className={`inline-flex ${className}`} style={{ x, y } as unknown as CSSProperties}
+      onPointerMove={(e) => {
+        if (reduce || e.pointerType !== 'mouse') return
+        const r = ref.current!.getBoundingClientRect()
+        x.set((e.clientX - r.left - r.width / 2) * strength); y.set((e.clientY - r.top - r.height / 2) * strength)
+      }}
+      onPointerLeave={() => { x.set(0); y.set(0) }}>
+      {children}
+    </motion.div>
+  )
+}
+
+export function useMedia(q: string) {
+  const [m, setM] = useState(() => typeof window !== 'undefined' && matchMedia(q).matches)
+  useEffect(() => { const mq = matchMedia(q); const on = () => setM(mq.matches); on(); mq.addEventListener('change', on); return () => mq.removeEventListener('change', on) }, [q])
+  return m
 }

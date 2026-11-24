@@ -1,0 +1,13 @@
+const LINES = ['you are allowed to rest', 'one breath at a time', 'asking for help is strength', 'feelings pass, like weather', 'slow is still moving', 'you don’t have to fix it all tonight', 'you matter here']
+
+export function Marquee() {
+  const row = LINES.flatMap((l, i) => [
+    <span key={`t${i}`} className="serif ital text-[2rem] sm:text-[3.2rem]">{l}</span>,
+    <span key={`g${i}`} aria-hidden className="mx-8 text-glow text-2xl sm:mx-12">{i % 2 ? '✦' : '◌'}</span>,
+  ])
+  return (
+    <section className="marquee overflow-hidden border-y border-line py-6 sm:py-8" aria-label="Gentle reminders">
+      <div className="marquee-track flex w-max items-center whitespace-nowrap">{row}<span aria-hidden className="contents">{row}</span></div>
+    </section>
+  )
+}

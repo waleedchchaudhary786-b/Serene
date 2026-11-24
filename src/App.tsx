@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence } from 'motion/react'
 import { Navbar } from './components/Navbar'
@@ -8,6 +8,9 @@ import { HelpSheet } from './components/HelpSheet'
 import { HelpCtx } from './components/HelpContext'
 import { useQuickExitShortcut } from './components/QuickExit'
 import { PageTransition } from './utils/motion'
+import { SmoothScroll } from './components/SmoothScroll'
+import { Cursor } from './components/Cursor'
+import { Intro } from './components/Intro'
 import Home from './pages/Home'
 import Helplines from './pages/Helplines'
 import About from './pages/About'
@@ -26,11 +29,11 @@ export default function App() {
   const [help, setHelp] = useState(false)
   const loc = useLocation()
   useQuickExitShortcut()
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }) }, [loc.pathname])
 
   return (
     <HelpCtx.Provider value={{ open: () => setHelp(true) }}>
       <div className="grain flex min-h-[100dvh] flex-col pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0">
+        <SmoothScroll /><Intro /><Cursor />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2">Skip to content</a>
         <Navbar />
         <main id="main" className="flex flex-1 flex-col">

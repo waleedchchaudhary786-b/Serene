@@ -1,76 +1,88 @@
 import { useEffect, useState } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
-import { AnimatePresence, motion } from 'motion/react'
-import { Menu, X, LifeBuoy } from 'lucide-react'
+import { NavLink, Link, useLocation } from 'react-router-dom'
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
+import { LifeBuoy } from 'lucide-react'
 import { Wordmark } from './Wordmark'
 import { ThemeToggle } from './ThemeToggle'
 import { useHelp } from './HelpContext'
 import { NAV } from './nav'
 import { EXHALE } from '../utils/motion'
+import { HELPLINES } from '../data/helplines'
 
 export function Navbar() {
   const { open } = useHelp()
   const [menu, setMenu] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
+  const [solid, setSolid] = useState(false)
+  const { scrollY } = useScroll()
+  useMotionValueEvent(scrollY, 'change', (v) => setSolid(v > 40))
   const loc = useLocation()
-
   useEffect(() => setMenu(false), [loc.pathname])
-  useEffect(() => {
-    const on = () => setScrolled(scrollY > 8)
-    on(); addEventListener('scroll', on, { passive: true })
-    return () => removeEventListener('scroll', on)
-  }, [])
+  useEffect(() => { document.documentElement.style.overflow = menu ? 'hidden' : '' }, [menu])
 
   return (
-    <header className={`sticky top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-500 ${scrolled || menu ? 'border-b border-line bg-bg/85 backdrop-blur-md' : 'border-b border-transparent bg-bg/0'}`}>
-      <nav className="mx-auto flex h-16 max-w-[84rem] items-center gap-2 px-3 sm:px-5 lg:h-[4.5rem]" aria-label="Main">
-        <Wordmark />
-
-        <ul className="mx-auto hidden items-center gap-1 lg:flex">
-          {NAV.map((n) => (
-            <li key={n.to}>
-              <NavLink to={n.to} className={({ isActive }) => `relative tap inline-flex items-center rounded-full px-3.5 text-[0.95rem] no-underline transition-colors duration-300 ${isActive ? 'text-ink' : 'text-muted hover:text-ink'}`}>
-                {({ isActive }) => (<>
-                  {n.label}
-                  {isActive && <motion.span layoutId="nav-dot" className="absolute bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-glow" transition={{ duration: 0.5, ease: EXHALE }} />}
-                </>)}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-
-        <div className="ml-auto flex items-center gap-1.5 lg:ml-0">
-          <ThemeToggle />
-          <button type="button" onClick={open} className="btn btn-alert whitespace-nowrap px-4 sm:px-5" aria-haspopup="dialog">
-            <LifeBuoy size={17} aria-hidden="true" />
-            <span className="sm:hidden">Help now</span>
-            <span className="hidden sm:inline">Need help now?</span>
-          </button>
-          <button type="button" onClick={() => setMenu((m) => !m)} className="tap inline-flex items-center justify-center rounded-full text-ink lg:hidden"
-            aria-expanded={menu} aria-controls="mobile-menu" aria-label={menu ? 'Close menu' : 'Open menu'}>
-            {menu ? <X size={22} /> : <Menu size={22} />}
-          </button>
-        </div>
-      </nav>
+    <>
+      <motion.header initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1, ease: EXHALE, delay: 0.1 }}
+        className="fixed inset-x-0 top-0 z-50 px-2 pt-2 sm:px-4 sm:pt-4">
+        <nav aria-label="Main"
+          className={`mx-auto flex max-w-[84rem] items-center gap-1 rounded-full py-1.5 pr-1.5 pl-3 transition-all duration-700 ease-[var(--ease-exhale)] sm:pl-5
+            ${solid || menu ? 'border border-line bg-surface/75 shadow-[0_10px_40px_-18px_rgba(20,25,22,0.35)] backdrop-blur-xl' : 'border border-transparent'}`}>
+          <Wordmark />
+          <ul className="mx-auto hidden items-center lg:flex">
+            {NAV.map((n) => (
+              <li key={n.to}>
+                <NavLink to={n.to} className={({ isActive }) => `relative tap inline-flex items-center rounded-full px-4 text-[0.93rem] no-underline transition-colors duration-500 ${isActive ? 'text-on-accent' : 'text-ink/75 hover:text-ink'}`}>
+                  {({ isActive }) => (<>
+                    {isActive && <motion.span layoutId="nav-pill" className="absolute inset-y-1 inset-x-0 rounded-full bg-accent" transition={{ duration: 0.7, ease: EXHALE }} />}
+                    <span className="relative">{n.label}</span>
+                  </>)}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+          <div className="ml-auto flex items-center gap-1.5 lg:ml-0">
+            <ThemeToggle />
+            <button type="button" onClick={open} className="btn btn-alert whitespace-nowrap px-4 sm:px-5" aria-haspopup="dialog">
+              <motion.span animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }} className="inline-flex"><LifeBuoy size={17} aria-hidden="true" /></motion.span>
+              <span className="sm:hidden">Help now</span><span className="hidden sm:inline">Need help now?</span>
+            </button>
+            <button type="button" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-controls="menu" aria-label={menu ? 'Close menu' : 'Open menu'}
+              className="tap relative inline-flex items-center justify-center rounded-full lg:hidden">
+              <span className="relative block h-3 w-6">
+                <motion.span className="absolute left-0 h-[1.5px] w-6 bg-ink" animate={menu ? { top: 5, rotate: 45 } : { top: 0, rotate: 0 }} transition={{ duration: 0.5, ease: EXHALE }} />
+                <motion.span className="absolute left-0 h-[1.5px] bg-ink" animate={menu ? { top: 5, rotate: -45, width: 24 } : { top: 10, rotate: 0, width: 16 }} transition={{ duration: 0.5, ease: EXHALE }} />
+              </span>
+            </button>
+          </div>
+        </nav>
+      </motion.header>
 
       <AnimatePresence>
         {menu && (
-          <motion.div id="mobile-menu" key="m" className="overflow-hidden border-t border-line lg:hidden"
-            initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.45, ease: EXHALE }}>
-            <ul className="mx-auto max-w-[84rem] px-3 py-3 sm:px-5">
+          <motion.div id="menu" className="fixed inset-0 z-40 flex flex-col bg-bg px-5 pt-28 pb-28 lg:hidden"
+            initial={{ clipPath: 'circle(0% at 92% 4%)' }} animate={{ clipPath: 'circle(150% at 92% 4%)' }} exit={{ clipPath: 'circle(0% at 92% 4%)' }}
+            transition={{ duration: 0.9, ease: EXHALE }}>
+            <ul className="flex-1">
               {NAV.map((n, i) => (
-                <motion.li key={n.to} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 + i * 0.05, duration: 0.4, ease: EXHALE }}>
-                  <NavLink to={n.to} className={({ isActive }) => `flex min-h-[52px] items-baseline gap-4 border-b border-line/60 px-2 no-underline ${isActive ? 'text-accent' : 'text-ink'}`}>
-                    <span className="font-mono text-[0.72rem] text-muted">0{i + 1}</span>
-                    <span className="serif self-center text-[1.5rem]">{n.label}</span>
+                <motion.li key={n.to} initial={{ opacity: 0, y: 30, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  transition={{ delay: 0.2 + i * 0.07, duration: 0.8, ease: EXHALE }} className="border-b border-line">
+                  <NavLink to={n.to} className={({ isActive }) => `flex items-baseline gap-4 py-4 no-underline ${isActive ? 'text-accent' : 'text-ink'}`}>
+                    <span className="font-mono text-xs text-muted">0{i + 1}</span>
+                    <span className="serif text-[2.6rem] leading-none">{n.label}</span>
                   </NavLink>
                 </motion.li>
               ))}
             </ul>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="grid grid-cols-3 gap-2">
+              {HELPLINES.filter((h) => h.kind === 'emergency').map((h) => (
+                <a key={h.id} href={`tel:${h.tel}`} className="btn btn-alert flex-col gap-0 rounded-2xl py-2 no-underline">
+                  <span className="font-mono text-lg">{h.phone}</span><span className="text-[0.7rem] opacity-90">{h.name.split(' ')[0]}</span>
+                </a>
+              ))}
+            </motion.div>
+            <Link to="/about" className="label mt-4 no-underline">About & safety policy →</Link>
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </>
   )
 }

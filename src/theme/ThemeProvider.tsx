@@ -14,7 +14,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement
     root.dataset.theme = theme
     const meta = document.querySelector('meta[name="theme-color"]')
-    meta?.setAttribute('content', theme === 'night' ? '#121514' : '#F2EBDF')
+    meta?.setAttribute('content', theme === 'night' ? '#121514' : '#F1E9DA')
     try { localStorage.setItem('sukoon-theme', theme) } catch { /* private mode */ }
   }, [theme])
 

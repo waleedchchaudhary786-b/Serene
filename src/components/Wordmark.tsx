@@ -13,7 +13,7 @@ export function Wordmark({ compact = false }: { compact?: boolean }) {
         Sukoon
       </span>
       {!compact && (
-        <span lang="ur" dir="rtl" className="hidden min-[420px]:inline font-urdu text-[0.95rem] leading-none text-muted translate-y-[3px]">سکون</span>
+        <span lang="ur" dir="rtl" className="hidden sm:inline font-urdu text-[0.95rem] leading-none text-muted translate-y-[3px]">سکون</span>
       )}
     </Link>
   )

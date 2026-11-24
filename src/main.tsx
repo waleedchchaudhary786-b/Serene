@@ -1,10 +1,12 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { BrowserRouter, MemoryRouter } from 'react-router-dom'
 import '@fontsource-variable/fraunces/full.css'
 import '@fontsource-variable/plus-jakarta-sans'
 import '@fontsource-variable/jetbrains-mono'
 import '@fontsource/noto-nastaliq-urdu/400.css'
+import '@fontsource/caveat/500.css'
+import '@fontsource/caveat/700.css'
 import './index.css'
 import App from './App'
 import { ThemeProvider } from './theme/ThemeProvider'
@@ -17,10 +19,11 @@ try {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <ThemeProvider>
-        <App />
-      </ThemeProvider>
-    </BrowserRouter>
+    {import.meta.env.VITE_ROUTER === 'memory' ? (
+      // Preview hosts that cannot serve deep links keep navigation in memory.
+      <MemoryRouter><ThemeProvider><App /></ThemeProvider></MemoryRouter>
+    ) : (
+      <BrowserRouter basename={import.meta.env.BASE_URL}><ThemeProvider><App /></ThemeProvider></BrowserRouter>
+    )}
   </StrictMode>,
 )

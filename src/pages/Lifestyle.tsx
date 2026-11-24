@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { Shuffle } from 'lucide-react'
 import { RoomHero } from '../components/RoomHero'
+import { NextRoom } from '../components/NextRoom'
 import { EXHALE, Reveal } from '../utils/motion'
 import { local } from '../services/store'
 
@@ -32,17 +33,18 @@ const HABITS: { id: string; e: Energy; cat: string; t: string; why: string }[] =
 ]
 
 function Dial({ e, set }: { e: Energy; set: (e: Energy) => void }) {
-  const ang = -120 + e * 120
+  const frac = [1 / 6, 0.5, 1][e]
+  const ang = -120 + frac * 240
   return (
     <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-10">
       <div className="relative h-52 w-52 shrink-0">
         <svg viewBox="0 0 200 200" className="h-full w-full">
           <path d="M30 140 A 80 80 0 1 1 170 140" fill="none" stroke="var(--line)" strokeWidth="14" strokeLinecap="round" />
           <motion.path d="M30 140 A 80 80 0 1 1 170 140" fill="none" stroke={LEVELS[e].c} strokeWidth="14" strokeLinecap="round"
-            animate={{ pathLength: 0.15 + e * 0.425 }} transition={{ duration: 1, ease: EXHALE }} />
-          <motion.g animate={{ rotate: ang }} style={{ originX: '100px', originY: '100px' }} transition={{ type: 'spring', stiffness: 60, damping: 12 }}>
-            <line x1="100" y1="100" x2="100" y2="42" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
-          </motion.g>
+            animate={{ pathLength: frac }} transition={{ duration: 1, ease: EXHALE }} />
+          <motion.line x1="100" y1="100" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round"
+            initial={false} animate={{ x2: 100 + 58 * Math.sin((ang * Math.PI) / 180), y2: 100 - 58 * Math.cos((ang * Math.PI) / 180) }}
+            transition={{ type: 'spring', stiffness: 60, damping: 12 }} />
           <circle cx="100" cy="100" r="9" fill="var(--ink)" />
         </svg>
         <p className="serif absolute inset-x-0 bottom-3 text-center text-[1.2rem]">{['◌', '◐', '●'][e]}</p>
@@ -70,7 +72,7 @@ function Plant({ n }: { n: number }) {
         animate={{ pathLength: 0.15 + g * 0.14 }} transition={{ duration: 1.2, ease: EXHALE }} />
       {[[80, 128, -1], [80, 108, 1], [80, 88, -1], [80, 70, 1], [80, 54, -1]].map(([x, y, s], k) => (
         <motion.path key={k} d={`M${x} ${y} q ${s * 26} -6 ${s * 30} -24 q ${s * -22} 0 ${s * -30} 24z`} fill="var(--accent)"
-          initial={false} animate={{ scale: k < g ? 1 : 0, opacity: k < g ? 1 : 0 }} style={{ originX: `${x}px`, originY: `${y}px` }} transition={{ type: 'spring', stiffness: 90, damping: 10 }} />
+          initial={false} animate={{ scale: k < g ? 1 : 0, opacity: k < g ? 1 : 0 }} style={{ originX: s < 0 ? 1 : 0, originY: 1 }} transition={{ type: 'spring', stiffness: 90, damping: 10 }} />
       ))}
       <motion.circle cx="80" cy="36" r="9" fill="var(--glow)" animate={{ scale: g >= 6 ? 1 : 0 }} transition={{ type: 'spring', stiffness: 80 }} />
     </svg>
@@ -84,7 +86,13 @@ export default function Lifestyle() {
   const [pick, setPick] = useState<string | null>(null)
   const list = useMemo(() => HABITS.filter((h) => h.e <= e).sort((a, b) => b.e - a.e), [e])
   const setEnergy = (x: Energy) => { setE(x); local.set('energy', x) }
-  const toggle = (id: string) => { const n = done.includes(id) ? done.filter((x) => x !== id) : [...done, id]; setDone(n); local.set('shifts', { day: today, ids: n }) }
+  const [hist, setHist] = useState<Record<string, number>>(() => local.get('shift-history', {}))
+  const toggle = (id: string) => {
+    const n = done.includes(id) ? done.filter((x) => x !== id) : [...done, id]
+    setDone(n); local.set('shifts', { day: today, ids: n })
+    const h = { ...hist, [today]: n.length }; setHist(h); local.set('shift-history', h)
+  }
+  const week = Array.from({ length: 7 }, (_, k) => { const d = new Date(); d.setDate(d.getDate() - (6 - k)); const key = d.toDateString(); return { key, label: d.toLocaleDateString('en', { weekday: 'short' })[0], n: key === today ? done.length : hist[key] ?? 0 } })
   const shuffle = () => { const pool = list.filter((h) => !done.includes(h.id)); setPick(pool.length ? pool[Math.floor(Math.random() * pool.length)].id : null) }
   const picked = HABITS.find((h) => h.id === pick)
 
@@ -92,13 +100,21 @@ export default function Lifestyle() {
     <>
       <RoomHero n="04" label="Daily Shifts" art="lifestyle" bg="#c9d3c6" fg="#1d2320" title="Small things, on hard days too"
         purpose="Habits sorted by how much energy you really have. No pressure to be productive. Something small still counts." />
-      <section className="mx-auto grid max-w-[84rem] gap-10 px-5 py-12 lg:grid-cols-[1fr_0.8fr] lg:items-center">
+      <section className="mx-auto grid max-w-[84rem] grid-cols-[minmax(0,1fr)] gap-10 px-5 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:items-center">
         <div><p className="label mb-5">◌ how much energy do you have right now?</p><Dial e={e} set={setEnergy} /></div>
-        <div className="card flex items-center gap-6 p-6">
+        <div className="card flex flex-col items-center gap-6 p-6 text-center sm:flex-row sm:text-left">
           <Plant n={done.length} />
           <div>
             <p className="label">today</p>
             <p className="serif mt-2 text-[2.4rem] leading-none">{done.length} <span className="text-[1.2rem]">small thing{done.length === 1 ? '' : 's'}</span></p>
+            <div className="mt-4 flex items-end justify-center gap-2 sm:justify-start" aria-label="Last 7 days">
+              {week.map((w, k) => (
+                <div key={w.key} className="flex flex-col items-center gap-1">
+                  <motion.span className="block w-5 rounded-full bg-accent" initial={{ height: 4 }} animate={{ height: 4 + Math.min(w.n, 8) * 5, opacity: w.n ? 1 : 0.25 }} transition={{ delay: k * 0.05, duration: 0.8, ease: EXHALE }} />
+                  <span className={`font-mono text-[0.65rem] ${w.key === today ? 'text-ink' : 'text-muted'}`}>{w.label}</span>
+                </div>
+              ))}
+            </div>
             <p className="mt-2 text-[0.95rem] text-muted">{done.length === 0 ? 'Tick anything you manage. Your plant grows with you.' : done.length < 4 ? 'That counts. Really.' : 'Look at that. Be proud of today.'}</p>
           </div>
         </div>
@@ -145,6 +161,7 @@ export default function Lifestyle() {
           Ticks reset each day and stay on this device. These are gentle supports, not a cure. If you’ve been struggling for weeks, talking to a doctor or counsellor is a strong next step.
         </Reveal>
       </section>
+      <NextRoom from="/lifestyle" />
     </>
   )
 }

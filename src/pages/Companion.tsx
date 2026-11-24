@@ -6,6 +6,12 @@ import { CrisisCard } from '../components/CrisisCard'
 import { EXHALE } from '../utils/motion'
 import { openingMessage, reply, type Msg } from '../utils/companion'
 
+const MOODS = [
+  { t: 'Calm', c: '#7fb5a3', say: 'Today I feel fairly calm, I just want to check in.' },
+  { t: 'Okay-ish', c: '#d49a4a', say: 'Today feels okay-ish, a bit up and down.' },
+  { t: 'Heavy', c: '#c98b6b', say: 'Today feels heavy.' },
+  { t: 'Really heavy', c: '#b04a2e', say: 'Today feels really heavy and I’m struggling.' },
+]
 const STARTERS = ['My mind won’t stop racing', 'I can’t sleep and it’s late', 'I feel completely exhausted', 'Just let me vent']
 
 function Orb({ thinking }: { thinking: boolean }) {
@@ -81,8 +87,21 @@ export default function Companion() {
         <div ref={end} />
       </div>
 
+      {msgs.length < 2 && (
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.7 }} className="mt-6">
+          <p className="label mb-2">how heavy does today feel?</p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {MOODS.map((m) => (
+              <motion.button key={m.t} whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }} onClick={() => send(m.say)}
+                className="tap flex items-center gap-2.5 rounded-2xl border border-line bg-surface px-3 py-3 text-[0.95rem] hover:border-ink/30">
+                <motion.span className="h-4 w-4 shrink-0 rounded-full" style={{ background: m.c }} animate={{ scale: [1, 1.2, 1] }} transition={{ duration: 3, repeat: Infinity }} />{m.t}
+              </motion.button>
+            ))}
+          </div>
+        </motion.div>
+      )}
       {msgs.length < 3 && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="mt-6 flex flex-wrap gap-2">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="mt-4 flex flex-wrap gap-2">
           {STARTERS.map((s, i) => (
             <motion.button key={s} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 + i * 0.08, ease: EXHALE }} onClick={() => send(s)}
               className="tap rounded-full border border-line bg-surface px-4 py-2 text-[0.95rem] hover:border-accent">{s}</motion.button>

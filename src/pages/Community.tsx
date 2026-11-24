@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Flag, RefreshCw } from 'lucide-react'
 import { RoomHero } from '../components/RoomHero'
+import { NextRoom } from '../components/NextRoom'
 import { Tabs } from '../components/Tabs'
 import { CrisisCard } from '../components/CrisisCard'
 import { EXHALE } from '../utils/motion'
@@ -89,6 +90,8 @@ export default function Community() {
   const [layer, setLayer] = useState<Layer>('helped')
   const [posts, setPosts] = useState<Post[]>([])
   const [live, setLive] = useState(false)
+  const [sort, setSort] = useState<'new' | 'loved'>('new')
+  const shown = sort === 'new' ? posts : [...posts].sort((a, b) => b.hearts - a.hearts)
   const wp = weekPrompt()
   useEffect(() => {
     let alive = true
@@ -125,12 +128,25 @@ export default function Community() {
               <Composer layer={layer} promptId={layer === 'checkin' ? wp.id : null} onPosted={(p) => setPosts((x) => [p, ...x])} />
               <p className="text-[0.85rem] text-muted">House rules: be kind, no advice about medication, no descriptions of harm. Posts that sound like someone is in crisis are not published. The writer is shown helplines instead.</p>
             </div>
-            <div className="columns-1 gap-4 sm:columns-2">
-              <AnimatePresence>{posts.map((p, i) => <Lantern key={p.id} p={p} i={i} />)}</AnimatePresence>
+            <div>
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <p className="label">{posts.length} lantern{posts.length === 1 ? '' : 's'} lit</p>
+                <div className="flex gap-1 rounded-full border border-line p-1">
+                  {(['new', 'loved'] as const).map((k) => (
+                    <button key={k} onClick={() => setSort(k)} className={`relative tap rounded-full px-4 text-[0.85rem] ${sort === k ? 'text-on-accent' : 'text-muted'}`}>
+                      {sort === k && <motion.span layoutId="sort" className="absolute inset-0 rounded-full bg-accent" />}<span className="relative">{k === 'new' ? 'Newest' : 'Most ♡'}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="columns-1 gap-4 sm:columns-2">
+              <AnimatePresence>{shown.map((p, i) => <Lantern key={p.id} p={p} i={i} />)}</AnimatePresence>
+              </div>
             </div>
           </motion.div>
         </AnimatePresence>
       </section>
+      <NextRoom from="/community" />
     </>
   )
 }

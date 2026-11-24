@@ -1,21 +1,45 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform } from 'motion/react'
-import { QuickExitButton } from './QuickExit'
 import { NAV } from './nav'
 
-export function Footer() {
-  const ref = useRef<HTMLElement>(null)
+/** The logo, large: a sun rising over three horizon lines, then the name in English and Urdu. */
+function Lockup() {
+  const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] })
-  const sun = useTransform(scrollYProgress, [0, 1], ['70%', '8%'])
-  const word = useTransform(scrollYProgress, [0, 1], ['30%', '0%'])
+  const rise = useTransform(scrollYProgress, [0, 1], [46, 0])
+  const glow = useTransform(scrollYProgress, [0.3, 1], [0, 0.55])
+  const words = useTransform(scrollYProgress, [0.2, 1], [30, 0])
+  const fade = useTransform(scrollYProgress, [0.2, 0.9], [0, 1])
   return (
-    <footer ref={ref} className="zone relative mt-auto overflow-hidden">
+    <div ref={ref} className="mx-auto flex max-w-[84rem] flex-col items-center gap-6 px-5 pt-6 pb-14 sm:flex-row sm:justify-center sm:gap-10" aria-label="Sukoon">
+      <svg viewBox="0 0 160 120" className="h-28 w-36 shrink-0 overflow-visible sm:h-40 sm:w-52" aria-hidden="true">
+        <defs>
+          <clipPath id="above"><rect x="0" y="-60" width="160" height="136" /></clipPath>
+          <radialGradient id="fglow"><stop offset="0" stopColor="var(--disc-halo)" /><stop offset="1" stopColor="var(--disc-halo)" stopOpacity="0" /></radialGradient>
+        </defs>
+        <motion.circle cx="80" cy="58" r="62" fill="url(#fglow)" style={{ opacity: glow }} />
+        <g clipPath="url(#above)"><motion.circle cx="80" cy="58" r="30" fill="var(--disc)" style={{ y: rise }} /></g>
+        <path d="M14 76 H146" stroke="var(--accent)" strokeWidth="5" strokeLinecap="round" />
+        <path d="M38 94 H122" stroke="var(--accent)" strokeWidth="4" strokeLinecap="round" opacity=".6" />
+        <path d="M60 110 H100" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" opacity=".35" />
+      </svg>
+      <motion.div style={{ y: words, opacity: fade }} className="flex flex-col items-center sm:items-start">
+        <span className="serif text-[clamp(4rem,13vw,9.5rem)] leading-[0.9] text-ink" style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144", fontWeight: 400 }}>Sukoon</span>
+        <span lang="ur" dir="rtl" className="font-urdu mt-3 text-[clamp(1.6rem,4vw,2.6rem)] leading-[1.9] text-muted">سکون</span>
+      </motion.div>
+    </div>
+  )
+}
+
+export function Footer() {
+  return (
+    <footer className="zone relative mt-auto overflow-hidden">
       <div className="mx-auto grid max-w-[84rem] gap-10 px-5 pt-16 pb-10 md:grid-cols-[1.4fr_1fr_1fr]">
-        <div className="space-y-5">
+        <div className="space-y-4">
           <p className="serif text-[2rem] leading-tight">Be gentle with yourself <span className="ital text-accent">tonight.</span></p>
-          <p className="max-w-[40ch] text-[0.95rem] text-muted">Sukoon offers information and self-help tools. It is not a medical or emergency service.</p>
-          <QuickExitButton />
+          <p className="max-w-[40ch] text-[0.95rem] text-muted">Sukoon offers information and self-help tools. It is not a medical or emergency service. If you are in danger, call 1122.</p>
+          <Link to="/companion" className="btn btn-accent no-underline">Talk to the companion →</Link>
         </div>
         <nav aria-label="Sections">
           <p className="label mb-3">§ read & regulate</p>
@@ -30,13 +54,10 @@ export function Footer() {
           </ul>
         </nav>
       </div>
-      <div className="relative h-[clamp(8rem,26vw,22rem)]" aria-hidden="true">
-        <motion.div style={{ top: sun }} className="absolute left-1/2 h-[clamp(6rem,18vw,15rem)] w-[clamp(6rem,18vw,15rem)] -translate-x-1/2 rounded-full bg-[var(--disc)] shadow-[0_0_120px_40px_var(--disc-halo)] opacity-80" />
-        <motion.p style={{ y: word }} className="serif absolute inset-x-0 bottom-[-0.18em] text-center text-[25vw] leading-none text-ink/90">Sukoon</motion.p>
-      </div>
-      <div className="relative border-t border-line bg-zone">
+      <div className="border-t border-line"><Lockup /></div>
+      <div className="border-t border-line">
         <p className="mx-auto flex max-w-[84rem] flex-wrap justify-between gap-2 px-5 py-4 font-mono text-[0.7rem] text-muted">
-          <span>Sukoon · <span lang="ur">سکون</span> · made with care in Lahore</span><span>press Esc twice to leave quickly</span>
+          <span>Sukoon · made with care in Lahore</span><span>not a substitute for professional care</span>
         </p>
       </div>
     </footer>

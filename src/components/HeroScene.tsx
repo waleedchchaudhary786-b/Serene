@@ -45,9 +45,9 @@ export function HeroScene() {
   }, [mx, my, reduce])
 
   const sun = (
-        <motion.g style={{ y: discY, scale: discScale, transformOrigin: `${D.cx}px ${D.cy}px` }}>
+        <motion.g style={{ y: discY, scale: discScale, transformOrigin: '50% 50%' }}>
           <motion.g key={theme} initial={reduce ? false : { y: 320, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 2.2, ease: EXHALE, delay: 0.2 }}>
-            <motion.g style={{ transformOrigin: `${D.cx}px ${D.cy}px` }} animate={reduce ? undefined : { scale: [1, 1.05, 1] }} transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}>
+            <motion.g style={{ transformOrigin: '50% 50%' }} animate={reduce ? undefined : { scale: [1, 1.05, 1] }} transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}>
               <circle cx={D.cx} cy={D.cy} r={D.h} fill="url(#halo)" />
               <circle cx={D.cx} cy={D.cy} r={D.r} style={{ fill: 'var(--disc)' }} mask={night ? 'url(#moon)' : undefined} />
             </motion.g>

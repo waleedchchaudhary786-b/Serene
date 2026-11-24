@@ -6,6 +6,9 @@ import { Tabs } from '../components/Tabs'
 import { CrisisCard } from '../components/CrisisCard'
 import { Reveal, EXHALE } from '../utils/motion'
 import { local } from '../services/store'
+import { FlipCards } from '../components/FlipCards'
+import { NextRoom } from '../components/NextRoom'
+import { ReadProgress } from '../components/ReadProgress'
 
 type Guide = 'thoughts' | 'anxiety' | 'sleep'
 
@@ -142,6 +145,14 @@ function Thoughts() {
           ))}
         </ol>
       </Section>
+      <Section k="↻ myth or fact" title="Things people get wrong">
+        <FlipCards items={[
+          ['Asking someone about suicide puts the idea in their head.', 'Asking directly does not plant the idea. It shows the person they can talk to you, and many people feel relief at being asked.'],
+          ['People who talk about it won’t actually do it.', 'All talk of suicide should be taken seriously. Talking about it is often a way of asking for help.'],
+          ['Having these thoughts means you are weak or broken.', 'They are a sign of how much pain you are in. Effective, proven treatments exist, and many people who felt this way go on to feel better.'],
+          ['If someone wants to die, nothing can change their mind.', 'Suicidal crises often come in waves. Getting through the most intense moments, with support, makes a real difference.'],
+        ]} />
+      </Section>
       <Sources list={[['NIMH · Warning Signs of Suicide', 'https://www.nimh.nih.gov/health/publications/warning-signs-of-suicide'], ['NIMH · Frequently Asked Questions About Suicide', 'https://www.nimh.nih.gov/health/publications/suicide-faq']]} />
     </>
   )
@@ -214,6 +225,14 @@ function Anxiety() {
       </Section>
       <Section k="→ what helps" title="What actually helps">
         <p>Talking therapies like CBT (cognitive behavioural therapy) are one of the main treatments and work well for many people. Regular movement, steady sleep, slow breathing and talking to someone you trust all help too. If anxiety is affecting your daily life or causing you distress, see a doctor. You do not have to wait until it is unbearable.</p>
+      </Section>
+      <Section k="↻ myth or fact" title="Common anxiety myths">
+        <FlipCards items={[
+          ['A panic attack can make you lose control or go crazy.', 'Panic attacks feel terrifying, but they are not dangerous and they pass. The feeling of losing control is part of the alarm, not a sign of it actually happening.'],
+          ['Avoiding what scares you is the safest thing to do.', 'Avoiding brings quick relief but teaches your brain the thing really was dangerous, so anxiety grows. Small, gradual steps towards it help it shrink.'],
+          ['You should be able to just calm down.', 'Anxiety is a body response, not a choice. Calming skills like slow breathing work, but they take practice, like any skill.'],
+          ['Needing help for anxiety means it is serious.', 'Anxiety is one of the most common mental health problems and one of the most treatable. Getting help early makes it easier.'],
+        ]} />
       </Section>
       <Sources list={[['NHS · Symptoms of generalised anxiety disorder', 'https://www.nhs.uk/mental-health/conditions/generalised-anxiety-disorder/symptoms/'], ['NHS · Anxiety, fear and panic', 'https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/anxiety-disorder-signs/'], ['HSE · Generalised anxiety disorder', 'https://www2.hse.ie/conditions/generalised-anxiety-disorder/']]} />
     </>
@@ -301,6 +320,14 @@ function Sleep() {
         </ol>
         <p className="text-muted">These come from CBT-I, a structured therapy for insomnia. If sleep problems last for months, or you snore loudly or wake up gasping, see a doctor.</p>
       </Section>
+      <Section k="↻ myth or fact" title="Sleep myths">
+        <FlipCards items={[
+          ['I can catch up on sleep at the weekend.', 'Big lie-ins shift your body clock, so Sunday night gets harder. A steady wake time does more than extra hours.'],
+          ['If I can’t sleep, I should stay in bed and keep trying.', 'Lying awake for long stretches teaches your brain that bed is for worrying. Getting up and coming back when sleepy works better.'],
+          ['Scrolling on my phone helps me wind down.', 'Bright screens and endless feeds keep your brain alert. Paper, audio or a calm routine wind you down faster.'],
+          ['Everyone needs exactly eight hours.', 'Most adults need roughly 7 to 9 hours. Worrying about hitting a perfect number can itself keep you awake.'],
+        ]} />
+      </Section>
       <Sources list={[['Sleep Foundation · Cognitive behavioral therapy for insomnia', 'https://www.sleepfoundation.org/insomnia/treatment/cognitive-behavioral-therapy-insomnia'], ['NIMH · Warning Signs of Suicide (changes in sleep)', 'https://www.nimh.nih.gov/health/publications/warning-signs-of-suicide']]} />
     </>
   )
@@ -310,6 +337,7 @@ export default function Understand() {
   const [g, setG] = useState<Guide>('thoughts')
   return (
     <>
+      <ReadProgress />
       <RoomHero n="01" label="Understand" art="understand" bg="#2f5d50" fg="#f3ecdf" title="Make sense of what you feel"
         purpose="Plain, kind guides to suicidal thoughts, anxiety and sleepless nights. What is happening, why it is not your fault, and what helps." />
       <div className="sticky top-[4.5rem] z-30 mx-auto max-w-[84rem] px-5 py-3 sm:top-[5.2rem]">
@@ -323,6 +351,7 @@ export default function Understand() {
           </motion.div>
         </AnimatePresence>
       </div>
+      <NextRoom from="/understand" />
     </>
   )
 }

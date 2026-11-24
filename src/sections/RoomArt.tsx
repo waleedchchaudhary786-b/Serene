@@ -16,17 +16,16 @@ export function RoomArt({ kind }: { kind: 'understand' | 'loop' | 'toolkit' | 'l
     </svg>
   )
   if (kind === 'loop') return (
-    <svg viewBox="0 0 200 200" className="h-full w-full">
-      <circle cx="100" cy="100" r="62" fill="none" stroke={c} strokeOpacity=".35" strokeDasharray="3 7" />
-      <motion.g style={{ transformOrigin: '100px 100px' }} animate={r ? {} : { rotate: 360 }} transition={{ duration: 24, repeat: Infinity, ease: 'linear' }}>
+    <motion.div className="h-full w-full" animate={r ? {} : { rotate: 360 }} transition={{ duration: 24, repeat: Infinity, ease: 'linear' }}>
+      <svg viewBox="0 0 200 200" className="h-full w-full">
+        <circle cx="100" cy="100" r="62" fill="none" stroke={c} strokeOpacity=".35" strokeDasharray="3 7" />
         {[0, 120, 240].map((a, i) => {
           const x = 100 + 62 * Math.cos((a * Math.PI) / 180), y = 100 + 62 * Math.sin((a * Math.PI) / 180)
           return <circle key={i} cx={x} cy={y} r={i === 0 ? 13 : 10} fill={c} fillOpacity={0.9 - i * 0.25} />
         })}
-      </motion.g>
-      <motion.path d="M100 70 v60 M70 100 h60" stroke={c} strokeOpacity=".5" strokeLinecap="round"
-        animate={r ? {} : { pathLength: [0, 1, 0] }} transition={loop(6)} />
-    </svg>
+        <path d="M100 82 v36 M82 100 h36" stroke={c} strokeOpacity=".5" strokeLinecap="round" />
+      </svg>
+    </motion.div>
   )
   if (kind === 'toolkit') return (
     <svg viewBox="0 0 200 200" className="h-full w-full">

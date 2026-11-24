@@ -35,6 +35,12 @@ const THEMES: { k: string; w: string[]; r: string[]; chips?: Msg['chips'] }[] = 
   { k: 'better', w: ['better', 'thanks', 'thank you', 'helped', 'calmer', 'okay now', 'shukriya'],
     r: ['I’m really glad it feels a little lighter. What helped most, do you think? It’s worth remembering for next time.', 'That’s good to hear. Be gentle with yourself for the rest of today.'] },
 ]
+const MOOD: [string, string][] = [
+  ['fairly calm', 'I’m glad today feels steadier. Is there anything on your mind, even something small, that you’d like to talk through?'],
+  ['okay-ish', 'Up and down days can be tiring in their own way. What has been pulling you down, and what has lifted you, even a little?'],
+  ['really heavy', 'I’m really glad you reached out on a day like this. You don’t have to explain it neatly. What’s making it so heavy?'],
+  ['feels heavy', 'Thank you for telling me. Heavy days are hard to carry. What’s weighing on you most right now?'],
+]
 const VENT = ['just vent', 'vent', 'let me talk', 'listen']
 const GENERIC = ['I’m listening. Can you tell me a bit more about that?', 'That sounds hard. What part of it is weighing on you most?', 'Thank you for sharing that with me. How is that sitting with you right now?', 'Mm. Take your time. What else is on your mind?']
 
@@ -51,6 +57,8 @@ export function localReply(text: string, turns: number, inCrisis: boolean): Msg 
   if (inCrisis) {
     return { id, from: 'bot', text: 'I’m still here with you. Have you been able to reach someone? If not, would you be willing to call one of the numbers above while we keep talking? You don’t have to explain everything, just say you’re not okay.', chips: [{ label: 'I’m safe right now', say: 'I’m safe right now' }, { label: 'Breathe with me', to: '/toolkit' }] }
   }
+  const mood = MOOD.find(([k]) => t.includes(k))
+  if (mood) return { id, from: 'bot', text: mood[1] }
   if (has(t, VENT)) return { id, from: 'bot', text: 'Of course. I’ll just listen. Let it all out, in whatever order it comes.' }
   const theme = THEMES.find((th) => has(t, th.w))
   let reply = theme ? pick(theme.r) : pick(GENERIC)

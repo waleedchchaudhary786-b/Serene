@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { RoomHero } from '../components/RoomHero'
+import { NextRoom } from '../components/NextRoom'
 import { Reveal, EXHALE } from '../utils/motion'
 
 type NodeId = 'stress' | 'anxiety' | 'sleep'
@@ -61,7 +62,7 @@ export default function Loop() {
                     <Flow d={e.d} broken={b} color={NODES[e.from].c} i={i} />
                     <AnimatePresence>{b && (
                       <motion.g initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0, opacity: 0 }} transition={{ duration: 0.6, ease: EXHALE }}
-                        style={{ transformOrigin: `${[700, 500, 300][i]}px ${[300, 655, 300][i]}px` }}>
+                        style={{ transformOrigin: '50% 50%' }}>
                         <circle cx={[700, 500, 300][i]} cy={[300, 655, 300][i]} r="22" fill="var(--accent)" />
                         <text x={[700, 500, 300][i]} y={[306, 661, 306][i]} textAnchor="middle" fontSize="18" fill="var(--on-accent)">✦</text>
                       </motion.g>)}</AnimatePresence>
@@ -73,7 +74,7 @@ export default function Loop() {
                 return (
                   <g key={k} onClick={() => setSel(k)} className="cursor-pointer" role="button" tabIndex={0} aria-label={n.t} onKeyDown={(e) => e.key === 'Enter' && setSel(k)}>
                     <motion.circle cx={n.x} cy={n.y} fill={n.c} opacity=".18" animate={{ r: [70, 70 + 18 * heat, 70] }} transition={{ duration: 2.4 - heat, repeat: Infinity, delay: i * 0.4 }} />
-                    <motion.circle cx={n.x} cy={n.y} r="62" fill={n.c} animate={{ scale: sel === k ? 1.08 : 1 }} style={{ transformOrigin: `${n.x}px ${n.y}px` }} transition={{ duration: 0.6, ease: EXHALE }} />
+                    <motion.circle cx={n.x} cy={n.y} r="62" fill={n.c} animate={{ scale: sel === k ? 1.08 : 1 }} style={{ transformOrigin: '50% 50%' }} transition={{ duration: 0.6, ease: EXHALE }} />
                     <text x={n.x} y={n.y + 7} textAnchor="middle" fontSize="23" fontFamily="Fraunces Variable, serif" fill="#fff8ee">{n.t}</text>
                   </g>
                 )
@@ -135,6 +136,7 @@ export default function Loop() {
             <div className="mt-5 flex flex-wrap gap-2"><Link to="/lifestyle" className="btn bg-on-accent text-accent no-underline">Find a small daily shift →</Link><Link to="/toolkit" className="btn border border-on-accent/40 no-underline">Calm toolkit</Link></div>
           </motion.div>)}</AnimatePresence>
       </section>
+      <NextRoom from="/loop" />
     </>
   )
 }

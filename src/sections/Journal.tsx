@@ -1,0 +1,80 @@
+import { useMemo, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { local } from '../services/store'
+import { EXHALE, SplitText } from '../utils/motion'
+
+type Entry = { mood: number; sleep: number; note?: string }
+const MOODS = [
+  { t: 'Very low', c: '#b04a2e' }, { t: 'Low', c: '#c98b6b' }, { t: 'Okay', c: '#d49a4a' }, { t: 'Good', c: '#87a08a' }, { t: 'Calm', c: '#2f5d50' },
+]
+const key = (d: Date) => d.toISOString().slice(0, 10)
+
+/** A private daily check-in: mood and sleep, kept on this device, with a 14-day view. */
+export function Journal() {
+  const today = key(new Date())
+  const [log, setLog] = useState<Record<string, Entry>>(() => local.get('journal', {}))
+  const [mood, setMood] = useState<number | null>(log[today]?.mood ?? null)
+  const [sleep, setSleep] = useState<number>(log[today]?.sleep ?? 7)
+  const [note, setNote] = useState(log[today]?.note ?? '')
+  const [saved, setSaved] = useState(false)
+  const save = () => {
+    if (mood === null) return
+    const n = { ...log, [today]: { mood, sleep, note: note.trim() || undefined } }
+    setLog(n); local.set('journal', n); setSaved(true); setTimeout(() => setSaved(false), 1800)
+  }
+  const days = useMemo(() => Array.from({ length: 14 }, (_, k) => { const d = new Date(); d.setDate(d.getDate() - (13 - k)); const id = key(d); return { id, d, e: id === today && mood !== null ? { mood, sleep } : log[id] } }), [log, today, mood, sleep])
+  const W = 640, H = 200, step = W / 14
+  const pts = days.map((x, i) => x.e ? [i * step + step / 2, H - 20 - x.e.mood * 36] as const : null)
+  const line = pts.filter(Boolean).map((p, i) => `${i ? 'L' : 'M'}${p![0]} ${p![1]}`).join(' ')
+  const logged = days.filter((d) => d.e).length
+  const avgSleep = logged ? (days.reduce((a, d) => a + (d.e?.sleep ?? 0), 0) / logged).toFixed(1) : '–'
+
+  return (
+    <section className="zone py-20">
+      <div className="mx-auto grid max-w-[84rem] gap-10 px-5 lg:grid-cols-[0.9fr_1.1fr]">
+        <div>
+          <p className="label">◌ daily check-in · private to this device</p>
+          <SplitText as="h2" inView className="mt-3 block text-[2.4rem] sm:text-[3.2rem]" words={['How', 'was', ['today?', 'ital text-accent']]} />
+          <p className="mt-3 text-muted">Ten seconds a day. Over two weeks you start to see how sleep and mood move together.</p>
+          <div className="mt-6 grid grid-cols-5 gap-2">
+            {MOODS.map((m, i) => (
+              <motion.button key={m.t} whileHover={{ y: -3 }} whileTap={{ scale: 0.94 }} onClick={() => setMood(i)} aria-pressed={mood === i}
+                className={`tap flex flex-col items-center gap-2 rounded-2xl border px-1 py-3 text-[0.78rem] transition-colors duration-500 ${mood === i ? 'border-transparent bg-surface shadow-[0_10px_30px_-18px_rgba(0,0,0,0.5)]' : 'border-line'}`}>
+                <motion.span className="block h-7 w-7 rounded-full" style={{ background: m.c }} animate={{ scale: mood === i ? 1.2 : 1 }} transition={{ type: 'spring', stiffness: 260, damping: 14 }} />{m.t}
+              </motion.button>
+            ))}
+          </div>
+          <label className="mt-6 block"><span className="label">hours slept last night · <span className="text-ink">{sleep}</span></span>
+            <input type="range" min={0} max={12} step={0.5} value={sleep} onChange={(e) => setSleep(+e.target.value)} className="mt-2 w-full accent-[var(--accent)]" /></label>
+          <input value={note} onChange={(e) => setNote(e.target.value.slice(0, 120))} placeholder="One line about today (optional)"
+            className="mt-4 w-full rounded-full border border-line bg-surface px-4 py-2.5 placeholder:text-muted/70 focus:border-accent focus:outline-none" />
+          <div className="mt-4 flex items-center gap-3">
+            <button onClick={save} disabled={mood === null} className="btn btn-accent disabled:opacity-40">Save today</button>
+            <AnimatePresence>{saved && <motion.span initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} className="serif ital text-accent">Saved. Well done for checking in.</motion.span>}</AnimatePresence>
+          </div>
+        </div>
+        <div className="card p-5 sm:p-7">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="label">last 14 days</p>
+            <p className="font-mono text-[0.8rem] text-muted">{logged} day{logged === 1 ? '' : 's'} logged · avg sleep {avgSleep} h</p>
+          </div>
+          <svg viewBox={`0 0 ${W} ${H + 24}`} className="mt-4 w-full">
+            {days.map((d, i) => d.e && (
+              <motion.rect key={d.id} x={i * step + step / 2 - 9} width="18" rx="9" fill="var(--accent)" fillOpacity=".18"
+                initial={{ height: 0, y: H - 20 }} animate={{ height: d.e.sleep * 13, y: H - 20 - d.e.sleep * 13 }} transition={{ duration: 0.8, ease: EXHALE, delay: i * 0.03 }} />
+            ))}
+            {line && <motion.path d={line} fill="none" stroke="var(--glow)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.2, ease: EXHALE }} />}
+            {pts.map((p, i) => p && <motion.circle key={i} cx={p[0]} cy={p[1]} r="7" fill={MOODS[days[i].e!.mood].c} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.4 + i * 0.03 }} />)}
+            {days.map((d, i) => <text key={d.id} x={i * step + step / 2} y={H + 16} textAnchor="middle" fontSize="12" fill={d.id === today ? 'var(--ink)' : 'var(--muted)'} fontFamily="JetBrains Mono Variable, monospace">{d.d.toLocaleDateString('en', { weekday: 'narrow' })}</text>)}
+          </svg>
+          <div className="mt-3 flex flex-wrap gap-4 text-[0.85rem] text-muted">
+            <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-glow" />mood</span>
+            <span className="flex items-center gap-2"><span className="h-3 w-3 rounded bg-accent/30" />hours of sleep</span>
+          </div>
+          {logged === 0 && <p className="mt-4 text-[0.95rem] text-muted">Your chart fills in as you check in each day.</p>}
+          <p className="mt-4 text-[0.82rem] text-muted">This is for your own reflection, not a medical record. If low days keep outnumbering the others, it’s worth talking to a doctor or counsellor.</p>
+        </div>
+      </div>
+    </section>
+  )
+}

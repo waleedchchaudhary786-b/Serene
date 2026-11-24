@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { ArrowUp, ShieldCheck, Trash2 } from 'lucide-react'
 import { CrisisCard } from '../components/CrisisCard'
 import { EXHALE } from '../utils/motion'
-import { openingMessage, reply, type Msg } from '../utils/companion'
+import { aiMode, openingMessage, reply, type Msg } from '../utils/companion'
 
 const MOODS = [
   { t: 'Calm', c: '#7fb5a3', say: 'Today I feel fairly calm, I just want to check in.' },
@@ -29,6 +29,9 @@ export default function Companion() {
   const [thinking, setThinking] = useState(false)
   const [crisis, setCrisis] = useState(false)
   const end = useRef<HTMLDivElement>(null)
+  const [mode, setMode] = useState<'endpoint' | 'claude' | 'local' | null>(null)
+  const [stream, setStream] = useState<string | null>(null)
+  useEffect(() => { aiMode().then(setMode) }, [])
   useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [msgs, thinking])
 
   const send = async (raw: string) => {
@@ -36,11 +39,13 @@ export default function Companion() {
     const mine: Msg = { id: crypto.randomUUID(), from: 'me', text: t }
     const hist = [...msgs, mine]
     setMsgs(hist); setText(''); setThinking(true)
-    const r = await reply(msgs, t, crisis)
+    const started = performance.now()
+    const r = await reply(msgs, t, crisis, (partial) => { setThinking(false); setStream(partial) })
     if (r.crisis) setCrisis(true)
     if (/i.?m safe/i.test(t)) setCrisis(false)
-    await new Promise((res) => setTimeout(res, r.crisis ? 400 : 900 + Math.min(r.text.length * 12, 1600)))
-    setThinking(false); setMsgs((m) => [...m, r])
+    if (r.mode === 'local') await new Promise((res) => setTimeout(res, Math.max(0, (r.crisis ? 400 : 900 + Math.min(r.text.length * 12, 1600)) - (performance.now() - started))))
+    setMode((m) => (m === 'local' || r.mode !== 'local' ? r.mode : m))
+    setThinking(false); setStream(null); setMsgs((m) => [...m, r])
   }
 
   return (
@@ -51,12 +56,12 @@ export default function Companion() {
       <div className="sticky top-[4.6rem] z-20 sm:top-[5.4rem]">
         <div className="flex items-start gap-3 rounded-2xl border border-line bg-surface/90 px-4 py-3 text-[0.88rem] backdrop-blur-md">
           <ShieldCheck size={18} className="mt-0.5 shrink-0 text-accent" aria-hidden />
-          <p><strong>I am an automated reflective listening companion, not a therapist, doctor or emergency service.</strong> Your messages are not saved. If you are in danger, <Link to="/helplines" className="font-semibold text-exit-ink">call a helpline</Link>.</p>
+          <p><strong>I am an automated reflective listening companion, not a therapist, doctor or emergency service.</strong> {mode === 'claude' || mode === 'endpoint' ? 'Replies are written by AI and may get things wrong. Messages are not stored by Sukoon.' : 'Your messages are not saved.'} If you are in danger, <Link to="/helplines" className="font-semibold text-exit-ink">call a helpline</Link>.</p>
         </div>
       </div>
 
       <div className="mt-6 flex items-center justify-between">
-        <div className="flex items-center gap-3"><Orb thinking={thinking} /><div><p className="serif text-[1.4rem] leading-none">Sukoon companion</p><p className="label mt-1">{thinking ? 'thinking…' : 'here and listening'}</p></div></div>
+        <div className="flex items-center gap-3"><Orb thinking={thinking} /><div><p className="serif text-[1.4rem] leading-none">Sukoon companion</p><p className="label mt-1">{thinking ? 'thinking…' : stream !== null ? 'writing…' : mode === 'claude' || mode === 'endpoint' ? 'ai · here and listening' : 'here and listening'}</p></div></div>
         <button onClick={() => { setMsgs([openingMessage()]); setCrisis(false) }} className="tap inline-flex items-center gap-2 rounded-full px-3 text-[0.85rem] text-muted hover:text-ink"><Trash2 size={15} />Clear</button>
       </div>
 
@@ -78,6 +83,11 @@ export default function Companion() {
               </div>
             </motion.div>
           ))}
+          {stream !== null && (
+            <motion.div key="stream" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex justify-start">
+              <p className="max-w-[85%] rounded-[1.4rem] rounded-bl-md border border-line bg-surface px-5 py-3.5 text-[1.03rem] leading-relaxed">{stream}<motion.span className="ml-0.5 inline-block h-4 w-1.5 translate-y-0.5 rounded-sm bg-accent" animate={{ opacity: [1, 0, 1] }} transition={{ duration: 0.9, repeat: Infinity }} /></p>
+            </motion.div>
+          )}
           {thinking && (
             <motion.div key="typing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex gap-1.5 rounded-[1.4rem] rounded-bl-md border border-line bg-surface px-5 py-4 w-fit">
               {[0, 1, 2].map((k) => <motion.span key={k} className="h-2 w-2 rounded-full bg-accent" animate={{ y: [0, -5, 0], opacity: [0.4, 1, 0.4] }} transition={{ duration: 1.1, repeat: Infinity, delay: k * 0.18 }} />)}

@@ -66,14 +66,59 @@ export function localReply(text: string, turns: number, inCrisis: boolean): Msg 
   return { id, from: 'bot', text: reply, chips: theme?.chips }
 }
 
-export async function reply(history: Msg[], text: string, inCrisis: boolean): Promise<Msg> {
+/* ── The AI layer ─────────────────────────────────────── */
+export const SYSTEM = `You are the Sukoon companion, a warm reflective-listening presence on a mental health awareness website for young people in Pakistan.
+How you respond:
+- Reply in 2 to 4 short sentences. Plain, gentle, everyday language. No lists, no headings, no emoji.
+- Listen first. Reflect back what the person said and how it might feel, then ask one open, caring question.
+- Match their language: reply in Roman Urdu if they write in Roman Urdu, Urdu script if they use Urdu, otherwise English.
+- You are not a therapist, doctor or emergency service. Never diagnose, never give medication or dosage advice.
+- Never describe methods of self-harm or suicide, even if asked. If someone mentions wanting to die, harming themselves or not being safe, respond with warmth, encourage them to contact a helpline right now (Rescue 1122, Rozan 0800-22444, Taskeen 0316-8275336, or findahelpline.com) and ask if they are safe.
+- Avoid toxic positivity ("just stay positive"). Validate, don't fix.
+- When it genuinely fits, you may suggest one tool on this site: the Calm Toolkit (breathing, grounding, brain dump, sounds), Daily Shifts (small habits), The Loop (stress, worry and sleep), or Understand (guides). Mention at most one.
+- Gently suggest talking to a counsellor, doctor or trusted person when problems sound long-lasting or heavy.`
+
+type Mode = 'endpoint' | 'claude' | 'local'
+type SampleFn = ((input: { role: 'user' | 'assistant'; content: string }[], opts?: { onText?: (e: { text: string }) => void; cache?: boolean; modelTier?: string }) => Promise<{ text: string }>)
+let sampleP: Promise<SampleFn | null> | null = null
+function getSample(): Promise<SampleFn | null> {
+  if (sampleP) return sampleP
+  const c = (window as unknown as { claude?: { use: (n: string) => Promise<unknown> } }).claude
+  sampleP = c?.use ? Promise.race([c.use('sample') as Promise<SampleFn | null>, new Promise<null>((r) => setTimeout(() => r(null), 10000))]).catch(() => null) : Promise.resolve(null)
+  return sampleP
+}
+
+export async function aiMode(): Promise<Mode> {
+  if (import.meta.env.VITE_COMPANION_ENDPOINT) return 'endpoint'
+  return (await getSample()) ? 'claude' : 'local'
+}
+
+const toTurns = (history: Msg[], text: string) => {
+  const turns = [...history.filter((m) => m.id !== 'hello'), { from: 'me', text } as Msg].map((m) => ({ role: m.from === 'me' ? 'user' as const : 'assistant' as const, content: m.text }))
+  while (turns.length && turns[0].role === 'assistant') turns.shift()
+  return turns.slice(-16)
+}
+
+/** Reply to the latest message. Crisis checks always run here first, before any model is asked. */
+export async function reply(history: Msg[], text: string, inCrisis: boolean, onText?: (t: string) => void): Promise<Msg & { mode: Mode }> {
   const local = localReply(text, history.filter((m) => m.from === 'me').length, inCrisis)
+  if (local.crisis) return { ...local, mode: 'local' }
+  const turns = toTurns(history, text)
   const endpoint = import.meta.env.VITE_COMPANION_ENDPOINT as string | undefined
-  if (!endpoint || local.crisis || inCrisis) return local
   try {
-    const r = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: [...history, { from: 'me', text }].map((m) => ({ role: m.from === 'me' ? 'user' : 'assistant', content: m.text })) }) })
-    const j = await r.json()
-    if (typeof j.reply === 'string' && j.reply.trim()) return { ...local, text: detectCrisis(j.reply) ? local.text : j.reply, chips: local.chips }
-  } catch { /* fall back */ }
-  return local
+    if (endpoint) {
+      const r = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: turns, crisis: inCrisis }) })
+      const j = await r.json()
+      if (typeof j.reply === 'string' && j.reply.trim()) return { ...local, text: j.reply.trim(), chips: inCrisis ? local.chips : undefined, mode: 'endpoint' }
+    }
+    const sample = await getSample()
+    if (sample) {
+      const framed = [{ role: 'user' as const, content: `${SYSTEM}\n${inCrisis ? 'The person said earlier that they may not be safe. Keep gently checking on their safety and encouraging them to contact a helpline.\n' : ''}Reply only with your message to the person. The conversation starts now.` },
+        { role: 'assistant' as const, content: 'Understood. I’m here to listen.' }, ...turns]
+      const r = await sample(framed, { onText: (e) => onText?.(e.text), cache: false, modelTier: 'quick' })
+      const out = (r.text || '').trim()
+      if (out) return { ...local, text: out, chips: inCrisis ? local.chips : undefined, mode: 'claude' }
+    }
+  } catch { /* fall back to the scripted companion */ }
+  return { ...local, mode: 'local' }
 }

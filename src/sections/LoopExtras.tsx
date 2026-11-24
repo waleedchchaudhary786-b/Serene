@@ -2,13 +2,14 @@ import { useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useAnimationFrame, useReducedMotion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { Reveal, SplitText, EXHALE } from '../utils/motion'
+import { SourceTag } from '../components/SourceTag'
 
 /* ── 1. What happens in the body ─────────────────────────── */
 export function InTheBody() {
   const items = [
-    { t: 'The alarm stays on', d: 'Under constant pressure, stress hormones like adrenaline and cortisol keep your body ready for danger. Useful for a sprint, draining for weeks.', c: '#b04a2e', art: 'pulse' },
-    { t: 'The brain won’t power down', d: 'An alert brain keeps scanning for problems, so lying in the dark becomes thinking time. The harder you try to sleep, the more awake you feel.', c: '#d49a4a', art: 'waves' },
-    { t: 'Tired makes everything louder', d: 'After poor sleep, the parts of the brain that calm emotions work less well. Small worries feel bigger and patience runs out sooner.', c: '#4e7565', art: 'volume' },
+    { src: ['nidirectAnx'], t: 'The alarm stays on', d: 'Under constant pressure, stress hormones like adrenaline and cortisol keep your body ready for danger. Useful for a sprint, draining for weeks.', c: '#b04a2e', art: 'pulse' },
+    { src: ['cbti'], t: 'The brain won’t power down', d: 'An alert brain keeps scanning for problems, so lying in the dark becomes thinking time. The harder you try to sleep, the more awake you feel.', c: '#d49a4a', art: 'waves' },
+    { src: ['sleepEmotion'], t: 'Tired makes everything louder', d: 'In one brain-imaging study, a night without sleep made the brain’s emotion centre about 60% more reactive, while the part that calms it connected less.', c: '#4e7565', art: 'volume' },
   ] as const
   return (
     <section className="mx-auto max-w-[84rem] px-5 py-20">
@@ -27,6 +28,7 @@ export function InTheBody() {
             </svg>
             <h3 className="mt-4 text-[1.7rem]" style={{ color: it.c }}>{it.t}</h3>
             <p className="mt-2 text-[0.98rem] text-muted">{it.d}</p>
+            <SourceTag ids={[...it.src]} className="mt-3" />
           </div>
         ))}
       </Reveal>
@@ -171,13 +173,13 @@ export function LinkQuiz() {
 }
 
 /* ── 4. Things that feed the loop ────────────────────────── */
-const FEEDERS = [
-  ['Late caffeine', 'Tea, coffee and energy drinks can keep you alert for hours after you drink them.'],
-  ['Doom-scrolling', 'Bad news and bright screens at night keep your brain on watch.'],
-  ['Skipping meals', 'Low blood sugar can feel a lot like anxiety: shaky, tense, on edge.'],
-  ['Being alone with it', 'Worries grow in silence. Saying them out loud shrinks them.'],
-  ['No daylight', 'Without morning light, your body clock drifts and sleep gets later.'],
-  ['Alcohol or smoking', 'They feel calming at first, but disturb sleep and raise anxiety later.'],
+const FEEDERS: [string, string, string[]][] = [
+  ['Late caffeine', 'Caffeine can stay in your body for up to 12 hours. Sleep experts suggest stopping at least 8 hours before bed.', ['caffeine']],
+  ['Late-night screens', 'Bright light late in the evening pushes your body clock later, so sleep comes later too.', ['light']],
+  ['Long naps', 'Naps over about 30 minutes can leave you groggy and make night-time sleep harder. Keep them to 20 to 30 minutes.', ['naps']],
+  ['Being alone with it', 'Good relationships are one of the main supports for mental wellbeing. Saying worries out loud shrinks them.', ['nhs5steps']],
+  ['No daylight', 'Morning light shifts your body clock earlier, which helps you feel sleepy at a sensible time.', ['light']],
+  ['Alcohol', 'It can make you drowsy at first, but it causes lighter, broken sleep later in the night.', ['alcohol']],
 ]
 
 const placeChip = (i: number, turn: number) => {
@@ -197,25 +199,25 @@ export function Feeders() {
     chips.current.forEach((el, i) => { if (el) el.style.transform = placeChip(i, turn.current) })
   })
   return (
-    <section className="overflow-hidden bg-ink py-24 text-bg">
+    <section className="overflow-hidden bg-[#121a18] py-24 text-[#eae5d8]">
       <div className="mx-auto grid max-w-[84rem] items-center gap-12 px-5 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
           <p className="font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-70">§ small things that add fuel</p>
           <h2 className="mt-3 text-[2.6rem] sm:text-[3.4rem]">What keeps the <span className="ital text-glow">wheel turning.</span></h2>
           <AnimatePresence mode="wait">
             <motion.p key={hover ?? -1} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-6 min-h-[4.5rem] max-w-[44ch] text-[1.1rem] opacity-90">
-              {hover === null ? 'Hover or tap a word on the ring. None of these are failures. They are just levers you can pull a little.' : FEEDERS[hover][1]}
+              {hover === null ? 'Hover or tap a word on the ring. None of these are failures. They are just levers you can pull a little.' : <>{FEEDERS[hover][1]} <SourceTag ids={FEEDERS[hover][2]} tone="inherit" /></>}
             </motion.p>
           </AnimatePresence>
         </div>
         <div className="relative mx-auto aspect-square w-full max-w-[32rem] [container-type:inline-size]">
-          <div className="absolute inset-[10%] rounded-full border border-dashed border-bg/15" />
+          <div className="absolute inset-[10%] rounded-full border border-dashed border-[#eae5d8]/15" />
           {FEEDERS.map(([t], i) => (
             <button key={t} ref={(el) => { chips.current[i] = el }} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onClick={() => setHover(i)}
-              className={`absolute top-1/2 left-1/2 rounded-full border px-3 py-1.5 text-[0.78rem] whitespace-nowrap sm:px-4 sm:py-2 sm:text-[0.9rem] transition-colors duration-500 ${hover === i ? 'border-glow bg-glow text-ink' : 'border-bg/25 bg-[#1d2320]'}`}
+              className={`absolute top-1/2 left-1/2 rounded-full border px-3 py-1.5 text-[0.78rem] whitespace-nowrap sm:px-4 sm:py-2 sm:text-[0.9rem] transition-colors duration-500 ${hover === i ? 'border-glow bg-glow text-[#1d2320]' : 'border-[#eae5d8]/25 bg-[#1d2a27] text-[#eae5d8]'}`}
               style={{ transform: placeChip(i, 0) }}>{t}</button>
           ))}
-          <div className="absolute inset-[30%] grid place-items-center rounded-full border border-bg/20">
+          <div className="absolute inset-[30%] grid place-items-center rounded-full border border-[#eae5d8]/20">
             <motion.div className="h-full w-full rounded-full bg-[radial-gradient(circle,rgba(176,74,46,0.6),transparent_70%)]" animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 3, repeat: Infinity }} />
             <span className="serif ital absolute text-[1.4rem]">the loop</span>
           </div>

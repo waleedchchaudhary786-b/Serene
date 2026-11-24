@@ -13,6 +13,7 @@ import { Cursor } from './components/Cursor'
 import { Intro } from './components/Intro'
 import { BackToTop } from './components/BackToTop'
 import { NightNudge } from './components/NightNudge'
+import { RouteCurtain } from './components/RouteCurtain'
 import Home from './pages/Home'
 import Helplines from './pages/Helplines'
 import About from './pages/About'
@@ -23,6 +24,7 @@ import Toolkit from './pages/Toolkit'
 import Lifestyle from './pages/Lifestyle'
 import Community from './pages/Community'
 import Companion from './pages/Companion'
+import Evidence from './pages/Evidence'
 
 const ROOMS = [
   ['/understand', Understand], ['/loop', Loop], ['/toolkit', Toolkit],
@@ -46,6 +48,7 @@ export default function App() {
               <Route path="/" element={<PageTransition><Home /></PageTransition>} />
               <Route path="/helplines" element={<PageTransition><Helplines /></PageTransition>} />
               <Route path="/about" element={<PageTransition><About /></PageTransition>} />
+              <Route path="/evidence" element={<PageTransition><Evidence /></PageTransition>} />
               {ROOMS.map(([path, Page]) => <Route key={path} path={path} element={<PageTransition><Page /></PageTransition>} />)}
               <Route path="*" element={<PageTransition><Soon index="§" label="Not found" title="This page drifted off" purpose="The link may be old. Everything that matters is in the menu above." /></PageTransition>} />
             </Routes>
@@ -55,6 +58,7 @@ export default function App() {
         <MobileSafetyBar />
         <BackToTop />
         <NightNudge />
+        <RouteCurtain />
         <HelpSheet open={help} onClose={() => setHelp(false)} />
       </div>
     </HelpCtx.Provider>

@@ -132,7 +132,7 @@ export default function Community() {
                 <div><h2 className="text-[2.4rem] leading-tight">Tiny wins <span className="ital text-accent">count.</span></h2>
                   <p className="mt-3 text-muted">Ate breakfast, opened the curtains, sent a message. Share what helped, so it can help someone else.</p></div>
               )}
-              <Composer layer={layer} promptId={layer === 'checkin' ? wp.id : null} onPosted={(p, at) => { setLaunch({ ...at, k: Date.now() }); setFresh(p.id); setTimeout(() => setPosts((x) => [p, ...x]), 1400) }} />
+              <Composer layer={layer} promptId={layer === 'checkin' ? wp.id : null} onPosted={(p, at) => { setLaunch({ ...at, k: Date.now() }); setFresh(p.id); setTimeout(() => setPosts((x) => [p, ...x]), 5200) }} />
               <p className="text-[0.85rem] text-muted">House rules: be kind, no advice about medication, no descriptions of harm. Posts that sound like someone is in crisis are not published. The writer is shown helplines instead.</p>
             </div>
             <div>

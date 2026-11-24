@@ -5,6 +5,8 @@ import { RoomHero } from '../components/RoomHero'
 import { NextRoom } from '../components/NextRoom'
 import { EXHALE, Reveal } from '../utils/motion'
 import { local } from '../services/store'
+import { SourceTag } from '../components/SourceTag'
+import { Journal } from '../sections/Journal'
 
 type Energy = 0 | 1 | 2
 const LEVELS = [
@@ -12,24 +14,24 @@ const LEVELS = [
   { t: 'Low energy', s: 'I have about five minutes.', c: '#d49a4a' },
   { t: 'Steady energy', s: 'I can do a bit more today.', c: '#2f5d50' },
 ]
-const HABITS: { id: string; e: Energy; cat: string; t: string; why: string }[] = [
-  { id: 'water', e: 0, cat: 'Body', t: 'Drink a glass of water', why: 'Even mild dehydration can make you feel more tired and foggy.' },
-  { id: 'curtain', e: 0, cat: 'Light', t: 'Open the curtains', why: 'Daylight tells your body clock it is morning.' },
-  { id: 'stretch-bed', e: 0, cat: 'Move', t: 'Stretch in bed for one minute', why: 'Gentle movement eases tension that builds up overnight.' },
-  { id: 'breath', e: 0, cat: 'Mind', t: 'Three slow breaths, longer out than in', why: 'A long out-breath slows your heart rate.' },
-  { id: 'text', e: 0, cat: 'Connect', t: 'Send one message to someone you like', why: 'Small contact counts. Isolation makes everything heavier.' },
-  { id: 'wash', e: 1, cat: 'Body', t: 'Wash your face or take a short shower', why: 'A change of temperature resets how alert you feel.' },
-  { id: 'outside', e: 1, cat: 'Light', t: 'Stand outside for five minutes', why: 'Morning light helps you sleep better tonight.' },
-  { id: 'eat', e: 1, cat: 'Body', t: 'Eat something, even if it’s small', why: 'Low blood sugar can feel a lot like anxiety.' },
-  { id: 'tidy', e: 1, cat: 'Space', t: 'Clear one surface', why: 'A small visible win gives your brain a sense of control.' },
-  { id: 'music', e: 1, cat: 'Mind', t: 'Play one song you love', why: 'Music can shift your mood in minutes.' },
-  { id: 'phone', e: 1, cat: 'Wind-down', t: 'Put your phone in another room an hour before bed', why: 'Less scrolling, fewer late-night spirals.' },
-  { id: 'walk', e: 2, cat: 'Move', t: 'A 20-minute walk', why: 'Regular movement is one of the best-studied ways to ease anxiety and low mood.' },
-  { id: 'cook', e: 2, cat: 'Body', t: 'Cook a simple, proper meal', why: 'Regular meals keep energy and mood steadier.' },
-  { id: 'friend', e: 2, cat: 'Connect', t: 'Meet or call a friend', why: 'Talking things through shrinks them.' },
-  { id: 'caffeine', e: 2, cat: 'Wind-down', t: 'No caffeine after lunch', why: 'Caffeine can stay in your system for many hours.' },
-  { id: 'worry', e: 2, cat: 'Mind', t: '10 minutes of worry time, then close the notebook', why: 'Worries have a place to live that isn’t bedtime.' },
-  { id: 'wake', e: 2, cat: 'Light', t: 'Same wake-up time as yesterday', why: 'A steady wake time anchors your sleep.' },
+const HABITS: { id: string; e: Energy; cat: string; t: string; why: string; src: string[] }[] = [
+  { id: 'water', e: 0, cat: 'Body', t: 'Drink a glass of water', why: 'Tiredness and light-headedness can be early signs of dehydration.', src: ['dehydration'] },
+  { id: 'curtain', e: 0, cat: 'Light', t: 'Open the curtains', why: 'Morning light moves your body clock earlier, helping tonight’s sleep.', src: ['light'] },
+  { id: 'stretch-bed', e: 0, cat: 'Move', t: 'Stretch gently for one minute', why: 'Low-impact movement like stretching and yoga can relieve stress.', src: ['nhsActive'] },
+  { id: 'breath', e: 0, cat: 'Mind', t: 'Three slow breaths, longer out than in', why: 'Long out-breaths reduced anxiety in a Stanford study.', src: ['cyclicSigh'] },
+  { id: 'text', e: 0, cat: 'Connect', t: 'Send one message to someone you like', why: 'Connecting with people is one of the NHS’s five steps to wellbeing.', src: ['nhs5steps'] },
+  { id: 'notice', e: 0, cat: 'Mind', t: 'Notice three things around you', why: 'Paying attention to the present moment is one of the five steps.', src: ['nhs5steps'] },
+  { id: 'outside', e: 1, cat: 'Light', t: 'Stand outside for five minutes', why: 'Daylight before mid-morning is the strongest signal for your body clock.', src: ['light'] },
+  { id: 'walk10', e: 1, cat: 'Move', t: 'A brisk 10-minute walk', why: 'The NHS says even a brisk 10-minute walk can clear your mind.', src: ['nhsActive'] },
+  { id: 'kind', e: 1, cat: 'Connect', t: 'Do one small kind thing', why: 'Giving to others, even a thank-you, is one of the five steps to wellbeing.', src: ['nhs5steps'] },
+  { id: 'phone', e: 1, cat: 'Wind-down', t: 'Phone in another room an hour before bed', why: 'Bright light late in the evening pushes your body clock later.', src: ['light'] },
+  { id: 'nap', e: 1, cat: 'Rest', t: 'If you nap, keep it to 20 to 30 minutes', why: 'Short naps refresh you without the grogginess of deep sleep.', src: ['naps'] },
+  { id: 'walk', e: 2, cat: 'Move', t: 'A 20 to 30 minute walk or game', why: 'Being active can reduce anxiety and stress and help you sleep better.', src: ['nhsActive'] },
+  { id: 'friend', e: 2, cat: 'Connect', t: 'Meet or call a friend', why: 'Good relationships build belonging and self-worth.', src: ['nhs5steps'] },
+  { id: 'learn', e: 2, cat: 'Mind', t: 'Learn or try something new for 15 minutes', why: 'Learning new skills is linked to self-esteem and a sense of purpose.', src: ['nhs5steps'] },
+  { id: 'caffeine', e: 2, cat: 'Wind-down', t: 'No caffeine within 8 hours of bed', why: 'Caffeine can stay active for up to 12 hours.', src: ['caffeine'] },
+  { id: 'worry', e: 2, cat: 'Mind', t: '10 minutes of worry time, then close the notebook', why: 'Postponing worry to a set time reduced daily worry in trials.', src: ['worryPost'] },
+  { id: 'wake', e: 2, cat: 'Light', t: 'Same wake-up time as yesterday', why: 'A fixed wake time is a core part of CBT-I for insomnia.', src: ['cbti'] },
 ]
 
 function Dial({ e, set }: { e: Energy; set: (e: Energy) => void }) {
@@ -150,6 +152,7 @@ export default function Lifestyle() {
                         <motion.span animate={{ scale: d ? 1 : 0.7, rotate: d ? 0 : -90 }} className={`grid h-8 w-8 place-items-center rounded-full border ${d ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}>{d ? '✓' : ''}</motion.span></span>
                       <span className={`serif relative mt-3 block text-[1.45rem] leading-tight ${d ? 'line-through decoration-accent/60' : ''}`}>{h.t}</span>
                       <span className="relative mt-2 block text-[0.92rem] text-muted">{h.why}</span>
+                      <SourceTag ids={h.src} className="relative mt-3" />
                     </button>
                   </motion.li>
                 )
@@ -161,6 +164,7 @@ export default function Lifestyle() {
           Ticks reset each day and stay on this device. These are gentle supports, not a cure. If you’ve been struggling for weeks, talking to a doctor or counsellor is a strong next step.
         </Reveal>
       </section>
+      <Journal />
       <NextRoom from="/lifestyle" />
     </>
   )

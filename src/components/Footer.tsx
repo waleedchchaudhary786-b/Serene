@@ -50,6 +50,7 @@ export function Footer() {
           <ul>
             <li><Link className="tap inline-flex items-center font-semibold text-exit-ink no-underline hover:underline" to="/helplines">Crisis helplines</Link></li>
             <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/companion">Support companion</Link></li>
+            <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/evidence">Our sources</Link></li>
             <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/about">About & safety policy</Link></li>
           </ul>
         </nav>

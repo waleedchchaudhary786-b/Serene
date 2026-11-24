@@ -6,20 +6,22 @@ import { RoomHero } from '../components/RoomHero'
 import { Tabs } from '../components/Tabs'
 import { EXHALE } from '../utils/motion'
 import { Soundscape } from '../sections/Soundscape'
+import { SourceTag } from '../components/SourceTag'
 import { NextRoom } from '../components/NextRoom'
 
 type Tool = 'breathe' | 'ground' | 'release' | 'unclench' | 'sound'
 
 /* ── Breathe ─────────────────────────────────────────────── */
 type Phase = { k: 'in' | 'hold' | 'out' | 'rest'; s: number; label: string }
-const PATTERNS: Record<string, { name: string; note: string; phases: Phase[] }> = {
-  '478': { name: '4-7-8', note: 'A long hold and longer out-breath. Good for falling asleep.', phases: [{ k: 'in', s: 4, label: 'Breathe in' }, { k: 'hold', s: 7, label: 'Hold' }, { k: 'out', s: 8, label: 'Breathe out slowly' }] },
-  box: { name: 'Box', note: 'Four equal sides. Steadying when you need to focus.', phases: [{ k: 'in', s: 4, label: 'Breathe in' }, { k: 'hold', s: 4, label: 'Hold' }, { k: 'out', s: 4, label: 'Breathe out' }, { k: 'rest', s: 4, label: 'Rest' }] },
-  long: { name: 'Long exhale', note: 'In for 4, out for 6. The simplest way to slow a racing heart.', phases: [{ k: 'in', s: 4, label: 'Breathe in' }, { k: 'out', s: 6, label: 'Breathe out' }] },
+const PATTERNS: Record<string, { name: string; note: string; src: string[]; phases: Phase[] }> = {
+  sigh: { name: 'Cyclic sigh', note: 'Two breaths in through the nose, then a long, slow breath out. In a Stanford study, five minutes a day reduced anxiety and lifted mood.', src: ['cyclicSigh'], phases: [{ k: 'in', s: 3, label: 'Breathe in' }, { k: 'in', s: 1, label: 'One more sip in' }, { k: 'out', s: 6, label: 'Long breath out' }] },
+  '478': { name: '4-7-8', note: 'A popular pattern with a long out-breath. It has little research of its own, but slow breathing in general reduces anxiety.', src: ['slowBreath'], phases: [{ k: 'in', s: 4, label: 'Breathe in' }, { k: 'hold', s: 7, label: 'Hold' }, { k: 'out', s: 8, label: 'Breathe out slowly' }] },
+  box: { name: 'Box', note: 'Four equal sides, steady and easy to follow. It slows your breathing, which studies link to lower anxiety.', src: ['slowBreath'], phases: [{ k: 'in', s: 4, label: 'Breathe in' }, { k: 'hold', s: 4, label: 'Hold' }, { k: 'out', s: 4, label: 'Breathe out' }, { k: 'rest', s: 4, label: 'Rest' }] },
+  long: { name: 'Long exhale', note: 'In for 4, out for 6. Deep, slow breathing like this reduced anxiety after a single session in one study.', src: ['slowBreath'], phases: [{ k: 'in', s: 4, label: 'Breathe in' }, { k: 'out', s: 6, label: 'Breathe out' }] },
 }
 
 function Breathe() {
-  const [pat, setPat] = useState<keyof typeof PATTERNS>('478')
+  const [pat, setPat] = useState<keyof typeof PATTERNS>('sigh')
   const [run, setRun] = useState(false)
   const [i, setI] = useState(0)
   const [t, setT] = useState(0)
@@ -52,7 +54,7 @@ function Breathe() {
             <button key={k} onClick={() => setPat(k)} className={`tap rounded-full border px-4 text-[0.95rem] transition-colors duration-500 ${pat === k ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}>{v.name}</button>
           ))}
         </div>
-        <p className="mt-5 text-[1.1rem]">{PATTERNS[pat].note}</p>
+        <p className="mt-5 text-[1.1rem]">{PATTERNS[pat].note} <SourceTag ids={PATTERNS[pat].src} /></p>
         <div className="mt-6 flex gap-2">
           <button onClick={() => setRun((r) => !r)} className="btn btn-accent h-14 px-7">{run ? <><Pause size={18} />Pause</> : <><Play size={18} />Begin</>}</button>
           <button onClick={() => { setRun(false); setI(0); setT(0); setRounds(0) }} className="btn btn-ghost h-14" aria-label="Reset"><RotateCcw size={18} /></button>
@@ -123,7 +125,7 @@ function Ground() {
         {done ? (
           <div>
             <h3 className="text-[2.4rem]">You’re back in the room.</h3>
-            <p className="mt-3 text-[1.05rem]">Noticing your senses pulls attention out of the spiral and into the present moment, where you are safe enough to take the next breath.</p>
+            <p className="mt-3 text-[1.05rem]">Noticing your senses pulls attention out of the spiral and into the present moment. Paying attention to the present is one of the NHS’s five steps to wellbeing. <SourceTag ids={['nhs5steps']} /></p>
             <button onClick={() => { setStep(0); setCount(0) }} className="btn btn-ghost mt-6">Go again</button>
           </div>
         ) : (
@@ -168,7 +170,7 @@ function Release() {
       </div>
       <div className="flex flex-col justify-center">
         <h3 className="text-[2.4rem]">Put it down <span className="ital text-accent">for a moment.</span></h3>
-        <p className="mt-3 text-[1.05rem]">Racing thoughts get quieter once they are outside your head. Write them, then release them and watch them drift away.</p>
+        <p className="mt-3 text-[1.05rem]">Getting worries out of your head and setting them aside is the idea behind worry postponement, which reduced daily worry in trials. Write them, then release them. <SourceTag ids={['worryPost']} /></p>
         <p className="mt-3 text-[0.92rem] text-muted">Nothing you type here is saved or sent anywhere. It only exists until you press release.</p>
         <button onClick={go} disabled={!text.trim()} className="btn btn-accent mt-6 h-14 self-start px-8 text-base disabled:opacity-40">Release ◌</button>
         <AnimatePresence>{floating && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="serif ital mt-5 text-[1.4rem] text-accent">Let it go up and out.</motion.p>}</AnimatePresence>
@@ -226,7 +228,7 @@ function Unclench() {
       <div aria-live="polite">
         {i < 0 && (<>
           <h3 className="text-[2.4rem]">Tense, then <span className="ital text-accent">let go.</span></h3>
-          <p className="mt-3 text-[1.05rem]">Anxiety hides in your muscles. This takes you through seven areas: tense each one for {TENSE} seconds, then release for {RELAX}. Feeling the difference teaches your body what relaxed feels like. Take about two minutes.</p>
+          <p className="mt-3 text-[1.05rem]">Anxiety hides in your muscles. This takes you through seven areas: tense each one for {TENSE} seconds, then release for {RELAX}. Feeling the difference teaches your body what relaxed feels like. Take about two minutes. <SourceTag ids={['pmr', 'pmrStudy']} /></p>
           <p className="mt-2 text-[0.92rem] text-muted">Tense gently. Skip any area that hurts.</p>
           <button onClick={() => { setI(0); setPhase('tense'); setT(0) }} className="btn btn-accent mt-6 h-14 px-8 text-base"><Play size={18} />Start</button>
         </>)}

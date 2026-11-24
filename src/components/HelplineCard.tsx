@@ -1,5 +1,14 @@
-import { Phone, ExternalLink, Mail } from 'lucide-react'
+import { useState } from 'react'
+import { Phone, ExternalLink, Mail, Copy, Check } from 'lucide-react'
 import type { Helpline } from '../data/helplines'
+
+function CopyNum({ n }: { n: string }) {
+  const [ok, setOk] = useState(false)
+  return (
+    <button onClick={async () => { try { await navigator.clipboard.writeText(n); setOk(true); setTimeout(() => setOk(false), 1500) } catch { /* clipboard blocked */ } }}
+      className="btn btn-ghost" aria-label={`Copy ${n}`}>{ok ? <><Check size={16} />Copied</> : <><Copy size={16} />Copy</>}</button>
+  )
+}
 
 export function HelplineCard({ h, dense = false }: { h: Helpline; dense?: boolean }) {
   const action = h.tel
@@ -7,7 +16,7 @@ export function HelplineCard({ h, dense = false }: { h: Helpline; dense?: boolea
     : { href: h.url!, label: 'Open directory', icon: <ExternalLink size={16} aria-hidden="true" /> }
   const email = h.who.match(/[\w.]+@[\w.]+\w/)?.[0]
   return (
-    <article className={`card flex flex-col gap-3 ${dense ? 'p-4' : 'p-5 sm:p-6'}`}>
+    <article className={`card flex flex-col gap-3 transition-[transform,border-color,box-shadow] duration-500 hover:-translate-y-1 hover:border-accent hover:shadow-[0_20px_40px_-28px_rgba(20,25,22,0.5)] ${dense ? 'p-4' : 'p-5 sm:p-6'}`}>
       <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h3 className="text-[1.25rem] text-ink">{h.name}</h3>
         {h.phone && <span className="font-mono text-[1.05rem] tracking-wide text-ink">{h.phone}</span>}
@@ -22,6 +31,7 @@ export function HelplineCard({ h, dense = false }: { h: Helpline; dense?: boolea
           className={`btn ${h.kind === 'emergency' ? 'btn-alert' : 'btn-exit'} no-underline`}>
           {action.icon}{action.label}
         </a>
+        {!dense && h.phone && <CopyNum n={h.phone} />}
         {!dense && email && (
           <a href={`mailto:${email}`} className="btn btn-ghost no-underline"><Mail size={16} aria-hidden="true" />Email</a>
         )}

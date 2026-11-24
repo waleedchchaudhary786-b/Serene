@@ -1,33 +1,40 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
 import { EXHALE } from '../utils/motion'
+import { SourceTag } from './SourceTag'
 
-/** Myth on the front, fact on the back. Tap to turn. */
-export function FlipCards({ items }: { items: [string, string][] }) {
+type Item = [string, string, string[]?]
+
+/** Front and back cards. Tap to turn. Defaults to myth / fact. */
+export function FlipCards({ items, labels = ['myth', 'fact'] }: { items: Item[]; labels?: [string, string] }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      {items.map(([myth, fact], i) => <Card key={myth} myth={myth} fact={fact} i={i} />)}
+      {items.map((it, i) => <Card key={it[0]} it={it} i={i} labels={labels} />)}
     </div>
   )
 }
 
-function Card({ myth, fact, i }: { myth: string; fact: string; i: number }) {
+function Card({ it: [front, back, ids], i, labels }: { it: Item; i: number; labels: [string, string] }) {
   const [f, setF] = useState(false)
   return (
-    <button onClick={() => setF((x) => !x)} aria-pressed={f} aria-label={f ? `Fact: ${fact}` : `Myth: ${myth}. Tap to see the fact.`}
-      className="relative h-56 w-full text-left [perspective:1200px]">
-      <motion.span className="absolute inset-0 block [transform-style:preserve-3d]" animate={{ rotateY: f ? 180 : 0 }} transition={{ duration: 0.9, ease: EXHALE }}>
-        <span className="absolute inset-0 flex flex-col justify-between rounded-[1.5rem] border border-line bg-surface p-5 [backface-visibility:hidden]">
-          <span className="label">myth {i + 1}</span>
-          <span className="serif text-[1.45rem] leading-snug">“{myth}”</span>
+    <motion.div initial={{ opacity: 0, y: 20, rotate: i % 2 ? 1.5 : -1.5 }} whileInView={{ opacity: 1, y: 0, rotate: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08, duration: 0.8, ease: EXHALE }}
+      className="relative h-60 [perspective:1200px]">
+      <motion.div className="absolute inset-0 [transform-style:preserve-3d]" animate={{ rotateY: f ? 180 : 0 }} transition={{ duration: 0.9, ease: EXHALE }}>
+        <button onClick={() => setF(true)} aria-label={`${labels[0]}: ${front}. Tap to turn.`}
+          className="absolute inset-0 flex flex-col justify-between rounded-[1.5rem] border border-line bg-surface p-5 text-left [backface-visibility:hidden] hover:border-accent">
+          <span className="label">{labels[0]} {i + 1}</span>
+          <span className="serif text-[1.4rem] leading-snug">“{front}”</span>
           <span className="label text-accent">tap to turn ↻</span>
-        </span>
-        <span className="absolute inset-0 flex flex-col justify-between rounded-[1.5rem] bg-accent p-5 text-on-accent [backface-visibility:hidden] [transform:rotateY(180deg)]">
-          <span className="font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-80">fact</span>
-          <span className="text-[1.05rem] leading-relaxed">{fact}</span>
-          <span className="font-mono text-[0.72rem] opacity-70">tap to turn back</span>
-        </span>
-      </motion.span>
-    </button>
+        </button>
+        <div className="absolute inset-0 flex flex-col justify-between rounded-[1.5rem] bg-accent p-5 text-on-accent [backface-visibility:hidden] [transform:rotateY(180deg)]">
+          <span className="font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-80">{labels[1]}</span>
+          <span className="text-[1rem] leading-relaxed">{back}</span>
+          <span className="flex items-center justify-between gap-2">
+            {ids ? <SourceTag ids={ids} tone="inherit" /> : <span />}
+            <button onClick={() => setF(false)} className="font-mono text-[0.72rem] opacity-80 hover:opacity-100">turn back ↺</button>
+          </span>
+        </div>
+      </motion.div>
+    </motion.div>
   )
 }

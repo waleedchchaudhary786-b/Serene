@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import { RoomArt } from './RoomArt'
+import { Tilt } from '../components/Tilt'
 import { SplitText, useMedia } from '../utils/motion'
 
 const ROOMS = [
@@ -72,7 +73,7 @@ export function Rooms() {
         {!wide && <div className="shrink-0">{head}</div>}
         <motion.div ref={track} style={{ x }} className="flex items-center gap-4 pr-5 pl-5 lg:gap-6 lg:pr-10 lg:pl-0">
           {wide && head}
-          {ROOMS.map((r, i) => <Card key={r.to} r={r} i={i} />)}
+          {ROOMS.map((r, i) => <Tilt key={r.to} className="shrink-0"><Card r={r} i={i} /></Tilt>)}
         </motion.div>
         <div className="mx-auto mt-6 h-px w-[min(84rem,90vw)] bg-line lg:mt-10"><motion.div style={{ width: bar }} className="h-px bg-ink" /></div>
       </div>

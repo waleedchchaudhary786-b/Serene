@@ -1,0 +1,195 @@
+@import 'tailwindcss';
+
+/* ─────────────────────────────────────────────────────────────
+   Sukoon design tokens. Every colour lives here, nowhere else.
+   Day = warm beige paper. Night = "3:00 AM" low-glare calm.
+   ───────────────────────────────────────────────────────────── */
+
+:root,
+[data-theme='day'] {
+  --bg: #f2ebdf;          /* linen beige, primary reading ground */
+  --surface: #faf6ee;     /* paper card */
+  --zone: #e7dcca;        /* sand, directory & site-info zones */
+  --ink: #1e2120;
+  --muted: #535a57;       /* slate, AA on bg, surface and zone */
+  --accent: #2d5a4c;      /* sage */
+  --accent-strong: #1e3f35; /* forest */
+  --on-accent: #faf6ee;
+  --alert: #b04a2e;       /* terracotta, deepened for AA with light text */
+  --on-alert: #fffaf3;
+  --glow: #d49a4a;        /* amber, decorative only */
+  --glow-ink: #7f5216;    /* amber when used as text */
+  --line: #d6cbb8;
+  --exit: #1f4e8c;        /* emergency blue, Quick Exit + crisis directory links */
+  --on-exit: #ffffff;
+  --exit-ink: #1f4e8c;
+  --sky-top: #efe2cc;
+  --sky-bottom: #f6eee1;
+  --disc: #e3a960;
+  --water: #e4d6bf;
+  --grain-opacity: 0.07;
+  --shadow: 30 33 32;
+  color-scheme: light;
+}
+
+[data-theme='night'] {
+  --bg: #121514;
+  --surface: #1a1f1d;
+  --zone: #161a19;
+  --ink: #e2e0d8;
+  --muted: #9aa19d;
+  --accent: #6ba392;
+  --accent-strong: #8cc2b0;
+  --on-accent: #0f1312;
+  --alert: #e07a5f;
+  --on-alert: #121514;
+  --glow: #d9a85e;
+  --glow-ink: #d9a85e;
+  --line: #2a322f;
+  --exit: #2a5c9e;
+  --on-exit: #ffffff;
+  --exit-ink: #8db3e8;
+  --sky-top: #0e1211;
+  --sky-bottom: #18201d;
+  --disc: #d9d6c8;
+  --water: #1c2421;
+  --grain-opacity: 0.05;
+  --shadow: 0 0 0;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-zone: var(--zone);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-on-accent: var(--on-accent);
+  --color-alert: var(--alert);
+  --color-on-alert: var(--on-alert);
+  --color-glow: var(--glow);
+  --color-glow-ink: var(--glow-ink);
+  --color-line: var(--line);
+  --color-exit: var(--exit);
+  --color-on-exit: var(--on-exit);
+  --color-exit-ink: var(--exit-ink);
+
+  --font-serif: 'Fraunces Variable', 'Lora', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --font-urdu: 'Noto Nastaliq Urdu', serif;
+
+  --ease-exhale: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    @apply font-sans;
+    min-height: 100dvh;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    overflow-x: hidden;
+    transition: background-color 600ms var(--ease-exhale), color 600ms var(--ease-exhale);
+  }
+  /* Soft, warm serif. Fraunces' SOFT axis rounds the terminals so headings feel held, not sharp. */
+  h1, h2, h3, .serif {
+    font-family: var(--font-serif);
+    font-variation-settings: 'SOFT' 100, 'WONK' 0, 'opsz' 96;
+    letter-spacing: -0.015em;
+    line-height: 1.08;
+    font-weight: 380;
+  }
+  input, textarea, select { font-size: 16px; }
+  ::selection { background: color-mix(in oklab, var(--accent) 22%, transparent); }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  a { text-underline-offset: 0.2em; }
+}
+
+@utility tap {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+@layer components {
+  .measure { max-width: 68ch; }
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  /* Double hairline that opens every directory / site-info zone */
+  .zone {
+    background: var(--zone);
+    border-top: 3px double var(--line);
+  }
+  .hairline { border-color: var(--line); }
+
+  /* Paper grain over the whole page, very faint, never moves */
+  .grain::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+  }
+  [data-theme='night'] .grain::before { mix-blend-mode: screen; }
+
+  .btn {
+    min-height: 44px; min-width: 44px;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 text-[0.95rem] font-semibold;
+    transition: background-color 300ms var(--ease-exhale), color 300ms var(--ease-exhale), border-color 300ms var(--ease-exhale);
+  }
+  .btn-accent { background: var(--accent); color: var(--on-accent); }
+  .btn-accent:hover { background: var(--accent-strong); }
+  .btn-ghost { border: 1px solid var(--line); color: var(--ink); background: transparent; }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-alert { background: var(--alert); color: var(--on-alert); }
+  .btn-alert:hover { filter: brightness(0.94); }
+  .btn-exit { background: var(--exit); color: var(--on-exit); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 1.25rem;
+  }
+
+  /* Native <dialog> backdrop for the help sheet */
+  dialog::backdrop {
+    background: color-mix(in oklab, #0b0d0c 46%, transparent);
+    backdrop-filter: blur(3px);
+  }
+}
+
+/* View-transition for the day ⇄ night switch: a slow circular dusk from the toggle */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 120ms !important;
+    scroll-behavior: auto !important;
+  }
+}

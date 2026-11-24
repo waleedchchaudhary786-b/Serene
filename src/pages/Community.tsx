@@ -1,158 +1,166 @@
-import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
-import { Flag, RefreshCw } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
+import { Search, PenLine, MessageCircle } from 'lucide-react'
 import { RoomHero } from '../components/RoomHero'
 import { NextRoom } from '../components/NextRoom'
-import { Tabs } from '../components/Tabs'
-import { CrisisCard } from '../components/CrisisCard'
 import { EXHALE } from '../utils/motion'
-import { moderate } from '../utils/safety'
-import { addPost, heart, listPosts, randomName, report, subscribe, weekPrompt, type Layer, type Post } from '../services/community'
 import { local } from '../services/store'
+import { randomName, weekPrompt } from '../services/community'
+import { SPACES, deleteThread, isLive, listThreads, me, reported, subscribe, type Space, type Thread } from '../services/forum'
 import { LanternRise } from '../sections/LanternRise'
+import { ThreadView } from '../sections/forum/ThreadView'
+import { NewThread } from '../sections/forum/NewThread'
+import { Avatar, Pill, Toast, since } from '../sections/forum/bits'
 
-const TINTS = ['#f3e2c7', '#e7d8f0', '#d9e8df', '#f6d7c6', '#e2e6cf', '#d8e3ee']
-const since = (iso: string) => { const h = Math.max(0, (Date.now() - new Date(iso).getTime()) / 36e5); return h < 1 ? 'just now' : h < 24 ? `${Math.floor(h)}h ago` : `${Math.floor(h / 24)}d ago` }
+type Sort = 'latest' | 'support' | 'unanswered'
 
-function Lantern({ p, i, fresh }: { p: Post; i: number; fresh?: boolean }) {
-  const [hearts, setHearts] = useState(p.hearts)
-  const [burst, setBurst] = useState(0)
-  const [gone, setGone] = useState(false)
-  const tint = TINTS[i % TINTS.length]
-  if (gone) return null
+function ThreadCard({ t, i, fresh, onOpen }: { t: Thread; i: number; fresh: boolean; onOpen: () => void }) {
+  const s = SPACES.find((x) => x.key === t.space)!
+  const total = t.counts.heart + t.counts.alone + t.counts.calm
   return (
-    <motion.article layout initial={{ opacity: 0, y: 40, rotate: (i % 2 ? 2 : -2) }} animate={{ opacity: 1, y: 0, rotate: i % 3 === 0 ? -1.2 : i % 3 === 1 ? 1 : 0 }}
-      transition={{ duration: 0.9, ease: EXHALE, delay: Math.min(i, 8) * 0.05 }} className="mb-4 break-inside-avoid">
-      <motion.div animate={{ y: [0, -4, 0] }} transition={{ duration: 5 + (i % 4), repeat: Infinity, ease: 'easeInOut', delay: i * 0.3 }}
-        className="relative rounded-[1.4rem] p-5 text-[#1d2320] shadow-[0_18px_40px_-24px_rgba(30,35,32,0.45)]" style={{ background: tint }}>
-        {fresh && <motion.span className="pointer-events-none absolute -inset-1 rounded-[1.6rem] border-2 border-glow" initial={{ opacity: 1, scale: 0.96 }} animate={{ opacity: [1, 0.2, 0.8, 0], scale: [0.96, 1.02, 1, 1.04] }} transition={{ duration: 3, delay: 1.8 }} />}
-        <span className="absolute -top-2 left-1/2 h-4 w-px -translate-x-1/2 bg-[#1d2320]/30" />
-        <p className="serif text-[1.25rem] leading-snug">“{p.body}”</p>
-        <div className="mt-4 flex items-center justify-between gap-2 text-[0.82rem]">
-          <span className="font-mono opacity-70">{p.pseudonym} · {since(p.created_at)}{p.example ? ' · example' : ''}{p.mine ? ' · you' : ''}</span>
-          <span className="flex items-center gap-1">
-            <button className="tap relative inline-flex items-center gap-1 rounded-full px-2 hover:bg-black/5" aria-label="This helped me too"
-              onClick={async () => { if (await heart(p.id)) { setHearts((h) => h + 1); setBurst((b) => b + 1) } }}>
-              <span className="relative">♡
-                <AnimatePresence>{burst > 0 && [0, 1, 2, 3, 4].map((k) => (
-                  <motion.span key={`${burst}-${k}`} className="absolute top-0 left-0 text-[#b04a2e]" initial={{ opacity: 1, x: 0, y: 0, scale: 0.6 }}
-                    animate={{ opacity: 0, x: Math.cos(k * 1.26) * 26, y: Math.sin(k * 1.26) * 26 - 10, scale: 1.2 }} transition={{ duration: 0.9 }}>♥</motion.span>
-                ))}</AnimatePresence>
-              </span>
-              <motion.span key={hearts} initial={{ y: -6, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>{hearts}</motion.span>
-            </button>
-            {!p.example && !p.mine && <button className="tap inline-flex items-center justify-center rounded-full opacity-50 hover:opacity-100" aria-label="Report this post" onClick={() => { report(p.id); setGone(true) }}><Flag size={14} /></button>}
-          </span>
+    <motion.li layout initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, height: 0, marginBottom: 0 }} transition={{ duration: 0.6, ease: EXHALE, delay: Math.min(i, 8) * 0.04 }}>
+      <motion.button layoutId={`thread-${t.id}`} onClick={onOpen} whileHover={{ y: -3 }} transition={{ duration: 0.5, ease: EXHALE }}
+        className="group relative block w-full overflow-hidden rounded-[1.6rem] border border-line bg-surface p-5 text-left hover:border-ink/25 sm:p-6">
+        <span aria-hidden className="absolute inset-y-0 left-0 w-1 origin-top scale-y-0 transition-transform duration-700 ease-[var(--ease-exhale)] group-hover:scale-y-100" style={{ background: s.c }} />
+        {fresh && <motion.span aria-hidden className="pointer-events-none absolute inset-0 rounded-[1.6rem] border-2 border-glow" initial={{ opacity: 1 }} animate={{ opacity: [1, 0.3, 1, 0] }} transition={{ duration: 3 }} />}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Avatar name={t.pseudonym} size={30} />
+          <span className="text-[0.9rem] font-semibold">{t.pseudonym}</span>
+          <span className="font-mono text-[0.72rem] text-muted">{since(t.created_at)}{t.edited_at ? ' · edited' : ''}{t.example ? ' · example' : ''}</span>
+          <span className="ml-auto"><Pill c={s.c}>{s.g} {s.t}</Pill></span>
         </div>
-      </motion.div>
-    </motion.article>
-  )
-}
-
-function Composer({ layer, promptId, onPosted }: { layer: Layer; promptId: number | null; onPosted: (p: Post, at: { x: number; y: number }) => void }) {
-  const btn = useRef<HTMLButtonElement>(null)
-  const [name, setName] = useState(() => local.get('pseudonym', '') || randomName())
-  const [body, setBody] = useState('')
-  const [state, setState] = useState<'idle' | 'crisis' | 'blocked' | 'error' | 'sent'>('idle')
-  const send = async () => {
-    const m = moderate(body)
-    if (!m.ok) { setState(m.reason === 'crisis' ? 'crisis' : m.reason === 'blocked' ? 'blocked' : 'idle'); return }
-    try {
-      local.set('pseudonym', name)
-      const p = await addPost({ layer, prompt_id: promptId, pseudonym: name.trim() || 'Quiet Visitor', body: body.trim() })
-      const r = btn.current?.getBoundingClientRect()
-      onPosted(p, { x: r ? r.left + r.width / 2 : innerWidth / 2, y: r ? r.top : innerHeight / 2 }); setBody(''); setState('sent'); setTimeout(() => setState('idle'), 2400)
-    } catch { setState('error') }
-  }
-  return (
-    <div className="card p-5 sm:p-6">
-      <textarea value={body} onChange={(e) => { setBody(e.target.value); if (state !== 'idle') setState('idle') }} rows={3} maxLength={400}
-        placeholder={layer === 'helped' ? 'Something small that helped you today…' : 'Your answer to this week’s question…'}
-        className="w-full resize-none bg-transparent text-[1.1rem] placeholder:text-muted/70 focus:outline-none" />
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
-        <label className="flex items-center gap-2 text-[0.9rem] text-muted">posting as
-          <input value={name} onChange={(e) => setName(e.target.value.slice(0, 40))} className="w-36 rounded-full border border-line bg-bg/60 px-3 py-1.5 text-ink focus:border-accent focus:outline-none" />
-          <button onClick={() => setName(randomName())} className="tap inline-flex items-center justify-center rounded-full" aria-label="New random name"><RefreshCw size={15} /></button>
-        </label>
-        <span className="flex items-center gap-3"><span className="font-mono text-xs text-muted">{body.length}/400</span>
-          <button ref={btn} onClick={send} disabled={body.trim().length < 3} className="btn btn-accent disabled:opacity-40">Release a lantern ✦</button></span>
-      </div>
-      <AnimatePresence mode="wait">
-        {state === 'crisis' && <motion.div key="c" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="mt-4">
-          <p className="mb-3 text-[0.95rem]">We haven’t posted this. It sounds like you’re going through something really painful, and you deserve more than a wall of strangers right now.</p>
-          <CrisisCard compact />
-        </motion.div>}
-        {state === 'blocked' && <motion.p key="b" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-3 text-[0.92rem] text-alert">This space can’t include harsh words, medication doses or descriptions of harm. Could you say it another way?</motion.p>}
-        {state === 'error' && <motion.p key="e" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-3 text-[0.92rem] text-alert">That didn’t send. Please try again in a moment.</motion.p>}
-        {state === 'sent' && <motion.p key="s" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="serif ital mt-3 text-[1.2rem] text-accent">Your lantern is up. Thank you for sharing.</motion.p>}
-      </AnimatePresence>
-    </div>
+        <h3 className="mt-3 text-[1.45rem] leading-snug transition-colors duration-500 group-hover:text-accent sm:text-[1.65rem]">{t.title}</h3>
+        <p className="mt-1.5 line-clamp-2 text-[0.98rem] text-muted">{t.body}</p>
+        <div className="mt-4 flex items-center gap-4 font-mono text-[0.78rem] text-muted">
+          <span className="inline-flex items-center gap-1.5"><MessageCircle size={14} />{t.reply_count} {t.reply_count === 1 ? 'reply' : 'replies'}</span>
+          <span>♡ ✦ ◌ {total}</span>
+          {t.reply_count === 0 && <span className="rounded-full bg-glow/20 px-2 text-glow-ink">waiting for a reply</span>}
+          <span className="ml-auto translate-x-0 opacity-0 transition-all duration-500 group-hover:translate-x-1 group-hover:opacity-100">open →</span>
+        </div>
+      </motion.button>
+    </motion.li>
   )
 }
 
 export default function Community() {
-  const [layer, setLayer] = useState<Layer>('helped')
-  const [posts, setPosts] = useState<Post[]>([])
-  const [live, setLive] = useState(false)
-  const [sort, setSort] = useState<'new' | 'loved'>('new')
-  const [launch, setLaunch] = useState<{ x: number; y: number; k: number } | null>(null)
+  const [threads, setThreads] = useState<Thread[]>([])
+  const [loaded, setLoaded] = useState(false)
+  const [myId, setMyId] = useState('')
+  const [space, setSpace] = useState<Space | 'all'>('all')
+  const [sort, setSort] = useState<Sort>('latest')
+  const [q, setQ] = useState('')
+  const [open, setOpen] = useState<string | null>(null)
+  const [composing, setComposing] = useState(false)
+  const [pseudonym, setPseudonymState] = useState(() => local.get('pseudonym', '') || randomName())
+  const [launch, setLaunch] = useState<{ x: number; y: number; k: number; then: string } | null>(null)
   const [fresh, setFresh] = useState<string | null>(null)
-  const shown = sort === 'new' ? posts : [...posts].sort((a, b) => b.hearts - a.hearts)
+  const [hidden, setHidden] = useState<Set<string>>(new Set())
+  const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(null)
   const wp = weekPrompt()
-  useEffect(() => {
-    let alive = true
-    listPosts(layer).then((r) => { if (alive) { setPosts(r.posts); setLive(r.live) } })
-    const off = subscribe(layer, (p) => setPosts((x) => (x.some((y) => y.id === p.id) ? x : [p, ...x])))
-    return () => { alive = false; off() }
-  }, [layer])
+
+  const setPseudonym = (n: string) => { setPseudonymState(n); local.set('pseudonym', n) }
+  const refresh = useCallback(() => listThreads().then((t) => { setThreads(t); setLoaded(true) }), [])
+  useEffect(() => { me().then(setMyId); refresh(); return subscribe(refresh) }, [refresh])
+
+  const rep = reported()
+  const visible = useMemo(() => {
+    let l = threads.filter((t) => !hidden.has(t.id) && !rep.has(t.id))
+    if (space !== 'all') l = l.filter((t) => t.space === space)
+    if (q.trim()) { const n = q.toLowerCase(); l = l.filter((t) => (t.title + ' ' + t.body + ' ' + t.pseudonym).toLowerCase().includes(n)) }
+    if (sort === 'support') l = [...l].sort((a, b) => (b.counts.heart + b.counts.alone + b.counts.calm) - (a.counts.heart + a.counts.alone + a.counts.calm))
+    if (sort === 'unanswered') l = [...l].sort((a, b) => a.reply_count - b.reply_count)
+    return l
+  }, [threads, hidden, space, q, sort, rep])
+  const count = (s: Space) => threads.filter((t) => t.space === s && !hidden.has(t.id)).length
+  const current = threads.find((t) => t.id === open) ?? null
+
+  const removeThread = (t: Thread) => {
+    setOpen(null); setHidden((h) => new Set([...h, t.id]))
+    let undone = false
+    setToast({ msg: 'Post deleted', undo: () => { undone = true; setHidden((h) => { const n = new Set(h); n.delete(t.id); return n }) } })
+    setTimeout(() => { if (!undone) { deleteThread(t.id).catch(() => {}); setThreads((x) => x.filter((y) => y.id !== t.id)) } }, 5200)
+  }
 
   return (
     <>
-      {launch && <LanternRise key={launch.k} x={launch.x} y={launch.y} onDone={() => setLaunch(null)} />}
-      <RoomHero n="05" label="Community" art="community" bg="#1f3a33" fg="#eae5d8" title="Lanterns from people like you"
-        purpose="Small wins and gentle answers, shared under a made-up name. Read, add your own, and send a ♡ when something helps." />
-      <section className="mx-auto max-w-[84rem] px-5 py-10">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <Tabs id="layer" value={layer} onChange={setLayer} tabs={[{ key: 'helped', label: 'What helped me today' }, { key: 'checkin', label: 'Weekly check-in' }]} />
-          <span className="label flex items-center gap-2">
-            <motion.span className={`inline-block h-2 w-2 rounded-full ${live ? 'bg-accent' : 'bg-glow'}`} animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 2, repeat: Infinity }} />
-            {live ? 'live · shared with everyone' : 'preview · posts stay on this device'}
-          </span>
-        </div>
+      {launch && <LanternRise key={launch.k} x={launch.x} y={launch.y} onDone={() => { const id = launch.then; setLaunch(null); setOpen(id) }} />}
+      <RoomHero n="05" label="Community" art="community" bg="#1f3a33" fg="#eae5d8" title="A kinder kind of forum"
+        purpose="Start a thread, reply, react and look out for each other under a made-up name. Edit or delete anything you post, any time." />
 
-        <AnimatePresence mode="wait">
-          <motion.div key={layer} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.6, ease: EXHALE }} className="mt-8 grid gap-8 lg:grid-cols-[0.85fr_1.4fr]">
-            <div className="space-y-5 lg:sticky lg:top-28 lg:self-start">
-              {layer === 'checkin' ? (
-                <div className="rounded-[2rem] bg-accent p-6 text-on-accent">
-                  <p className="font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-80">this week’s question · new every monday</p>
-                  <p className="serif mt-3 text-[1.9rem] leading-tight">{wp.text}</p>
-                </div>
-              ) : (
-                <div><h2 className="text-[2.4rem] leading-tight">Tiny wins <span className="ital text-accent">count.</span></h2>
-                  <p className="mt-3 text-muted">Ate breakfast, opened the curtains, sent a message. Share what helped, so it can help someone else.</p></div>
-              )}
-              <Composer layer={layer} promptId={layer === 'checkin' ? wp.id : null} onPosted={(p, at) => { setLaunch({ ...at, k: Date.now() }); setFresh(p.id); setTimeout(() => setPosts((x) => [p, ...x]), 5200) }} />
-              <p className="text-[0.85rem] text-muted">House rules: be kind, no advice about medication, no descriptions of harm. Posts that sound like someone is in crisis are not published. The writer is shown helplines instead.</p>
+      <section className="mx-auto grid max-w-[84rem] grid-cols-[minmax(0,1fr)] gap-8 px-5 py-10 lg:grid-cols-[17rem_minmax(0,1fr)]">
+        <aside className="min-w-0 space-y-6 lg:sticky lg:top-28 lg:self-start">
+          <motion.button onClick={() => setComposing(true)} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} className="btn btn-accent h-14 w-full text-base"><PenLine size={18} />Start a thread</motion.button>
+          <LayoutGroup>
+            <nav aria-label="Spaces" className="-mx-5 flex gap-1 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
+              {[{ key: 'all' as const, t: 'All spaces', g: '✺', c: '#1d2320' }, ...SPACES].map((s) => (
+                <button key={s.key} onClick={() => setSpace(s.key)} aria-pressed={space === s.key}
+                  className={`tap relative flex shrink-0 items-center gap-3 rounded-2xl px-3 py-2 text-left text-[0.95rem] whitespace-nowrap transition-colors duration-500 ${space === s.key ? 'text-ink' : 'text-muted hover:text-ink'}`}>
+                  {space === s.key && <motion.span layoutId="space" className="absolute inset-0 rounded-2xl border border-line bg-surface" transition={{ duration: 0.5, ease: EXHALE }} />}
+                  <span className="relative grid h-7 w-7 place-items-center rounded-full text-[0.8rem] text-[#fff6ec]" style={{ background: s.c }}>{s.g}</span>
+                  <span className="relative flex-1">{s.t}</span>
+                  <span className="relative font-mono text-[0.72rem] text-muted">{s.key === 'all' ? threads.filter((t) => !hidden.has(t.id)).length : count(s.key)}</span>
+                </button>
+              ))}
+            </nav>
+          </LayoutGroup>
+          <div className="hidden space-y-3 text-[0.85rem] text-muted lg:block">
+            <p className="label flex items-center gap-2"><motion.span className={`inline-block h-2 w-2 rounded-full ${isLive() ? 'bg-accent' : 'bg-glow'}`} animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 2, repeat: Infinity }} />{isLive() ? 'live · shared with everyone' : 'preview · stays on this device'}</p>
+            <p>Posting as <strong className="text-ink">{pseudonym}</strong>. Change it when you post.</p>
+            <p>House rules: be kind. No advice on medication, no descriptions of harm. Report anything that feels wrong.</p>
+          </div>
+        </aside>
+
+        <div className="min-w-0">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <label className="relative flex-1">
+              <Search size={17} className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search threads…" aria-label="Search threads"
+                className="h-12 w-full rounded-full border border-line bg-surface pr-4 pl-11 placeholder:text-muted/70 focus:border-accent focus:outline-none" />
+            </label>
+            <div className="flex gap-1 rounded-full border border-line bg-surface p-1">
+              {(['latest', 'support', 'unanswered'] as Sort[]).map((k) => (
+                <button key={k} onClick={() => setSort(k)} className={`relative tap rounded-full px-3.5 text-[0.85rem] whitespace-nowrap ${sort === k ? 'text-on-accent' : 'text-muted'}`}>
+                  {sort === k && <motion.span layoutId="fsort" className="absolute inset-0 rounded-full bg-accent" transition={{ duration: 0.5, ease: EXHALE }} />}
+                  <span className="relative">{k === 'latest' ? 'Latest' : k === 'support' ? 'Most support' : 'Unanswered'}</span>
+                </button>
+              ))}
             </div>
-            <div>
-              <div className="mb-4 flex items-center justify-between gap-3">
-                <p className="label">{posts.length} lantern{posts.length === 1 ? '' : 's'} lit</p>
-                <div className="flex gap-1 rounded-full border border-line p-1">
-                  {(['new', 'loved'] as const).map((k) => (
-                    <button key={k} onClick={() => setSort(k)} className={`relative tap rounded-full px-4 text-[0.85rem] ${sort === k ? 'text-on-accent' : 'text-muted'}`}>
-                      {sort === k && <motion.span layoutId="sort" className="absolute inset-0 rounded-full bg-accent" />}<span className="relative">{k === 'new' ? 'Newest' : 'Most ♡'}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="columns-1 gap-4 sm:columns-2">
-              <AnimatePresence>{shown.map((p, i) => <Lantern key={p.id} p={p} i={i} fresh={p.id === fresh} />)}</AnimatePresence>
-              </div>
-            </div>
-          </motion.div>
-        </AnimatePresence>
+          </div>
+
+          {(space === 'all' || space === 'checkin') && !q && (
+            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EXHALE }}
+              className="relative mt-6 overflow-hidden rounded-[1.8rem] bg-accent p-6 text-on-accent sm:p-7">
+              <motion.span aria-hidden className="absolute -top-16 -right-16 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(233,180,140,0.5),transparent_65%)]" animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 6, repeat: Infinity }} />
+              <p className="relative font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-80">pinned · this week’s check-in · new every monday</p>
+              <p className="serif relative mt-2 max-w-[32ch] text-[1.7rem] leading-tight">{wp.text}</p>
+              <button onClick={() => { setSpace('checkin'); setComposing(true) }} className="btn relative mt-4 bg-on-accent text-accent">Answer this week’s question</button>
+            </motion.div>
+          )}
+
+          <ul className="mt-6 space-y-3">
+            {!loaded && [0, 1, 2].map((k) => <li key={k} className="h-36 animate-pulse rounded-[1.6rem] bg-surface" />)}
+            <AnimatePresence mode="popLayout">
+              {visible.map((t, i) => <ThreadCard key={t.id} t={t} i={i} fresh={t.id === fresh} onOpen={() => setOpen(t.id)} />)}
+            </AnimatePresence>
+          </ul>
+          {loaded && visible.length === 0 && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-6 rounded-[1.6rem] border border-dashed border-line p-10 text-center">
+              <p className="serif ital text-[1.6rem]">{q ? 'Nothing matches that yet.' : 'This space is quiet for now.'}</p>
+              <button onClick={() => setComposing(true)} className="btn btn-ghost mt-4">Start the first thread</button>
+            </motion.div>
+          )}
+        </div>
       </section>
+
+      <AnimatePresence>
+        {current && myId && <ThreadView key={current.id} thread={current} myId={myId} pseudonym={pseudonym} onClose={() => setOpen(null)}
+          onChanged={(t) => setThreads((x) => x.map((y) => (y.id === t.id ? t : y)))} onDelete={removeThread} />}
+      </AnimatePresence>
+      <AnimatePresence>
+        {composing && <NewThread initialSpace={space === 'all' ? null : space} pseudonym={pseudonym} setPseudonym={setPseudonym} onClose={() => setComposing(false)}
+          onPosted={(t, at) => { setComposing(false); setThreads((x) => [t, ...x]); setFresh(t.id); setLaunch({ ...at, k: Date.now(), then: t.id }) }} />}
+      </AnimatePresence>
+      <AnimatePresence>{toast && <Toast key={toast.msg} msg={toast.msg} onUndo={toast.undo} onClose={() => setToast(null)} />}</AnimatePresence>
       <NextRoom from="/community" />
     </>
   )

@@ -24,6 +24,7 @@ export const SOURCES: Record<string, Source> = {
   pmrStudy: { id: 'pmrStudy', org: 'Luo et al., Frontiers in Psychology 2024', title: 'Progressive muscle relaxation eased anxiety and improved sleep', url: 'https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2024.1337318/full', kind: 'study' },
   nhsActive: { id: 'nhsActive', org: 'NHS Every Mind Matters', title: 'Be active for your mental health', url: 'https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/be-active-for-your-mental-health/', kind: 'health body' },
   nhs5steps: { id: 'nhs5steps', org: 'NHS', title: '5 steps to mental wellbeing', url: 'https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/five-steps-to-mental-wellbeing', kind: 'health body' },
+  hopeBox: { id: 'hopeBox', org: 'Bush et al., Psychiatric Services 2017', title: 'A Virtual Hope Box improved coping with distress (randomised trial)', url: 'https://ps.psychiatryonline.org/doi/10.1176/appi.ps.201600283', kind: 'study' },
   dehydration: { id: 'dehydration', org: 'HSE Ireland', title: 'Dehydration: symptoms include tiredness and light-headedness', url: 'https://www2.hse.ie/conditions/dehydration', kind: 'health body' },
 }
 

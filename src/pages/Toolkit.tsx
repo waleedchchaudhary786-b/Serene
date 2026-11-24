@@ -6,10 +6,11 @@ import { RoomHero } from '../components/RoomHero'
 import { Tabs } from '../components/Tabs'
 import { EXHALE } from '../utils/motion'
 import { Soundscape } from '../sections/Soundscape'
+import { HopeBox } from '../sections/HopeBox'
 import { SourceTag } from '../components/SourceTag'
 import { NextRoom } from '../components/NextRoom'
 
-type Tool = 'breathe' | 'ground' | 'release' | 'unclench' | 'sound'
+type Tool = 'breathe' | 'ground' | 'release' | 'unclench' | 'sound' | 'hope'
 
 /* ── Breathe ─────────────────────────────────────────────── */
 type Phase = { k: 'in' | 'hold' | 'out' | 'rest'; s: number; label: string }
@@ -258,14 +259,14 @@ export default function Toolkit() {
   return (
     <>
       <RoomHero n="03" label="Calm Toolkit" art="toolkit" bg="#e9b48c" fg="#1d2320" title="Settle your nervous system"
-        purpose="Five tools that work in minutes. No login, nothing saved. Pick whichever matches how you feel right now." />
+        purpose="Six tools that work in minutes. No login, nothing saved. Pick whichever matches how you feel right now." />
       <div className="mx-auto max-w-[84rem] px-5">
-        <Tabs id="tool" value={tool} onChange={setTool} tabs={[{ key: 'breathe', label: '◌ Breathe' }, { key: 'ground', label: '✦ Ground' }, { key: 'release', label: '≈ Release' }, { key: 'unclench', label: '○ Unclench' }, { key: 'sound', label: '♪ Sounds' }]} />
+        <Tabs id="tool" value={tool} onChange={setTool} tabs={[{ key: 'breathe', label: '◌ Breathe' }, { key: 'ground', label: '✦ Ground' }, { key: 'release', label: '≈ Release' }, { key: 'unclench', label: '○ Unclench' }, { key: 'sound', label: '♪ Sounds' }, { key: 'hope', label: '♡ Hope box' }]} />
       </div>
       <section className="mx-auto max-w-[84rem] px-5 py-12 sm:py-16">
         <AnimatePresence mode="wait">
           <motion.div key={tool} initial={{ opacity: 0, y: 20, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.6, ease: EXHALE }}>
-            {tool === 'breathe' ? <Breathe /> : tool === 'ground' ? <Ground /> : tool === 'release' ? <Release /> : tool === 'unclench' ? <Unclench /> : <Soundscape />}
+            {tool === 'breathe' ? <Breathe /> : tool === 'ground' ? <Ground /> : tool === 'release' ? <Release /> : tool === 'unclench' ? <Unclench /> : tool === 'sound' ? <Soundscape /> : <HopeBox />}
           </motion.div>
         </AnimatePresence>
       </section>

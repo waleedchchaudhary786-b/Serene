@@ -1,0 +1,107 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useNavigate } from 'react-router-dom'
+import { Search as Icon, CornerDownLeft } from 'lucide-react'
+import { HELPLINES } from '../data/helplines'
+import { SPACES } from '../services/forum'
+import { EXHALE } from '../utils/motion'
+import { pauseScroll } from './SmoothScroll'
+
+type Entry = { t: string; sub: string; g: string; to?: string; state?: object; href?: string; kw?: string }
+const INDEX: Entry[] = [
+  { t: 'Understand', sub: 'Guides to suicidal thoughts, anxiety and insomnia', g: '01', to: '/understand' },
+  { t: 'Suicidal thoughts guide', sub: 'Understand · warning signs, the next hour, safety plan', g: '◌', to: '/understand', state: { guide: 'thoughts' }, kw: 'suicide die hopeless warning signs friend safety plan' },
+  { t: 'Anxiety guide', sub: 'Understand · body map, panic, what helps', g: '◌', to: '/understand', state: { guide: 'anxiety' }, kw: 'panic attack worry nervous heart chest' },
+  { t: 'Insomnia guide', sub: 'Understand · bedtime builder, sleep resets', g: '◌', to: '/understand', state: { guide: 'sleep' }, kw: 'sleep cant sleep night awake bedtime' },
+  { t: 'The Loop', sub: 'How stress, worry and poor sleep feed each other', g: '02', to: '/loop', kw: 'cycle quiz week' },
+  { t: 'Calm Toolkit', sub: 'Breathing, grounding, brain dump, sounds, hope box', g: '03', to: '/toolkit' },
+  { t: 'Breathing exercise', sub: 'Toolkit · cyclic sigh, 4-7-8, box, long exhale', g: '◌', to: '/toolkit', state: { tool: 'breathe' }, kw: 'breathe calm' },
+  { t: '5-4-3-2-1 grounding', sub: 'Toolkit · come back to the room', g: '✦', to: '/toolkit', state: { tool: 'ground' }, kw: 'panic senses present' },
+  { t: 'Brain dump', sub: 'Toolkit · write it out and let it go', g: '≈', to: '/toolkit', state: { tool: 'release' }, kw: 'racing thoughts write' },
+  { t: 'Muscle relaxation', sub: 'Toolkit · tense, then let go', g: '○', to: '/toolkit', state: { tool: 'unclench' }, kw: 'tension body pmr' },
+  { t: 'Calming sounds', sub: 'Toolkit · rain, waves, deep hum, sleep timer', g: '♪', to: '/toolkit', state: { tool: 'sound' }, kw: 'noise music sleep' },
+  { t: 'Hope box', sub: 'Toolkit · reasons, people and memories', g: '♡', to: '/toolkit', state: { tool: 'hope' }, kw: 'reasons live hope' },
+  { t: 'Daily Shifts', sub: 'Small habits for however much energy you have', g: '04', to: '/lifestyle', kw: 'habits energy journal mood' },
+  { t: 'Daily check-in', sub: 'Daily Shifts · mood and sleep journal', g: '◌', to: '/lifestyle', kw: 'journal mood track' },
+  { t: 'Community forum', sub: 'Threads, replies and support', g: '05', to: '/community', kw: 'forum post talk people' },
+  ...SPACES.map((s) => ({ t: s.t, sub: `Forum space · ${s.d}`, g: s.g, to: '/community' })),
+  { t: 'Support companion', sub: 'Talk about how you feel', g: '◌', to: '/companion', kw: 'chat ai talk bot' },
+  { t: 'All helplines', sub: 'Free, confidential support', g: '§', to: '/helplines', kw: 'call help number crisis' },
+  ...HELPLINES.map((h) => ({ t: h.name, sub: `${h.phone ?? 'findahelpline.com'} · ${h.hours}`, g: '☏', href: h.tel ? `tel:${h.tel}` : h.url, kw: 'call helpline crisis' })),
+  { t: 'Our sources', sub: 'Where our advice comes from', g: '§', to: '/evidence', kw: 'research evidence' },
+  { t: 'About & safety policy', sub: 'What Sukoon is and isn’t', g: '§', to: '/about' },
+]
+
+export function SearchButton({ onOpen }: { onOpen: () => void }) {
+  return (
+    <button type="button" onClick={onOpen} aria-label="Search the site (Ctrl+K)" title="Search (Ctrl+K)"
+      className="tap inline-flex items-center justify-center rounded-full border border-line text-ink hover:border-accent hover:text-accent"><Icon size={17} /></button>
+  )
+}
+
+export function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [q, setQ] = useState('')
+  const [i, setI] = useState(0)
+  const nav = useNavigate()
+  const input = useRef<HTMLInputElement>(null)
+  const res = useMemo(() => {
+    const n = q.trim().toLowerCase()
+    if (!n) return INDEX.slice(0, 8)
+    return INDEX.map((e) => {
+      const hay = `${e.t} ${e.sub} ${e.kw ?? ''}`.toLowerCase()
+      const score = e.t.toLowerCase().startsWith(n) ? 3 : e.t.toLowerCase().includes(n) ? 2 : n.split(/\s+/).every((w) => hay.includes(w)) ? 1 : 0
+      return { e, score }
+    }).filter((x) => x.score).sort((a, b) => b.score - a.score).map((x) => x.e).slice(0, 10)
+  }, [q])
+  useEffect(() => { setI(0) }, [q])
+  useEffect(() => { if (open) { setQ(''); setTimeout(() => input.current?.focus(), 50) } pauseScroll(open) }, [open])
+  const go = (e: Entry) => { onClose(); if (e.href) { location.href = e.href; return } nav(e.to!, { state: e.state }) }
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div className="fixed inset-0 z-[75] flex items-start justify-center px-4 pt-[12vh]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <div className="absolute inset-0 bg-[#070a09]/45 backdrop-blur-sm" onClick={onClose} />
+          <motion.div role="dialog" aria-modal="true" aria-label="Search" data-lenis-prevent initial={{ y: -20, scale: 0.97, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: -10, opacity: 0 }}
+            transition={{ duration: 0.4, ease: EXHALE }} className="relative w-full max-w-[38rem] overflow-hidden rounded-[1.75rem] border border-line bg-bg shadow-[0_40px_80px_-40px_rgba(0,0,0,0.6)]">
+            <div className="flex items-center gap-3 border-b border-line px-5">
+              <Icon size={18} className="text-muted" />
+              <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a guide, tool or helpline…" aria-label="Search"
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowDown') { e.preventDefault(); setI((x) => Math.min(res.length - 1, x + 1)) }
+                  if (e.key === 'ArrowUp') { e.preventDefault(); setI((x) => Math.max(0, x - 1)) }
+                  if (e.key === 'Enter' && res[i]) go(res[i])
+                  if (e.key === 'Escape') onClose()
+                }}
+                className="h-16 flex-1 bg-transparent text-[1.1rem] placeholder:text-muted/70 focus:outline-none" />
+              <kbd className="rounded-md border border-line px-2 py-0.5 font-mono text-[0.7rem] text-muted">esc</kbd>
+            </div>
+            <ul className="max-h-[55vh] overflow-y-auto p-2">
+              {res.length === 0 && <li className="px-4 py-8 text-center text-muted">Nothing found. Try “sleep”, “panic” or “helpline”.</li>}
+              {res.map((e, k) => (
+                <li key={e.t + k}>
+                  <button onMouseEnter={() => setI(k)} onClick={() => go(e)} className="relative flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left">
+                    {k === i && <motion.span layoutId="sr" className="absolute inset-0 rounded-2xl bg-surface" transition={{ duration: 0.25 }} />}
+                    <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line font-mono text-[0.78rem] text-accent">{e.g}</span>
+                    <span className="relative flex-1"><span className="block font-semibold">{e.t}</span><span className="block text-[0.85rem] text-muted">{e.sub}</span></span>
+                    {k === i && <CornerDownLeft size={15} className="relative text-muted" />}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
+/** Ctrl/Cmd+K or "/" opens search from anywhere. */
+export function useSearchShortcut(open: () => void) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement)?.closest?.('input, textarea, [contenteditable]')
+      if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) { e.preventDefault(); open() }
+    }
+    addEventListener('keydown', k); return () => removeEventListener('keydown', k)
+  }, [open])
+}

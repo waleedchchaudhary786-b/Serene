@@ -10,7 +10,8 @@ The site works straight away with built-in helplines, guides and example communi
 2. Open **SQL editor**, paste everything in `supabase/schema.sql`, and press **Run**.
 3. Copy **Project URL** and **anon public key** from Project settings → API.
 4. Copy `.env.example` to `.env.local` and paste them in.
-Now lanterns posted by one visitor appear for everyone, live.
+5. In Authentication → Sign In / Providers, turn on **Allow anonymous sign-ins**. This lets visitors post without an account while only letting them edit or delete their own posts.
+Now forum threads and replies from one visitor appear for everyone, live.
 
 ## 3. Turn on the AI companion
 1. Get an API key from console.anthropic.com.

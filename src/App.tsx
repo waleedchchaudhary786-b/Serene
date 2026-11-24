@@ -14,6 +14,7 @@ import { Intro } from './components/Intro'
 import { BackToTop } from './components/BackToTop'
 import { NightNudge } from './components/NightNudge'
 import { RouteCurtain } from './components/RouteCurtain'
+import { SearchPalette, useSearchShortcut } from './components/Search'
 import Home from './pages/Home'
 import Helplines from './pages/Helplines'
 import About from './pages/About'
@@ -33,11 +34,13 @@ const ROOMS = [
 
 export default function App() {
   const [help, setHelp] = useState(false)
+  const [search, setSearch] = useState(false)
+  useSearchShortcut(() => setSearch(true))
   const loc = useLocation()
   useQuickExitShortcut()
 
   return (
-    <HelpCtx.Provider value={{ open: () => setHelp(true) }}>
+    <HelpCtx.Provider value={{ open: () => setHelp(true), search: () => setSearch(true) }}>
       <div className="grain flex min-h-[100dvh] flex-col pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0">
         <SmoothScroll /><Intro /><Cursor />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2">Skip to content</a>
@@ -59,6 +62,7 @@ export default function App() {
         <BackToTop />
         <NightNudge />
         <RouteCurtain />
+        <SearchPalette open={search} onClose={() => setSearch(false)} />
         <HelpSheet open={help} onClose={() => setHelp(false)} />
       </div>
     </HelpCtx.Provider>

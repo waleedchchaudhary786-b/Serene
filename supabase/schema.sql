@@ -95,3 +95,113 @@ exception when others then null; end $$;
 
 -- Owners: replace the emails and run once they have signed up.
 -- update profiles set role = 'owner' where id in (select id from auth.users where email in ('owner1@example.com','owner2@example.com','owner3@example.com'));
+
+-- ═══ Forum ═════════════════════════════════════════════════════════════════
+-- Needs: Authentication → Sign In / Providers → "Allow anonymous sign-ins" turned on.
+
+create table if not exists forum_threads (
+  id uuid primary key default gen_random_uuid(),
+  space text not null check (space in ('helped','checkin','sleep','pressure','home','vent')),
+  title text not null check (char_length(title) between 3 and 120),
+  body text not null check (char_length(body) between 3 and 1500),
+  pseudonym text not null check (char_length(pseudonym) between 2 and 40),
+  author uuid not null default auth.uid(),
+  hearts int not null default 0, alones int not null default 0, calms int not null default 0,
+  reply_count int not null default 0,
+  status text not null default 'published' check (status in ('published','held','removed')),
+  created_at timestamptz default now(), edited_at timestamptz
+);
+create table if not exists forum_replies (
+  id uuid primary key default gen_random_uuid(),
+  thread_id uuid not null references forum_threads on delete cascade,
+  parent_id uuid references forum_replies on delete cascade,
+  body text not null check (char_length(body) between 2 and 800),
+  pseudonym text not null check (char_length(pseudonym) between 2 and 40),
+  author uuid not null default auth.uid(),
+  hearts int not null default 0, helpful boolean not null default false,
+  status text not null default 'published' check (status in ('published','held','removed')),
+  created_at timestamptz default now(), edited_at timestamptz
+);
+create table if not exists forum_reactions (target uuid not null, kind text not null, user_id uuid not null default auth.uid(), primary key (target, kind, user_id));
+create table if not exists forum_reports (id uuid primary key default gen_random_uuid(), target_id uuid not null, reporter uuid default auth.uid(), created_at timestamptz default now());
+
+alter table forum_threads enable row level security;
+alter table forum_replies enable row level security;
+alter table forum_reactions enable row level security;
+alter table forum_reports enable row level security;
+
+drop policy if exists "read threads" on forum_threads;
+create policy "read threads" on forum_threads for select using (status = 'published' or author = auth.uid() or is_staff());
+drop policy if exists "post threads" on forum_threads;
+create policy "post threads" on forum_threads for insert with check (author = auth.uid());
+drop policy if exists "edit own threads" on forum_threads;
+create policy "edit own threads" on forum_threads for update using (author = auth.uid() or is_staff());
+drop policy if exists "delete own threads" on forum_threads;
+create policy "delete own threads" on forum_threads for delete using (author = auth.uid() or is_staff());
+
+drop policy if exists "read replies" on forum_replies;
+create policy "read replies" on forum_replies for select using (status = 'published' or author = auth.uid() or is_staff());
+drop policy if exists "post replies" on forum_replies;
+create policy "post replies" on forum_replies for insert with check (author = auth.uid());
+drop policy if exists "edit own replies" on forum_replies;
+create policy "edit own replies" on forum_replies for update using (author = auth.uid() or is_staff());
+drop policy if exists "delete own replies" on forum_replies;
+create policy "delete own replies" on forum_replies for delete using (author = auth.uid() or is_staff());
+
+drop policy if exists "own reactions" on forum_reactions;
+create policy "own reactions" on forum_reactions for select using (user_id = auth.uid());
+drop policy if exists "report anything" on forum_reports;
+create policy "report anything" on forum_reports for insert with check (true);
+drop policy if exists "staff read forum reports" on forum_reports;
+create policy "staff read forum reports" on forum_reports for select using (is_staff());
+
+-- Moderation on every insert and edit: banned terms are refused, crisis language is held (never published).
+create or replace function moderate_forum() returns trigger language plpgsql as $$
+declare txt text := lower(coalesce(new.body, '') || ' ' || coalesce(case when tg_table_name = 'forum_threads' then new.title end, ''));
+begin
+  if exists (select 1 from banned_terms where txt like '%' || term || '%') then raise exception 'post_blocked'; end if;
+  if exists (select 1 from crisis_terms where txt like '%' || term || '%') then new.status := 'held'; end if;
+  if tg_op = 'INSERT' then new.author := auth.uid(); end if;
+  if tg_op = 'UPDATE' and current_setting('sukoon.rpc', true) is distinct from '1' then
+    -- counts and helpful marks only change through the functions below
+    if tg_table_name = 'forum_threads' then new.hearts := old.hearts; new.alones := old.alones; new.calms := old.calms; new.reply_count := old.reply_count;
+    else new.hearts := old.hearts; new.helpful := old.helpful; end if;
+    new.author := old.author;
+  end if;
+  return new;
+end $$;
+drop trigger if exists moderate_forum_t on forum_threads;
+create trigger moderate_forum_t before insert or update on forum_threads for each row execute function moderate_forum();
+drop trigger if exists moderate_forum_r on forum_replies;
+create trigger moderate_forum_r before insert or update on forum_replies for each row execute function moderate_forum();
+
+create or replace function bump_reply_count() returns trigger language plpgsql security definer as $$
+begin
+  perform set_config('sukoon.rpc', '1', true);
+  if tg_op = 'INSERT' then update forum_threads set reply_count = reply_count + 1 where id = new.thread_id;
+  else update forum_threads set reply_count = greatest(0, reply_count - 1) where id = old.thread_id; end if;
+  return null;
+end $$;
+drop trigger if exists reply_count on forum_replies;
+create trigger reply_count after insert or delete on forum_replies for each row execute function bump_reply_count();
+
+create or replace function forum_react(target uuid, kind text) returns void language plpgsql security definer as $$
+begin
+  insert into forum_reactions(target, kind, user_id) values (target, kind, auth.uid()) on conflict do nothing;
+  if not found then return; end if;
+  perform set_config('sukoon.rpc', '1', true);
+  if kind = 'heart' then update forum_threads set hearts = hearts + 1 where id = target;
+  elsif kind = 'alone' then update forum_threads set alones = alones + 1 where id = target;
+  elsif kind = 'calm' then update forum_threads set calms = calms + 1 where id = target;
+  elsif kind = 'reply-heart' then update forum_replies set hearts = hearts + 1 where id = target; end if;
+end $$;
+
+create or replace function mark_helpful(reply_id uuid, value boolean) returns void language plpgsql security definer as $$
+begin
+  perform set_config('sukoon.rpc', '1', true);
+  update forum_replies r set helpful = value from forum_threads t
+   where r.id = reply_id and t.id = r.thread_id and t.author = auth.uid();
+end $$;
+
+do $$ begin alter publication supabase_realtime add table forum_threads; exception when others then null; end $$;
+do $$ begin alter publication supabase_realtime add table forum_replies; exception when others then null; end $$;

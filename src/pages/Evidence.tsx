@@ -4,7 +4,7 @@ import { SOURCES, type Source } from '../data/sources'
 import { EXHALE } from '../utils/motion'
 
 const GROUPS: [string, string[]][] = [
-  ['Suicide prevention', ['nimhSigns', 'nimhFaq', 'askReview', 'safetyPlan']],
+  ['Suicide prevention', ['nimhSigns', 'nimhFaq', 'askReview', 'safetyPlan', 'hopeBox']],
   ['Anxiety and panic', ['nhsGad', 'nhsGadTreat', 'nhsPanic', 'hseGad', 'nidirectAnx']],
   ['Sleep', ['cbti', 'sleepEmotion', 'caffeine', 'alcohol', 'light', 'naps']],
   ['Calming techniques', ['cyclicSigh', 'slowBreath', 'pmr', 'pmrStudy', 'worryPost']],

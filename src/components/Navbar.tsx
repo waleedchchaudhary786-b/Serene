@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/
 import { LifeBuoy } from 'lucide-react'
 import { Wordmark } from './Wordmark'
 import { ThemeToggle } from './ThemeToggle'
+import { SearchButton } from './Search'
 import { useHelp } from './HelpContext'
 import { NAV } from './nav'
 import { EXHALE } from '../utils/motion'
@@ -11,7 +12,7 @@ import { HELPLINES } from '../data/helplines'
 import { pauseScroll } from './SmoothScroll'
 
 export function Navbar() {
-  const { open } = useHelp()
+  const { open, search } = useHelp()
   const [menu, setMenu] = useState(false)
   const [solid, setSolid] = useState(false)
   const { scrollY } = useScroll()
@@ -41,6 +42,7 @@ export function Navbar() {
             ))}
           </ul>
           <div className="ml-auto flex items-center gap-1.5 lg:ml-0">
+            <span className="hidden sm:inline-flex"><SearchButton onOpen={search} /></span>
             <ThemeToggle />
             <button type="button" onClick={open} className="btn btn-alert whitespace-nowrap px-4 sm:px-5" aria-haspopup="dialog">
               <motion.span animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }} className="inline-flex"><LifeBuoy size={17} aria-hidden="true" /></motion.span>
@@ -62,6 +64,9 @@ export function Navbar() {
           <motion.div id="menu" data-lenis-prevent className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-bg px-5 pt-28 pb-28 lg:hidden"
             initial={{ clipPath: 'circle(0% at 92% 4%)' }} animate={{ clipPath: 'circle(150% at 92% 4%)' }} exit={{ clipPath: 'circle(0% at 92% 4%)' }}
             transition={{ duration: 0.9, ease: EXHALE }}>
+            <button onClick={() => { setMenu(false); search() }} className="mb-4 flex h-12 w-full items-center gap-3 rounded-full border border-line bg-surface px-5 text-left text-muted">
+              <span aria-hidden>⌕</span>Search guides, tools and helplines…
+            </button>
             <ul className="flex-1">
               {NAV.map((n, i) => (
                 <motion.li key={n.to} initial={{ opacity: 0, y: 30, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}

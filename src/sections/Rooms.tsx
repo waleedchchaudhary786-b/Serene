@@ -17,16 +17,17 @@ function Card({ r, i }: { r: typeof ROOMS[number]; i: number }) {
   return (
     <Link to={r.to} className="group relative flex h-[min(34rem,52svh)] w-[min(26rem,78vw)] shrink-0 lg:h-[min(34rem,72vh)] flex-col overflow-hidden rounded-[2rem] p-7 no-underline sm:p-9"
       style={{ background: r.bg, color: r.fg, ['--on-room' as string]: r.fg }}>
+      <span aria-hidden className="pointer-events-none absolute top-16 right-7 serif text-[6.5rem] leading-none opacity-40 transition-all duration-700 ease-[var(--ease-exhale)] group-hover:-translate-y-1 group-hover:opacity-70 sm:text-[8rem]"
+        style={{ color: 'transparent', WebkitTextStroke: `1.5px ${r.fg}` }}>{String(i + 1).padStart(2, '0')}</span>
       <div className="flex items-baseline justify-between">
         <span className="font-mono text-sm opacity-70">{r.n} / 05</span>
         <span className="text-2xl transition-transform duration-700 ease-[var(--ease-exhale)] group-hover:translate-x-1 group-hover:-translate-y-1">↗</span>
       </div>
-      <div className="mx-auto my-auto h-28 w-28 sm:h-44 sm:w-44 transition-transform duration-[1200ms] ease-[var(--ease-exhale)] group-hover:scale-110 sm:h-52 sm:w-52">
+      <div className="relative mx-auto my-auto h-28 w-28 sm:h-44 sm:w-44 transition-transform duration-[1200ms] ease-[var(--ease-exhale)] group-hover:scale-110 sm:h-52 sm:w-52">
         <RoomArt kind={r.kind} />
       </div>
       <h3 className="text-[2.2rem] sm:text-[3rem]">{r.title}</h3>
       <p className="mt-2 text-[0.95rem] leading-relaxed opacity-85 sm:mt-3 sm:text-[1rem]">{r.text}</p>
-      <span className="pointer-events-none absolute -right-6 -bottom-10 serif text-[9rem] leading-none opacity-[0.07]">{i + 1}</span>
     </Link>
   )
 }

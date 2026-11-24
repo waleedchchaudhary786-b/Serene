@@ -103,6 +103,13 @@ export function HeroScene() {
           </g>
         )}
 
+        {/* light motes by day */}
+        {!night && !reduce && FLIES.map((f, i) => (
+          <motion.circle key={`m${i}`} cx={f.x} cy={f.y - 120} r={i % 3 ? 1.6 : 2.4} style={{ fill: '#fff6e6' }}
+            initial={{ opacity: 0 }} animate={{ opacity: [0, 0.7, 0], y: [0, -60 - (i % 4) * 20], x: [0, (i % 2 ? 14 : -14)] }}
+            transition={{ duration: 9 + (i % 5), repeat: Infinity, delay: f.d * 1.3, ease: 'easeInOut' }} />
+        ))}
+
         {/* fireflies by night */}
         {night && FLIES.map((f, i) => (
           <motion.circle key={i} cx={f.x} cy={f.y} r="2.4" style={{ fill: 'var(--firefly)', filter: 'drop-shadow(0 0 6px var(--firefly))' }}

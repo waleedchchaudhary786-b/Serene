@@ -1,0 +1,71 @@
+/* Reflective listening companion. Runs entirely in the browser by default:
+   it reflects, validates and asks open questions. It never diagnoses or gives medical advice.
+   Set VITE_COMPANION_ENDPOINT to hand replies to a serverless model; crisis checks still run here first. */
+import { detectCrisis } from './safety'
+
+export type Msg = { id: string; from: 'me' | 'bot'; text: string; crisis?: boolean; chips?: { label: string; to?: string; say?: string }[] }
+
+const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]
+const has = (t: string, words: string[]) => words.some((w) => t.includes(w))
+
+const THEMES: { k: string; w: string[]; r: string[]; chips?: Msg['chips'] }[] = [
+  { k: 'sleep', w: ['sleep', 'insomnia', 'awake', 'night', '3am', '3 am', 'neend', 'so nahi', 'bed'],
+    r: ['Lying awake while your mind keeps going is exhausting, and lonely too. What tends to show up in your head when the lights go off?', 'Nights can make everything feel bigger than it is in daylight. How long has sleep been this hard for you?'],
+    chips: [{ label: 'Try 4-7-8 breathing', to: '/toolkit' }, { label: 'Build a bedtime', to: '/understand' }] },
+  { k: 'anxiety', w: ['anxious', 'anxiety', 'panic', 'racing', 'heart', 'chest', 'nervous', 'scared', 'worry', 'worried', 'overthink', 'ghabrahat', 'dar'],
+    r: ['That sounds really uncomfortable, like your body is on high alert. Where do you notice it most right now?', 'When your mind is racing it can feel impossible to slow down. You’re not overreacting. What’s the loudest worry at the moment?'],
+    chips: [{ label: 'Ground myself (5-4-3-2-1)', to: '/toolkit' }, { label: 'Slow my breathing', to: '/toolkit' }] },
+  { k: 'tired', w: ['tired', 'exhausted', 'drained', 'burnt out', 'burned out', 'no energy', 'thak'],
+    r: ['It sounds like you’ve been running on empty for a while. What has been taking the most out of you lately?', 'Being that drained makes even small things feel heavy. Has anything given you even a little energy back recently?'],
+    chips: [{ label: 'Zero-energy ideas', to: '/lifestyle' }] },
+  { k: 'pressure', w: ['exam', 'exams', 'school', 'college', 'university', 'grades', 'study', 'deadline', 'work', 'job', 'pressure', 'parents expect', 'result'],
+    r: ['That’s a lot of pressure to carry. It makes sense it’s weighing on you. Is it the amount of work, or what people expect of you, that feels heaviest?', 'When everything feels like it depends on one result, it’s hard to breathe. What would make this week even slightly more manageable?'],
+    chips: [{ label: 'See how stress loops', to: '/loop' }] },
+  { k: 'family', w: ['family', 'parents', 'mother', 'father', 'mom', 'dad', 'ammi', 'abbu', 'abu', 'brother', 'sister', 'ghar'],
+    r: ['Things at home can be some of the hardest to deal with, because you can’t just walk away. What has been happening?', 'It sounds like home hasn’t felt like a safe place to rest lately. How are you managing day to day?'] },
+  { k: 'lonely', w: ['lonely', 'alone', 'no one', 'nobody', 'no friends', 'isolated', 'akela', 'akeli'],
+    r: ['Feeling alone with all of this is really painful. I’m glad you’re saying it here. Is there anyone, even one person, who has felt a bit safe to talk to before?', 'Loneliness can make everything else heavier. When did you last feel properly understood by someone?'],
+    chips: [{ label: 'Read the community wall', to: '/community' }] },
+  { k: 'low', w: ['sad', 'empty', 'numb', 'hopeless', 'worthless', 'depressed', 'cry', 'crying', 'down', 'udaas', 'pointless'],
+    r: ['That sounds really heavy. Thank you for putting it into words. How long have you been feeling this way?', 'Feeling empty or low like that can be so draining. What has today been like for you?'] },
+  { k: 'angry', w: ['angry', 'furious', 'rage', 'hate', 'annoyed', 'frustrated', 'gussa'],
+    r: ['That much anger usually means something important to you has been hurt or ignored. What happened?', 'It makes sense to feel frustrated. You don’t have to tidy it up here. What’s underneath it, do you think?'] },
+  { k: 'relationship', w: ['breakup', 'broke up', 'girlfriend', 'boyfriend', 'friend', 'friendship', 'relationship', 'left me', 'ignored'],
+    r: ['Relationships can hurt more than almost anything. What happened between you?', 'It sounds like someone important let you down. How are you holding up?'] },
+  { k: 'better', w: ['better', 'thanks', 'thank you', 'helped', 'calmer', 'okay now', 'shukriya'],
+    r: ['I’m really glad it feels a little lighter. What helped most, do you think? It’s worth remembering for next time.', 'That’s good to hear. Be gentle with yourself for the rest of today.'] },
+]
+const VENT = ['just vent', 'vent', 'let me talk', 'listen']
+const GENERIC = ['I’m listening. Can you tell me a bit more about that?', 'That sounds hard. What part of it is weighing on you most?', 'Thank you for sharing that with me. How is that sitting with you right now?', 'Mm. Take your time. What else is on your mind?']
+
+export function openingMessage(): Msg {
+  return { id: 'hello', from: 'bot', text: 'Hi. This is a quiet space to say what’s on your mind. There are no wrong words, and you can stop any time. How are you feeling right now?' }
+}
+
+export function localReply(text: string, turns: number, inCrisis: boolean): Msg {
+  const t = text.toLowerCase()
+  const id = crypto.randomUUID()
+  if (detectCrisis(text)) {
+    return { id, from: 'bot', crisis: true, text: 'I’m really glad you told me, and I’m sorry you’re hurting this much. I’m not able to keep you safe the way a person can, and you deserve real support right now. Please reach out to one of these. Are you safe at this moment?' }
+  }
+  if (inCrisis) {
+    return { id, from: 'bot', text: 'I’m still here with you. Have you been able to reach someone? If not, would you be willing to call one of the numbers above while we keep talking? You don’t have to explain everything, just say you’re not okay.', chips: [{ label: 'I’m safe right now', say: 'I’m safe right now' }, { label: 'Breathe with me', to: '/toolkit' }] }
+  }
+  if (has(t, VENT)) return { id, from: 'bot', text: 'Of course. I’ll just listen. Let it all out, in whatever order it comes.' }
+  const theme = THEMES.find((th) => has(t, th.w))
+  let reply = theme ? pick(theme.r) : pick(GENERIC)
+  if (turns > 0 && turns % 5 === 0) reply += ' And I want to say: talking to a counsellor or someone you trust could really help with this. Would that feel possible?'
+  return { id, from: 'bot', text: reply, chips: theme?.chips }
+}
+
+export async function reply(history: Msg[], text: string, inCrisis: boolean): Promise<Msg> {
+  const local = localReply(text, history.filter((m) => m.from === 'me').length, inCrisis)
+  const endpoint = import.meta.env.VITE_COMPANION_ENDPOINT as string | undefined
+  if (!endpoint || local.crisis || inCrisis) return local
+  try {
+    const r = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: [...history, { from: 'me', text }].map((m) => ({ role: m.from === 'me' ? 'user' : 'assistant', content: m.text })) }) })
+    const j = await r.json()
+    if (typeof j.reply === 'string' && j.reply.trim()) return { ...local, text: detectCrisis(j.reply) ? local.text : j.reply, chips: local.chips }
+  } catch { /* fall back */ }
+  return local
+}

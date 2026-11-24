@@ -1,0 +1,268 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { Play, Pause, RotateCcw } from 'lucide-react'
+import { RoomHero } from '../components/RoomHero'
+import { Tabs } from '../components/Tabs'
+import { EXHALE } from '../utils/motion'
+
+type Tool = 'breathe' | 'ground' | 'release' | 'unclench'
+
+/* ── Breathe ─────────────────────────────────────────────── */
+type Phase = { k: 'in' | 'hold' | 'out' | 'rest'; s: number; label: string }
+const PATTERNS: Record<string, { name: string; note: string; phases: Phase[] }> = {
+  '478': { name: '4-7-8', note: 'A long hold and longer out-breath. Good for falling asleep.', phases: [{ k: 'in', s: 4, label: 'Breathe in' }, { k: 'hold', s: 7, label: 'Hold' }, { k: 'out', s: 8, label: 'Breathe out slowly' }] },
+  box: { name: 'Box', note: 'Four equal sides. Steadying when you need to focus.', phases: [{ k: 'in', s: 4, label: 'Breathe in' }, { k: 'hold', s: 4, label: 'Hold' }, { k: 'out', s: 4, label: 'Breathe out' }, { k: 'rest', s: 4, label: 'Rest' }] },
+  long: { name: 'Long exhale', note: 'In for 4, out for 6. The simplest way to slow a racing heart.', phases: [{ k: 'in', s: 4, label: 'Breathe in' }, { k: 'out', s: 6, label: 'Breathe out' }] },
+}
+
+function Breathe() {
+  const [pat, setPat] = useState<keyof typeof PATTERNS>('478')
+  const [run, setRun] = useState(false)
+  const [i, setI] = useState(0)
+  const [t, setT] = useState(0)
+  const [rounds, setRounds] = useState(0)
+  const reduce = useReducedMotion()
+  const P = PATTERNS[pat].phases
+  const ph = P[i]
+
+  useEffect(() => { setRun(false); setI(0); setT(0); setRounds(0) }, [pat])
+  useEffect(() => {
+    if (!run) return
+    const id = setInterval(() => {
+      setT((x) => {
+        if (x + 1 < P[i].s) return x + 1
+        const n = (i + 1) % P.length
+        if (n === 0) setRounds((r) => r + 1)
+        setI(n); return 0
+      })
+    }, 1000)
+    return () => clearInterval(id)
+  }, [run, i, P])
+
+  const big = run && (ph.k === 'in' || ph.k === 'hold')
+  const progress = (t + 1) / ph.s
+  return (
+    <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
+      <div>
+        <div className="flex flex-wrap gap-2">
+          {Object.entries(PATTERNS).map(([k, v]) => (
+            <button key={k} onClick={() => setPat(k)} className={`tap rounded-full border px-4 text-[0.95rem] transition-colors duration-500 ${pat === k ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}>{v.name}</button>
+          ))}
+        </div>
+        <p className="mt-5 text-[1.1rem]">{PATTERNS[pat].note}</p>
+        <div className="mt-6 flex gap-2">
+          <button onClick={() => setRun((r) => !r)} className="btn btn-accent h-14 px-7">{run ? <><Pause size={18} />Pause</> : <><Play size={18} />Begin</>}</button>
+          <button onClick={() => { setRun(false); setI(0); setT(0); setRounds(0) }} className="btn btn-ghost h-14" aria-label="Reset"><RotateCcw size={18} /></button>
+        </div>
+        <p className="label mt-6">rounds completed · {rounds}</p>
+        <p className="mt-2 text-[0.92rem] text-muted">If you feel light-headed, stop and breathe normally.</p>
+      </div>
+      <div className="relative mx-auto grid aspect-square w-full max-w-[28rem] place-items-center" aria-live="polite">
+        <svg viewBox="0 0 200 200" className="absolute inset-0 -rotate-90">
+          <circle cx="100" cy="100" r="96" fill="none" stroke="var(--line)" strokeWidth="1.5" />
+          <motion.circle cx="100" cy="100" r="96" fill="none" stroke="var(--glow)" strokeWidth="2.5" strokeLinecap="round"
+            animate={{ pathLength: run ? progress : 0 }} transition={{ duration: 1, ease: 'linear' }} />
+        </svg>
+        {[0, 1, 2].map((k) => (
+          <motion.div key={k} className="absolute rounded-full border border-accent/30" style={{ inset: `${12 + k * 6}%` }}
+            animate={reduce ? {} : { scale: big ? 1 + k * 0.03 : 0.62 - k * 0.04, opacity: big ? 0.8 - k * 0.2 : 0.3 }} transition={{ duration: ph.k === 'hold' || ph.k === 'rest' ? 0.6 : ph.s, ease: [0.37, 0, 0.63, 1] }} />
+        ))}
+        <motion.div className="absolute inset-[18%] rounded-full bg-[radial-gradient(circle_at_35%_30%,var(--peach),var(--glow)_50%,var(--accent)_125%)] shadow-[0_30px_80px_-20px_var(--glow)]"
+          animate={reduce ? { opacity: big ? 1 : 0.6 } : { scale: big ? 1 : 0.6 }} transition={{ duration: ph.k === 'hold' || ph.k === 'rest' ? 0.6 : ph.s, ease: [0.37, 0, 0.63, 1] }} />
+        <div className="relative text-center text-[#1d2320]">
+          <AnimatePresence mode="wait">
+            <motion.p key={run ? `${i}-${ph.label}` : 'idle'} initial={{ opacity: 0, filter: 'blur(8px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }} className="serif text-[1.9rem]">
+              {run ? ph.label : 'Press begin'}
+            </motion.p>
+          </AnimatePresence>
+          {run && <p className="font-mono text-lg">{ph.s - t}</p>}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* ── Ground: 5-4-3-2-1 ───────────────────────────────────── */
+const SENSES = [
+  { n: 5, verb: 'see', hint: 'A colour, a shadow, the corner of the room…', c: '#2f5d50' },
+  { n: 4, verb: 'feel', hint: 'Your feet on the floor, fabric on your skin…', c: '#4e7565' },
+  { n: 3, verb: 'hear', hint: 'A fan, traffic, your own breath…', c: '#d49a4a' },
+  { n: 2, verb: 'smell', hint: 'Soap, tea, the air near a window…', c: '#c98b6b' },
+  { n: 1, verb: 'taste', hint: 'Toothpaste, water, or just notice your mouth…', c: '#b04a2e' },
+]
+
+function Ground() {
+  const [step, setStep] = useState(0)
+  const [count, setCount] = useState(0)
+  const done = step >= SENSES.length
+  const s = SENSES[Math.min(step, 4)]
+  const tap = () => { if (count + 1 >= s.n) { setStep((x) => x + 1); setCount(0) } else setCount((c) => c + 1) }
+  return (
+    <div className="grid items-center gap-10 lg:grid-cols-2">
+      <div className="relative mx-auto aspect-square w-full max-w-[26rem]">
+        <svg viewBox="0 0 200 200" className="absolute inset-0">
+          {SENSES.map((x, si) => Array.from({ length: x.n }).map((_, k) => {
+            const ang = (si * 72 + k * (60 / x.n) - 90) * (Math.PI / 180), rad = 40 + si * 12
+            const lit = si < step || (si === step && k < count)
+            return <motion.circle key={`${si}-${k}`} cx={100 + rad * Math.cos(ang)} cy={100 + rad * Math.sin(ang)} r={lit ? 5 : 3} fill={lit ? x.c : 'var(--line)'}
+              animate={{ scale: lit ? [1, 1.6, 1] : 1 }} transition={{ duration: 0.6 }} />
+          }))}
+        </svg>
+        <div className="absolute inset-0 grid place-items-center text-center">
+          <AnimatePresence mode="wait">
+            <motion.div key={done ? 'done' : step} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.05 }} transition={{ duration: 0.6, ease: EXHALE }}>
+              {done ? <p className="serif ital text-[2rem] text-accent">You’re here.</p> : <><p className="serif text-[4.5rem] leading-none" style={{ color: s.c }}>{s.n - count}</p><p className="label">left to {s.verb}</p></>}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </div>
+      <div>
+        {done ? (
+          <div>
+            <h3 className="text-[2.4rem]">You’re back in the room.</h3>
+            <p className="mt-3 text-[1.05rem]">Noticing your senses pulls attention out of the spiral and into the present moment, where you are safe enough to take the next breath.</p>
+            <button onClick={() => { setStep(0); setCount(0) }} className="btn btn-ghost mt-6">Go again</button>
+          </div>
+        ) : (
+          <AnimatePresence mode="wait">
+            <motion.div key={step} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.5, ease: EXHALE }}>
+              <p className="label">step {step + 1} of 5</p>
+              <h3 className="mt-3 text-[2.6rem]">Name {s.n} thing{s.n > 1 ? 's' : ''} you can <span className="ital" style={{ color: s.c }}>{s.verb}.</span></h3>
+              <p className="mt-3 text-muted">{s.hint}</p>
+              <motion.button whileTap={{ scale: 0.95 }} onClick={tap} className="btn mt-6 h-14 px-8 text-base text-white" style={{ background: s.c }}>I noticed one</motion.button>
+            </motion.div>
+          </AnimatePresence>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/* ── Release: brain dump that dissolves ──────────────────── */
+function Release() {
+  const [text, setText] = useState('')
+  const [floating, setFloating] = useState<string | null>(null)
+  const reduce = useReducedMotion()
+  const chars = useMemo(() => (floating ?? '').split('').slice(0, 600), [floating])
+  const go = () => { if (!text.trim()) return; setFloating(text); setText(''); setTimeout(() => setFloating(null), reduce ? 300 : 3800) }
+  return (
+    <div className="grid gap-8 lg:grid-cols-[1fr_0.8fr]">
+      <div className="relative">
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={10} placeholder="Type whatever is spinning around in your head. Spelling doesn’t matter. Nobody will read this."
+          className="min-h-[18rem] w-full resize-none rounded-[1.75rem] border border-line bg-surface p-6 text-[1.1rem] leading-relaxed placeholder:text-muted/70 focus:border-accent focus:outline-none" />
+        <AnimatePresence>
+          {floating && (
+            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[1.75rem] p-6 text-[1.1rem] leading-relaxed">
+              {chars.map((ch, k) => (
+                <motion.span key={k} className="inline-block whitespace-pre"
+                  initial={{ opacity: 1, y: 0, x: 0, filter: 'blur(0px)' }}
+                  animate={{ opacity: 0, y: -80 - Math.random() * 140, x: (Math.random() - 0.5) * 80, rotate: (Math.random() - 0.5) * 60, filter: 'blur(6px)' }}
+                  transition={{ duration: 1.8 + Math.random(), delay: (k / chars.length) * 1.4, ease: EXHALE }}>{ch}</motion.span>
+              ))}
+            </div>
+          )}
+        </AnimatePresence>
+      </div>
+      <div className="flex flex-col justify-center">
+        <h3 className="text-[2.4rem]">Put it down <span className="ital text-accent">for a moment.</span></h3>
+        <p className="mt-3 text-[1.05rem]">Racing thoughts get quieter once they are outside your head. Write them, then release them and watch them drift away.</p>
+        <p className="mt-3 text-[0.92rem] text-muted">Nothing you type here is saved or sent anywhere. It only exists until you press release.</p>
+        <button onClick={go} disabled={!text.trim()} className="btn btn-accent mt-6 h-14 self-start px-8 text-base disabled:opacity-40">Release ◌</button>
+        <AnimatePresence>{floating && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="serif ital mt-5 text-[1.4rem] text-accent">Let it go up and out.</motion.p>}</AnimatePresence>
+      </div>
+    </div>
+  )
+}
+
+/* ── Unclench: progressive muscle relaxation ─────────────── */
+const AREAS = [
+  { id: 'hands', t: 'Hands', tense: 'Make tight fists', y: 196, x: [42, 158] },
+  { id: 'arms', t: 'Arms', tense: 'Bend your elbows and tighten your upper arms', y: 140, x: [52, 148] },
+  { id: 'shoulders', t: 'Shoulders', tense: 'Lift your shoulders up towards your ears', y: 98, x: [70, 130] },
+  { id: 'face', t: 'Face', tense: 'Scrunch your eyes and clench your jaw gently', y: 46, x: [100] },
+  { id: 'stomach', t: 'Stomach', tense: 'Pull your stomach in tight', y: 175, x: [100] },
+  { id: 'legs', t: 'Legs', tense: 'Press your knees together and tighten your thighs', y: 260, x: [82, 118] },
+  { id: 'feet', t: 'Feet', tense: 'Curl your toes down', y: 322, x: [82, 118] },
+]
+const TENSE = 5, RELAX = 10
+
+function Unclench() {
+  const [i, setI] = useState(-1)
+  const [phase, setPhase] = useState<'tense' | 'relax'>('tense')
+  const [t, setT] = useState(0)
+  const timer = useRef<number | null>(null)
+  useEffect(() => {
+    if (i < 0 || i >= AREAS.length) return
+    timer.current = window.setInterval(() => {
+      setT((x) => {
+        const lim = phase === 'tense' ? TENSE : RELAX
+        if (x + 1 < lim) return x + 1
+        if (phase === 'tense') setPhase('relax')
+        else { setPhase('tense'); setI((n) => n + 1) }
+        return 0
+      })
+    }, 1000)
+    return () => { if (timer.current) clearInterval(timer.current) }
+  }, [i, phase])
+  const a = AREAS[i]
+  const done = i >= AREAS.length
+  return (
+    <div className="grid items-center gap-10 lg:grid-cols-[0.8fr_1fr]">
+      <svg viewBox="0 0 200 340" className="mx-auto w-full max-w-[16rem]">
+        <g fill="var(--mist)" stroke="var(--line)" strokeWidth="1.5">
+          <circle cx="100" cy="46" r="30" /><path d="M58 92 Q100 78 142 92 L150 220 Q100 236 50 220 Z" />
+          <path d="M58 96 Q36 140 36 210 l12 2 Q52 150 68 116Z" /><path d="M142 96 Q164 140 164 210 l-12 2 Q148 150 132 116Z" />
+          <path d="M62 222 L70 330 H94 L100 238 L106 330 H130 L138 222 Q100 236 62 222Z" />
+        </g>
+        {AREAS.map((ar, k) => ar.x.map((x) => (
+          <motion.circle key={`${ar.id}${x}`} cx={x} cy={ar.y} fill={k === i ? (phase === 'tense' ? 'var(--alert)' : 'var(--accent)') : k < i || done ? 'var(--accent)' : 'transparent'}
+            animate={{ r: k === i ? (phase === 'tense' ? 13 : 22) : 9, opacity: k === i ? (phase === 'tense' ? 0.9 : 0.35) : k < i || done ? 0.35 : 0 }}
+            transition={{ duration: k === i && phase === 'relax' ? RELAX * 0.6 : 0.6, ease: EXHALE }} />
+        )))}
+      </svg>
+      <div aria-live="polite">
+        {i < 0 && (<>
+          <h3 className="text-[2.4rem]">Tense, then <span className="ital text-accent">let go.</span></h3>
+          <p className="mt-3 text-[1.05rem]">Anxiety hides in your muscles. This takes you through seven areas: tense each one for {TENSE} seconds, then release for {RELAX}. Feeling the difference teaches your body what relaxed feels like. Take about two minutes.</p>
+          <p className="mt-2 text-[0.92rem] text-muted">Tense gently. Skip any area that hurts.</p>
+          <button onClick={() => { setI(0); setPhase('tense'); setT(0) }} className="btn btn-accent mt-6 h-14 px-8 text-base"><Play size={18} />Start</button>
+        </>)}
+        {a && (
+          <AnimatePresence mode="wait">
+            <motion.div key={`${i}${phase}`} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.5, ease: EXHALE }}>
+              <p className="label">{i + 1} of {AREAS.length} · {a.t}</p>
+              <h3 className="mt-3 text-[2.6rem]" style={{ color: phase === 'tense' ? 'var(--alert)' : 'var(--accent)' }}>{phase === 'tense' ? a.tense : 'Now let it all go.'}</h3>
+              <p className="mt-3 text-muted">{phase === 'tense' ? 'Hold it…' : 'Notice the warmth and heaviness as the muscle softens.'}</p>
+              <p className="serif mt-4 text-[3rem]">{(phase === 'tense' ? TENSE : RELAX) - t}</p>
+            </motion.div>
+          </AnimatePresence>
+        )}
+        {done && (<>
+          <h3 className="text-[2.4rem]">That’s all of you, <span className="ital text-accent">unclenched.</span></h3>
+          <p className="mt-3">Stay still for a few breaths and enjoy it before you move.</p>
+          <button onClick={() => setI(-1)} className="btn btn-ghost mt-6">Do it again</button>
+        </>)}
+      </div>
+    </div>
+  )
+}
+
+export default function Toolkit() {
+  const [tool, setTool] = useState<Tool>('breathe')
+  return (
+    <>
+      <RoomHero n="03" label="Calm Toolkit" art="toolkit" bg="#e9b48c" fg="#1d2320" title="Settle your nervous system"
+        purpose="Four tools that work in minutes. No login, nothing saved. Pick whichever matches how you feel right now." />
+      <div className="mx-auto max-w-[84rem] px-5">
+        <Tabs id="tool" value={tool} onChange={setTool} tabs={[{ key: 'breathe', label: '◌ Breathe' }, { key: 'ground', label: '✦ Ground' }, { key: 'release', label: '≈ Release' }, { key: 'unclench', label: '○ Unclench' }]} />
+      </div>
+      <section className="mx-auto max-w-[84rem] px-5 py-12 sm:py-16">
+        <AnimatePresence mode="wait">
+          <motion.div key={tool} initial={{ opacity: 0, y: 20, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.6, ease: EXHALE }}>
+            {tool === 'breathe' ? <Breathe /> : tool === 'ground' ? <Ground /> : tool === 'release' ? <Release /> : <Unclench />}
+          </motion.div>
+        </AnimatePresence>
+      </section>
+    </>
+  )
+}

@@ -1,0 +1,150 @@
+import { useMemo, useState } from 'react'
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
+import { Shuffle } from 'lucide-react'
+import { RoomHero } from '../components/RoomHero'
+import { EXHALE, Reveal } from '../utils/motion'
+import { local } from '../services/store'
+
+type Energy = 0 | 1 | 2
+const LEVELS = [
+  { t: 'Zero energy', s: 'Still in bed. That’s okay.', c: '#4e7565' },
+  { t: 'Low energy', s: 'I have about five minutes.', c: '#d49a4a' },
+  { t: 'Steady energy', s: 'I can do a bit more today.', c: '#2f5d50' },
+]
+const HABITS: { id: string; e: Energy; cat: string; t: string; why: string }[] = [
+  { id: 'water', e: 0, cat: 'Body', t: 'Drink a glass of water', why: 'Even mild dehydration can make you feel more tired and foggy.' },
+  { id: 'curtain', e: 0, cat: 'Light', t: 'Open the curtains', why: 'Daylight tells your body clock it is morning.' },
+  { id: 'stretch-bed', e: 0, cat: 'Move', t: 'Stretch in bed for one minute', why: 'Gentle movement eases tension that builds up overnight.' },
+  { id: 'breath', e: 0, cat: 'Mind', t: 'Three slow breaths, longer out than in', why: 'A long out-breath slows your heart rate.' },
+  { id: 'text', e: 0, cat: 'Connect', t: 'Send one message to someone you like', why: 'Small contact counts. Isolation makes everything heavier.' },
+  { id: 'wash', e: 1, cat: 'Body', t: 'Wash your face or take a short shower', why: 'A change of temperature resets how alert you feel.' },
+  { id: 'outside', e: 1, cat: 'Light', t: 'Stand outside for five minutes', why: 'Morning light helps you sleep better tonight.' },
+  { id: 'eat', e: 1, cat: 'Body', t: 'Eat something, even if it’s small', why: 'Low blood sugar can feel a lot like anxiety.' },
+  { id: 'tidy', e: 1, cat: 'Space', t: 'Clear one surface', why: 'A small visible win gives your brain a sense of control.' },
+  { id: 'music', e: 1, cat: 'Mind', t: 'Play one song you love', why: 'Music can shift your mood in minutes.' },
+  { id: 'phone', e: 1, cat: 'Wind-down', t: 'Put your phone in another room an hour before bed', why: 'Less scrolling, fewer late-night spirals.' },
+  { id: 'walk', e: 2, cat: 'Move', t: 'A 20-minute walk', why: 'Regular movement is one of the best-studied ways to ease anxiety and low mood.' },
+  { id: 'cook', e: 2, cat: 'Body', t: 'Cook a simple, proper meal', why: 'Regular meals keep energy and mood steadier.' },
+  { id: 'friend', e: 2, cat: 'Connect', t: 'Meet or call a friend', why: 'Talking things through shrinks them.' },
+  { id: 'caffeine', e: 2, cat: 'Wind-down', t: 'No caffeine after lunch', why: 'Caffeine can stay in your system for many hours.' },
+  { id: 'worry', e: 2, cat: 'Mind', t: '10 minutes of worry time, then close the notebook', why: 'Worries have a place to live that isn’t bedtime.' },
+  { id: 'wake', e: 2, cat: 'Light', t: 'Same wake-up time as yesterday', why: 'A steady wake time anchors your sleep.' },
+]
+
+function Dial({ e, set }: { e: Energy; set: (e: Energy) => void }) {
+  const ang = -120 + e * 120
+  return (
+    <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-10">
+      <div className="relative h-52 w-52 shrink-0">
+        <svg viewBox="0 0 200 200" className="h-full w-full">
+          <path d="M30 140 A 80 80 0 1 1 170 140" fill="none" stroke="var(--line)" strokeWidth="14" strokeLinecap="round" />
+          <motion.path d="M30 140 A 80 80 0 1 1 170 140" fill="none" stroke={LEVELS[e].c} strokeWidth="14" strokeLinecap="round"
+            animate={{ pathLength: 0.15 + e * 0.425 }} transition={{ duration: 1, ease: EXHALE }} />
+          <motion.g animate={{ rotate: ang }} style={{ originX: '100px', originY: '100px' }} transition={{ type: 'spring', stiffness: 60, damping: 12 }}>
+            <line x1="100" y1="100" x2="100" y2="42" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
+          </motion.g>
+          <circle cx="100" cy="100" r="9" fill="var(--ink)" />
+        </svg>
+        <p className="serif absolute inset-x-0 bottom-3 text-center text-[1.2rem]">{['◌', '◐', '●'][e]}</p>
+      </div>
+      <div className="grid w-full gap-2">
+        {LEVELS.map((l, k) => (
+          <button key={l.t} onClick={() => set(k as Energy)} aria-pressed={e === k}
+            className={`tap relative overflow-hidden rounded-2xl border px-5 py-3 text-left transition-colors duration-500 ${e === k ? 'border-transparent text-white' : 'border-line bg-surface'}`}>
+            {e === k && <motion.span layoutId="lvl" className="absolute inset-0" style={{ background: l.c }} transition={{ duration: 0.6, ease: EXHALE }} />}
+            <span className="relative block font-semibold">{l.t}</span><span className="relative block text-[0.9rem] opacity-80">{l.s}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function Plant({ n }: { n: number }) {
+  const g = Math.min(n, 6)
+  return (
+    <svg viewBox="0 0 160 200" className="h-48 w-40" aria-label={`${n} small things done today`}>
+      <path d="M40 160 h80 l-10 36 h-60z" fill="var(--peach)" />
+      <rect x="34" y="150" width="92" height="14" rx="4" fill="#c98b6b" />
+      <motion.path d="M80 150 C 80 120 82 90 80 40" stroke="var(--accent)" strokeWidth="4" fill="none" strokeLinecap="round"
+        animate={{ pathLength: 0.15 + g * 0.14 }} transition={{ duration: 1.2, ease: EXHALE }} />
+      {[[80, 128, -1], [80, 108, 1], [80, 88, -1], [80, 70, 1], [80, 54, -1]].map(([x, y, s], k) => (
+        <motion.path key={k} d={`M${x} ${y} q ${s * 26} -6 ${s * 30} -24 q ${s * -22} 0 ${s * -30} 24z`} fill="var(--accent)"
+          initial={false} animate={{ scale: k < g ? 1 : 0, opacity: k < g ? 1 : 0 }} style={{ originX: `${x}px`, originY: `${y}px` }} transition={{ type: 'spring', stiffness: 90, damping: 10 }} />
+      ))}
+      <motion.circle cx="80" cy="36" r="9" fill="var(--glow)" animate={{ scale: g >= 6 ? 1 : 0 }} transition={{ type: 'spring', stiffness: 80 }} />
+    </svg>
+  )
+}
+
+export default function Lifestyle() {
+  const today = new Date().toDateString()
+  const [e, setE] = useState<Energy>(() => local.get('energy', 1))
+  const [done, setDone] = useState<string[]>(() => { const d = local.get<{ day: string; ids: string[] }>('shifts', { day: '', ids: [] }); return d.day === today ? d.ids : [] })
+  const [pick, setPick] = useState<string | null>(null)
+  const list = useMemo(() => HABITS.filter((h) => h.e <= e).sort((a, b) => b.e - a.e), [e])
+  const setEnergy = (x: Energy) => { setE(x); local.set('energy', x) }
+  const toggle = (id: string) => { const n = done.includes(id) ? done.filter((x) => x !== id) : [...done, id]; setDone(n); local.set('shifts', { day: today, ids: n }) }
+  const shuffle = () => { const pool = list.filter((h) => !done.includes(h.id)); setPick(pool.length ? pool[Math.floor(Math.random() * pool.length)].id : null) }
+  const picked = HABITS.find((h) => h.id === pick)
+
+  return (
+    <>
+      <RoomHero n="04" label="Daily Shifts" art="lifestyle" bg="#c9d3c6" fg="#1d2320" title="Small things, on hard days too"
+        purpose="Habits sorted by how much energy you really have. No pressure to be productive. Something small still counts." />
+      <section className="mx-auto grid max-w-[84rem] gap-10 px-5 py-12 lg:grid-cols-[1fr_0.8fr] lg:items-center">
+        <div><p className="label mb-5">◌ how much energy do you have right now?</p><Dial e={e} set={setEnergy} /></div>
+        <div className="card flex items-center gap-6 p-6">
+          <Plant n={done.length} />
+          <div>
+            <p className="label">today</p>
+            <p className="serif mt-2 text-[2.4rem] leading-none">{done.length} <span className="text-[1.2rem]">small thing{done.length === 1 ? '' : 's'}</span></p>
+            <p className="mt-2 text-[0.95rem] text-muted">{done.length === 0 ? 'Tick anything you manage. Your plant grows with you.' : done.length < 4 ? 'That counts. Really.' : 'Look at that. Be proud of today.'}</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-[84rem] px-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[2rem] bg-ink p-6 text-bg sm:p-8">
+          <div className="min-h-[4.5rem]">
+            <p className="font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-70">can’t choose? let us pick one</p>
+            <AnimatePresence mode="wait">
+              <motion.p key={pick ?? 'none'} initial={{ opacity: 0, rotateX: 90 }} animate={{ opacity: 1, rotateX: 0 }} exit={{ opacity: 0, rotateX: -90 }} transition={{ duration: 0.5, ease: EXHALE }}
+                className="serif mt-2 text-[1.8rem] sm:text-[2.2rem]">{picked ? picked.t : 'One tiny thing, coming up.'}</motion.p>
+            </AnimatePresence>
+          </div>
+          <div className="flex gap-2">
+            <button onClick={shuffle} className="btn bg-bg text-ink"><Shuffle size={17} />Pick for me</button>
+            {picked && <button onClick={() => { toggle(picked.id); setPick(null) }} className="btn border border-bg/40 text-bg">Done ✓</button>}
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-[84rem] px-5 py-12">
+        <LayoutGroup>
+          <motion.ul layout className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <AnimatePresence>
+              {list.map((h) => {
+                const d = done.includes(h.id)
+                return (
+                  <motion.li key={h.id} layout initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.5, ease: EXHALE }}>
+                    <button onClick={() => toggle(h.id)} aria-pressed={d} className={`card group relative h-full w-full overflow-hidden p-5 text-left transition-colors duration-500 ${d ? 'border-accent' : 'hover:border-ink/30'}`}>
+                      <motion.span className="absolute inset-0 origin-bottom bg-accent/12" animate={{ scaleY: d ? 1 : 0 }} transition={{ duration: 0.7, ease: EXHALE }} />
+                      <span className="relative flex items-center justify-between"><span className="label">{h.cat} · {LEVELS[h.e].t.split(' ')[0].toLowerCase()}</span>
+                        <motion.span animate={{ scale: d ? 1 : 0.7, rotate: d ? 0 : -90 }} className={`grid h-8 w-8 place-items-center rounded-full border ${d ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}>{d ? '✓' : ''}</motion.span></span>
+                      <span className={`serif relative mt-3 block text-[1.45rem] leading-tight ${d ? 'line-through decoration-accent/60' : ''}`}>{h.t}</span>
+                      <span className="relative mt-2 block text-[0.92rem] text-muted">{h.why}</span>
+                    </button>
+                  </motion.li>
+                )
+              })}
+            </AnimatePresence>
+          </motion.ul>
+        </LayoutGroup>
+        <Reveal className="mt-10 max-w-[60ch] text-[0.95rem] text-muted">
+          Ticks reset each day and stay on this device. These are gentle supports, not a cure. If you’ve been struggling for weeks, talking to a doctor or counsellor is a strong next step.
+        </Reveal>
+      </section>
+    </>
+  )
+}

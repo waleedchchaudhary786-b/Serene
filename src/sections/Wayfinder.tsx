@@ -1,0 +1,69 @@
+import { useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { Link } from 'react-router-dom'
+import { useHelp } from '../components/HelpContext'
+import { RoomArt } from './RoomArt'
+import { SplitText, EXHALE } from '../utils/motion'
+
+type Opt = { t: string; head: string; body: string; art: 'understand' | 'loop' | 'toolkit' | 'lifestyle' | 'community'; bg: string; fg: string; links: { l: string; to: string; state?: object }[]; crisis?: boolean }
+const OPTS: Opt[] = [
+  { t: 'My mind won’t stop racing', head: 'Let’s slow things down first.', body: 'Two minutes of grounding pulls your attention back into the room. Then, when you have a little space, read what anxiety does to the body.', art: 'toolkit', bg: '#e9b48c', fg: '#1d2320', links: [{ l: 'Ground me (5-4-3-2-1)', to: '/toolkit', state: { tool: 'ground' } }, { l: 'Understand anxiety', to: '/understand', state: { guide: 'anxiety' } }] },
+  { t: 'I can’t sleep', head: 'Stop fighting the night.', body: 'Put on a soft soundscape and let your breathing follow it. Tomorrow, build a bedtime that works backwards from your alarm.', art: 'lifestyle', bg: '#1d2b45', fg: '#e8ecf4', links: [{ l: 'Play calming sounds', to: '/toolkit', state: { tool: 'sound' } }, { l: 'Insomnia guide', to: '/understand', state: { guide: 'sleep' } }] },
+  { t: 'I feel low or empty', head: 'Small is enough today.', body: 'You don’t have to fix anything. Say how you feel to the companion, or pick one zero-energy thing and let that count.', art: 'community', bg: '#4e7565', fg: '#f3ecdf', links: [{ l: 'Talk to the companion', to: '/companion' }, { l: 'Zero-energy ideas', to: '/lifestyle' }] },
+  { t: 'I’m having thoughts of ending my life', head: 'Thank you for telling us.', body: 'You deserve to talk to a real person right now. The helplines are free and confidential. If you might act on these thoughts, call 1122.', art: 'understand', bg: '#b04a2e', fg: '#fff6ec', crisis: true, links: [{ l: 'Read: when there feels like no way out', to: '/understand', state: { guide: 'thoughts' } }] },
+  { t: 'I’m worried about a friend', head: 'You noticing matters.', body: 'Ask them directly how they are, listen without fixing, and help them reach support. Here is how to have that conversation.', art: 'understand', bg: '#2f5d50', fg: '#f3ecdf', links: [{ l: 'How to help a friend', to: '/understand', state: { guide: 'thoughts' } }, { l: 'Helplines to share', to: '/helplines' }] },
+  { t: 'Everything feels too much', head: 'See how it all connects.', body: 'Stress, worry and bad sleep feed each other. Find the link that is strongest for you and the smallest place to step out.', art: 'loop', bg: '#d49a4a', fg: '#1d2320', links: [{ l: 'Explore the loop', to: '/loop' }, { l: 'Breathe first', to: '/toolkit', state: { tool: 'breathe' } }] },
+]
+
+export function Wayfinder() {
+  const [sel, setSel] = useState<number | null>(null)
+  const { open } = useHelp()
+  const o = sel === null ? null : OPTS[sel]
+  return (
+    <section className="mx-auto max-w-[84rem] px-5 py-24" aria-labelledby="way">
+      <p className="label">→ find your way</p>
+      <SplitText as="h2" inView className="mt-3 block max-w-[18ch] text-[2.6rem] sm:text-[3.8rem]" words={['What’s', 'going', 'on', ['right', 'ital text-accent'], ['now?', 'ital text-accent']]} />
+      <div className="mt-10 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="flex flex-wrap content-start gap-2">
+          {OPTS.map((x, i) => (
+            <motion.button key={x.t} onClick={() => { setSel(i); if (x.crisis) open() }} aria-pressed={sel === i}
+              initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.06, duration: 0.6, ease: EXHALE }}
+              whileHover={{ y: -3 }} whileTap={{ scale: 0.97 }}
+              className={`tap relative overflow-hidden rounded-full border px-5 py-3 text-left text-[1rem] transition-colors duration-500 ${sel === i ? 'border-transparent' : 'border-line bg-surface hover:border-ink/40'}`}
+              style={sel === i ? { color: x.fg } : undefined}>
+              {sel === i && <motion.span layoutId="way" className="absolute inset-0" style={{ background: x.bg }} transition={{ duration: 0.6, ease: EXHALE }} />}
+              <span className="relative">{x.t}</span>
+            </motion.button>
+          ))}
+        </div>
+        <div className="relative min-h-[22rem]">
+          <AnimatePresence mode="wait">
+            {o ? (
+              <motion.div key={sel} initial={{ opacity: 0, y: 24, clipPath: 'inset(10% 10% 10% 10% round 2rem)' }} animate={{ opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0% round 2rem)' }} exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.8, ease: EXHALE }} className="relative grid h-full overflow-hidden rounded-[2rem] p-7 sm:grid-cols-[1fr_9rem] sm:p-9" style={{ background: o.bg, color: o.fg, ['--on-room' as string]: o.fg }}>
+                <div>
+                  <p className="serif text-[2.2rem] leading-tight sm:text-[2.6rem]">{o.head}</p>
+                  <p className="mt-4 max-w-[44ch] text-[1.05rem] opacity-90">{o.body}</p>
+                  <div className="mt-6 flex flex-wrap gap-2">
+                    {o.crisis && <button onClick={open} className="btn bg-[#fff6ec] text-[#b04a2e]">Show helplines</button>}
+                    {o.links.map((l, k) => (
+                      <Link key={l.l} to={l.to} state={l.state} className={`btn no-underline ${k === 0 && !o.crisis ? '' : 'border'}`}
+                        style={k === 0 && !o.crisis ? { background: o.fg, color: o.bg } : { borderColor: o.fg }}>{l.l} →</Link>
+                    ))}
+                  </div>
+                </div>
+                <div className="hidden h-36 w-36 self-center sm:block"><RoomArt kind={o.art} /></div>
+              </motion.div>
+            ) : (
+              <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                className="grid h-full min-h-[22rem] place-items-center rounded-[2rem] border border-dashed border-line p-8 text-center">
+                <div><motion.div className="mx-auto h-16 w-16 rounded-full bg-[var(--disc)]" animate={{ scale: [1, 1.12, 1], opacity: [0.7, 1, 0.7] }} transition={{ duration: 4, repeat: Infinity }} />
+                  <p className="serif ital mt-5 text-[1.5rem]">Pick whatever is closest.</p><p className="mt-1 text-muted">We’ll point you to what helps first.</p></div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+    </section>
+  )
+}

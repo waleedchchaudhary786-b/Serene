@@ -10,6 +10,7 @@ import { Cairn } from '../sections/Cairn'
 import { BreathOrb } from '../sections/BreathOrb'
 import { Rooms } from '../sections/Rooms'
 import { HelpBand } from '../sections/HelpBand'
+import { Wayfinder } from '../sections/Wayfinder'
 
 function Hero() {
   const { open } = useHelp()
@@ -56,5 +57,5 @@ function Hero() {
 }
 
 export default function Home() {
-  return (<><Hero /><Marquee /><Cairn /><BreathOrb /><Rooms /><HelpBand /></>)
+  return (<><Hero /><Marquee /><Cairn /><Wayfinder /><BreathOrb /><Rooms /><HelpBand /></>)
 }

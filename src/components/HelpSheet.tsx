@@ -7,6 +7,7 @@ import { HelplineCard } from './HelplineCard'
 import { Glyph } from './Glyph'
 import { QuickExitButton } from './QuickExit'
 import { EXHALE } from '../utils/motion'
+import { pauseScroll } from './SmoothScroll'
 
 /** "Need help now?" sheet. Native <dialog> gives focus trapping and Esc for free. */
 export function HelpSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -18,6 +19,8 @@ export function HelpSheet({ open, onClose }: { open: boolean; onClose: () => voi
     if (!d) return
     if (open && !d.open) d.showModal()
     if (!open && d.open) d.close()
+    pauseScroll(open)
+    document.documentElement.style.overflow = open ? 'hidden' : ''
   }, [open])
 
   return (
@@ -28,7 +31,7 @@ export function HelpSheet({ open, onClose }: { open: boolean; onClose: () => voi
         <motion.div
           initial={{ opacity: 0, y: reduce ? 0 : 24 }} animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: EXHALE }}
-          className="zone flex h-full flex-col overflow-y-auto overscroll-contain sm:rounded-[1.75rem] sm:border sm:border-line">
+          data-lenis-prevent className="zone flex h-full max-h-[100dvh] flex-col overflow-y-auto overscroll-contain sm:max-h-[88dvh] sm:rounded-[1.75rem] sm:border sm:border-line">
           <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-zone/95 px-5 pt-4 pb-3 backdrop-blur sm:px-8">
             <p className="label">§ Help · right now</p>
             <button onClick={onClose} className="tap -mr-2 inline-flex items-center justify-center rounded-full text-muted hover:text-ink" aria-label="Close help">

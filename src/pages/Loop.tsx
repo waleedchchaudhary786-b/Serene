@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { RoomHero } from '../components/RoomHero'
 import { NextRoom } from '../components/NextRoom'
 import { Reveal, EXHALE } from '../utils/motion'
+import { InTheBody, ExampleWeek, LinkQuiz, Feeders } from '../sections/LoopExtras'
 
 type NodeId = 'stress' | 'anxiety' | 'sleep'
 const NODES: Record<NodeId, { x: number; y: number; t: string; c: string; feels: string[]; does: string }> = {
@@ -136,6 +137,10 @@ export default function Loop() {
             <div className="mt-5 flex flex-wrap gap-2"><Link to="/lifestyle" className="btn bg-on-accent text-accent no-underline">Find a small daily shift →</Link><Link to="/toolkit" className="btn border border-on-accent/40 no-underline">Calm toolkit</Link></div>
           </motion.div>)}</AnimatePresence>
       </section>
+      <InTheBody />
+      <ExampleWeek />
+      <LinkQuiz />
+      <Feeders />
       <NextRoom from="/loop" />
     </>
   )

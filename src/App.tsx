@@ -11,6 +11,8 @@ import { PageTransition } from './utils/motion'
 import { SmoothScroll } from './components/SmoothScroll'
 import { Cursor } from './components/Cursor'
 import { Intro } from './components/Intro'
+import { BackToTop } from './components/BackToTop'
+import { NightNudge } from './components/NightNudge'
 import Home from './pages/Home'
 import Helplines from './pages/Helplines'
 import About from './pages/About'
@@ -51,6 +53,8 @@ export default function App() {
         </main>
         <Footer />
         <MobileSafetyBar />
+        <BackToTop />
+        <NightNudge />
         <HelpSheet open={help} onClose={() => setHelp(false)} />
       </div>
     </HelpCtx.Provider>

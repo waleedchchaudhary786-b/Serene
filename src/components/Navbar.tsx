@@ -8,6 +8,7 @@ import { useHelp } from './HelpContext'
 import { NAV } from './nav'
 import { EXHALE } from '../utils/motion'
 import { HELPLINES } from '../data/helplines'
+import { pauseScroll } from './SmoothScroll'
 
 export function Navbar() {
   const { open } = useHelp()
@@ -17,7 +18,7 @@ export function Navbar() {
   useMotionValueEvent(scrollY, 'change', (v) => setSolid(v > 40))
   const loc = useLocation()
   useEffect(() => setMenu(false), [loc.pathname])
-  useEffect(() => { document.documentElement.style.overflow = menu ? 'hidden' : '' }, [menu])
+  useEffect(() => { document.documentElement.style.overflow = menu ? 'hidden' : ''; pauseScroll(menu) }, [menu])
 
   return (
     <>
@@ -58,7 +59,7 @@ export function Navbar() {
 
       <AnimatePresence>
         {menu && (
-          <motion.div id="menu" className="fixed inset-0 z-40 flex flex-col bg-bg px-5 pt-28 pb-28 lg:hidden"
+          <motion.div id="menu" data-lenis-prevent className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-bg px-5 pt-28 pb-28 lg:hidden"
             initial={{ clipPath: 'circle(0% at 92% 4%)' }} animate={{ clipPath: 'circle(150% at 92% 4%)' }} exit={{ clipPath: 'circle(0% at 92% 4%)' }}
             transition={{ duration: 0.9, ease: EXHALE }}>
             <ul className="flex-1">

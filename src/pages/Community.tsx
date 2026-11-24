@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Flag, RefreshCw } from 'lucide-react'
 import { RoomHero } from '../components/RoomHero'
@@ -9,11 +9,12 @@ import { EXHALE } from '../utils/motion'
 import { moderate } from '../utils/safety'
 import { addPost, heart, listPosts, randomName, report, subscribe, weekPrompt, type Layer, type Post } from '../services/community'
 import { local } from '../services/store'
+import { LanternRise } from '../sections/LanternRise'
 
 const TINTS = ['#f3e2c7', '#e7d8f0', '#d9e8df', '#f6d7c6', '#e2e6cf', '#d8e3ee']
 const since = (iso: string) => { const h = Math.max(0, (Date.now() - new Date(iso).getTime()) / 36e5); return h < 1 ? 'just now' : h < 24 ? `${Math.floor(h)}h ago` : `${Math.floor(h / 24)}d ago` }
 
-function Lantern({ p, i }: { p: Post; i: number }) {
+function Lantern({ p, i, fresh }: { p: Post; i: number; fresh?: boolean }) {
   const [hearts, setHearts] = useState(p.hearts)
   const [burst, setBurst] = useState(0)
   const [gone, setGone] = useState(false)
@@ -24,6 +25,7 @@ function Lantern({ p, i }: { p: Post; i: number }) {
       transition={{ duration: 0.9, ease: EXHALE, delay: Math.min(i, 8) * 0.05 }} className="mb-4 break-inside-avoid">
       <motion.div animate={{ y: [0, -4, 0] }} transition={{ duration: 5 + (i % 4), repeat: Infinity, ease: 'easeInOut', delay: i * 0.3 }}
         className="relative rounded-[1.4rem] p-5 text-[#1d2320] shadow-[0_18px_40px_-24px_rgba(30,35,32,0.45)]" style={{ background: tint }}>
+        {fresh && <motion.span className="pointer-events-none absolute -inset-1 rounded-[1.6rem] border-2 border-glow" initial={{ opacity: 1, scale: 0.96 }} animate={{ opacity: [1, 0.2, 0.8, 0], scale: [0.96, 1.02, 1, 1.04] }} transition={{ duration: 3, delay: 1.8 }} />}
         <span className="absolute -top-2 left-1/2 h-4 w-px -translate-x-1/2 bg-[#1d2320]/30" />
         <p className="serif text-[1.25rem] leading-snug">“{p.body}”</p>
         <div className="mt-4 flex items-center justify-between gap-2 text-[0.82rem]">
@@ -47,7 +49,8 @@ function Lantern({ p, i }: { p: Post; i: number }) {
   )
 }
 
-function Composer({ layer, promptId, onPosted }: { layer: Layer; promptId: number | null; onPosted: (p: Post) => void }) {
+function Composer({ layer, promptId, onPosted }: { layer: Layer; promptId: number | null; onPosted: (p: Post, at: { x: number; y: number }) => void }) {
+  const btn = useRef<HTMLButtonElement>(null)
   const [name, setName] = useState(() => local.get('pseudonym', '') || randomName())
   const [body, setBody] = useState('')
   const [state, setState] = useState<'idle' | 'crisis' | 'blocked' | 'error' | 'sent'>('idle')
@@ -57,7 +60,8 @@ function Composer({ layer, promptId, onPosted }: { layer: Layer; promptId: numbe
     try {
       local.set('pseudonym', name)
       const p = await addPost({ layer, prompt_id: promptId, pseudonym: name.trim() || 'Quiet Visitor', body: body.trim() })
-      onPosted(p); setBody(''); setState('sent'); setTimeout(() => setState('idle'), 2400)
+      const r = btn.current?.getBoundingClientRect()
+      onPosted(p, { x: r ? r.left + r.width / 2 : innerWidth / 2, y: r ? r.top : innerHeight / 2 }); setBody(''); setState('sent'); setTimeout(() => setState('idle'), 2400)
     } catch { setState('error') }
   }
   return (
@@ -71,7 +75,7 @@ function Composer({ layer, promptId, onPosted }: { layer: Layer; promptId: numbe
           <button onClick={() => setName(randomName())} className="tap inline-flex items-center justify-center rounded-full" aria-label="New random name"><RefreshCw size={15} /></button>
         </label>
         <span className="flex items-center gap-3"><span className="font-mono text-xs text-muted">{body.length}/400</span>
-          <button onClick={send} disabled={body.trim().length < 3} className="btn btn-accent disabled:opacity-40">Release a lantern ✦</button></span>
+          <button ref={btn} onClick={send} disabled={body.trim().length < 3} className="btn btn-accent disabled:opacity-40">Release a lantern ✦</button></span>
       </div>
       <AnimatePresence mode="wait">
         {state === 'crisis' && <motion.div key="c" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="mt-4">
@@ -91,6 +95,8 @@ export default function Community() {
   const [posts, setPosts] = useState<Post[]>([])
   const [live, setLive] = useState(false)
   const [sort, setSort] = useState<'new' | 'loved'>('new')
+  const [launch, setLaunch] = useState<{ x: number; y: number; k: number } | null>(null)
+  const [fresh, setFresh] = useState<string | null>(null)
   const shown = sort === 'new' ? posts : [...posts].sort((a, b) => b.hearts - a.hearts)
   const wp = weekPrompt()
   useEffect(() => {
@@ -102,6 +108,7 @@ export default function Community() {
 
   return (
     <>
+      {launch && <LanternRise key={launch.k} x={launch.x} y={launch.y} onDone={() => setLaunch(null)} />}
       <RoomHero n="05" label="Community" art="community" bg="#1f3a33" fg="#eae5d8" title="Lanterns from people like you"
         purpose="Small wins and gentle answers, shared under a made-up name. Read, add your own, and send a ♡ when something helps." />
       <section className="mx-auto max-w-[84rem] px-5 py-10">
@@ -125,7 +132,7 @@ export default function Community() {
                 <div><h2 className="text-[2.4rem] leading-tight">Tiny wins <span className="ital text-accent">count.</span></h2>
                   <p className="mt-3 text-muted">Ate breakfast, opened the curtains, sent a message. Share what helped, so it can help someone else.</p></div>
               )}
-              <Composer layer={layer} promptId={layer === 'checkin' ? wp.id : null} onPosted={(p) => setPosts((x) => [p, ...x])} />
+              <Composer layer={layer} promptId={layer === 'checkin' ? wp.id : null} onPosted={(p, at) => { setLaunch({ ...at, k: Date.now() }); setFresh(p.id); setTimeout(() => setPosts((x) => [p, ...x]), 1400) }} />
               <p className="text-[0.85rem] text-muted">House rules: be kind, no advice about medication, no descriptions of harm. Posts that sound like someone is in crisis are not published. The writer is shown helplines instead.</p>
             </div>
             <div>
@@ -140,7 +147,7 @@ export default function Community() {
                 </div>
               </div>
               <div className="columns-1 gap-4 sm:columns-2">
-              <AnimatePresence>{shown.map((p, i) => <Lantern key={p.id} p={p} i={i} />)}</AnimatePresence>
+              <AnimatePresence>{shown.map((p, i) => <Lantern key={p.id} p={p} i={i} fresh={p.id === fresh} />)}</AnimatePresence>
               </div>
             </div>
           </motion.div>

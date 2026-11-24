@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Play, Pause, RotateCcw } from 'lucide-react'
+import { useLocation } from 'react-router-dom'
 import { RoomHero } from '../components/RoomHero'
 import { Tabs } from '../components/Tabs'
 import { EXHALE } from '../utils/motion'
@@ -250,7 +251,8 @@ function Unclench() {
 }
 
 export default function Toolkit() {
-  const [tool, setTool] = useState<Tool>('breathe')
+  const loc = useLocation() as { state?: { tool?: Tool } }
+  const [tool, setTool] = useState<Tool>(loc.state?.tool ?? 'breathe')
   return (
     <>
       <RoomHero n="03" label="Calm Toolkit" art="toolkit" bg="#e9b48c" fg="#1d2320" title="Settle your nervous system"

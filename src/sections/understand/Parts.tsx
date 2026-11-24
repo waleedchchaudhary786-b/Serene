@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Copy, Check } from 'lucide-react'
 import { Reveal, EXHALE } from '../../utils/motion'
@@ -158,7 +158,7 @@ function CopyPlan({ plan }: { plan: Record<string, string> }) {
   const text = PLAN.map(([k, t]) => `${t}:\n${plan[k] || '-'}`).join('\n\n')
   return (
     <button onClick={async () => { try { await navigator.clipboard.writeText(`My safety plan\n\n${text}`); setOk(true); setTimeout(() => setOk(false), 1600) } catch { /* clipboard blocked */ } }}
-      className="tap inline-flex items-center gap-1.5 rounded-full border border-line px-3 text-[0.85rem] hover:border-accent">
+      className="tap inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-[0.85rem] hover:border-accent">
       {ok ? <><Check size={14} />Copied</> : <><Copy size={14} />Copy plan</>}
     </button>
   )
@@ -166,24 +166,39 @@ function CopyPlan({ plan }: { plan: Record<string, string> }) {
 
 export function SafetyPlan() {
   const [plan, setPlan] = useState<Record<string, string>>(() => local.get('safety-plan', {}))
-  const [saved, setSaved] = useState(false)
-  const update = (k: string, v: string) => { const n = { ...plan, [k]: v }; setPlan(n); local.set('safety-plan', n); setSaved(true); setTimeout(() => setSaved(false), 1200) }
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved'>('idle')
+  const timer = useRef<number | null>(null)
+  // Save once typing pauses, not on every key, and show the status in a fixed spot so nothing shifts.
+  const update = (k: string, v: string) => {
+    setPlan((p) => {
+      const n = { ...p, [k]: v }
+      if (timer.current) clearTimeout(timer.current)
+      setStatus('saving')
+      timer.current = window.setTimeout(() => { local.set('safety-plan', n); setStatus('saved') }, 600)
+      return n
+    })
+  }
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
   return (
     <div className="card p-5 sm:p-8">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h4 className="serif text-[1.7rem]">My safety plan</h4>
-        <span className="flex items-center gap-3">
-          <AnimatePresence>{saved && <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="label">saved on this device only</motion.span>}</AnimatePresence>
-          <CopyPlan plan={plan} />
-        </span>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h4 className="serif text-[1.7rem] leading-tight">My safety plan</h4>
+          <p className="label mt-1 h-4 !normal-case !tracking-[0.04em]" aria-live="polite">
+            <motion.span key={status} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }} className="inline-block">
+              {status === 'saving' ? 'Saving…' : status === 'saved' ? '✓ Saved on this device' : 'Only stored on this device'}
+            </motion.span>
+          </p>
+        </div>
+        <CopyPlan plan={plan} />
       </div>
-      <p className="mt-1 text-[0.95rem] text-muted">Write it on a calm day so it is ready on a hard one. It never leaves this device.</p>
+      <p className="mt-3 text-[0.95rem] text-muted">Write it on a calm day so it is ready on a hard one. It never leaves this device.</p>
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         {PLAN.map(([k, t, hint], i) => (
           <label key={k} className="block">
             <span className="flex items-baseline gap-2"><span className="font-mono text-xs text-glow-ink">{i + 1}</span><span className="font-semibold">{t}</span></span>
             <textarea value={plan[k] ?? ''} onChange={(e) => update(k, e.target.value)} placeholder={hint} rows={3}
-              className="mt-2 w-full resize-none rounded-2xl border border-line bg-bg/60 p-3 placeholder:text-muted/70 focus:border-accent focus:outline-none" />
+              className="mt-2 w-full resize-none rounded-2xl border border-line bg-bg/60 p-3 transition-colors duration-300 placeholder:text-muted/70 focus:border-accent focus:outline-none" />
           </label>
         ))}
       </div>

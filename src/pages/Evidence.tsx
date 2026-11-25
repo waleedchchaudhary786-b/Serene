@@ -16,7 +16,7 @@ export default function Evidence() {
   return (
     <div className="zone min-h-full">
       <PageHeader index="§" label="Site information" title="Where our advice comes from"
-        purpose="Every factual claim and recommendation on Sukoon links to one of these. We prefer health authorities and published research, and we say plainly when evidence is limited." />
+        purpose="Every factual claim and recommendation on Serene links to one of these. We prefer health authorities and published research, and we say plainly when evidence is limited." />
       <div className="mx-auto max-w-[84rem] space-y-12 px-5 pb-20">
         {GROUPS.map(([g, ids], gi) => (
           <section key={g}>

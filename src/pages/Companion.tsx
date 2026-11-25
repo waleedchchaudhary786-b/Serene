@@ -56,12 +56,12 @@ export default function Companion() {
       <div className="sticky top-[4.6rem] z-20 sm:top-[5.4rem]">
         <div className="flex items-start gap-3 rounded-2xl border border-line bg-surface/90 px-4 py-3 text-[0.88rem] backdrop-blur-md">
           <ShieldCheck size={18} className="mt-0.5 shrink-0 text-accent" aria-hidden />
-          <p><strong>I am an automated reflective listening companion, not a therapist, doctor or emergency service.</strong> {mode === 'claude' || mode === 'endpoint' ? 'Replies are written by AI and may get things wrong. Messages are not stored by Sukoon.' : 'Your messages are not saved.'} If you are in danger, <Link to="/helplines" className="font-semibold text-exit-ink">call a helpline</Link>.</p>
+          <p><strong>I am an automated reflective listening companion, not a therapist, doctor or emergency service.</strong> {mode === 'claude' || mode === 'endpoint' ? 'Replies are written by AI and may get things wrong. Messages are not stored by Serene.' : 'Your messages are not saved.'} If you are in danger, <Link to="/helplines" className="font-semibold text-exit-ink">call a helpline</Link>.</p>
         </div>
       </div>
 
       <div className="mt-6 flex items-center justify-between">
-        <div className="flex items-center gap-3"><Orb thinking={thinking} /><div><p className="serif text-[1.4rem] leading-none">Sukoon companion</p><p className="label mt-1">{thinking ? 'thinking…' : stream !== null ? 'writing…' : mode === 'claude' || mode === 'endpoint' ? 'ai · here and listening' : 'here and listening'}</p></div></div>
+        <div className="flex items-center gap-3"><Orb thinking={thinking} /><div><p className="serif text-[1.4rem] leading-none">Serene companion</p><p className="label mt-1">{thinking ? 'thinking…' : stream !== null ? 'writing…' : mode === 'claude' || mode === 'endpoint' ? 'ai · here and listening' : 'here and listening'}</p></div></div>
         <button onClick={() => { setMsgs([openingMessage()]); setCrisis(false) }} className="tap inline-flex items-center gap-2 rounded-full px-3 text-[0.85rem] text-muted hover:text-ink"><Trash2 size={15} />Clear</button>
       </div>
 

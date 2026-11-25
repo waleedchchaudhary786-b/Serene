@@ -48,7 +48,7 @@ export function Rooms() {
 
   const head = (
     <div className="mb-6 px-5 lg:mb-0 lg:w-[30rem] lg:shrink-0 lg:pl-[max(1.25rem,calc((100vw-84rem)/2+1.25rem))]">
-      <p className="label">✦ inside sukoon</p>
+      <p className="label">✦ inside serene</p>
       <SplitText as="h2" inView className="mt-3 block text-[2.4rem] sm:text-[3.4rem] lg:text-[4rem]" words={['Five', 'rooms,', ['open', 'ital text-accent'], ['any', 'ital text-accent'], ['time.', 'ital text-accent']]} />
       <p className="mt-3 max-w-[34ch] text-muted lg:mt-5">No sign-up. Wander in, stay as long as you need, leave whenever you like.</p>
     </div>

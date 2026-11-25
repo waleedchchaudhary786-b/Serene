@@ -1,4 +1,4 @@
-/* Sukoon forum. Shared and live through Supabase (anonymous sign-in, so only an author can edit or delete
+/* Serene forum. Shared and live through Supabase (anonymous sign-in, so only an author can edit or delete
    their own posts, enforced by row-level security). Without Supabase it runs on this device with example threads. */
 import { supabase } from './supabase'
 import { local } from './store'

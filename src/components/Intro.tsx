@@ -23,9 +23,9 @@ export function Intro() {
           <div className="flex flex-col items-center gap-6">
             <motion.div className="h-16 w-16 rounded-full bg-[var(--disc)] shadow-[0_0_80px_20px_var(--disc-halo)]"
               initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: [0.3, 1.1, 1], opacity: 1 }} transition={{ duration: 1.5, ease: EXHALE }} />
-            <motion.p lang="ur" dir="rtl" className="font-urdu text-3xl text-ink"
+            <motion.p className="serif text-5xl text-ink"
               initial={{ opacity: 0, filter: 'blur(10px)', y: 8 }} animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }} transition={{ delay: 0.35, duration: 1.1, ease: EXHALE }}>
-              سکون
+              Serene
             </motion.p>
             <motion.p className="label" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7, duration: 0.8 }}>breathe in</motion.p>
           </div>

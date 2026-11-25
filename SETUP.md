@@ -1,4 +1,4 @@
-# Sukoon setup (for a non-technical owner)
+# Serene setup (for a non-technical owner)
 
 ## 1. Run it on your computer
 1. Install Node.js 20 or newer from nodejs.org.

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useNavigate } from 'react-router-dom'
 import { Search as Icon, CornerDownLeft } from 'lucide-react'
 import { HELPLINES } from '../data/helplines'
+import { SERVICES } from '../data/services'
 import { SPACES } from '../services/forum'
 import { EXHALE } from '../utils/motion'
 import { pauseScroll } from './SmoothScroll'
@@ -28,8 +29,9 @@ const INDEX: Entry[] = [
   { t: 'Support companion', sub: 'Talk about how you feel', g: '◌', to: '/companion', kw: 'chat ai talk bot' },
   { t: 'All helplines', sub: 'Free, confidential support', g: '§', to: '/helplines', kw: 'call help number crisis' },
   ...HELPLINES.map((h) => ({ t: h.name, sub: `${h.phone ?? 'findahelpline.com'} · ${h.hours}`, g: '☏', href: h.tel ? `tel:${h.tel}` : h.url, kw: 'call helpline crisis' })),
+  ...SERVICES.map((v) => ({ t: v.name, sub: `${v.city} · ${v.phone ?? v.address ?? 'website'}`, g: '⌖', to: '/helplines', kw: `${v.city} hospital psychiatrist psychologist therapist clinic near me care` })),
   { t: 'Our sources', sub: 'Where our advice comes from', g: '§', to: '/evidence', kw: 'research evidence' },
-  { t: 'About & safety policy', sub: 'What Sukoon is and isn’t', g: '§', to: '/about' },
+  { t: 'About & safety policy', sub: 'What Serene is and isn’t', g: '§', to: '/about' },
 ]
 
 export function SearchButton({ onOpen }: { onOpen: () => void }) {

@@ -31,6 +31,7 @@ In the repo on GitHub go to **Settings → Secrets and variables → Actions** a
 | `VITE_SUPABASE_ANON_KEY` | Supabase anon key (SETUP.md) |
 | `VITE_COMPANION_ENDPOINT` | URL of the deployed `companion` edge function (SETUP.md) |
 
+The companion endpoint only answers visitors with a Supabase session, so set the two Supabase secrets as well as the endpoint.
 Without them the app still works. The forum stays on the device, and the companion uses its built-in, non-AI replies. Crisis detection works either way.
 
 ## Google Play

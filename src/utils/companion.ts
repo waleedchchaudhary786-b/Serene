@@ -2,6 +2,7 @@
    it reflects, validates and asks open questions. It never diagnoses or gives medical advice.
    Set VITE_COMPANION_ENDPOINT to hand replies to a serverless model; crisis checks still run here first. */
 import { detectCrisis } from './safety'
+import { accessToken, anonKey } from '../services/supabase'
 
 export type Msg = { id: string; from: 'me' | 'bot'; text: string; crisis?: boolean; chips?: { label: string; to?: string; say?: string }[] }
 
@@ -107,9 +108,17 @@ export async function reply(history: Msg[], text: string, inCrisis: boolean, onT
   const endpoint = import.meta.env.VITE_COMPANION_ENDPOINT as string | undefined
   try {
     if (endpoint) {
-      const r = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: turns, crisis: inCrisis }) })
-      const j = await r.json()
-      if (typeof j.reply === 'string' && j.reply.trim()) return { ...local, text: j.reply.trim(), chips: inCrisis ? local.chips : undefined, mode: 'endpoint' }
+      // The server only answers signed-in Serene visitors, within daily limits. Over a limit, the scripted companion takes over.
+      const token = await accessToken()
+      if (token) {
+        const headers: Record<string, string> = { 'content-type': 'application/json', authorization: `Bearer ${token}` }
+        if (anonKey) headers.apikey = anonKey
+        const r = await fetch(endpoint, { method: 'POST', headers, body: JSON.stringify({ messages: turns, crisis: inCrisis }) })
+        if (r.ok) {
+          const j = await r.json()
+          if (typeof j.reply === 'string' && j.reply.trim()) return { ...local, text: j.reply.trim(), chips: inCrisis ? local.chips : undefined, mode: 'endpoint' }
+        }
+      }
     }
     const sample = await getSample()
     if (sample) {

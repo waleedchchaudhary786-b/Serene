@@ -203,5 +203,34 @@ begin
    where r.id = reply_id and t.id = r.thread_id and t.author = auth.uid();
 end $$;
 
+-- Companion usage limits. Only the companion edge function (service role) can touch this.
+create table if not exists companion_usage (
+  user_id uuid not null, day date not null default current_date,
+  n int not null default 0, minute timestamptz, m int not null default 0,
+  primary key (user_id, day)
+);
+alter table companion_usage enable row level security;
+
+create or replace function companion_allow(uid uuid, per_min int, per_day int, site_day int) returns text
+language plpgsql security definer set search_path = public as $$
+declare _n int; _m int; _site int;
+begin
+  select coalesce(sum(n), 0) into _site from companion_usage where day = current_date;
+  if _site >= site_day then return 'site_day'; end if;
+  insert into companion_usage(user_id, day, n, minute, m) values (uid, current_date, 1, date_trunc('minute', now()), 1)
+  on conflict (user_id, day) do update set
+    n = companion_usage.n + 1,
+    m = case when companion_usage.minute = date_trunc('minute', now()) then companion_usage.m + 1 else 1 end,
+    minute = date_trunc('minute', now())
+  returning n, m into _n, _m;
+  if _m > per_min then return 'per_minute'; end if;
+  if _n > per_day then return 'per_day'; end if;
+  return 'ok';
+end $$;
+revoke all on function companion_allow(uuid, int, int, int) from public, anon, authenticated;
+grant execute on function companion_allow(uuid, int, int, int) to service_role;
+-- Old usage rows are only needed for today; clear them now and then.
+delete from companion_usage where day < current_date - 7;
+
 do $$ begin alter publication supabase_realtime add table forum_threads; exception when others then null; end $$;
 do $$ begin alter publication supabase_realtime add table forum_replies; exception when others then null; end $$;

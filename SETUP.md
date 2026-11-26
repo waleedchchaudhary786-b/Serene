@@ -14,12 +14,21 @@ The site works straight away with built-in helplines, guides and example communi
 Now forum threads and replies from one visitor appear for everyone, live.
 
 ## 3. Turn on the AI companion
-1. Get an API key from console.anthropic.com.
+Do step 2 first. The companion only answers signed-in visitors, and Supabase is what signs them in.
+1. Get an API key from console.anthropic.com. In its **Billing** settings set a monthly spend limit you are comfortable with. That is your hard ceiling whatever happens.
 2. Install the Supabase CLI, then in this folder run:
-   - `supabase functions deploy companion --no-verify-jwt`
+   - `supabase functions deploy companion --no-verify-jwt` (the function checks the visitor's token itself)
    - `supabase secrets set ANTHROPIC_API_KEY=your-key`
+   - `supabase secrets set ALLOWED_ORIGINS=https://your-site-address` (comma-separate several; the apps are allowed already)
 3. Add to `.env.local`: `VITE_COMPANION_ENDPOINT=https://YOUR-PROJECT.supabase.co/functions/v1/companion`
-Without this, the companion still works using its built-in scripted replies. Crisis detection always runs in the browser first.
+
+How it is protected from people spending your credit:
+- Only visitors with a Serene session can use it. Anonymous sign-ins are rate limited by Supabase per IP address.
+- Other websites are refused by origin.
+- Each visitor gets 6 messages a minute and 60 a day, and the whole site gets 2,000 a day. Change these with the secrets `COMPANION_PER_MINUTE`, `COMPANION_PER_DAY` and `COMPANION_SITE_PER_DAY`.
+- Messages are trimmed before they reach the model, and replies are capped at 300 tokens.
+When a limit is reached the companion quietly switches to its scripted replies. Without any of this, the companion still works using those scripted replies.
+Crisis detection always runs in the browser first.
 
 ## 4. Owners
 After the three owners have signed up, run the last line of `supabase/schema.sql` with their emails filled in.

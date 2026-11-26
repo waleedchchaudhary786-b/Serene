@@ -19,12 +19,18 @@ export function Navbar() {
   useMotionValueEvent(scrollY, 'change', (v) => setSolid(v > 40))
   const loc = useLocation()
   useEffect(() => setMenu(false), [loc.pathname])
+  useEffect(() => {
+    if (!menu) return
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false) }
+    addEventListener('keydown', k)
+    return () => removeEventListener('keydown', k)
+  }, [menu])
   useEffect(() => { document.documentElement.style.overflow = menu ? 'hidden' : ''; pauseScroll(menu) }, [menu])
 
   return (
     <>
       <motion.header initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1, ease: EXHALE, delay: 0.1 }}
-        className="fixed inset-x-0 top-0 z-50 px-2 pt-2 sm:px-4 sm:pt-4">
+        className="fixed inset-x-0 top-0 z-50 px-2 pt-[calc(0.5rem+env(safe-area-inset-top))] sm:px-4 sm:pt-[calc(1rem+env(safe-area-inset-top))]">
         <nav aria-label="Main"
           className={`mx-auto flex max-w-[84rem] items-center gap-1 rounded-full py-1.5 pr-1.5 pl-3 transition-all duration-700 ease-[var(--ease-exhale)] sm:pl-5
             ${solid || menu ? 'border border-line bg-surface/75 shadow-[0_10px_40px_-18px_rgba(20,25,22,0.35)] backdrop-blur-xl' : 'border border-transparent'}`}>
@@ -61,7 +67,7 @@ export function Navbar() {
 
       <AnimatePresence>
         {menu && (
-          <motion.div id="menu" data-lenis-prevent className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-bg px-5 pt-28 pb-28 lg:hidden"
+          <motion.div id="menu" data-lenis-prevent className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-bg px-5 pt-[calc(7rem+env(safe-area-inset-top))] pb-28 lg:hidden"
             initial={{ clipPath: 'circle(0% at 92% 4%)' }} animate={{ clipPath: 'circle(150% at 92% 4%)' }} exit={{ clipPath: 'circle(0% at 92% 4%)' }}
             transition={{ duration: 0.9, ease: EXHALE }}>
             <button onClick={() => { setMenu(false); search() }} className="mb-4 flex h-12 w-full items-center gap-3 rounded-full border border-line bg-surface px-5 text-left text-muted">

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
+import { syncStatusBar } from '../native'
 
 export type Theme = 'day' | 'night'
 type Ctx = { theme: Theme; toggle: (origin?: { x: number; y: number }) => void }
@@ -15,6 +16,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     root.dataset.theme = theme
     const meta = document.querySelector('meta[name="theme-color"]')
     meta?.setAttribute('content', theme === 'night' ? '#121514' : '#F1E9DA')
+    syncStatusBar(theme)
     try { localStorage.setItem('sukoon-theme', theme) } catch { /* private mode */ }
   }, [theme])
 

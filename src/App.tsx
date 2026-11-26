@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { initNative } from './native'
 import { AnimatePresence } from 'motion/react'
 import { Navbar } from './components/Navbar'
 import { Footer } from './components/Footer'
@@ -38,10 +39,12 @@ export default function App() {
   useSearchShortcut(() => setSearch(true))
   const loc = useLocation()
   useQuickExitShortcut()
+  const nav = useNavigate()
+  useEffect(() => { initNative(() => nav(-1)) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <HelpCtx.Provider value={{ open: () => setHelp(true), search: () => setSearch(true) }}>
-      <div className="grain flex min-h-[100dvh] flex-col pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0">
+      <div className="grain flex min-h-[100dvh] flex-col pt-[env(safe-area-inset-top)] pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0">
         <SmoothScroll /><Intro /><Cursor />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2">Skip to content</a>
         <Navbar />

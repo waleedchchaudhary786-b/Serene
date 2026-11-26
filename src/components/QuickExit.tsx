@@ -1,10 +1,12 @@
 import { useEffect } from 'react'
 import { LogOut } from 'lucide-react'
+import { isNative, nativeQuickExit, SYNTHETIC } from '../native'
 
 const SAFE_URL = 'https://www.google.com'
 
 /** Leave immediately. replace() means Back will not return here. */
 export function quickExit() {
+  if (isNative) { void nativeQuickExit(); return }
   try { sessionStorage.clear() } catch { /* ignore */ }
   document.title = 'Google'
   document.body.style.visibility = 'hidden'
@@ -16,7 +18,7 @@ export function useQuickExitShortcut() {
   useEffect(() => {
     let last = 0
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
+      if (e.key !== 'Escape' || (e as unknown as Record<string, boolean>)[SYNTHETIC]) return
       const now = performance.now()
       if (now - last < 700) quickExit()
       last = now

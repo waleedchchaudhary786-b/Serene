@@ -1,4 +1,4 @@
--- Sukoon database. Safe to run more than once in the Supabase SQL editor.
+-- Serene database. Safe to run more than once in the Supabase SQL editor.
 
 create extension if not exists pgcrypto;
 

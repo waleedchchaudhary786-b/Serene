@@ -29,3 +29,4 @@ dist-ssr
 # Signing keys
 *.jks
 *.keystore
+graphify-out/

@@ -16,7 +16,7 @@ What the apps add on top of the site:
 ## Get a test build without installing anything
 
 1. Push this folder to GitHub.
-2. Open the repo on GitHub, then **Actions → Apps**. It runs on every push to `main`, or press **Run workflow**.
+2. Open the repo on GitHub, then **Actions → Apps**. The Android build runs on every push to `main` and every pull request, or press **Run workflow** (that also runs the iOS check).
 3. When it finishes, download **serene-debug-apk**, unzip it and open the `.apk` on an Android phone to install it.
    The iOS job only checks that the Xcode project compiles. Putting it on an iPhone needs a Mac or TestFlight (below).
 
@@ -43,7 +43,7 @@ Without them the app still works. The forum stays on the device, and the compani
 3. Add four more GitHub secrets: `ANDROID_KEYSTORE_BASE64` (the output of `base64 -w0 upload.jks`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`upload`) and `ANDROID_KEY_PASSWORD`.
 4. Run the workflow again. It now also produces **serene-release-aab**. Upload that `.aab` in the Play Console under a new release.
 5. Play will ask for:
-   - a privacy policy URL (publish the website and link its About page)
+   - a privacy policy URL: `https://<your-domain>/privacy` (set the contact email at the top of `src/pages/Privacy.tsx` first)
    - the Data safety form
    - the Health apps declaration
    - a content rating questionnaire

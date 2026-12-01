@@ -19,6 +19,7 @@ import { SearchPalette, useSearchShortcut } from './components/Search'
 import Home from './pages/Home'
 import Helplines from './pages/Helplines'
 import About from './pages/About'
+import Privacy from './pages/Privacy'
 import Soon from './pages/Soon'
 import Understand from './pages/Understand'
 import Loop from './pages/Loop'
@@ -54,6 +55,7 @@ export default function App() {
               <Route path="/" element={<PageTransition><Home /></PageTransition>} />
               <Route path="/helplines" element={<PageTransition><Helplines /></PageTransition>} />
               <Route path="/about" element={<PageTransition><About /></PageTransition>} />
+              <Route path="/privacy" element={<PageTransition><Privacy /></PageTransition>} />
               <Route path="/evidence" element={<PageTransition><Evidence /></PageTransition>} />
               {ROOMS.map(([path, Page]) => <Route key={path} path={path} element={<PageTransition><Page /></PageTransition>} />)}
               <Route path="*" element={<PageTransition><Soon index="§" label="Not found" title="This page drifted off" purpose="The link may be old. Everything that matters is in the menu above." /></PageTransition>} />

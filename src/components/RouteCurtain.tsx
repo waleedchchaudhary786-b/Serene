@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom'
 
 const COLOR: Record<string, string> = {
   '/': '#e9b48c', '/understand': '#2f5d50', '/loop': '#b04a2e', '/toolkit': '#e9b48c', '/lifestyle': '#c9d3c6',
-  '/community': '#1f3a33', '/companion': '#d49a4a', '/helplines': '#e4d5bd', '/about': '#e4d5bd', '/evidence': '#e4d5bd',
+  '/community': '#1f3a33', '/companion': '#d49a4a', '/helplines': '#e4d5bd', '/about': '#e4d5bd', '/privacy': '#e4d5bd', '/evidence': '#e4d5bd',
 }
 
 /** A soft sweep in the next room's colour whenever you move between pages. */

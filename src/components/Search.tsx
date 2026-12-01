@@ -32,6 +32,7 @@ const INDEX: Entry[] = [
   ...SERVICES.map((v) => ({ t: v.name, sub: `${v.city} · ${v.phone ?? v.address ?? 'website'}`, g: '⌖', to: '/helplines', kw: `${v.city} hospital psychiatrist psychologist therapist clinic near me care` })),
   { t: 'Our sources', sub: 'Where our advice comes from', g: '§', to: '/evidence', kw: 'research evidence' },
   { t: 'About & safety policy', sub: 'What Serene is and isn’t', g: '§', to: '/about' },
+  { t: 'Privacy policy', sub: 'What Serene stores and where', g: '§', to: '/privacy' },
 ]
 
 export function SearchButton({ onOpen }: { onOpen: () => void }) {

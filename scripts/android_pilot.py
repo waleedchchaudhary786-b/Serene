@@ -44,8 +44,8 @@ class CDP:
         if 'exceptionDetails' in r: raise RuntimeError(f"JS failed: {expr[:80]} -> {r['exceptionDetails'].get('text')}")
         return r['result'].get('value')
     async def shot(self, name):
-        r = await self.send('Page.captureScreenshot', format='png')
-        open(f'pilot-shots/{name}.png', 'wb').write(base64.b64decode(r['data']))
+        # Android's own screen capture: what a person would see, and it never stalls on a busy WebView.
+        await asyncio.to_thread(subprocess.run, f'adb exec-out screencap -p > pilot-shots/{name}.png', shell=True, timeout=20)
 
 CLICK = """(sel, text) => { const el = [...document.querySelectorAll(sel)].find(e => (e.getAttribute('aria-label') || e.textContent || '').trim().includes(text)); if (!el) return false; el.click(); return true }"""
 
@@ -114,6 +114,7 @@ async def main():
 async def features(c):
     if True:
         # one-minute reset from the phone bar
+        print('opening the one-minute reset')
         if not await c.js(f"({CLICK})('button', 'One-minute reset')"): problems.append('reset button not found')
         await asyncio.sleep(5)
         if not await c.js("!!document.querySelector('dialog[open]')"): problems.append('reset did not open')
@@ -122,6 +123,7 @@ async def features(c):
         back(); await asyncio.sleep(1.5)
         if await c.js("!!document.querySelector('dialog[open]')"): problems.append('back button did not close the reset')
         # settings sheet with the app-only reminder switch
+        print('opening Your space')
         await c.js(f"({CLICK})('button', 'Open menu')"); await asyncio.sleep(1.5)
         await c.js(f"({CLICK})('#menu button', 'Your space')"); await asyncio.sleep(1.5)
         if not await c.js("!!document.querySelector('[role=switch][aria-label=\"Daily reminder\"]')"): problems.append('reminder switch missing in the app')
@@ -131,7 +133,7 @@ async def features(c):
         # back from a room returns home, the app stays open
         await c.js("history.pushState(null, '', '/toolkit'); dispatchEvent(new PopStateEvent('popstate'))"); await asyncio.sleep(2)
         back(); await asyncio.sleep(2)
-        here = await c.js('location.pathname')
+        here = await c.js('location.pathname'); print('after back from /toolkit:', here)
         if here != '/': problems.append(f'back from a room went to {here}')
 
 asyncio.run(main())

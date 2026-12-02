@@ -145,7 +145,7 @@ export function Tunnel() {
   )
 }
 
-const PLAN = [
+export const PLAN = [
   ['signs', 'My warning signs', 'Thoughts, moods or situations that tell me a crisis may be starting'],
   ['calm', 'Things that calm me', 'Without needing anyone else: music, a walk, a shower, a prayer, a place'],
   ['people', 'People I can reach', 'Names and numbers of people I can call or sit with'],

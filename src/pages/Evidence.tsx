@@ -7,9 +7,12 @@ import { EXHALE } from '../utils/motion'
 const GROUPS: [string, string[]][] = [
   ['Suicide prevention', ['nimhSigns', 'nimhFaq', 'askReview', 'safetyPlan', 'hopeBox']],
   ['Anxiety and panic', ['nhsGad', 'nhsGadTreat', 'nhsPanic', 'hseGad', 'nidirectAnx']],
-  ['Sleep', ['cbti', 'sleepEmotion', 'caffeine', 'alcohol', 'light', 'naps']],
+  ['Sleep', ['cbti', 'aasmDcbti', 'sleepEmotion', 'caffeine', 'alcohol', 'light', 'naps']],
   ['Calming techniques', ['cyclicSigh', 'slowBreath', 'slowReview', 'grounding', 'pmr', 'pmrStudy', 'worryPost']],
   ['Being kind to yourself', ['selfCompassion', 'selfCompassionRx']],
+  ['Thoughts, feelings and urges', ['reframe', 'affectLabel', 'urgeSurf', 'mindful', 'activation']],
+  ['Helping someone else', ['nimh5']],
+  ['A safe community', ['premod', 'chatsafe', 'nspa']],
   ['Everyday wellbeing', ['nhs5steps', 'nhsActive', 'dehydration']],
 ]
 const KIND: Record<Source['kind'], string> = { 'health body': 'Health authority', study: 'Research study', review: 'Research review', guide: 'Expert-reviewed guide' }

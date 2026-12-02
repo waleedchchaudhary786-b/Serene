@@ -33,7 +33,7 @@ export function Navbar() {
         className="fixed inset-x-0 top-0 z-50 px-2 pt-[calc(0.5rem+env(safe-area-inset-top))] sm:px-4 sm:pt-[calc(1rem+env(safe-area-inset-top))]">
         <nav aria-label="Main"
           className={`mx-auto flex max-w-[84rem] items-center gap-1 rounded-full py-1.5 pr-1.5 pl-3 transition-all duration-700 ease-[var(--ease-exhale)] sm:pl-5
-            ${solid || menu ? 'border border-line bg-surface/75 shadow-[0_10px_40px_-18px_rgba(20,25,22,0.35)] backdrop-blur-xl' : 'border border-transparent'}`}>
+            ${solid || menu || loc.pathname === '/safe' ? 'border border-line bg-surface/75 shadow-[0_10px_40px_-18px_rgba(20,25,22,0.35)] backdrop-blur-xl' : 'border border-transparent'}`}>
           <Wordmark />
           <ul className="mx-auto hidden items-center lg:flex">
             {NAV.map((n) => (
@@ -93,6 +93,10 @@ export function Navbar() {
                   <span className="font-mono text-lg">{h.phone}</span><span className="text-[0.7rem] opacity-90">{h.name.split(' ')[0]}</span>
                 </a>
               ))}
+            </motion.div>
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65 }} className="mt-3 grid grid-cols-2 gap-2">
+              <Link to="/safe" onClick={() => setMenu(false)} className="btn bg-[#0f1514] text-[#ece6d2] no-underline">I’m not safe</Link>
+              <Link to="/someone" onClick={() => setMenu(false)} className="btn btn-ghost no-underline">Worried about someone</Link>
             </motion.div>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }} className="mt-3 grid grid-cols-2 gap-2">
               <button type="button" onClick={() => { setMenu(false); reset() }} className="btn btn-ghost">◌ One-minute reset</button>

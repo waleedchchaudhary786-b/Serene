@@ -59,7 +59,7 @@ export function CityDirectory() {
   const list = useMemo(() => SERVICES.filter((s) => s.city === city && (type === 'all' || s.type === type)), [city, type])
   const types = useMemo(() => Array.from(new Set(SERVICES.filter((s) => s.city === city).map((s) => s.type))), [city])
   return (
-    <section aria-labelledby="cities-h" className="space-y-6">
+    <section id="cities" aria-labelledby="cities-h" className="scroll-mt-28 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 id="cities-h" className="label mb-2">Care near you · major cities</h2>

@@ -6,6 +6,7 @@ import { Sheet } from './Sheet'
 import { setPrefs, usePrefs, touch, type Prefs } from '../services/prefs'
 import { isNative, shareText, buzz } from '../native'
 import { supabase } from '../services/supabase'
+import { REMINDER, scheduleDaily } from '../services/care'
 
 const REMINDER_ID = 1001
 
@@ -92,6 +93,7 @@ export function YourSpace({ open, onClose }: { open: boolean; onClose: () => voi
       sessionStorage.clear()
       await supabase?.auth.signOut().catch(() => {})
       await scheduleReminder({ on: false, time: p.reminder.time })
+      await Promise.all([scheduleDaily(REMINDER.worry, null, ''), scheduleDaily(REMINDER.winddown, null, '')])
     } catch { /* ignore */ }
     location.replace(import.meta.env.BASE_URL || '/')
   }
@@ -131,7 +133,7 @@ export function YourSpace({ open, onClose }: { open: boolean; onClose: () => voi
       </div>
 
       <h3 className="label mt-6 mb-2">Your data</h3>
-      <p className="text-[0.92rem] text-muted">Your journal, safety plan, hope box and settings live only on this device. <Link to="/privacy" onClick={onClose} className="text-ink underline">Privacy</Link></p>
+      <p className="text-[0.92rem] text-muted">Your journal, plans, worries, sleep diary, people, hope box and settings live only on this device. <Link to="/privacy" onClick={onClose} className="text-ink underline">Privacy</Link></p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" onClick={download} className="btn btn-ghost"><Download size={16} />Download a copy</button>
         <motion.button type="button" onClick={wipe} layout className={`btn ${erase ? 'btn-alert' : 'btn-ghost'}`} aria-live="polite">

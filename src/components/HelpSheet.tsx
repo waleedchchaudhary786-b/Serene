@@ -1,5 +1,5 @@
 import { motion, useReducedMotion, type Variants } from 'motion/react'
-import { X, Phone } from 'lucide-react'
+import { X, Phone, ArrowRight, HeartHandshake } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { EMERGENCY, TALK } from '../data/helplines'
 import { HelplineCard } from './HelplineCard'
@@ -8,6 +8,7 @@ import { QuickExitButton } from './QuickExit'
 import { EXHALE } from '../utils/motion'
 import { useAnimatedDialog } from './Sheet'
 import { SourceTag } from './SourceTag'
+import { morphFrom } from './RouteCurtain'
 
 /** "Need help now?" Native <dialog> gives focus trapping and Esc; it rises in, its parts arrive one after another,
     and it sinks away when closed. The emergency numbers arrive first, because they matter most. */
@@ -58,6 +59,19 @@ export function HelpSheet({ open, onClose }: { open: boolean; onClose: () => voi
                   <span className="text-[0.78rem] font-medium opacity-90">{h.name.replace(' Ambulance', '')}</span>
                 </motion.a>
               ))}
+            </motion.div>
+
+            <motion.div variants={item} className="mt-3 grid gap-2 sm:grid-cols-2">
+              <Link to="/safe" onClick={(e) => { morphFrom(e.currentTarget, '#0f1514'); onClose() }} className="group relative flex items-center justify-between gap-3 overflow-hidden rounded-2xl bg-[#0f1514] px-4 py-3.5 text-[#ece6d2] no-underline">
+                <motion.span aria-hidden="true" className="absolute -left-6 size-24 rounded-full bg-[radial-gradient(circle,#e8955a66,transparent_70%)]"
+                  animate={reduce ? {} : { scale: [0.8, 1.25, 0.8], opacity: [0.6, 1, 0.6] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }} />
+                <span className="relative"><span className="block font-semibold">I’m not safe right now</span><span className="block text-[0.82rem] opacity-75">One calm page with everything you need</span></span>
+                <ArrowRight size={18} className="relative transition-transform duration-500 group-hover:translate-x-1" />
+              </Link>
+              <Link to="/someone" onClick={onClose} className="group flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3.5 no-underline">
+                <span><span className="flex items-center gap-1.5 font-semibold"><HeartHandshake size={16} className="text-accent" />I’m worried about someone</span><span className="block text-[0.82rem] text-muted">Five steps you can take tonight</span></span>
+                <ArrowRight size={18} className="transition-transform duration-500 group-hover:translate-x-1" />
+              </Link>
             </motion.div>
 
             <motion.p variants={item} className="mt-6 flex items-center gap-2 text-[0.95rem] text-muted">

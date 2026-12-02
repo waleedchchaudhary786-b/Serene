@@ -5,6 +5,7 @@ import { RoomHero } from '../components/RoomHero'
 import { NextRoom } from '../components/NextRoom'
 import { Reveal, EXHALE } from '../utils/motion'
 import { InTheBody, ExampleWeek, LinkQuiz, Feeders } from '../sections/LoopExtras'
+import { SleepCourse } from '../sections/care/SleepCourse'
 
 type NodeId = 'stress' | 'anxiety' | 'sleep'
 const NODES: Record<NodeId, { x: number; y: number; t: string; c: string; feels: string[]; does: string }> = {
@@ -141,6 +142,7 @@ export default function Loop() {
       <ExampleWeek />
       <LinkQuiz />
       <Feeders />
+      <SleepCourse />
       <NextRoom from="/loop" />
     </>
   )

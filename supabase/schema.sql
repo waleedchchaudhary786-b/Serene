@@ -155,18 +155,48 @@ create policy "report anything" on forum_reports for insert with check (true);
 drop policy if exists "staff read forum reports" on forum_reports;
 create policy "staff read forum reports" on forum_reports for select using (is_staff());
 
--- Moderation on every insert and edit: banned terms are refused, crisis language is held (never published).
-create or replace function moderate_forum() returns trigger language plpgsql as $$
-declare txt text := lower(coalesce(new.body, '') || ' ' || coalesce(case when tg_table_name = 'forum_threads' then new.title end, ''));
+-- Pre-moderation: new posts wait for a moderator before anyone else sees them (turn off in forum_config).
+-- Authors always see their own posts, with a "waiting" badge. Crisis language is held privately for a moderator.
+alter table forum_threads drop constraint if exists forum_threads_status_check;
+alter table forum_threads add constraint forum_threads_status_check check (status in ('pending','published','held','removed'));
+alter table forum_threads alter column status set default 'pending';
+alter table forum_replies drop constraint if exists forum_replies_status_check;
+alter table forum_replies add constraint forum_replies_status_check check (status in ('pending','published','held','removed'));
+alter table forum_replies alter column status set default 'pending';
+alter table forum_threads add column if not exists cw boolean not null default false;
+alter table forum_replies add column if not exists cw boolean not null default false;
+create table if not exists forum_config (id int primary key default 1 check (id = 1), premoderate boolean not null default true);
+insert into forum_config(id) values (1) on conflict do nothing;
+alter table forum_config enable row level security;
+drop policy if exists "staff config" on forum_config;
+create policy "staff config" on forum_config for all using (is_staff()) with check (is_staff());
+
+-- Moderation on every insert and edit: banned terms are refused, crisis language is held (never published),
+-- everything else waits for review when pre-moderation is on. An author's edit goes back into the queue.
+create or replace function moderate_forum() returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  j jsonb := to_jsonb(new);
+  txt text := lower(coalesce(j->>'body', '') || ' ' || coalesce(j->>'title', ''));
+  premod boolean := coalesce((select premoderate from forum_config where id = 1), true);
+  staff boolean := is_staff() or auth.uid() is null; -- moderators, or the dashboard and service role (RLS stops anyone else without a session)
+  rpc boolean := coalesce(current_setting('sukoon.rpc', true), '') = '1';
 begin
   if exists (select 1 from banned_terms where txt like '%' || term || '%') then raise exception 'post_blocked'; end if;
-  if exists (select 1 from crisis_terms where txt like '%' || term || '%') then new.status := 'held'; end if;
-  if tg_op = 'INSERT' then new.author := auth.uid(); end if;
-  if tg_op = 'UPDATE' and current_setting('sukoon.rpc', true) is distinct from '1' then
+  if tg_op = 'INSERT' then
+    new.author := auth.uid();
+    new.status := case when exists (select 1 from crisis_terms where txt like '%' || term || '%') then 'held' when premod then 'pending' else 'published' end;
+  elsif not rpc then
     -- counts and helpful marks only change through the functions below
     if tg_table_name = 'forum_threads' then new.hearts := old.hearts; new.alones := old.alones; new.calms := old.calms; new.reply_count := old.reply_count;
     else new.hearts := old.hearts; new.helpful := old.helpful; end if;
     new.author := old.author;
+    if not staff then
+      new.status := old.status; -- only moderators change status
+      if (to_jsonb(new)->>'body') is distinct from (to_jsonb(old)->>'body') or (to_jsonb(new)->>'title') is distinct from (to_jsonb(old)->>'title') then
+        new.status := case when exists (select 1 from crisis_terms where txt like '%' || term || '%') then 'held'
+                           when premod and old.status <> 'removed' then 'pending' else old.status end;
+      end if;
+    end if;
   end if;
   return new;
 end $$;

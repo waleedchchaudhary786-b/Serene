@@ -2,6 +2,9 @@ import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { local } from '../services/store'
 import { EXHALE, SplitText } from '../utils/motion'
+import { markShowedUp } from '../services/care'
+import { buzz } from '../native'
+import { MoodSky, Sprout, WeekReflect } from './care/JournalBits'
 
 type Entry = { mood: number; sleep: number; note?: string }
 const MOODS = [
@@ -20,9 +23,10 @@ export function Journal() {
   const save = () => {
     if (mood === null) return
     const n = { ...log, [today]: { mood, sleep, note: note.trim() || undefined } }
-    setLog(n); local.set('journal', n); setSaved(true); setTimeout(() => setSaved(false), 1800)
+    setLog(n); local.set('journal', n); setSaved(true); markShowedUp(); buzz('done'); setTimeout(() => setSaved(false), 3200)
   }
   const days = useMemo(() => Array.from({ length: 14 }, (_, k) => { const d = new Date(); d.setDate(d.getDate() - (13 - k)); const id = key(d); return { id, d, e: id === today && mood !== null ? { mood, sleep } : log[id] } }), [log, today, mood, sleep])
+  const shifts = local.get<Record<string, number>>('shift-history', {})
   const W = 640, H = 200, step = W / 14
   const pts = days.map((x, i) => x.e ? [i * step + step / 2, H - 20 - x.e.mood * 36] as const : null)
   const line = pts.filter(Boolean).map((p, i) => `${i ? 'L' : 'M'}${p![0]} ${p![1]}`).join(' ')
@@ -34,7 +38,10 @@ export function Journal() {
       <div className="mx-auto grid max-w-[84rem] gap-10 px-5 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
           <p className="label">◌ daily check-in · private to this device</p>
-          <SplitText as="h2" inView className="mt-3 block text-[2.4rem] sm:text-[3.2rem]" words={['How', 'was', ['today?', 'ital text-accent']]} />
+          <div className="mt-3 flex items-center justify-between gap-4">
+            <SplitText as="h2" inView className="block text-[2.4rem] sm:text-[3.2rem]" words={['How', 'was', ['today?', 'ital text-accent']]} />
+            <MoodSky mood={mood} />
+          </div>
           <p className="mt-3 text-muted">Ten seconds a day. Over two weeks you start to see how sleep and mood move together.</p>
           <div className="mt-6 grid grid-cols-5 gap-2">
             {MOODS.map((m, i) => (
@@ -50,7 +57,7 @@ export function Journal() {
             className="mt-4 w-full rounded-full border border-line bg-surface px-4 py-2.5 placeholder:text-muted/70 focus:border-accent focus:outline-none" />
           <div className="mt-4 flex items-center gap-3">
             <button onClick={save} disabled={mood === null} className="btn btn-accent disabled:opacity-40">Save today</button>
-            <AnimatePresence>{saved && <motion.span initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} className="serif ital text-accent">Saved. Well done for checking in.</motion.span>}</AnimatePresence>
+            <AnimatePresence>{saved && <motion.span initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} className="serif ital flex items-center gap-2 text-accent"><Sprout />Saved. Well done for checking in.</motion.span>}</AnimatePresence>
           </div>
         </div>
         <div className="card p-5 sm:p-7">
@@ -65,16 +72,22 @@ export function Journal() {
             ))}
             {line && <motion.path d={line} fill="none" stroke="var(--glow)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.2, ease: EXHALE }} />}
             {pts.map((p, i) => p && <motion.circle key={i} cx={p[0]} cy={p[1]} r="7" fill={MOODS[days[i].e!.mood].c} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.4 + i * 0.03 }} />)}
+            {days.map((d, i) => { const n = shifts[d.d.toDateString()] ?? 0; return n > 0 && (
+              <motion.g key={`h${d.id}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 + i * 0.03 }}>
+                {Array.from({ length: Math.min(n, 4) }, (_, k) => <circle key={k} cx={i * step + step / 2} cy={10 + k * 9} r="3.2" fill="#87a08a" />)}
+              </motion.g>) })}
             {days.map((d, i) => <text key={d.id} x={i * step + step / 2} y={H + 16} textAnchor="middle" fontSize="12" fill={d.id === today ? 'var(--ink)' : 'var(--muted)'} fontFamily="JetBrains Mono Variable, monospace">{d.d.toLocaleDateString('en', { weekday: 'narrow' })}</text>)}
           </svg>
           <div className="mt-3 flex flex-wrap gap-4 text-[0.85rem] text-muted">
             <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-glow" />mood</span>
             <span className="flex items-center gap-2"><span className="h-3 w-3 rounded bg-accent/30" />hours of sleep</span>
+            <span className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[#87a08a]" />small things done</span>
           </div>
           {logged === 0 && <p className="mt-4 text-[0.95rem] text-muted">Your chart fills in as you check in each day.</p>}
           <p className="mt-4 text-[0.82rem] text-muted">This is for your own reflection, not a medical record. If low days keep outnumbering the others, it’s worth talking to a doctor or counsellor.</p>
         </div>
       </div>
+      <WeekReflect log={log} />
     </section>
   )
 }

@@ -4,7 +4,7 @@
 import { detectCrisis } from './safety'
 import { accessToken, anonKey } from '../services/supabase'
 
-export type Msg = { id: string; from: 'me' | 'bot'; text: string; crisis?: boolean; chips?: { label: string; to?: string; say?: string }[] }
+export type Msg = { id: string; from: 'me' | 'bot'; text: string; crisis?: boolean; chips?: { label: string; to?: string; state?: object; say?: string }[] }
 
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]
 const has = (t: string, words: string[]) => words.some((w) => t.includes(w))
@@ -12,10 +12,10 @@ const has = (t: string, words: string[]) => words.some((w) => t.includes(w))
 const THEMES: { k: string; w: string[]; r: string[]; chips?: Msg['chips'] }[] = [
   { k: 'sleep', w: ['sleep', 'insomnia', 'awake', 'night', '3am', '3 am', 'neend', 'so nahi', 'bed'],
     r: ['Lying awake while your mind keeps going is exhausting, and lonely too. What tends to show up in your head when the lights go off?', 'Nights can make everything feel bigger than it is in daylight. How long has sleep been this hard for you?'],
-    chips: [{ label: 'Try 4-7-8 breathing', to: '/toolkit' }, { label: 'Build a bedtime', to: '/understand' }] },
+    chips: [{ label: 'Try the can’t-sleep route', to: '/toolkit', state: { route: 'sleep' } }, { label: 'Build a bedtime', to: '/understand', state: { guide: 'sleep' } }] },
   { k: 'anxiety', w: ['anxious', 'anxiety', 'panic', 'racing', 'heart', 'chest', 'nervous', 'scared', 'worry', 'worried', 'overthink', 'ghabrahat', 'dar'],
     r: ['That sounds really uncomfortable, like your body is on high alert. Where do you notice it most right now?', 'When your mind is racing it can feel impossible to slow down. You’re not overreacting. What’s the loudest worry at the moment?'],
-    chips: [{ label: 'Ground myself (5-4-3-2-1)', to: '/toolkit' }, { label: 'Slow my breathing', to: '/toolkit' }] },
+    chips: [{ label: 'Ground myself (5-4-3-2-1)', to: '/toolkit', state: { tool: 'ground' } }, { label: 'Slow my breathing', to: '/toolkit', state: { tool: 'breathe' } }, { label: 'Park the worry', to: '/toolkit', state: { tool: 'worry' } }] },
   { k: 'tired', w: ['tired', 'exhausted', 'drained', 'burnt out', 'burned out', 'no energy', 'thak'],
     r: ['It sounds like you’ve been running on empty for a while. What has been taking the most out of you lately?', 'Being that drained makes even small things feel heavy. Has anything given you even a little energy back recently?'],
     chips: [{ label: 'Zero-energy ideas', to: '/lifestyle' }] },
@@ -27,9 +27,9 @@ const THEMES: { k: string; w: string[]; r: string[]; chips?: Msg['chips'] }[] = 
   { k: 'lonely', w: ['lonely', 'alone', 'no one', 'nobody', 'no friends', 'isolated', 'akela', 'akeli'],
     r: ['Feeling alone with all of this is really painful. I’m glad you’re saying it here. Is there anyone, even one person, who has felt a bit safe to talk to before?', 'Loneliness can make everything else heavier. When did you last feel properly understood by someone?'],
     chips: [{ label: 'Read the community wall', to: '/community' }] },
-  { k: 'low', w: ['sad', 'empty', 'numb', 'hopeless', 'worthless', 'depressed', 'cry', 'crying', 'down', 'udaas', 'pointless'],
+  { k: 'low', w: ['sad', 'empty', 'numb', 'hopeless', 'worthless', 'depressed', 'cry', 'crying', 'down', 'udaas', 'pointless'], chips: [{ label: 'Name the feeling', to: '/toolkit', state: { tool: 'feel' } }, { label: 'Open my hope box', to: '/toolkit', state: { tool: 'hope' } }],
     r: ['That sounds really heavy. Thank you for putting it into words. How long have you been feeling this way?', 'Feeling empty or low like that can be so draining. What has today been like for you?'] },
-  { k: 'angry', w: ['angry', 'furious', 'rage', 'hate', 'annoyed', 'frustrated', 'gussa'],
+  { k: 'angry', w: ['angry', 'furious', 'rage', 'hate', 'annoyed', 'frustrated', 'gussa'], chips: [{ label: 'Ride the wave', to: '/toolkit', state: { tool: 'wave' } }, { label: 'Let it out', to: '/toolkit', state: { route: 'angry' } }],
     r: ['That much anger usually means something important to you has been hurt or ignored. What happened?', 'It makes sense to feel frustrated. You don’t have to tidy it up here. What’s underneath it, do you think?'] },
   { k: 'relationship', w: ['breakup', 'broke up', 'girlfriend', 'boyfriend', 'friend', 'friendship', 'relationship', 'left me', 'ignored'],
     r: ['Relationships can hurt more than almost anything. What happened between you?', 'It sounds like someone important let you down. How are you holding up?'] },
@@ -53,10 +53,18 @@ export function localReply(text: string, turns: number, inCrisis: boolean): Msg 
   const t = text.toLowerCase()
   const id = crypto.randomUUID()
   if (detectCrisis(text)) {
-    return { id, from: 'bot', crisis: true, text: 'I’m really glad you told me, and I’m sorry you’re hurting this much. I’m not able to keep you safe the way a person can, and you deserve real support right now. Please reach out to one of these. Are you safe at this moment?' }
+    return { id, from: 'bot', crisis: true, text: 'I’m really glad you told me, and I’m sorry you’re hurting this much. I’m not able to keep you safe the way a person can, and you deserve real support right now. Please reach out to one of these. Are you safe at this moment?', chips: [{ label: 'Open the I’m not safe page', to: '/safe' }, { label: 'Message someone I trust', to: '/safe' }] }
   }
   if (inCrisis) {
     return { id, from: 'bot', text: 'I’m still here with you. Have you been able to reach someone? If not, would you be willing to call one of the numbers above while we keep talking? You don’t have to explain everything, just say you’re not okay.', chips: [{ label: 'I’m safe right now', say: 'I’m safe right now' }, { label: 'Breathe with me', to: '/toolkit' }] }
+  }
+  const ci = t.match(/^right now it feels about (\d+) out of 10(?:, mostly about (.+?))?\.?$/)
+  if (ci) {
+    const n = +ci[1], about = ci[2] ? ` about ${ci[2].replace(/, ([^,]+)$/, ' and $1')}` : ''
+    const text = n >= 7 ? `Thank you for telling me. ${n} out of 10 is a lot to carry${about}. I’m here, and if it gets to feel unsafe, a person on a helpline can help more than I can. What is weighing on you most right now?`
+      : n >= 4 ? `Thanks for checking in. Somewhere in the middle${about} can still be tiring. What’s been on your mind?`
+      : `I’m glad it feels fairly settled right now. Is there anything${about} you’d like to talk through, even something small?`
+    return { id, from: 'bot', text }
   }
   const mood = MOOD.find(([k]) => t.includes(k))
   if (mood) return { id, from: 'bot', text: mood[1] }
@@ -101,7 +109,10 @@ const toTurns = (history: Msg[], text: string) => {
 }
 
 /** Reply to the latest message. Crisis checks always run here first, before any model is asked. */
-export async function reply(history: Msg[], text: string, inCrisis: boolean, onText?: (t: string) => void): Promise<Msg & { mode: Mode }> {
+export type CheckIn = { level: number; topics: string[] }
+const ctx = (c?: CheckIn | null) => c ? `At the start they said it feels ${c.level} out of 10${c.topics.length ? `, mostly about ${c.topics.join(', ')}` : ''}. Keep that in mind gently; don't repeat it back word for word.\n` : ''
+
+export async function reply(history: Msg[], text: string, inCrisis: boolean, onText?: (t: string) => void, checkin?: CheckIn | null): Promise<Msg & { mode: Mode }> {
   const local = localReply(text, history.filter((m) => m.from === 'me').length, inCrisis)
   if (local.crisis) return { ...local, mode: 'local' }
   const turns = toTurns(history, text)
@@ -113,7 +124,7 @@ export async function reply(history: Msg[], text: string, inCrisis: boolean, onT
       if (token) {
         const headers: Record<string, string> = { 'content-type': 'application/json', authorization: `Bearer ${token}` }
         if (anonKey) headers.apikey = anonKey
-        const r = await fetch(endpoint, { method: 'POST', headers, body: JSON.stringify({ messages: turns, crisis: inCrisis }) })
+        const r = await fetch(endpoint, { method: 'POST', headers, body: JSON.stringify({ messages: turns, crisis: inCrisis, context: checkin ?? undefined }) })
         if (r.ok) {
           const j = await r.json()
           if (typeof j.reply === 'string' && j.reply.trim()) return { ...local, text: j.reply.trim(), chips: inCrisis ? local.chips : undefined, mode: 'endpoint' }
@@ -122,7 +133,7 @@ export async function reply(history: Msg[], text: string, inCrisis: boolean, onT
     }
     const sample = await getSample()
     if (sample) {
-      const framed = [{ role: 'user' as const, content: `${SYSTEM}\n${inCrisis ? 'The person said earlier that they may not be safe. Keep gently checking on their safety and encouraging them to contact a helpline.\n' : ''}Reply only with your message to the person. The conversation starts now.` },
+      const framed = [{ role: 'user' as const, content: `${SYSTEM}\n${ctx(checkin)}${inCrisis ? 'The person said earlier that they may not be safe. Keep gently checking on their safety and encouraging them to contact a helpline.\n' : ''}Reply only with your message to the person. The conversation starts now.` },
         { role: 'assistant' as const, content: 'Understood. I’m here to listen.' }, ...turns]
       const r = await sample(framed, { onText: (e) => onText?.(e.text), cache: false, modelTier: 'quick' })
       const out = (r.text || '').trim()

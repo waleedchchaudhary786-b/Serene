@@ -1,6 +1,19 @@
 import { useState } from 'react'
 import { Phone, ExternalLink, Mail, Copy, Check } from 'lucide-react'
 import type { Helpline } from '../data/helplines'
+import { openStatus } from '../services/care'
+
+/** A live dot: open now (in Pakistan time) or when it opens next. */
+export function OpenDot({ h }: { h: Helpline }) {
+  const st = openStatus(h.id, h.kind === 'emergency' || /round the clock|24/i.test(h.hours))
+  if (!st) return null
+  return (
+    <span className={`inline-flex items-center gap-1.5 text-[0.78rem] font-semibold ${st.open ? 'text-accent' : 'text-muted'}`}>
+      <span className="relative grid size-2 place-items-center" aria-hidden="true">{st.open && <span className="absolute size-2 animate-ping rounded-full bg-accent/50" />}<span className={`size-2 rounded-full ${st.open ? 'bg-accent' : 'bg-muted/60'}`} /></span>
+      {st.text}
+    </span>
+  )
+}
 
 function CopyNum({ n }: { n: string }) {
   const [ok, setOk] = useState(false)
@@ -21,6 +34,7 @@ export function HelplineCard({ h, dense = false }: { h: Helpline; dense?: boolea
         <h3 className="text-[1.25rem] text-ink">{h.name}</h3>
         {h.phone && <span className="font-mono text-[1.05rem] tracking-wide text-ink">{h.phone}</span>}
       </header>
+      <OpenDot h={h} />
       <p className="label !normal-case !tracking-[0.04em]">
         {h.hours}{h.is_free === true ? ' · free' : ''}{h.country === 'INTL' ? ' · worldwide' : ' · Pakistan'}
       </p>

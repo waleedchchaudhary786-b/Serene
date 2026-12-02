@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { EXHALE } from '../utils/motion'
+import { Reviewed } from './Reviewed'
+import { morphFrom } from './RouteCurtain'
 
 const ORDER = [
   { to: '/understand', t: 'Understand', bg: '#2f5d50', fg: '#f3ecdf', s: 'Plain guides to heavy thoughts, anxiety and sleep.' },
@@ -16,7 +18,9 @@ export function NextRoom({ from }: { from: string }) {
   const i = ORDER.findIndex((o) => o.to === from)
   const n = ORDER[(i + 1) % ORDER.length]
   return (
-    <Link to={n.to} className="group relative block overflow-hidden no-underline" style={{ background: n.bg, color: n.fg }}>
+    <>
+    <Reviewed className="border-t border-line" />
+    <Link to={n.to} onClick={(e) => morphFrom(e.currentTarget, n.bg)} className="group relative block overflow-hidden no-underline" style={{ background: n.bg, color: n.fg }}>
       <motion.span className="absolute inset-0 origin-left bg-black/10" initial={{ scaleX: 0 }} whileHover={{ scaleX: 1 }} transition={{ duration: 0.9, ease: EXHALE }} />
       <span className="relative mx-auto flex max-w-[84rem] flex-wrap items-end justify-between gap-6 px-5 py-14 sm:py-20">
         <span>
@@ -27,5 +31,6 @@ export function NextRoom({ from }: { from: string }) {
         <span className="grid h-20 w-20 place-items-center rounded-full border text-3xl transition-transform duration-700 ease-[var(--ease-exhale)] group-hover:translate-x-2 group-hover:-rotate-45" style={{ borderColor: n.fg }}>→</span>
       </span>
     </Link>
+    </>
   )
 }

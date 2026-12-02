@@ -8,6 +8,7 @@ import { SPACES } from '../services/forum'
 import { EXHALE } from '../utils/motion'
 import { pauseScroll } from './SmoothScroll'
 import { useHelp } from './HelpContext'
+import { detectCrisis } from '../utils/safety'
 
 type Entry = { t: string; sub: string; g: string; to?: string; state?: object; href?: string; kw?: string; act?: 'reset' | 'space' }
 const INDEX: Entry[] = [
@@ -19,8 +20,20 @@ const INDEX: Entry[] = [
   { t: 'One-minute reset', sub: 'Breathe, ground, one kind line. Sixty seconds.', g: '◌', act: 'reset', kw: 'calm now panic quick fast minute anxious heart racing' },
   { t: 'Your space', sub: 'Text size, calmer motion, vibration, reminders, your data', g: '⚙', act: 'space', kw: 'settings text size font bigger motion animation vibration haptics reminder notification delete erase export data privacy' },
   { t: 'Calm Toolkit', sub: 'Breathing, grounding, brain dump, sounds, hope box', g: '03', to: '/toolkit' },
-  { t: 'Breathing exercise', sub: 'Toolkit · cyclic sigh, 4-7-8, box, long exhale', g: '◌', to: '/toolkit', state: { tool: 'breathe' }, kw: 'breathe calm' },
+  { t: 'Breathing exercise', sub: 'Toolkit · cyclic sigh, box, long exhale, slow breathing', g: '◌', to: '/toolkit', state: { tool: 'breathe' }, kw: 'breathe calm' },
   { t: '5-4-3-2-1 grounding', sub: 'Toolkit · come back to the room', g: '✦', to: '/toolkit', state: { tool: 'ground' }, kw: 'panic senses present' },
+  { t: 'I’m not safe right now', sub: 'One calm page: emergency numbers, your people, your plan', g: '!', to: '/safe', kw: 'suicide suicidal kill myself end my life hurt myself self harm danger emergency crisis unsafe die' },
+  { t: 'Worried about someone', sub: 'Five steps to help a friend or family member', g: '✦', to: '/someone', kw: 'friend family brother sister child parent help someone suicidal what to say ask' },
+  { t: 'Ride the wave', sub: 'Toolkit · surf an urge for 5 or 15 minutes', g: '∿', to: '/toolkit', state: { tool: 'wave' }, kw: 'urge self harm craving impulse drink cut wave surf' },
+  { t: 'Thought check', sub: 'Toolkit · catch it, check it, change it', g: '◇', to: '/toolkit', state: { tool: 'thought' }, kw: 'negative thoughts reframe cbt thinking traps overthinking' },
+  { t: 'Name it (feelings wheel)', sub: 'Toolkit · find the word for what you feel', g: '◎', to: '/toolkit', state: { tool: 'feel' }, kw: 'emotion feeling wheel sad angry numb ashamed label' },
+  { t: 'Worry jar', sub: 'Toolkit · park worries for a set worry time', g: '⚱', to: '/toolkit', state: { tool: 'worry' }, kw: 'worry anxious overthinking later postpone' },
+  { t: 'Body scan', sub: 'Toolkit · five minutes, feet to head', g: '☉', to: '/toolkit', state: { tool: 'scan' }, kw: 'mindfulness relax body sleep meditation' },
+  { t: 'Can’t sleep', sub: 'Toolkit route · breathe, body scan, sounds', g: '☾', to: '/toolkit', state: { route: 'sleep' }, kw: 'insomnia awake night' },
+  { t: 'Panicking', sub: 'Toolkit route · breathe, then ground', g: '✺', to: '/toolkit', state: { route: 'panic' }, kw: 'panic attack heart racing cant breathe' },
+  { t: 'Angry', sub: 'Toolkit route · unclench, ride it out, release', g: '⚡', to: '/toolkit', state: { route: 'angry' }, kw: 'anger rage furious' },
+  { t: 'Numb', sub: 'Toolkit route · ground, name it, hope box', g: '◌', to: '/toolkit', state: { route: 'numb' }, kw: 'empty flat nothing disconnected' },
+  { t: 'Spiralling', sub: 'Toolkit route · brain dump, thought check, worry jar', g: '∞', to: '/toolkit', state: { route: 'spiral' }, kw: 'overthinking racing thoughts spiral' },
   { t: 'Brain dump', sub: 'Toolkit · write it out and let it go', g: '≈', to: '/toolkit', state: { tool: 'release' }, kw: 'racing thoughts write' },
   { t: 'Muscle relaxation', sub: 'Toolkit · tense, then let go', g: '○', to: '/toolkit', state: { tool: 'unclench' }, kw: 'tension body pmr' },
   { t: 'Calming sounds', sub: 'Toolkit · rain, waves, deep hum, sleep timer', g: '♪', to: '/toolkit', state: { tool: 'sound' }, kw: 'noise music sleep' },
@@ -54,6 +67,8 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
   const res = useMemo(() => {
     const n = q.trim().toLowerCase()
     if (!n) return INDEX.slice(0, 8)
+    // Words that sound like a crisis always bring the safe page and the helplines to the top.
+    if (detectCrisis(n)) return [...INDEX.filter((e) => e.to === '/safe' || e.to === '/helplines' || e.to === '/someone')]
     return INDEX.map((e) => {
       const hay = `${e.t} ${e.sub} ${e.kw ?? ''}`.toLowerCase()
       const score = e.t.toLowerCase().startsWith(n) ? 3 : e.t.toLowerCase().includes(n) ? 2 : n.split(/\s+/).every((w) => hay.includes(w)) ? 1 : 0

@@ -126,6 +126,9 @@ export function buzz(kind: 'in' | 'out' | 'hold' | 'done' | 'tick' = 'tick') {
     }).catch(() => {})
     return
   }
+  // Browsers refuse vibration before the first tap, and log an error if asked, so wait for one.
+  const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation
+  if (ua && !ua.hasBeenActive) return
   try {
     const pattern = kind === 'in' ? [18, 60, 18] : kind === 'out' ? [40] : kind === 'done' ? [20, 80, 20, 80, 40] : [12]
     navigator.vibrate?.(pattern)

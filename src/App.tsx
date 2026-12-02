@@ -29,16 +29,26 @@ const pages = {
   Soon: () => import('./pages/Soon'), Understand: () => import('./pages/Understand'), Loop: () => import('./pages/Loop'),
   Toolkit: () => import('./pages/Toolkit'), Lifestyle: () => import('./pages/Lifestyle'), Community: () => import('./pages/Community'),
   Companion: () => import('./pages/Companion'), Evidence: () => import('./pages/Evidence'),
+  Safe: () => import('./pages/Safe'), Someone: () => import('./pages/Someone'),
 }
 const Helplines = lazy(pages.Helplines), About = lazy(pages.About), Privacy = lazy(pages.Privacy), Soon = lazy(pages.Soon)
 const Understand = lazy(pages.Understand), Loop = lazy(pages.Loop), Toolkit = lazy(pages.Toolkit), Lifestyle = lazy(pages.Lifestyle)
 const Community = lazy(pages.Community), Companion = lazy(pages.Companion), Evidence = lazy(pages.Evidence)
+const Safe = lazy(pages.Safe), Someone = lazy(pages.Someone)
 
 function prefetchAll() {
-  const go = () => Object.values(pages).forEach((load, i) => setTimeout(() => { load().catch(() => {}) }, i * 120))
-  const w = window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }
-  if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: 4000 })
-  else setTimeout(go, 2500)
+  // One page at a time, each in a quiet moment, so background loading never competes with scrolling or a tap.
+  const w = window as Window & { requestIdleCallback?: (f: (d: { timeRemaining: () => number }) => void, o?: { timeout: number }) => number }
+  const queue = Object.values(pages)
+  const idle = (f: () => void) => w.requestIdleCallback ? w.requestIdleCallback(f, { timeout: 6000 }) : setTimeout(f, 400)
+  let last = 0
+  addEventListener('scroll', () => { last = performance.now() }, { passive: true })
+  const next = () => {
+    if (!queue.length) return
+    if (performance.now() - last < 600) { setTimeout(() => idle(next), 600); return } // wait for scrolling to stop
+    queue.shift()!().catch(() => {}).finally(() => idle(next))
+  }
+  setTimeout(() => idle(next), 1500)
 }
 
 /** While a page's code arrives: a breathing dot, never a blank screen. */
@@ -84,6 +94,8 @@ export default function App() {
               <Route path="/about" element={<PageTransition><About /></PageTransition>} />
               <Route path="/privacy" element={<PageTransition><Privacy /></PageTransition>} />
               <Route path="/evidence" element={<PageTransition><Evidence /></PageTransition>} />
+              <Route path="/safe" element={<PageTransition><Safe /></PageTransition>} />
+              <Route path="/someone" element={<PageTransition><Someone /></PageTransition>} />
               {ROOMS.map(([path, Page]) => <Route key={path} path={path} element={<PageTransition><Page /></PageTransition>} />)}
               <Route path="*" element={<PageTransition><Soon index="§" label="Not found" title="This page drifted off" purpose="The link may be old. Everything that matters is in the menu above." /></PageTransition>} />
             </Routes>

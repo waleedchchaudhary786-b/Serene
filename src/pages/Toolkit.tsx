@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { buzz, holdAwake } from '../native'
+import { useSwipe } from '../utils/swipe'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Play, Pause, RotateCcw } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
@@ -32,6 +34,9 @@ function Breathe() {
   const ph = P[i]
 
   useEffect(() => { setRun(false); setI(0); setT(0); setRounds(0) }, [pat])
+  // A physical cue at each change, so eyes can close; and the screen stays awake while breathing.
+  useEffect(() => { if (run) buzz(P[i].k === 'in' ? 'in' : P[i].k === 'out' ? 'out' : 'hold') }, [run, i, P])
+  useEffect(() => { holdAwake(run); return () => { holdAwake(false) } }, [run])
   useEffect(() => {
     if (!run) return
     const id = setInterval(() => {
@@ -253,9 +258,12 @@ function Unclench() {
   )
 }
 
+const ORDER: Tool[] = ['breathe', 'ground', 'release', 'unclench', 'sound', 'hope']
+
 export default function Toolkit() {
   const loc = useLocation() as { state?: { tool?: Tool } }
   const [tool, setTool] = useState<Tool>(loc.state?.tool ?? 'breathe')
+  const swipe = useSwipe(() => setTool((t) => ORDER[Math.min(ORDER.length - 1, ORDER.indexOf(t) + 1)]), () => setTool((t) => ORDER[Math.max(0, ORDER.indexOf(t) - 1)]))
   return (
     <>
       <RoomHero n="03" label="Calm Toolkit" art="toolkit" bg="#e9b48c" fg="#1d2320" title="Settle your nervous system"
@@ -263,7 +271,7 @@ export default function Toolkit() {
       <div className="mx-auto max-w-[84rem] px-5">
         <Tabs id="tool" value={tool} onChange={setTool} tabs={[{ key: 'breathe', label: '◌ Breathe' }, { key: 'ground', label: '✦ Ground' }, { key: 'release', label: '≈ Release' }, { key: 'unclench', label: '○ Unclench' }, { key: 'sound', label: '♪ Sounds' }, { key: 'hope', label: '♡ Hope box' }]} />
       </div>
-      <section className="mx-auto max-w-[84rem] px-5 py-12 sm:py-16">
+      <section className="mx-auto max-w-[84rem] px-5 py-12 sm:py-16" {...swipe}>
         <AnimatePresence mode="wait">
           <motion.div key={tool} initial={{ opacity: 0, y: 20, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.6, ease: EXHALE }}>
             {tool === 'breathe' ? <Breathe /> : tool === 'ground' ? <Ground /> : tool === 'release' ? <Release /> : tool === 'unclench' ? <Unclench /> : tool === 'sound' ? <Soundscape /> : <HopeBox />}

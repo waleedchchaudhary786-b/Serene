@@ -85,7 +85,7 @@ export function CityDirectory() {
         <div className="flex flex-wrap gap-2" aria-label="Filter by type">
           {(['all', ...types] as const).map((t) => (
             <button key={t} type="button" onClick={() => setType(t)} aria-pressed={type === t}
-              className={`rounded-full border px-3 py-1 font-mono text-[0.72rem] uppercase tracking-[0.08em] transition-colors ${type === t ? 'border-accent bg-accent/10 text-ink' : 'border-line text-muted hover:text-ink'}`}>
+              className={`inline-flex min-h-[40px] items-center rounded-full border px-3.5 font-mono text-[0.72rem] uppercase tracking-[0.08em] transition-colors ${type === t ? 'border-accent bg-accent/10 text-ink' : 'border-line text-muted hover:text-ink'}`}>
               {t === 'all' ? 'All' : TYPE_LABEL[t]}
             </button>
           ))}

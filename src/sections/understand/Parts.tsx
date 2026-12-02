@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Copy, Check } from 'lucide-react'
+import { Copy, Check, Share2 } from 'lucide-react'
+import { isNative, shareText } from '../../native'
 import { Reveal, EXHALE } from '../../utils/motion'
 import { local } from '../../services/store'
 import { SourceTag } from '../../components/SourceTag'
@@ -154,13 +155,23 @@ const PLAN = [
 ] as const
 
 function CopyPlan({ plan }: { plan: Record<string, string> }) {
-  const [ok, setOk] = useState(false)
-  const text = PLAN.map(([k, t]) => `${t}:\n${plan[k] || '-'}`).join('\n\n')
+  const [ok, setOk] = useState<'' | 'copied' | 'shared'>('')
+  const text = `My safety plan\n\n${PLAN.map(([k, t]) => `${t}:\n${plan[k] || '-'}`).join('\n\n')}`
+  const canShare = isNative || typeof navigator.share === 'function'
+  const flash = (v: 'copied' | 'shared') => { setOk(v); setTimeout(() => setOk(''), 1800) }
   return (
-    <button onClick={async () => { try { await navigator.clipboard.writeText(`My safety plan\n\n${text}`); setOk(true); setTimeout(() => setOk(false), 1600) } catch { /* clipboard blocked */ } }}
-      className="tap inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-[0.85rem] hover:border-accent">
-      {ok ? <><Check size={14} />Copied</> : <><Copy size={14} />Copy plan</>}
-    </button>
+    <span className="flex shrink-0 gap-1.5">
+      {canShare && (
+        <button onClick={async () => { const r = await shareText('My safety plan', text); if (r !== 'failed') flash(r) }}
+          className="tap inline-flex items-center gap-1.5 rounded-full border border-line px-3 text-[0.85rem] hover:border-accent" title="Send it to yourself or someone you trust">
+          {ok === 'shared' ? <><Check size={14} />Sent</> : <><Share2 size={14} />Share</>}
+        </button>
+      )}
+      <button onClick={async () => { try { await navigator.clipboard.writeText(text); flash('copied') } catch { /* clipboard blocked */ } }}
+        className="tap inline-flex items-center gap-1.5 rounded-full border border-line px-3 text-[0.85rem] hover:border-accent">
+        {ok === 'copied' ? <><Check size={14} />Copied</> : <><Copy size={14} />Copy</>}
+      </button>
+    </span>
   )
 }
 

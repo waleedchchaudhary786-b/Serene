@@ -7,14 +7,17 @@ import { SERVICES } from '../data/services'
 import { SPACES } from '../services/forum'
 import { EXHALE } from '../utils/motion'
 import { pauseScroll } from './SmoothScroll'
+import { useHelp } from './HelpContext'
 
-type Entry = { t: string; sub: string; g: string; to?: string; state?: object; href?: string; kw?: string }
+type Entry = { t: string; sub: string; g: string; to?: string; state?: object; href?: string; kw?: string; act?: 'reset' | 'space' }
 const INDEX: Entry[] = [
   { t: 'Understand', sub: 'Guides to suicidal thoughts, anxiety and insomnia', g: '01', to: '/understand' },
   { t: 'Suicidal thoughts guide', sub: 'Understand · warning signs, the next hour, safety plan', g: '◌', to: '/understand', state: { guide: 'thoughts' }, kw: 'suicide die hopeless warning signs friend safety plan' },
   { t: 'Anxiety guide', sub: 'Understand · body map, panic, what helps', g: '◌', to: '/understand', state: { guide: 'anxiety' }, kw: 'panic attack worry nervous heart chest' },
   { t: 'Insomnia guide', sub: 'Understand · bedtime builder, sleep resets', g: '◌', to: '/understand', state: { guide: 'sleep' }, kw: 'sleep cant sleep night awake bedtime' },
   { t: 'The Loop', sub: 'How stress, worry and poor sleep feed each other', g: '02', to: '/loop', kw: 'cycle quiz week' },
+  { t: 'One-minute reset', sub: 'Breathe, ground, one kind line. Sixty seconds.', g: '◌', act: 'reset', kw: 'calm now panic quick fast minute anxious heart racing' },
+  { t: 'Your space', sub: 'Text size, calmer motion, vibration, reminders, your data', g: '⚙', act: 'space', kw: 'settings text size font bigger motion animation vibration haptics reminder notification delete erase export data privacy' },
   { t: 'Calm Toolkit', sub: 'Breathing, grounding, brain dump, sounds, hope box', g: '03', to: '/toolkit' },
   { t: 'Breathing exercise', sub: 'Toolkit · cyclic sigh, 4-7-8, box, long exhale', g: '◌', to: '/toolkit', state: { tool: 'breathe' }, kw: 'breathe calm' },
   { t: '5-4-3-2-1 grounding', sub: 'Toolkit · come back to the room', g: '✦', to: '/toolkit', state: { tool: 'ground' }, kw: 'panic senses present' },
@@ -46,6 +49,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
   const [q, setQ] = useState('')
   const [i, setI] = useState(0)
   const nav = useNavigate()
+  const help = useHelp()
   const input = useRef<HTMLInputElement>(null)
   const res = useMemo(() => {
     const n = q.trim().toLowerCase()
@@ -58,7 +62,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
   }, [q])
   useEffect(() => { setI(0) }, [q])
   useEffect(() => { if (open) { setQ(''); setTimeout(() => input.current?.focus(), 50) } pauseScroll(open) }, [open])
-  const go = (e: Entry) => { onClose(); if (e.href) { location.href = e.href; return } nav(e.to!, { state: e.state }) }
+  const go = (e: Entry) => { onClose(); if (e.act) { setTimeout(e.act === 'reset' ? help.reset : help.space, 250); return } if (e.href) { location.href = e.href; return } nav(e.to!, { state: e.state }) }
   return (
     <AnimatePresence>
       {open && (

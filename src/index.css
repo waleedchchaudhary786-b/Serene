@@ -201,6 +201,25 @@
 
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
+/* Phones: the film grain stays, but still. Animating a full-screen texture costs battery and frames. */
+html.touch .grain::after { animation: none; }
+/* Low-power phones: no grain, lighter glass. */
+html.lite .grain::after { display: none; }
+html.lite .backdrop-blur-xl, html.lite .backdrop-blur-md, html.lite .backdrop-blur { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+/* Phones: no grey flash on tap, no long-press callout on controls, no accidental double-tap zoom on buttons. */
+html.touch { -webkit-tap-highlight-color: transparent; }
+/* Sideways swipes switch tools; they must never trigger the browser's swipe-to-go-back and leave the page. */
+html, body { overscroll-behavior-x: none; }
+html.touch button, html.touch [role='tab'], html.touch .btn { touch-action: manipulation; -webkit-touch-callout: none; user-select: none; }
+
+/* "Calmer motion" in Your space behaves like the system reduced-motion setting. */
+html.calm *, html.calm *::before, html.calm *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 150ms !important;
+  scroll-behavior: auto !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

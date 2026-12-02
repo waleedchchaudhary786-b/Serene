@@ -31,7 +31,7 @@ function Card({ it: [front, back, ids], i, labels }: { it: Item; i: number; labe
           <span className="text-[1rem] leading-relaxed">{back}</span>
           <span className="flex items-center justify-between gap-2">
             {ids ? <SourceTag ids={ids} tone="inherit" /> : <span />}
-            <button onClick={() => setF(false)} className="font-mono text-[0.72rem] opacity-80 hover:opacity-100">turn back ↺</button>
+            <button onClick={() => setF(false)} className="-my-2 inline-flex min-h-[40px] items-center font-mono text-[0.72rem] opacity-80 hover:opacity-100">turn back ↺</button>
           </span>
         </div>
       </motion.div>

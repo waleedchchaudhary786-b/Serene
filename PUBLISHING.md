@@ -10,7 +10,9 @@ What the apps add on top of the site:
 - Android back button closes the open sheet or menu first, then goes back a page, then leaves the app
 - Quick Exit closes the app on Android and covers it with a neutral web page on iOS (Apple does not let apps close themselves)
 - Phone numbers open the dialler, websites open in an in-app browser sheet
-- Light haptic tap on buttons
+- Light haptic tap on buttons, and a vibration cue at each breath in the breathing tools and the one-minute reset
+- An optional daily reminder (Your space → Daily check-in reminder). It uses the notification permission only after the person switches it on, and the message is deliberately neutral ("A minute for yourself?") because lock screens are visible to others
+- Share sheet for the safety plan, and "Download a copy" / "Erase everything" for all data kept on the phone
 - Everything except the forum and the AI companion works offline, because the whole site is inside the app
 
 ## Get a test build without installing anything
@@ -34,6 +36,12 @@ In the repo on GitHub go to **Settings → Secrets and variables → Actions** a
 The companion endpoint only answers visitors with a Supabase session, so set the two Supabase secrets as well as the endpoint.
 Without them the app still works. The forum stays on the device, and the companion uses its built-in, non-AI replies. Crisis detection works either way.
 
+## Pilot runs
+
+Every pull request builds the APK and then runs it on a real Android 14 emulator (`android-pilot` job, `scripts/android_pilot.py`).
+It opens every room, the one-minute reset and Your space, presses the Android back button, and fails on any error, crash or sideways overflow.
+Screenshots from inside the app are attached to the run as **android-pilot-screens**.
+
 ## Google Play
 
 1. Create a Google Play developer account (one-time USD 25) at play.google.com/console.
@@ -42,7 +50,7 @@ Without them the app still works. The forum stays on the device, and the compani
    Keep `upload.jks` and its passwords somewhere safe. Losing it means you can't update the app.
 3. Add four more GitHub secrets: `ANDROID_KEYSTORE_BASE64` (the output of `base64 -w0 upload.jks`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`upload`) and `ANDROID_KEY_PASSWORD`.
 4. Run the workflow again. It now also produces **serene-release-aab**. Upload that `.aab` in the Play Console under a new release.
-5. Play will ask for:
+5. Play will ask for (Data safety: the app collects nothing unless the forum or companion is switched on; the reminder uses notifications, not data):
    - a privacy policy URL: `https://<your-domain>/privacy` (set the contact email at the top of `src/pages/Privacy.tsx` first)
    - the Data safety form
    - the Health apps declaration

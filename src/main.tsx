@@ -10,6 +10,9 @@ import '@fontsource/caveat/700.css'
 import './index.css'
 import App from './App'
 import { ThemeProvider } from './theme/ThemeProvider'
+import { initPrefs } from './services/prefs'
+
+initPrefs()
 
 // Restore a deep link that came through public/404.html
 try {

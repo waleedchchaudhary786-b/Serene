@@ -49,6 +49,39 @@ jobs:
         if: env.HAS_KEY == 'true'
         with: { name: serene-release-aab, path: android/app/build/outputs/bundle/release/*.aab }
 
+  android-pilot:
+    # Installs the debug APK on a real Android 14 emulator and drives the app inside it (see scripts/android_pilot.py).
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: serene-debug-apk, path: apk }
+      - name: Allow the emulator to use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright==1.49.1
+      - name: Boot Android 14, install, launch and test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb install -r apk/*.apk
+            adb shell am start -n pk.serene.app/.MainActivity
+            python scripts/android_pilot.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android-pilot-screens, path: pilot-shots/ }
+
   ios:
     # Play Store only for now. Run by hand (Actions → Apps → Run workflow) when iOS work starts.
     if: github.event_name == 'workflow_dispatch'

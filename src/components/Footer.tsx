@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
+import { useHelp } from './HelpContext'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { NAV } from './nav'
 
@@ -33,13 +34,17 @@ function Lockup() {
 }
 
 export function Footer() {
+  const { reset, space } = useHelp()
   return (
     <footer className="zone relative mt-auto overflow-hidden">
       <div className="mx-auto grid max-w-[84rem] gap-10 px-5 pt-16 pb-10 md:grid-cols-[1.4fr_1fr_1fr]">
         <div className="space-y-4">
           <p className="serif text-[2rem] leading-tight">Be gentle with yourself <span className="ital text-accent">tonight.</span></p>
           <p className="max-w-[40ch] text-[0.95rem] text-muted">Serene offers information and self-help tools. It is not a medical or emergency service. If you are in danger, call 1122.</p>
-          <Link to="/companion" className="btn btn-accent no-underline">Talk to the companion →</Link>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/companion" className="btn btn-accent no-underline">Talk to the companion →</Link>
+            <button type="button" onClick={reset} className="btn btn-ghost">◌ One-minute reset</button>
+          </div>
         </div>
         <nav aria-label="Sections">
           <p className="label mb-3">§ read & regulate</p>
@@ -53,6 +58,7 @@ export function Footer() {
             <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/evidence">Our sources</Link></li>
             <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/about">About & safety policy</Link></li>
             <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/privacy">Privacy policy</Link></li>
+            <li><button type="button" onClick={space} className="tap inline-flex items-center text-ink hover:text-accent">Your space · settings</button></li>
           </ul>
         </nav>
       </div>

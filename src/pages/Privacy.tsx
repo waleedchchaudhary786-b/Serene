@@ -1,48 +1,183 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { motion, useReducedMotion } from 'motion/react'
+import { UserX, EyeOff, Smartphone, Trash2, Download, Mail, Server, MessageCircle, Lock, Phone, Baby, RefreshCw } from 'lucide-react'
 import { PageHeader } from '../components/PageHeader'
+import { useHelp } from '../components/HelpContext'
+import { EXHALE, Reveal } from '../utils/motion'
 
 // TODO before the Play Store upload: put the inbox people should write to about their data.
 const CONTACT_EMAIL = 'serene.privacy@example.com'
 const UPDATED = '1 December 2026'
 
+const PROMISES = [
+  { g: UserX, t: 'No account', d: 'No name, email, phone number or location. Ever.' },
+  { g: EyeOff, t: 'No tracking', d: 'No adverts, no analytics, nothing sold.' },
+  { g: Smartphone, t: 'Kept on your phone', d: 'Almost everything you write never leaves it.' },
+  { g: Trash2, t: 'Yours to delete', d: 'Erase it all in one tap, any time.' },
+]
+const ON_DEVICE = ['Journal', 'Brain dump', 'Safety plan', 'Reasons for living', 'Staying-well plan', 'Thought checks', 'Worry jar', 'Sleep diary', 'Trusted people', 'Hope box', 'Mood and energy', 'Theme']
+const ON_SERVER = ['Forum posts you publish', 'The pseudonym beside them', 'A random anonymous ID', 'Posts you report']
+
+const SECTIONS: { id: string; g: typeof Lock; t: string; body: React.ReactNode }[] = [
+  { id: 'device', g: Smartphone, t: 'What stays on your device', body: <p>Your journal, brain dump, safety plan, reasons for living, staying-well plan, thought checks, worry jar, sleep diary, trusted people, hope box, energy and mood tracking, and your light or dark theme choice are saved in your browser or app storage on your own phone or computer. They are never sent to us. Clearing the app’s data, uninstalling the app or clearing your browser storage deletes them for good.</p> },
+  { id: 'server', g: Server, t: 'What is stored on our server', body: <><p>The forum and community wall are shared with other visitors, so posts you choose to publish there are stored in our database, which is hosted by Supabase. Each post is saved with the pseudonym shown beside it, the text you wrote and the time it was posted.</p><p>To let you edit or delete your own posts, Serene signs your device in anonymously. This creates a random identifier that is not linked to your name, email or phone. If you report a post, we store which post was reported so a moderator can review it. A moderator reads new posts before other visitors see them, and posts that sound like a crisis are kept private between you and the moderators.</p></> },
+  { id: 'companion', g: MessageCircle, t: 'The companion', body: <p>When you talk to the companion, your recent messages are sent to Serene’s server function, which passes them to an AI model provided by Anthropic to write a reply. Messages are used only to produce that reply and are not saved in our database. Safety checks for crisis language run on your device before anything is sent. Please do not share your full name, address or other identifying details in the companion.</p> },
+  { id: 'links', g: Phone, t: 'Links and phone numbers', body: <p>Tapping a helpline number opens your phone’s dialler, and tapping an outside website opens it in a browser. Those services have their own privacy policies, and Serene does not see what happens there.</p> },
+  { id: 'delete', g: Trash2, t: 'Deleting your data', body: <p>You can delete your own forum threads at any time from the thread itself. For community wall posts or replies, email us. Data on your device is removed when you clear the app’s storage or uninstall it, or straight away from Your space. To ask us to remove anything else, email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> and include the post or pseudonym you mean. We will act on requests within 30 days.</p> },
+  { id: 'security', g: Lock, t: 'Security', body: <p>All data sent between your device and our server is encrypted in transit. Database rules only let an author change their own forum threads, and moderators remove posts that break the <Link to="/about">safety policy</Link>.</p> },
+  { id: 'young', g: Baby, t: 'Young people', body: <p>Serene is written for teenagers and adults, and it collects no personal identifying information from anyone. If you are under 13, please use Serene with a parent or trusted adult.</p> },
+  { id: 'changes', g: RefreshCw, t: 'Changes and contact', body: <p>If this policy changes, the new version will appear on this page with a new date. Questions about privacy can be sent to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p> },
+]
+
+/** Where your words live: a phone full of private things, a small server, and the companion's message passing through. */
+function DataMap() {
+  const reduce = useReducedMotion()
+  return (
+    <section aria-labelledby="map-h" className="relative overflow-hidden rounded-[2rem] border border-line bg-surface p-5 sm:p-8">
+      <p className="label">◌ where your words live</p>
+      <h2 id="map-h" className="mt-2 text-[2rem] sm:text-[2.6rem]">Almost everything stays <span className="ital text-accent">with you</span></h2>
+      <div className="mt-8 grid items-stretch gap-6 lg:grid-cols-[1.25fr_auto_1fr]">
+        {/* the phone */}
+        <div className="relative rounded-[1.75rem] bg-accent p-5 text-on-accent">
+          <motion.span aria-hidden="true" className="absolute -top-16 -left-16 size-56 rounded-full bg-[radial-gradient(circle,rgba(233,180,140,0.45),transparent_65%)]"
+            animate={reduce ? {} : { scale: [1, 1.15, 1] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }} />
+          <p className="relative flex items-center gap-2 font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-85"><Smartphone size={14} />on your phone · never sent</p>
+          <ul className="relative mt-4 flex flex-wrap gap-2">
+            {ON_DEVICE.map((x, i) => (
+              <motion.li key={x} initial={{ opacity: 0, y: 10, scale: 0.9 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true }}
+                transition={{ delay: i * 0.05, type: 'spring', stiffness: 260, damping: 20 }}
+                className="rounded-full border border-on-accent/25 bg-on-accent/10 px-3 py-1.5 text-[0.88rem]">
+                <motion.span className="inline-block" animate={reduce ? {} : { y: [0, -2, 0] }} transition={{ duration: 4 + (i % 4), repeat: Infinity, ease: 'easeInOut', delay: i * 0.3 }}>{x}</motion.span>
+              </motion.li>
+            ))}
+          </ul>
+          <p className="relative mt-4 flex items-center gap-2 text-[0.9rem] opacity-85"><Lock size={14} />Cleared when you erase it, clear storage or uninstall.</p>
+        </div>
+
+        {/* the line between: only a few things cross it */}
+        <div className="relative hidden w-24 lg:block" aria-hidden="true">
+          <svg viewBox="0 0 96 300" className="absolute inset-0 h-full w-full" preserveAspectRatio="none">
+            <line x1="48" y1="10" x2="48" y2="290" stroke="var(--ink)" strokeOpacity=".2" strokeDasharray="3 6" />
+            <path d="M4 150 C 30 150, 66 150, 92 150" stroke="var(--glow)" strokeWidth="1.5" fill="none" strokeDasharray="2 5" />
+          </svg>
+          {!reduce && [0, 1, 2].map((k) => (
+            <motion.span key={k} className="absolute top-1/2 left-0 size-2.5 -translate-y-1/2 rounded-full bg-glow shadow-[0_0_12px_2px_var(--glow)]"
+              animate={{ x: [0, 86], opacity: [0, 1, 1, 0] }} transition={{ duration: 2.6, repeat: Infinity, delay: k * 0.85, ease: 'easeInOut' }} />
+          ))}
+          <span className="absolute top-[calc(50%+14px)] left-1/2 -translate-x-1/2 text-center font-mono text-[0.62rem] tracking-[0.1em] text-muted uppercase">only what<br />you post</span>
+        </div>
+
+        {/* the server */}
+        <div className="flex flex-col rounded-[1.75rem] border border-dashed border-line p-5">
+          <p className="flex items-center gap-2 font-mono text-[0.72rem] tracking-[0.16em] text-muted uppercase"><Server size={14} />on our server</p>
+          <ul className="mt-4 space-y-2">
+            {ON_SERVER.map((x, i) => (
+              <motion.li key={x} initial={{ opacity: 0, x: 14 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: 0.3 + i * 0.1, duration: 0.6, ease: EXHALE }}
+                className="flex items-center gap-2.5 text-[0.95rem]"><span className="size-1.5 shrink-0 rounded-full bg-glow" />{x}</motion.li>
+            ))}
+          </ul>
+          <div className="mt-auto pt-5">
+            <div className="rounded-2xl bg-ink/5 p-3 text-[0.88rem]">
+              <p className="flex items-center gap-2 font-semibold"><MessageCircle size={14} />The companion</p>
+              <p className="mt-1 text-muted">Your messages pass through to write a reply, then are not kept.</p>
+              {!reduce && (
+                <div className="relative mt-2 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
+                  <motion.span className="absolute inset-y-0 w-1/4 rounded-full bg-accent" animate={{ x: ['-100%', '400%'], opacity: [1, 1, 0] }} transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }} />
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export default function Privacy() {
+  const help = useHelp()
+  const [active, setActive] = useState(SECTIONS[0].id)
+  // highlight the section being read in the contents list
+  useEffect(() => {
+    const io = new IntersectionObserver((es) => { const v = es.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]; if (v) setActive(v.target.id) }, { rootMargin: '-30% 0px -60% 0px' })
+    SECTIONS.forEach((s) => { const el = document.getElementById(s.id); if (el) io.observe(el) })
+    return () => io.disconnect()
+  }, [])
+
   return (
     <div className="zone min-h-full">
       <PageHeader index="§" label="Site information" title="Privacy policy"
-        purpose="What Serene stores, where it is kept, and how you can remove it." />
-      <div className="mx-auto max-w-[84rem] px-5 pb-16">
-        <div className="measure space-y-5 text-[1.02rem]">
-          <p className="label">Last updated {UPDATED}. This policy covers the Serene website and the Serene app for Android and iOS.</p>
+        purpose="What Serene stores, where it is kept, and how you can remove it.">
+        <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.8, ease: EXHALE }}
+          className="mt-6 inline-flex flex-wrap items-center gap-2 rounded-full border border-line bg-surface/70 px-4 py-2 font-mono text-[0.72rem] tracking-[0.1em] text-muted uppercase">
+          <span className="relative grid size-2 place-items-center"><span className="absolute size-2 animate-ping rounded-full bg-accent/40" /><span className="size-2 rounded-full bg-accent" /></span>
+          updated {UPDATED} · website and the android and ios app
+        </motion.p>
+      </PageHeader>
 
-          <h2 className="pt-4 text-xl font-semibold">The short version</h2>
-          <p>Serene does not ask for your name, email address, phone number or location, and you never need an account to use it. Most of what you write stays on your own device. We do not sell data, show adverts or use tracking or analytics tools.</p>
+      <div className="mx-auto max-w-[84rem] space-y-14 px-5 pb-20">
+        {/* the short version */}
+        <section aria-label="The short version">
+          <p className="label mb-4">✦ the short version</p>
+          <Reveal stagger={0.08} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {PROMISES.map((p) => (
+              <div key={p.t} className="tilt card group h-full p-4 sm:p-5">
+                <motion.span whileHover={{ rotate: -8, scale: 1.08 }} className="grid size-12 place-items-center rounded-full bg-accent/12 text-accent transition-colors duration-500 group-hover:bg-accent group-hover:text-on-accent"><p.g size={20} /></motion.span>
+                <h3 className="mt-4 text-[1.2rem] sm:text-[1.45rem]">{p.t}</h3>
+                <p className="mt-1 text-[0.92rem] text-muted sm:text-base">{p.d}</p>
+              </div>
+            ))}
+          </Reveal>
+        </section>
 
-          <h2 className="pt-4 text-xl font-semibold">What stays on your device</h2>
-          <p>Your journal, brain dump, safety plan, reasons for living, staying-well plan, thought checks, worry jar, sleep diary, trusted people, hope box, energy and mood tracking, and your light or dark theme choice are saved in your browser or app storage on your own phone or computer. They are never sent to us. Clearing the app’s data, uninstalling the app or clearing your browser storage deletes them for good.</p>
+        <DataMap />
 
-          <h2 className="pt-4 text-xl font-semibold">What is stored on our server</h2>
-          <p>The forum and community wall are shared with other visitors, so posts you choose to publish there are stored in our database, which is hosted by Supabase. Each post is saved with the pseudonym shown beside it, the text you wrote and the time it was posted. To let you edit or delete your own posts, Serene signs your device in anonymously. This creates a random identifier that is not linked to your name, email or phone. If you report a post, we store which post was reported so a moderator can review it. A moderator reads new posts before other visitors see them, and posts that sound like a crisis are kept private between you and the moderators.</p>
-
-          <h2 className="pt-4 text-xl font-semibold">The companion</h2>
-          <p>When you talk to the companion, your recent messages are sent to Serene’s server function, which passes them to an AI model provided by Anthropic to write a reply. Messages are used only to produce that reply and are not saved in our database. Safety checks for crisis language run on your device before anything is sent. Please do not share your full name, address or other identifying details in the companion.</p>
-
-          <h2 className="pt-4 text-xl font-semibold">Links and phone numbers</h2>
-          <p>Tapping a helpline number opens your phone’s dialler, and tapping an outside website opens it in a browser. Those services have their own privacy policies, and Serene does not see what happens there.</p>
-
-          <h2 className="pt-4 text-xl font-semibold">Deleting your data</h2>
-          <p>You can delete your own forum threads at any time from the thread itself. For community wall posts or replies, email us. Data on your device is removed when you clear the app’s storage or uninstall it. To ask us to remove anything else, email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> and include the post or pseudonym you mean. We will act on requests within 30 days.</p>
-
-          <h2 className="pt-4 text-xl font-semibold">Security</h2>
-          <p>All data sent between your device and our server is encrypted in transit. Database rules only let an author change their own forum threads, and moderators remove posts that break the <Link to="/about">safety policy</Link>.</p>
-
-          <h2 className="pt-4 text-xl font-semibold">Young people</h2>
-          <p>Serene is written for teenagers and adults, and it collects no personal identifying information from anyone. If you are under 13, please use Serene with a parent or trusted adult.</p>
-
-          <h2 className="pt-4 text-xl font-semibold">Changes and contact</h2>
-          <p>If this policy changes, the new version will appear on this page with a new date. Questions about privacy can be sent to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
-
-          <p><strong>Serene is not a medical or emergency service.</strong> If you are in danger, call 1122, 115 or 15.</p>
+        {/* the full policy, with a contents list that follows you */}
+        <div className="grid gap-10 lg:grid-cols-[15rem_minmax(0,1fr)]">
+          <nav aria-label="Contents" className="hidden lg:block">
+            <div className="sticky top-28 space-y-1">
+              <p className="label mb-3">contents</p>
+              {SECTIONS.map((s, i) => (
+                <a key={s.id} href={`#${s.id}`} onClick={(e) => { e.preventDefault(); document.getElementById(s.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}
+                  className={`relative flex items-center gap-3 rounded-full px-3 py-2 text-[0.92rem] no-underline transition-colors duration-500 ${active === s.id ? 'text-ink' : 'text-muted hover:text-ink'}`}>
+                  {active === s.id && <motion.span layoutId="toc" className="absolute inset-0 rounded-full border border-line bg-surface" transition={{ duration: 0.5, ease: EXHALE }} />}
+                  <span className="relative font-mono text-[0.7rem]">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="relative">{s.t}</span>
+                </a>
+              ))}
+            </div>
+          </nav>
+          <div className="space-y-4">
+            {SECTIONS.map((s, i) => (
+              <motion.section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`} className="card scroll-mt-28 p-5 sm:p-7"
+                initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.7, ease: EXHALE }}>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full border border-line text-accent"><s.g size={18} /></span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-mono text-[0.7rem] tracking-[0.14em] text-muted uppercase">§ {String(i + 1).padStart(2, '0')}</p>
+                    <h2 id={`${s.id}-h`} className="mt-1 text-[1.7rem] sm:text-[2rem]">{s.t}</h2>
+                    <div className="measure mt-3 space-y-3 text-[1.02rem] leading-relaxed">{s.body}</div>
+                  </div>
+                </div>
+              </motion.section>
+            ))}
+          </div>
         </div>
+
+        {/* what you can do right now */}
+        <Reveal className="relative overflow-hidden rounded-[2rem] bg-ink p-6 text-bg sm:p-9">
+          <motion.span aria-hidden="true" className="absolute -right-24 -bottom-24 size-80 rounded-full bg-[radial-gradient(circle,rgba(233,180,140,0.35),transparent_65%)]" animate={{ scale: [1, 1.12, 1] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }} />
+          <p className="relative font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-70">your controls</p>
+          <h2 className="relative mt-2 text-[2rem] sm:text-[2.6rem]">Take it with you, or <span className="ital">wipe it clean</span></h2>
+          <p className="relative mt-2 max-w-[56ch] opacity-80">Your space lets you download everything Serene keeps on this device as a file, or erase all of it and start fresh.</p>
+          <div className="relative mt-6 flex flex-wrap gap-2">
+            <button type="button" onClick={help.space} className="btn bg-bg text-ink"><Download size={16} />Download my data</button>
+            <button type="button" onClick={help.space} className="btn border border-bg/30 text-bg"><Trash2 size={16} />Erase everything</button>
+            <a href={`mailto:${CONTACT_EMAIL}`} className="btn border border-bg/30 text-bg no-underline"><Mail size={16} />Email about privacy</a>
+          </div>
+        </Reveal>
+
+        <p className="text-[0.95rem]"><strong>Serene is not a medical or emergency service.</strong>{' '}If you are in danger, call <a href="tel:1122" className="font-semibold text-alert">1122</a>, <a href="tel:115" className="font-semibold text-alert">115</a> or <a href="tel:15" className="font-semibold text-alert">15</a>.</p>
       </div>
     </div>
   )

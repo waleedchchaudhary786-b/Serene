@@ -64,7 +64,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install playwright==1.49.1
+      - run: pip install websockets==14.1
       - name: Boot Android 14, install, launch and test
         uses: reactivecircus/android-emulator-runner@v2
         with:

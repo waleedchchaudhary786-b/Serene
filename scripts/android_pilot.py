@@ -1,66 +1,100 @@
 """Pilot run inside the real Android app on an emulator.
-Connects to the app's WebView over the debug bridge, visits every room, opens the new sheets,
-and fails the job if anything throws, overflows sideways, or the app crashes.
+Talks to the app's WebView over the Chrome DevTools protocol (via adb), visits every room, opens the new sheets,
+presses the Android back button, and fails if anything throws, overflows sideways, or the app crashes.
 Screenshots land in pilot-shots/ for a human to look at."""
-import asyncio, json, os, subprocess, sys, time, urllib.request
-from playwright.async_api import async_playwright
+import asyncio, base64, itertools, json, os, subprocess, sys, time, urllib.request
+import websockets
 
 PKG = 'pk.serene.app'
 ROUTES = ['/', '/understand', '/loop', '/toolkit', '/lifestyle', '/community', '/companion', '/helplines', '/about', '/evidence', '/privacy']
 os.makedirs('pilot-shots', exist_ok=True)
-problems = []
+problems, errors = [], []
 
 def adb(*a):
     return subprocess.run(['adb', *a], capture_output=True, text=True).stdout.strip()
 
-def endpoint():
+def page_ws():
     pid = adb('shell', 'pidof', PKG)
     if not pid: return None
     adb('forward', 'tcp:9222', f'localabstract:webview_devtools_remote_{pid.split()[0]}')
-    try: return json.load(urllib.request.urlopen('http://127.0.0.1:9222/json/version', timeout=5))['webSocketDebuggerUrl']
-    except Exception: return None
+    try:
+        pages = json.load(urllib.request.urlopen('http://127.0.0.1:9222/json', timeout=5))
+        return next((p['webSocketDebuggerUrl'] for p in pages if p.get('type') == 'page'), None)
+    except Exception:
+        return None
+
+class CDP:
+    def __init__(self, ws): self.ws, self.ids, self.wait = ws, itertools.count(1), {}
+    async def pump(self):
+        async for raw in self.ws:
+            m = json.loads(raw)
+            if 'id' in m and m['id'] in self.wait: self.wait.pop(m['id']).set_result(m)
+            elif m.get('method') == 'Runtime.exceptionThrown':
+                d = m['params']['exceptionDetails']; errors.append((d.get('exception') or {}).get('description') or d.get('text'))
+            elif m.get('method') == 'Runtime.consoleAPICalled' and m['params']['type'] == 'error':
+                errors.append(' '.join(str(a.get('value', a.get('description', ''))) for a in m['params']['args']))
+    async def send(self, method, **params):
+        i = next(self.ids); f = asyncio.get_event_loop().create_future(); self.wait[i] = f
+        await self.ws.send(json.dumps({'id': i, 'method': method, 'params': params}))
+        r = await asyncio.wait_for(f, 30)
+        if 'error' in r: raise RuntimeError(f"{method}: {r['error']}")
+        return r.get('result', {})
+    async def js(self, expr):
+        r = await self.send('Runtime.evaluate', expression=expr, awaitPromise=True, returnByValue=True)
+        if 'exceptionDetails' in r: raise RuntimeError(f"JS failed: {expr[:80]} -> {r['exceptionDetails'].get('text')}")
+        return r['result'].get('value')
+    async def shot(self, name):
+        r = await self.send('Page.captureScreenshot', format='png')
+        open(f'pilot-shots/{name}.png', 'wb').write(base64.b64decode(r['data']))
+
+CLICK = """(sel, text) => { const el = [...document.querySelectorAll(sel)].find(e => (e.getAttribute('aria-label') || e.textContent || '').trim().includes(text)); if (!el) return false; el.click(); return true }"""
 
 async def main():
-    ws = None
+    url = None
     for _ in range(40):
-        ws = endpoint()
-        if ws: break
+        url = page_ws()
+        if url: break
         time.sleep(3)
-    if not ws: print('App WebView never became reachable'); sys.exit(1)
-    async with async_playwright() as p:
-        br = await p.chromium.connect_over_cdp('http://127.0.0.1:9222')
-        pg = br.contexts[0].pages[0]
-        errs = []
-        pg.on('pageerror', lambda e: errs.append(str(e)))
-        pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
-        await pg.wait_for_timeout(6000)  # intro and splash
-        info = await pg.evaluate("({w: innerWidth, h: innerHeight, native: document.documentElement.classList.contains('native'), ua: navigator.userAgent})")
+    if not url: print('App WebView never became reachable'); sys.exit(1)
+    async with websockets.connect(url, max_size=50_000_000) as ws:
+        c = CDP(ws); pump = asyncio.create_task(c.pump())
+        await c.send('Runtime.enable'); await c.send('Page.enable')
+        await asyncio.sleep(6)  # splash and intro
+        info = await c.js("({w: innerWidth, h: innerHeight, native: document.documentElement.classList.contains('native'), ua: navigator.userAgent})")
         print('WebView', info)
         if not info['native']: problems.append('the page does not know it is inside the app')
         for r in ROUTES:
-            await pg.evaluate(f"history.pushState(null, '', '{r}'); dispatchEvent(new PopStateEvent('popstate'))")
-            await pg.wait_for_timeout(2500)
-            ow = await pg.evaluate('document.documentElement.scrollWidth - innerWidth')
+            await c.js(f"history.pushState(null, '', '{r}'); dispatchEvent(new PopStateEvent('popstate'))")
+            await asyncio.sleep(2.5)
+            ow = await c.js('document.documentElement.scrollWidth - innerWidth')
+            h1 = await c.js("document.querySelector('h1')?.textContent?.trim().slice(0, 40) || ''")
             if ow > 1: problems.append(f'{r}: {ow}px sideways overflow')
-            await pg.screenshot(path=f"pilot-shots/{(r.strip('/') or 'home')}.png")
-            print('visited', r, 'overflow', ow)
-        # the one-minute reset from the phone bar
-        await pg.evaluate("history.pushState(null, '', '/'); dispatchEvent(new PopStateEvent('popstate'))"); await pg.wait_for_timeout(2000)
-        await pg.get_by_role('button', name='One-minute reset').first.click(); await pg.wait_for_timeout(5000)
-        if not await pg.locator('dialog[open]').count(): problems.append('reset did not open')
-        await pg.screenshot(path='pilot-shots/reset.png')
-        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(1000)
-        # settings sheet, incl. the app-only reminder row
-        await pg.get_by_role('button', name='Open menu').click(); await pg.wait_for_timeout(1500)
-        await pg.get_by_role('button', name='Your space', exact=True).click(); await pg.wait_for_timeout(1500)
-        if not await pg.get_by_role('switch', name='Daily reminder').count(): problems.append('reminder switch missing in the app')
-        await pg.screenshot(path='pilot-shots/your-space.png')
-        # Android back button closes the sheet instead of leaving
-        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); await pg.wait_for_timeout(1500)
-        if await pg.locator('dialog[open]').count(): problems.append('back button did not close the sheet')
-        if 'Serene' not in (adb('shell', 'dumpsys', 'activity', 'activities') or ''): pass
-        problems.extend(f'error: {e[:200]}' for e in errs if 'Failed to load resource' not in e)
-        await br.close()
+            if not h1: problems.append(f'{r}: page rendered no heading')
+            await c.shot(r.strip('/') or 'home')
+            print(f'visited {r:12} overflow {ow}  "{h1}"')
+        await c.js("history.pushState(null, '', '/'); dispatchEvent(new PopStateEvent('popstate'))"); await asyncio.sleep(2)
+        # one-minute reset from the phone bar
+        if not await c.js(f"({CLICK})('button', 'One-minute reset')"): problems.append('reset button not found')
+        await asyncio.sleep(5)
+        if not await c.js("!!document.querySelector('dialog[open]')"): problems.append('reset did not open')
+        await c.shot('reset')
+        # Android back button closes the sheet instead of leaving the app
+        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); await asyncio.sleep(1.5)
+        if await c.js("!!document.querySelector('dialog[open]')"): problems.append('back button did not close the reset')
+        # settings sheet with the app-only reminder switch
+        await c.js(f"({CLICK})('button', 'Open menu')"); await asyncio.sleep(1.5)
+        await c.js(f"({CLICK})('#menu button', 'Your space')"); await asyncio.sleep(1.5)
+        if not await c.js("!!document.querySelector('[role=switch][aria-label=\"Daily reminder\"]')"): problems.append('reminder switch missing in the app')
+        await c.shot('your-space')
+        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); await asyncio.sleep(1.5)
+        if await c.js("!!document.querySelector('dialog[open]')"): problems.append('back button did not close Your space')
+        # back from a room returns home, the app stays open
+        await c.js("history.pushState(null, '', '/toolkit'); dispatchEvent(new PopStateEvent('popstate'))"); await asyncio.sleep(2)
+        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); await asyncio.sleep(2)
+        here = await c.js('location.pathname')
+        if here != '/': problems.append(f'back from a room went to {here}')
+        pump.cancel()
+    problems.extend(f'error: {e[:200]}' for e in errors if e and 'Failed to load resource' not in e)
     crash = adb('logcat', '-d', '-b', 'crash')
     if PKG in crash: problems.append('native crash:\n' + crash[-2000:])
     print('\n'.join(problems) or 'ANDROID PILOT OK')

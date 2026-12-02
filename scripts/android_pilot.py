@@ -62,6 +62,8 @@ def back():
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
 
 def wake_and_front():
+    # Software-rendered CI emulators raise "not responding" dialogs that steal key presses; a real phone does not need this.
+    adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1')
     adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP'); adb('shell', 'wm', 'dismiss-keyguard'); adb('shell', 'input', 'keyevent', '82')
     adb('shell', 'am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS')
     adb('shell', 'settings', 'put', 'system', 'screen_off_timeout', '1800000')
@@ -128,6 +130,7 @@ async def connect():
 
 async def press_back(c, label):
     """Press Android back and report what happened. Returns a live connection (reconnecting if the app went away)."""
+    await c.js("new Promise(r => (window.requestIdleCallback || setTimeout)(() => r(1), { timeout: 4000 }))")  # let the page settle
     before = await c.js("({dialog: !!document.querySelector('dialog[open]'), menu: !!document.querySelector('#menu'), path: location.pathname})")
     back(); await asyncio.sleep(2)
     try:

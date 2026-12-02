@@ -57,8 +57,10 @@ function closeTopLayer() {
   return true
 }
 
+let started = false
 export function initNative(navigateBack: () => void) {
-  if (!isNative) return
+  if (!isNative || started) return
+  started = true
   document.documentElement.classList.add('native', `native-${platform}`)
 
   // Both platforms draw edge to edge; the layout pads itself with env(safe-area-inset-*).
@@ -68,12 +70,19 @@ export function initNative(navigateBack: () => void) {
   requestAnimationFrame(() => requestAnimationFrame(() => { lazy.splash().then((m) => m.SplashScreen.hide({ fadeOutDuration: 450 })).catch(() => {}) }))
 
   // Android back button: close whatever is open first, then go back, then leave the app.
-  lazy.app().then(({ App }) => {
-    App.addListener('backButton', ({ canGoBack }) => {
+  // One handler only: clear anything a previous page load left registered on the native side,
+  // and treat a second back event within 350 ms as the same press (otherwise one press could close a sheet AND leave the app).
+  let lastBack = 0
+  lazy.app().then(async ({ App }) => {
+    await App.removeAllListeners().catch(() => {})
+    await App.addListener('backButton', ({ canGoBack }) => {
+      const now = Date.now()
+      if (now - lastBack < 350) return
+      lastBack = now
       if (closeTopLayer()) return
       if (location.pathname !== '/' && (canGoBack || history.length > 1)) navigateBack()
       else App.minimizeApp()
-    }).catch(() => {})
+    })
   }).catch(() => {})
 
   // A gentle tap under the finger on buttons, tabs and cards, like native controls.

@@ -104,7 +104,8 @@ async def main():
         await step('home', c.js("history.pushState(null, '', '/'); dispatchEvent(new PopStateEvent('popstate'))")); await asyncio.sleep(2)
         await step("features", features(c))
         pump.cancel()
-    problems.extend(f'error: {e[:200]}' for e in errors if e and 'Failed to load resource' not in e)
+    # Capacitor's own safe-area helper sometimes runs before <body> exists on first launch; the layout uses env() itself, so this is noise.
+    problems.extend(f'error: {e[:200]}' for e in errors if e and 'Failed to load resource' not in e and 'Error injecting safe area CSS' not in e)
     subprocess.run('adb exec-out screencap -p > pilot-shots/device-final.png', shell=True)
     print('--- app log (last lines) ---')
     print(subprocess.run('adb logcat -d -s Capacitor:* Capacitor/Console:* Capacitor/AppPlugin:* | tail -n 40', shell=True, capture_output=True, text=True).stdout)

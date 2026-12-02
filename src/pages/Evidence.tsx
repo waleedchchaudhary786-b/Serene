@@ -57,7 +57,7 @@ export default function Evidence() {
               {ids.map((id, i) => { const s = SOURCES[id]; return (
                 <motion.a key={id} href={s.url} target="_blank" rel="noopener noreferrer" initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
                   transition={{ delay: (gi * 0.05) + i * 0.06, duration: 0.7, ease: EXHALE }} whileHover={{ y: -4 }}
-                  className="card flex h-full flex-col gap-2 p-5 no-underline hover:border-accent">
+                  data-cursor="read ↗" className="tilt card relative flex h-full flex-col gap-2 p-5 no-underline transition-colors duration-500 hover:border-accent">
                   <span className="label">{KIND[s.kind]}</span>
                   <span className="serif text-[1.3rem] leading-snug text-ink">{s.title}</span>
                   <span className="mt-auto text-[0.9rem] text-exit-ink">{s.org} ↗</span>

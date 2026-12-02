@@ -119,7 +119,7 @@ export default function Loop() {
             const b = broken.includes(e.id)
             return (
               <button key={e.id} onClick={() => { setSel(e.id); setBroken((x) => (b ? x.filter((y) => y !== e.id) : [...x, e.id])) }}
-                className={`card group relative overflow-hidden p-5 text-left transition-colors duration-500 ${b ? 'border-accent' : ''}`}>
+                className={`tilt card group relative overflow-hidden p-5 text-left transition-colors duration-500 ${b ? 'border-accent' : ''}`}>
                 <motion.span className="absolute inset-0 origin-left bg-accent/10" animate={{ scaleX: b ? 1 : 0 }} transition={{ duration: 0.8, ease: EXHALE }} />
                 <span className="relative label">{b ? '✦ switched on' : '○ break point'}</span>
                 <span className="relative serif mt-2 block text-[1.5rem]">{e.fix}</span>

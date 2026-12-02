@@ -30,7 +30,7 @@ function ServiceCard({ s, i }: { s: Service; i: number }) {
       initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
       exit={{ opacity: 0, y: -10, filter: 'blur(4px)', transition: { duration: 0.2 } }}
       transition={{ duration: 0.6, delay: i * 0.06, ease: EXHALE }}
-      className="card flex min-w-0 flex-col gap-3 p-5 transition-[border-color,box-shadow] duration-500 hover:border-accent hover:shadow-[0_20px_40px_-28px_rgba(20,25,22,0.5)] sm:p-6">
+      className="tilt card relative flex min-w-0 flex-col gap-3 p-5 transition-[border-color,box-shadow] duration-500 hover:border-accent hover:shadow-[0_20px_40px_-28px_rgba(20,25,22,0.5)] sm:p-6">
       <p className="label flex items-center gap-2 !normal-case !tracking-[0.04em]">
         <span className={`inline-block h-2 w-2 rounded-full ${DOT[s.type]}`} aria-hidden="true" />{TYPE_LABEL[s.type]} · {s.cost}
       </p>

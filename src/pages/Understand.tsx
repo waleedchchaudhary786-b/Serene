@@ -19,7 +19,7 @@ function Sources({ ids }: { ids: string[] }) {
       <p className="label mb-3">§ sources for this guide</p>
       <ul className="grid gap-2 sm:grid-cols-2">
         {ids.map((id) => { const s = SOURCES[id]; return (
-          <li key={id}><a href={s.url} target="_blank" rel="noopener noreferrer" className="card flex h-full flex-col p-4 no-underline transition-colors duration-300 hover:border-accent">
+          <li key={id}><a href={s.url} target="_blank" rel="noopener noreferrer" data-cursor="read ↗" className="tilt card relative flex h-full flex-col p-4 no-underline transition-colors duration-300 hover:border-accent">
             <span className="label">{s.org}</span><span className="mt-1 text-[0.95rem] text-exit-ink">{s.title} ↗</span></a></li>
         ) })}
       </ul>

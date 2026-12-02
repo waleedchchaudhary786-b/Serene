@@ -146,7 +146,7 @@ export default function Lifestyle() {
                 const d = done.includes(h.id)
                 return (
                   <motion.li key={h.id} layout initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.5, ease: EXHALE }}>
-                    <button onClick={() => toggle(h.id)} aria-pressed={d} className={`card group relative h-full w-full overflow-hidden p-5 text-left transition-colors duration-500 ${d ? 'border-accent' : 'hover:border-ink/30'}`}>
+                    <button onClick={() => toggle(h.id)} aria-pressed={d} data-cursor={d ? "undo" : "done"} className={`tilt card group relative h-full w-full overflow-hidden p-5 text-left transition-colors duration-500 ${d ? 'border-accent' : 'hover:border-ink/30'}`}>
                       <motion.span className="absolute inset-0 origin-bottom bg-accent/12" animate={{ scaleY: d ? 1 : 0 }} transition={{ duration: 0.7, ease: EXHALE }} />
                       <span className="relative flex items-center justify-between"><span className="label">{h.cat} · {LEVELS[h.e].t.split(' ')[0].toLowerCase()}</span>
                         <motion.span animate={{ scale: d ? 1 : 0.7, rotate: d ? 0 : -90 }} className={`grid h-8 w-8 place-items-center rounded-full border ${d ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}>{d ? '✓' : ''}</motion.span></span>

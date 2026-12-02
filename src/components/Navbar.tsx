@@ -11,6 +11,11 @@ import { EXHALE } from '../utils/motion'
 import { HELPLINES } from '../data/helplines'
 import { pauseScroll } from './SmoothScroll'
 
+const INK = {
+  dark: { '--ink': '#f3ecdf', '--muted': 'rgba(243,236,223,0.75)', '--line': 'rgba(243,236,223,0.3)' },
+  light: { '--ink': '#1d2320', '--muted': 'rgba(29,35,32,0.7)', '--line': 'rgba(29,35,32,0.2)' },
+} as unknown as Record<'dark' | 'light', React.CSSProperties>
+
 export function Navbar() {
   const { open, search, space, reset } = useHelp()
   const [menu, setMenu] = useState(false)
@@ -18,6 +23,28 @@ export function Navbar() {
   const { scrollY } = useScroll()
   useMotionValueEvent(scrollY, 'change', (v) => setSolid(v > 40))
   const loc = useLocation()
+  // Over a dark room (in day theme) or a pale one (in night theme), the see-through navbar swaps its ink so it stays readable.
+  const [tone, setTone] = useState<'dark' | 'light' | null>(null)
+  useEffect(() => {
+    let raf = 0
+    const check = () => {
+      raf = 0
+      const els = document.elementsFromPoint(innerWidth / 2, 36)
+      let t: 'dark' | 'light' | null = null
+      for (const el of els) {
+        if (el.closest('header')) continue
+        const host = el.closest('[data-tone]') as HTMLElement | null
+        t = (host?.dataset.tone as 'dark' | 'light' | undefined) ?? null
+        break
+      }
+      setTone(t)
+    }
+    const soon = () => { if (!raf) raf = requestAnimationFrame(check) }
+    const timers = [60, 400, 800, 1300, 2000].map((ms) => setTimeout(check, ms)) // the next page arrives under the curtain
+    addEventListener('scroll', soon, { passive: true }); addEventListener('resize', soon)
+    const mo = new MutationObserver(soon); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => { timers.forEach(clearTimeout); removeEventListener('scroll', soon); removeEventListener('resize', soon); mo.disconnect(); if (raf) cancelAnimationFrame(raf) }
+  }, [loc.pathname])
   useEffect(() => setMenu(false), [loc.pathname])
   useEffect(() => {
     if (!menu) return
@@ -31,7 +58,8 @@ export function Navbar() {
     <>
       <motion.header initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1, ease: EXHALE, delay: 0.1 }}
         className="fixed inset-x-0 top-0 z-50 px-2 pt-[calc(0.5rem+env(safe-area-inset-top))] sm:px-4 sm:pt-[calc(1rem+env(safe-area-inset-top))]">
-        <nav aria-label="Main"
+        <nav aria-label="Main" data-tone-over={tone ?? undefined}
+          style={!(solid || menu || loc.pathname === '/safe') && tone ? INK[tone] : undefined}
           className={`mx-auto flex max-w-[84rem] items-center gap-1 rounded-full py-1.5 pr-1.5 pl-3 transition-all duration-700 ease-[var(--ease-exhale)] sm:pl-5
             ${solid || menu || loc.pathname === '/safe' ? 'border border-line bg-surface/75 shadow-[0_10px_40px_-18px_rgba(20,25,22,0.35)] backdrop-blur-xl' : 'border border-transparent'}`}>
           <Wordmark />

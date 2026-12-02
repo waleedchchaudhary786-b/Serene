@@ -24,7 +24,7 @@ export default function Safe() {
   const card = 'rounded-[1.75rem] border border-white/12 bg-white/[0.04] p-5 sm:p-7'
 
   return (
-    <div className="relative min-h-full overflow-hidden bg-[#0f1514] text-[#ece6d2]">
+    <div data-tone="dark" className="relative min-h-full overflow-hidden bg-[#0f1514] text-[#ece6d2]">
       {/* a low sun that breathes at the pace of a slow breath */}
       <motion.div aria-hidden className="pointer-events-none absolute top-24 left-1/2 size-[46rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(232,149,90,0.22),transparent_62%)]"
         animate={reduce ? {} : { scale: [0.9, 1.08, 0.9], opacity: [0.7, 1, 0.7] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }} />

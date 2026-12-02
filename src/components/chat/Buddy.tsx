@@ -11,7 +11,7 @@ import { FaqBrowser, BotExtras, faqMsgs } from './ChatBits'
 
 /** The companion's face: a small sun with two eyes that follow your pointer (or your last tap), blink now and then,
     smile when you come close, and look up while it thinks. */
-export function BuddyFace({ size = 56, thinking = false, happy = false }: { size?: number; thinking?: boolean; happy?: boolean }) {
+export function BuddyFace({ size = 56, thinking = false, happy = false, sad = false, tint }: { size?: number; thinking?: boolean; happy?: boolean; sad?: boolean; tint?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
   const reduce = useReducedMotion()
   const ex = useSpring(0, { stiffness: 180, damping: 18 }), ey = useSpring(0, { stiffness: 180, damping: 18 })
@@ -43,8 +43,9 @@ export function BuddyFace({ size = 56, thinking = false, happy = false }: { size
   const eye = size * 0.11
   return (
     <motion.span ref={ref} aria-hidden="true" className="relative block shrink-0 rounded-full"
-      style={{ width: size, height: size, rotate: tilt, background: 'radial-gradient(circle at 35% 30%, var(--peach), var(--glow) 55%, var(--accent) 130%)' }}
-      animate={reduce ? {} : { scale: thinking ? [1, 1.08, 1] : [1, 1.035, 1] }} transition={{ duration: thinking ? 1.2 : 10, repeat: Infinity, ease: 'easeInOut' }}>
+      style={{ width: size, height: size, rotate: tilt }} initial={false}
+      animate={{ background: tint ? `radial-gradient(circle at 35% 30%, var(--peach), ${tint} 60%, ${tint} 130%)` : 'radial-gradient(circle at 35% 30%, var(--peach), var(--glow) 55%, var(--accent) 130%)', ...(reduce ? {} : { scale: thinking ? [1, 1.08, 1] : [1, 1.035, 1] }) }}
+      transition={{ background: { duration: 0.6 }, scale: { duration: thinking ? 1.2 : 10, repeat: Infinity, ease: 'easeInOut' } }}>
       <span className="absolute inset-0 rounded-full opacity-40 shadow-[0_0_24px_4px_var(--glow)]" />
       <motion.span className="absolute inset-0" style={{ x: ex, y: ey }} animate={thinking ? { y: -size * 0.06 } : {}}>
         {[-1, 1].map((s) => (
@@ -52,8 +53,12 @@ export function BuddyFace({ size = 56, thinking = false, happy = false }: { size
             style={{ left: `calc(50% + ${s * size * 0.15}px - ${eye / 2}px)`, width: eye, height: eye * 1.25 }}
             animate={{ scaleY: blink ? 0.12 : happy ? 0.45 : 1, borderRadius: happy ? '50% 50% 10% 10%' : '50%' }} transition={{ duration: 0.12 }} />
         ))}
-        <motion.span className="absolute left-1/2 top-[62%] -translate-x-1/2 rounded-b-full border-b-2 border-[#1d2320]/70"
-          animate={{ width: happy ? size * 0.26 : size * 0.16, height: happy ? size * 0.1 : size * 0.05 }} transition={{ duration: 0.3 }} />
+        {/* the mouth: a smile, a small line, or a gentle frown when things feel heavy */}
+        <motion.span className="absolute left-1/2 -translate-x-1/2 border-[#1d2320]/70"
+          animate={sad
+            ? { top: '66%', width: size * 0.18, height: size * 0.07, borderTopWidth: 2, borderBottomWidth: 0, borderRadius: '999px 999px 0 0' }
+            : { top: '62%', width: happy ? size * 0.26 : size * 0.16, height: happy ? size * 0.1 : size * 0.05, borderTopWidth: 0, borderBottomWidth: 2, borderRadius: '0 0 999px 999px' }}
+          transition={{ duration: 0.35 }} />
       </motion.span>
     </motion.span>
   )

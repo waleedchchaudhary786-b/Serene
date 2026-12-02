@@ -11,6 +11,7 @@ import { EXHALE } from '../utils/motion'
 import { FaqBrowser, BotExtras, faqMsgs } from '../components/chat/ChatBits'
 import type { Faq } from '../data/faq'
 import { HelpCircle } from 'lucide-react'
+import { BuddyFace } from '../components/chat/Buddy'
 import { aiMode, openingMessage, reply, type Msg, type CheckIn } from '../utils/companion'
 
 const FAQ_SAFE = new Set(['I’m thinking about ending my life. What do I do?', 'I’ve hurt myself. What should I do?'])
@@ -25,7 +26,7 @@ function CheckInCard({ onStart }: { onStart: (c: CheckIn) => void }) {
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.7, ease: EXHALE }} className="card mt-6 p-5">
       <div className="flex items-center gap-4">
-        <motion.span aria-hidden="true" className="size-14 shrink-0 rounded-full" animate={{ background: SHADE(level), scale: [1, 1 + level / 60, 1] }} transition={{ background: { duration: 0.6 }, scale: { duration: Math.max(2, 10 - level * 0.6), repeat: Infinity, ease: 'easeInOut' } }} />
+        <BuddyFace size={64} tint={SHADE(level)} happy={level <= 3} sad={level >= 7} />
         <label className="flex-1">
           <span className="label">how heavy does it feel right now · {level}/10</span>
           <AnimatePresence mode="wait"><motion.span key={WORD[level]} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} className="serif mt-1 block text-[1.3rem]">{WORD[level]}</motion.span></AnimatePresence>
@@ -75,14 +76,6 @@ function SaveToHope({ text }: { text: string }) {
 
 const STARTERS = ['My mind won’t stop racing', 'I can’t sleep and it’s late', 'I feel completely exhausted', 'Just let me vent']
 
-function Orb({ thinking }: { thinking: boolean }) {
-  return (
-    <motion.span className="relative inline-block h-9 w-9 shrink-0 rounded-full bg-[radial-gradient(circle_at_35%_30%,var(--peach),var(--glow)_55%,var(--accent)_130%)]"
-      animate={{ scale: thinking ? [1, 1.15, 1] : [1, 1.05, 1] }} transition={{ duration: thinking ? 1.2 : 5, repeat: Infinity, ease: 'easeInOut' }}>
-      <span className="absolute inset-0 rounded-full shadow-[0_0_24px_4px_var(--glow)] opacity-40" />
-    </motion.span>
-  )
-}
 
 export default function Companion() {
   const [msgs, setMsgs] = useState<Msg[]>([openingMessage()])
@@ -94,6 +87,7 @@ export default function Companion() {
   const [stream, setStream] = useState<string | null>(null)
   const [checkin, setCheckin] = useState<CheckIn | null>(null)
   const [faqOpen, setFaqOpen] = useState(false)
+  const lastBot = [...msgs].reverse().find((m) => m.from === 'bot')?.id
   const ask = (f: Faq) => { setMsgs((m) => [...m, ...faqMsgs(f)]); setFaqOpen(false); if (FAQ_SAFE.has(f.q)) setCrisis(true) }
   useEffect(() => { aiMode().then(setMode) }, [])
   useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [msgs, thinking])
@@ -126,7 +120,7 @@ export default function Companion() {
       </div>
 
       <div className="mt-6 flex items-center justify-between">
-        <div className="flex items-center gap-3"><Orb thinking={thinking} /><div><h1 className="serif text-[1.4rem] leading-none">Serene companion</h1><p className="label mt-1">{thinking ? 'thinking…' : stream !== null ? 'writing…' : mode === 'claude' || mode === 'endpoint' ? 'ai · here and listening' : 'here and listening'}</p></div></div>
+        <div className="flex items-center gap-3"><BuddyFace size={48} thinking={thinking || stream !== null} happy={!thinking && msgs.length > 1 && !crisis} sad={crisis} /><div><h1 className="serif text-[1.4rem] leading-none">Serene companion</h1><p className="label mt-1">{thinking ? 'thinking…' : stream !== null ? 'writing…' : mode === 'claude' || mode === 'endpoint' ? 'ai · here and listening' : 'here and listening'}</p></div></div>
         <button onClick={() => { setMsgs([openingMessage()]); setCrisis(false); setCheckin(null) }} className="tap inline-flex items-center gap-2 rounded-full px-3 text-[0.85rem] text-muted hover:text-ink"><Trash2 size={15} />Clear</button>
       </div>
 
@@ -134,7 +128,8 @@ export default function Companion() {
         <AnimatePresence initial={false}>
           {msgs.map((m) => (
             <motion.div key={m.id} layout initial={{ opacity: 0, y: 16, scale: 0.98, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }} transition={{ duration: 0.6, ease: EXHALE }}
-              className={`flex ${m.from === 'me' ? 'justify-end' : 'justify-start'}`}>
+              className={`flex items-start gap-2.5 ${m.from === 'me' ? 'justify-end' : 'justify-start'}`}>
+              {m.from === 'bot' && (m.id === lastBot ? <motion.span layoutId="bot-face" className="mt-1.5 shrink-0"><BuddyFace size={30} happy={!crisis} sad={!!m.crisis} /></motion.span> : <span className="w-[30px] shrink-0" />)}
               <div className={`max-w-[85%] ${m.from === 'me' ? '' : 'w-full sm:w-auto'}`}>
                 <p className={`rounded-[1.4rem] px-5 py-3.5 text-[1.03rem] leading-relaxed ${m.from === 'me' ? 'rounded-br-md bg-accent text-on-accent' : 'rounded-bl-md border border-line bg-surface'}`}>{m.text}</p>
                 {m.from === 'bot' && m.id !== 'hello' && !m.crisis && <div className="mt-1"><SaveToHope text={m.text} /></div>}
@@ -149,8 +144,11 @@ export default function Companion() {
             </motion.div>
           )}
           {thinking && (
-            <motion.div key="typing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex gap-1.5 rounded-[1.4rem] rounded-bl-md border border-line bg-surface px-5 py-4 w-fit">
+            <motion.div key="typing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-end gap-2.5">
+              <BuddyFace size={30} thinking />
+              <div className="flex gap-1.5 rounded-[1.4rem] rounded-bl-md border border-line bg-surface px-5 py-4 w-fit">
               {[0, 1, 2].map((k) => <motion.span key={k} className="h-2 w-2 rounded-full bg-accent" animate={{ y: [0, -5, 0], opacity: [0.4, 1, 0.4] }} transition={{ duration: 1.1, repeat: Infinity, delay: k * 0.18 }} />)}
+            </div>
             </motion.div>
           )}
         </AnimatePresence>

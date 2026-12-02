@@ -36,7 +36,7 @@ class CDP:
     async def send(self, method, **params):
         i = next(self.ids); f = asyncio.get_event_loop().create_future(); self.wait[i] = f
         await self.ws.send(json.dumps({'id': i, 'method': method, 'params': params}))
-        r = await asyncio.wait_for(f, 30)
+        r = await asyncio.wait_for(f, 20)
         if 'error' in r: raise RuntimeError(f"{method}: {r['error']}")
         return r.get('result', {})
     async def js(self, expr):
@@ -49,7 +49,18 @@ class CDP:
 
 CLICK = """(sel, text) => { const el = [...document.querySelectorAll(sel)].find(e => (e.getAttribute('aria-label') || e.textContent || '').trim().includes(text)); if (!el) return false; el.click(); return true }"""
 
+def wake_and_front():
+    adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP'); adb('shell', 'wm', 'dismiss-keyguard'); adb('shell', 'input', 'keyevent', '82')
+    adb('shell', 'settings', 'put', 'system', 'screen_off_timeout', '1800000')
+    adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/.MainActivity')
+    print('focus:', adb('shell', 'dumpsys', 'window', '|', 'grep', '-m1', 'mCurrentFocus'))
+
+async def step(name, coro):
+    try: return await coro
+    except Exception as e: problems.append(f'{name}: {type(e).__name__} {str(e)[:160]}'); return None
+
 async def main():
+    wake_and_front()
     url = None
     for _ in range(40):
         url = page_ws()
@@ -59,11 +70,15 @@ async def main():
     async with websockets.connect(url, max_size=50_000_000) as ws:
         c = CDP(ws); pump = asyncio.create_task(c.pump())
         await c.send('Runtime.enable'); await c.send('Page.enable')
-        await asyncio.sleep(6)  # splash and intro
+        await c.send('Page.bringToFront')
+        for _ in range(30):  # wait until the app is laid out on screen
+            if (await c.js('innerWidth')) > 0: break
+            await asyncio.sleep(2)
+        await asyncio.sleep(5)  # splash and intro
         info = await c.js("({w: innerWidth, h: innerHeight, native: document.documentElement.classList.contains('native'), ua: navigator.userAgent})")
         print('WebView', info)
         if not info['native']: problems.append('the page does not know it is inside the app')
-        for r in ROUTES:
+        async def visit(r):
             await c.js(f"history.pushState(null, '', '{r}'); dispatchEvent(new PopStateEvent('popstate'))")
             await asyncio.sleep(2.5)
             ow = await c.js('document.documentElement.scrollWidth - innerWidth')
@@ -72,7 +87,19 @@ async def main():
             if not h1: problems.append(f'{r}: page rendered no heading')
             await c.shot(r.strip('/') or 'home')
             print(f'visited {r:12} overflow {ow}  "{h1}"')
-        await c.js("history.pushState(null, '', '/'); dispatchEvent(new PopStateEvent('popstate'))"); await asyncio.sleep(2)
+        for r in ROUTES: await step(f'visit {r}', visit(r))
+        await step('home', c.js("history.pushState(null, '', '/'); dispatchEvent(new PopStateEvent('popstate'))")); await asyncio.sleep(2)
+        await step('features', features(c))
+        pump.cancel()
+    problems.extend(f'error: {e[:200]}' for e in errors if e and 'Failed to load resource' not in e)
+    subprocess.run('adb exec-out screencap -p > pilot-shots/device-final.png', shell=True)
+    crash = adb('logcat', '-d', '-b', 'crash')
+    if PKG in crash: problems.append('native crash:\n' + crash[-2000:])
+    print('\n'.join(problems) or 'ANDROID PILOT OK')
+    sys.exit(1 if problems else 0)
+
+async def features(c):
+    if True:
         # one-minute reset from the phone bar
         if not await c.js(f"({CLICK})('button', 'One-minute reset')"): problems.append('reset button not found')
         await asyncio.sleep(5)
@@ -93,11 +120,5 @@ async def main():
         adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); await asyncio.sleep(2)
         here = await c.js('location.pathname')
         if here != '/': problems.append(f'back from a room went to {here}')
-        pump.cancel()
-    problems.extend(f'error: {e[:200]}' for e in errors if e and 'Failed to load resource' not in e)
-    crash = adb('logcat', '-d', '-b', 'crash')
-    if PKG in crash: problems.append('native crash:\n' + crash[-2000:])
-    print('\n'.join(problems) or 'ANDROID PILOT OK')
-    sys.exit(1 if problems else 0)
 
 asyncio.run(main())

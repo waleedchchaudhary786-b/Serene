@@ -207,6 +207,9 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* While the theme switches, nothing fades on its own: the page changes in one step and only the reveal moves. */
+html.theming, html.theming *, html.theming *::before, html.theming *::after { transition: none !important; }
+html.theming .grain::after { animation-play-state: paused; }
 
 /* Phones: the film grain stays, but still. Animating a full-screen texture costs battery and frames. */
 html.touch .grain::after { animation: none; }

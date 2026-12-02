@@ -8,8 +8,12 @@ import { openStatus } from '../services/care'
 import { buzz } from '../native'
 import { CrisisCard } from '../components/CrisisCard'
 import { EXHALE } from '../utils/motion'
+import { FaqBrowser, BotExtras, faqMsgs } from '../components/chat/ChatBits'
+import type { Faq } from '../data/faq'
+import { HelpCircle } from 'lucide-react'
 import { aiMode, openingMessage, reply, type Msg, type CheckIn } from '../utils/companion'
 
+const FAQ_SAFE = new Set(['I’m thinking about ending my life. What do I do?', 'I’ve hurt myself. What should I do?'])
 const TOPICS = ['sleep', 'worry', 'studies', 'family', 'loneliness', 'feeling low', 'anger', 'relationships', 'health']
 const SHADE = (n: number) => n <= 3 ? '#7fb5a3' : n <= 6 ? '#d49a4a' : n <= 8 ? '#c98b6b' : '#a8473a'
 const WORD = ['Peaceful', 'Calm', 'Fairly calm', 'Okay', 'Okay-ish', 'Up and down', 'Heavy', 'Heavy', 'Really heavy', 'Very hard', 'Unbearable']
@@ -89,6 +93,8 @@ export default function Companion() {
   const [mode, setMode] = useState<'endpoint' | 'claude' | 'local' | null>(null)
   const [stream, setStream] = useState<string | null>(null)
   const [checkin, setCheckin] = useState<CheckIn | null>(null)
+  const [faqOpen, setFaqOpen] = useState(false)
+  const ask = (f: Faq) => { setMsgs((m) => [...m, ...faqMsgs(f)]); setFaqOpen(false); if (FAQ_SAFE.has(f.q)) setCrisis(true) }
   useEffect(() => { aiMode().then(setMode) }, [])
   useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [msgs, thinking])
 
@@ -133,13 +139,7 @@ export default function Companion() {
                 <p className={`rounded-[1.4rem] px-5 py-3.5 text-[1.03rem] leading-relaxed ${m.from === 'me' ? 'rounded-br-md bg-accent text-on-accent' : 'rounded-bl-md border border-line bg-surface'}`}>{m.text}</p>
                 {m.from === 'bot' && m.id !== 'hello' && !m.crisis && <div className="mt-1"><SaveToHope text={m.text} /></div>}
                 {m.crisis && <div className="mt-3"><CrisisCard /></div>}
-                {m.chips && (
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {m.chips.map((c) => c.to
-                      ? <Link key={c.label} to={c.to} state={c.state} className="rounded-full border border-line bg-bg/60 px-3 py-1.5 text-[0.85rem] no-underline hover:border-accent">{c.label} →</Link>
-                      : <button key={c.label} onClick={() => send(c.say!)} className="rounded-full border border-line bg-bg/60 px-3 py-1.5 text-[0.85rem] hover:border-accent">{c.label}</button>)}
-                  </div>
-                )}
+                {m.from === 'bot' && <BotExtras m={m} onSay={send} />}
               </div>
             </motion.div>
           ))}
@@ -170,6 +170,22 @@ export default function Companion() {
               className="tap rounded-full border border-line bg-surface px-4 py-2 text-[0.95rem] hover:border-accent">{s}</motion.button>
           ))}
         </motion.div>
+      )}
+
+      {msgs.length < 3 ? (
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55, duration: 0.7, ease: EXHALE }} className="card mt-6 p-4 sm:p-5">
+          <p className="label mb-3">questions people often ask · answered straight away</p>
+          <FaqBrowser onAsk={ask} />
+        </motion.div>
+      ) : (
+        <div className="mt-4">
+          <button type="button" onClick={() => setFaqOpen((o) => !o)} aria-expanded={faqOpen} className="tap inline-flex items-center gap-1.5 rounded-full px-3 text-[0.88rem] text-muted hover:text-ink"><HelpCircle size={15} />Common questions</button>
+          <AnimatePresence>{faqOpen && (
+            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.45, ease: EXHALE }} className="overflow-hidden">
+              <div className="card mt-2 p-4"><FaqBrowser onAsk={ask} /></div>
+            </motion.div>)}
+          </AnimatePresence>
+        </div>
       )}
 
       <form onSubmit={(e) => { e.preventDefault(); send(text) }} className="sticky bottom-[calc(4.6rem+env(safe-area-inset-bottom))] mt-5 lg:bottom-4">

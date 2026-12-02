@@ -40,6 +40,16 @@ export const SOURCES: Record<string, Source> = {
   nhs5steps: { id: 'nhs5steps', org: 'NHS', title: '5 steps to mental wellbeing', url: 'https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/five-steps-to-mental-wellbeing', kind: 'health body' },
   hopeBox: { id: 'hopeBox', org: 'Bush et al., Psychiatric Services 2017', title: 'A Virtual Hope Box improved coping with distress (randomised trial)', url: 'https://ps.psychiatryonline.org/doi/10.1176/appi.ps.201600283', kind: 'study' },
   dehydration: { id: 'dehydration', org: 'HSE Ireland', title: 'Dehydration: symptoms include tiredness and light-headedness', url: 'https://www2.hse.ie/conditions/dehydration', kind: 'health body' },
+  antidep: { id: 'antidep', org: 'NHS', title: 'Antidepressants: do not stop suddenly without talking to your doctor', url: 'https://www.nhs.uk/mental-health/talking-therapies-medicine-treatments/medicines-and-psychiatry/antidepressants/overview/', kind: 'health body' },
+  cbtNhs: { id: 'cbtNhs', org: 'NHS', title: 'Cognitive behavioural therapy (CBT)', url: 'https://www.nhs.uk/mental-health/talking-therapies-medicine-treatments/talking-therapies-and-counselling/cognitive-behavioural-therapy-cbt/overview/', kind: 'health body' },
+  talking: { id: 'talking', org: 'NHS', title: 'Talking therapies: talking to a trained professional about thoughts, feelings and behaviours', url: 'https://www.nhs.uk/mental-health/talking-therapies-medicine-treatments/talking-therapies-and-counselling/types-of-talking-therapies/', kind: 'health body' },
+  selfHarm: { id: 'selfHarm', org: 'NHS', title: 'Self-harm: getting help, and how to help someone else', url: 'https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/self-harm/', kind: 'health body' },
+  grief: { id: 'grief', org: 'NHS', title: 'Grief after bereavement or loss affects people in different ways', url: 'https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/grief-bereavement-loss/', kind: 'health body' },
+  anger: { id: 'anger', org: 'NHS', title: 'Get help with anger: pause, count, breathe', url: 'https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/anger/', kind: 'health body' },
+  lonely: { id: 'lonely', org: 'NHS Every Mind Matters', title: 'Loneliness: keep in touch, join a group', url: 'https://www.nhs.uk/every-mind-matters/lifes-challenges/loneliness/', kind: 'health body' },
+  nhsSleep: { id: 'nhsSleep', org: 'NHS Every Mind Matters', title: 'Sleep problems: a regular routine, no stimulants late, exercise earlier', url: 'https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/', kind: 'health body' },
+  cdcSleep: { id: 'cdcSleep', org: 'CDC', title: 'About sleep: teens need 8 to 10 hours, adults 7 or more', url: 'https://www.cdc.gov/sleep/about/index.html', kind: 'health body' },
+  depSigns: { id: 'depSigns', org: 'NHS', title: 'Depression symptoms: see a doctor if low most of the day for more than 2 weeks', url: 'https://www.nhs.uk/mental-health/conditions/depression-in-adults/symptoms/', kind: 'health body' },
 }
 
 export const src = (...ids: string[]) => ids.map((i) => SOURCES[i])

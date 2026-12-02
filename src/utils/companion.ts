@@ -2,9 +2,10 @@
    it reflects, validates and asks open questions. It never diagnoses or gives medical advice.
    Set VITE_COMPANION_ENDPOINT to hand replies to a serverless model; crisis checks still run here first. */
 import { detectCrisis } from './safety'
+import { matchFaq } from '../data/faq'
 import { accessToken, anonKey } from '../services/supabase'
 
-export type Msg = { id: string; from: 'me' | 'bot'; text: string; crisis?: boolean; chips?: { label: string; to?: string; state?: object; say?: string }[] }
+export type Msg = { id: string; from: 'me' | 'bot'; text: string; crisis?: boolean; chips?: { label: string; to?: string; state?: object; say?: string }[]; src?: string[] }
 
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]
 const has = (t: string, words: string[]) => words.some((w) => t.includes(w))
@@ -66,6 +67,8 @@ export function localReply(text: string, turns: number, inCrisis: boolean): Msg 
       : `I’m glad it feels fairly settled right now. Is there anything${about} you’d like to talk through, even something small?`
     return { id, from: 'bot', text }
   }
+  const f = matchFaq(text)
+  if (f) return { id, from: 'bot', text: f.a, chips: f.chips, src: f.src }
   const mood = MOOD.find(([k]) => t.includes(k))
   if (mood) return { id, from: 'bot', text: mood[1] }
   if (has(t, VENT)) return { id, from: 'bot', text: 'Of course. I’ll just listen. Let it all out, in whatever order it comes.' }

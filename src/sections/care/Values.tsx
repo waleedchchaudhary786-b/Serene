@@ -12,11 +12,11 @@ const VALUES = [
   { k: 'family', t: 'Family', c: '#c98b6b', acts: ['Sit with someone at home for ten minutes', 'Send a family member a voice note', 'Help with one small chore without being asked'] },
   { k: 'faith', t: 'Faith', c: '#87a08a', acts: ['Five quiet minutes of prayer or reflection', 'Read one short passage that steadies you', 'Do one small kindness quietly'] },
   { k: 'learning', t: 'Learning', c: '#2f5d50', acts: ['Read two pages of anything', 'Watch one short video on something curious', 'Practise a skill for ten minutes'] },
-  { k: 'health', t: 'Health', c: '#7fb5a3', acts: ['Drink a full glass of water', 'Walk to the end of the street and back', 'Eat one proper meal sitting down'] },
+  { k: 'health', t: 'Health', c: '#c9d3c6', acts: ['Drink a full glass of water', 'Walk to the end of the street and back', 'Eat one proper meal sitting down'] },
   { k: 'friends', t: 'Friendship', c: '#d49a4a', acts: ['Message one friend “thinking of you”', 'Reply to a message you’ve been putting off', 'Make a plan for chai this week'] },
-  { k: 'create', t: 'Creating', c: '#a77fa0', acts: ['Doodle for five minutes', 'Write three lines about today', 'Cook or fix something small'] },
-  { k: 'nature', t: 'Nature', c: '#6f8fae', acts: ['Stand by a window or on the roof for five minutes', 'Water a plant', 'Notice the sky at sunset'] },
-  { k: 'helping', t: 'Helping', c: '#b0533f', acts: ['Help a sibling or friend with one thing', 'Leave a kind reply in the community', 'Share something useful with someone'] },
+  { k: 'create', t: 'Creating', c: '#e9b48c', acts: ['Doodle for five minutes', 'Write three lines about today', 'Cook or fix something small'] },
+  { k: 'nature', t: 'Nature', c: '#1d2b45', acts: ['Stand by a window or on the roof for five minutes', 'Water a plant', 'Notice the sky at sunset'] },
+  { k: 'helping', t: 'Helping', c: '#b04a2e', acts: ['Help a sibling or friend with one thing', 'Leave a kind reply in the community', 'Share something useful with someone'] },
 ]
 const key = () => new Date().toDateString()
 
@@ -47,7 +47,7 @@ function useNeedle(target: number | null, reduce: boolean | null) {
       const tremble = reduce ? 0 : Math.sin(t * 7.3) * 0.5 + Math.sin(t * 13.1) * 0.25
       const a = spring.get() + tremble
       g.current?.setAttribute('transform', `rotate(${a.toFixed(2)} 120 120)`)
-      shadow.current?.setAttribute('transform', `translate(3 5) rotate(${a.toFixed(2)} 120 120)`)
+      shadow.current?.setAttribute('transform', `translate(2 3) rotate(${a.toFixed(2)} 120 120)`)
       raf = requestAnimationFrame(draw)
     }
     raf = requestAnimationFrame(draw)
@@ -69,65 +69,57 @@ export function ValuesCompass() {
   const V = v === null ? null : VALUES[v]
   const needle = (fillN: string, fillS: string) => (
     <>
-      <path d="M120 40 L129 120 L111 120 Z" fill={fillN} />
-      <path d="M120 200 L129 120 L111 120 Z" fill={fillS} />
+      <path d="M120 44 L125 120 L115 120 Z" fill={fillN} />
+      <path d="M120 186 L125 120 L115 120 Z" fill={fillS} />
     </>
   )
   return (
     <section className="mx-auto grid max-w-[84rem] items-center gap-10 px-5 py-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]" aria-labelledby="values-h">
-      <div className="relative mx-auto aspect-square w-full max-w-[26rem]">
-        <svg viewBox="0 0 240 240" className="absolute inset-0 h-full w-full overflow-visible" onPointerLeave={() => setHover(null)}>
-          <defs>
-            <radialGradient id="vc-face" cx="50%" cy="42%" r="60%"><stop offset="0" stopColor="var(--surface)" /><stop offset="1" stopColor="color-mix(in oklab, var(--surface) 82%, var(--line))" /></radialGradient>
-            <linearGradient id="vc-bezel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e7c48d" /><stop offset=".5" stopColor="#a8773a" /><stop offset="1" stopColor="#6e4a1f" /></linearGradient>
-            <linearGradient id="vc-n" x1="0" x2="1"><stop offset="0" stopColor="#d4583f" /><stop offset=".5" stopColor="#d4583f" /><stop offset=".5" stopColor="#9c2f24" /><stop offset="1" stopColor="#9c2f24" /></linearGradient>
-            <linearGradient id="vc-s" x1="0" x2="1"><stop offset="0" stopColor="#f3ecdf" /><stop offset=".5" stopColor="#f3ecdf" /><stop offset=".5" stopColor="#b9b2a4" /><stop offset="1" stopColor="#b9b2a4" /></linearGradient>
-            <radialGradient id="vc-cap" cx="35%" cy="30%" r="70%"><stop offset="0" stopColor="#fff1d0" /><stop offset=".45" stopColor="#d9a85e" /><stop offset="1" stopColor="#6e4a1f" /></radialGradient>
-            <linearGradient id="vc-glass" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".38" /><stop offset=".5" stopColor="#fff" stopOpacity="0" /></linearGradient>
-            <filter id="vc-blur"><feGaussianBlur stdDeviation="2.2" /></filter>
-          </defs>
-          {/* bezel and face */}
-          <circle cx="120" cy="120" r="112" fill="url(#vc-bezel)" />
-          <circle cx="120" cy="120" r="104" fill="url(#vc-face)" />
+      <div className="relative mx-auto aspect-[312/288] w-full max-w-[30rem]">
+        <svg viewBox="-36 -24 312 288" className="absolute inset-0 h-full w-full overflow-visible" onPointerLeave={() => setHover(null)}>
+          {/* a quiet face, drawn the way the rest of Serene is: thin lines, warm paper, one glowing marker */}
+          <circle cx="120" cy="120" r="108" fill="var(--surface)" stroke="var(--line)" />
+          <circle cx="120" cy="120" r="94" fill="none" stroke="var(--ink)" strokeOpacity=".08" />
+          <circle cx="120" cy="120" r="56" fill="none" stroke="var(--accent)" strokeOpacity=".25" />
           {Array.from({ length: 72 }, (_, k) => {
-            const a = (k * 5 - 90) * Math.PI / 180, big = k % 9 === 0, r0 = big ? 92 : 97
-            return <line key={k} x1={120 + r0 * Math.cos(a)} y1={120 + r0 * Math.sin(a)} x2={120 + 102 * Math.cos(a)} y2={120 + 102 * Math.sin(a)} stroke="var(--ink)" strokeOpacity={big ? 0.45 : 0.2} strokeWidth={big ? 1.4 : 0.8} />
+            const a = (k * 5 - 90) * Math.PI / 180, big = k % 9 === 0, r0 = big ? 98 : 102
+            return <line key={k} x1={120 + r0 * Math.cos(a)} y1={120 + r0 * Math.sin(a)} x2={120 + 106 * Math.cos(a)} y2={120 + 106 * Math.sin(a)} stroke={big ? 'var(--accent)' : 'var(--ink)'} strokeOpacity={big ? 0.55 : 0.14} strokeWidth={big ? 1.2 : 0.7} strokeLinecap="round" />
           })}
-          {/* a faint compass rose */}
-          <g opacity=".12" fill="var(--ink)">
-            {[0, 45, 90, 135, 180, 225, 270, 315].map((d, k) => <path key={d} d={`M120 ${k % 2 ? 66 : 50} L125 120 L115 120 Z`} transform={`rotate(${d} 120 120)`} />)}
-          </g>
-          <circle cx="120" cy="120" r="56" fill="none" stroke="var(--ink)" strokeOpacity=".1" strokeDasharray="1.5 4" />
+          {!reduce && (
+            <motion.g animate={{ rotate: 360 }} transition={{ duration: 60, repeat: Infinity, ease: 'linear' }} style={{ originX: '50%', originY: '50%' }}>
+              <circle cx="120" cy="120" r="108" fill="none" stroke="none" />
+              <circle cx="120" cy="12" r="2.6" fill="var(--glow)" />
+              <circle cx="120" cy="12" r="6" fill="var(--glow)" opacity=".25" />
+            </motion.g>
+          )}
 
           {/* values around the face */}
           {VALUES.map((x, i) => {
             const a = (i * step - 90) * (Math.PI / 180)
-            const cx = 120 + 78 * Math.cos(a), cy = 120 + 78 * Math.sin(a)
-            const lx = 120 + 132 * Math.cos(a), ly = 120 + 132 * Math.sin(a)
+            const cx = 120 + 76 * Math.cos(a), cy = 120 + 76 * Math.sin(a)
+            const lx = 120 + 128 * Math.cos(a), ly = 120 + 128 * Math.sin(a)
             const on = v === i, hot = hover === i
+            const anchor = Math.abs(Math.cos(a)) < 0.2 ? 'middle' : Math.cos(a) > 0 ? 'start' : 'end'
             return (
               <g key={x.k} role="button" tabIndex={0} aria-label={x.t} aria-pressed={on} style={{ cursor: 'pointer' }}
                 onClick={() => choose(i)} onPointerEnter={() => setHover(i)} onFocus={() => setHover(i)} onBlur={() => setHover(null)}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(i) } }}>
-                {on && !reduce && <motion.circle cx={cx} cy={cy} r="13" fill="none" stroke={x.c} strokeWidth="2" animate={{ r: [13, 24], opacity: [0.8, 0] }} transition={{ duration: 2, repeat: Infinity, ease: 'easeOut' }} />}
+                {on && !reduce && <motion.circle cx={cx} cy={cy} r="12" fill="none" stroke={x.c} strokeWidth="1" animate={{ r: [12, 24], opacity: [0.7, 0] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'easeOut' }} />}
                 <circle cx={cx} cy={cy} r="20" fill="transparent" />
-                <motion.circle cx={cx} cy={cy} fill={x.c} stroke="#fff" strokeOpacity=".6" initial={false}
-                  animate={{ r: on ? 14 : hot ? 13 : 10.5, opacity: v === null || on || hot ? 1 : 0.55, strokeWidth: on ? 2.5 : 0 }} transition={{ type: 'spring', stiffness: 300, damping: 15 }} />
-                <motion.text x={lx} y={ly} textAnchor={Math.abs(Math.cos(a)) < 0.2 ? 'middle' : Math.cos(a) > 0 ? 'start' : 'end'} dominantBaseline="middle"
-                  fontSize="10.5" fill="var(--ink)" fontWeight={on ? 700 : 500} initial={false} animate={{ opacity: v === null || on || hot ? 1 : 0.6 }}>{x.t}</motion.text>
+                <motion.circle cx={cx} cy={cy} fill={x.c} initial={false}
+                  animate={{ r: on ? 13 : hot ? 12 : 9.5, opacity: v === null || on || hot ? 1 : 0.5 }} transition={{ type: 'spring', stiffness: 300, damping: 18 }} />
+                <text x={lx} y={ly - 6} textAnchor={anchor} dominantBaseline="middle" fontSize="6" letterSpacing="1.2" fill="var(--muted)" fontFamily="JetBrains Mono Variable, monospace">{String(i + 1).padStart(2, '0')}</text>
+                <motion.text x={lx} y={ly + 5} textAnchor={anchor} dominantBaseline="middle" fontSize="12" fill="var(--ink)" fontFamily="var(--font-serif)"
+                  fontStyle={on ? 'italic' : 'normal'} initial={false} animate={{ opacity: v === null || on || hot ? 1 : 0.55 }}>{x.t}</motion.text>
               </g>
             )
           })}
 
-          {/* the needle, its shadow, the pivot and the glass */}
-          <g ref={shadow} opacity=".28" filter="url(#vc-blur)" pointerEvents="none">{needle('#000', '#000')}</g>
-          <g ref={g} pointerEvents="none">
-            {needle('url(#vc-n)', 'url(#vc-s)')}
-            <path d="M120 40 L129 120 L120 200 L111 120 Z" fill="none" stroke="#000" strokeOpacity=".25" strokeWidth=".6" />
-          </g>
-          <circle cx="120" cy="120" r="8.5" fill="url(#vc-cap)" stroke="#6e4a1f" strokeWidth=".8" pointerEvents="none" />
-          <circle cx="117.5" cy="117.5" r="2" fill="#fff" opacity=".7" pointerEvents="none" />
-          <path d="M28 98 A 92 92 0 0 1 170 34 A 120 120 0 0 0 28 98 Z" fill="url(#vc-glass)" pointerEvents="none" />
+          {/* the needle: a slim brick-red point and a pale tail, with a soft shadow, on the Serene sun */}
+          <g ref={shadow} opacity=".12" pointerEvents="none">{needle('var(--ink)', 'var(--ink)')}</g>
+          <g ref={g} pointerEvents="none">{needle('#b04a2e', 'var(--line)')}</g>
+          {!reduce && <motion.circle cx="120" cy="120" fill="var(--disc-halo)" pointerEvents="none" animate={{ r: [10, 14, 10], opacity: [0.35, 0.15, 0.35] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }} />}
+          <circle cx="120" cy="120" r="7" fill="var(--disc)" pointerEvents="none" />
         </svg>
       </div>
       <div>

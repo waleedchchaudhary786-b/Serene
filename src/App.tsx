@@ -12,7 +12,7 @@ import { PageTransition } from './utils/motion'
 import { SmoothScroll } from './components/SmoothScroll'
 import { Cursor } from './components/Cursor'
 import { Intro } from './components/Intro'
-import { BackToTop } from './components/BackToTop'
+import { Dock } from './components/BackToTop'
 import { NightNudge } from './components/NightNudge'
 import { RouteCurtain } from './components/RouteCurtain'
 import { SearchPalette, useSearchShortcut } from './components/Search'
@@ -104,7 +104,7 @@ export default function App() {
         </main>
         <Footer />
         <MobileSafetyBar />
-        <BackToTop />
+        <Dock />
         <NightNudge />
         <RouteCurtain />
         <SearchPalette open={search} onClose={() => setSearch(false)} />

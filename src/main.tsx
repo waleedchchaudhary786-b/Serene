@@ -34,3 +34,7 @@ createRoot(document.getElementById('root')!).render(
     )}
   </StrictMode>,
 )
+
+// Remember how the person is moving around: keyboard shows focus rings, pointer and touch hide them.
+addEventListener('keydown', (e) => { if ((e.target as HTMLElement)?.closest?.('input, textarea, [contenteditable]') && e.key !== 'Tab') return; if (e.key === 'Tab' || e.key.startsWith('Arrow') || e.key === 'Enter' || e.key === ' ') document.documentElement.classList.add('kbd') }, true)
+addEventListener('pointerdown', () => document.documentElement.classList.remove('kbd'), true)

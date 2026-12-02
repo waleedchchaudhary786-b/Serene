@@ -136,7 +136,11 @@
   .ital { font-style: italic; font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 144; }
   input, textarea, select { font-size: 16px; }
   ::selection { background: color-mix(in oklab, var(--accent) 25%, transparent); }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+  /* Focus rings are for keyboard users: they show after a key press and disappear on the next click or tap. */
+  html.kbd :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+  html:not(.kbd) :focus { outline: none; }
+  svg :focus { outline: none; }
+  html.kbd svg :focus-visible { outline: none; filter: drop-shadow(0 0 0.35rem var(--accent)); }
   a { text-underline-offset: 0.2em; }
 }
 

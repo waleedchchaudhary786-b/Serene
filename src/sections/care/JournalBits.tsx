@@ -1,29 +1,10 @@
 import { useMemo, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { local } from '../../services/store'
 import { showedUpDays } from '../../services/care'
 import { EXHALE } from '../../utils/motion'
 
-/** Mood as weather: rain for very low through to a clear, calm evening. Changes as you choose. */
-export function MoodSky({ mood }: { mood: number | null }) {
-  const reduce = useReducedMotion()
-  const m = mood ?? 2
-  const sky = ['#55657a', '#8494a3', '#c7cfd3', '#f1d7a8', '#e9b48c'][m]
-  return (
-    <motion.div aria-hidden="true" className="relative h-20 w-28 shrink-0 overflow-hidden rounded-2xl" animate={{ background: sky }} transition={{ duration: 1, ease: EXHALE }}>
-      <motion.span className="absolute size-10 rounded-full bg-[#ffd27a] shadow-[0_0_30px_8px_#ffd27a88]" animate={{ x: 60, y: m >= 3 ? 10 : 40, opacity: m >= 2 ? 1 : 0, scale: m === 4 ? 1.1 : 1 }} transition={{ duration: 1.2, ease: EXHALE }} />
-      {[0, 1].map((k) => (
-        <motion.span key={k} className="absolute h-6 rounded-full bg-white/85" style={{ width: 44 - k * 10 }}
-          animate={{ x: m <= 2 ? [8 + k * 30, 16 + k * 30, 8 + k * 30] : 140, y: 14 + k * 14, opacity: m <= 2 ? 1 : 0, backgroundColor: m === 0 ? '#9aa6b2' : '#ffffffd9' }}
-          transition={{ x: { duration: reduce ? 0 : 6, repeat: m <= 2 ? Infinity : 0 }, default: { duration: 1 } }} />
-      ))}
-      {m === 0 && !reduce && Array.from({ length: 8 }, (_, k) => (
-        <motion.span key={k} className="absolute top-8 h-3 w-[2px] rounded bg-white/80" style={{ left: 10 + k * 12 }} animate={{ y: [0, 44], opacity: [0, 1, 0] }} transition={{ duration: 0.9, repeat: Infinity, delay: k * 0.11, ease: 'linear' }} />
-      ))}
-      {m === 4 && !reduce && [0, 1, 2].map((k) => <motion.span key={k} className="absolute size-1 rounded-full bg-white" style={{ left: 14 + k * 22, top: 12 + (k % 2) * 10 }} animate={{ opacity: [0.2, 1, 0.2] }} transition={{ duration: 2, repeat: Infinity, delay: k * 0.6 }} />)}
-    </motion.div>
-  )
-}
+export { MoodSky } from './MoodSky'
 
 /** A small sprout pushes up and unfurls when you save. */
 export function Sprout() {

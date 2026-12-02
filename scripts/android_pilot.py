@@ -102,38 +102,65 @@ async def main():
             print(f'visited {r:12} overflow {ow}  "{h1}"')
         for r in ROUTES: await step(f'visit {r}', visit(r))
         await step('home', c.js("history.pushState(null, '', '/'); dispatchEvent(new PopStateEvent('popstate'))")); await asyncio.sleep(2)
-        await step('features', features(c))
+        await step("features", features(c))
         pump.cancel()
     problems.extend(f'error: {e[:200]}' for e in errors if e and 'Failed to load resource' not in e)
     subprocess.run('adb exec-out screencap -p > pilot-shots/device-final.png', shell=True)
+    print('--- app log (last lines) ---')
+    print(subprocess.run('adb logcat -d -s Capacitor:* Capacitor/Console:* Capacitor/AppPlugin:* | tail -n 40', shell=True, capture_output=True, text=True).stdout)
     crash = adb('logcat', '-d', '-b', 'crash')
     if PKG in crash: problems.append('native crash:\n' + crash[-2000:])
     print('\n'.join(problems) or 'ANDROID PILOT OK')
     sys.exit(1 if problems else 0)
 
-async def features(c):
-    if True:
-        # one-minute reset from the phone bar
-        print('opening the one-minute reset')
-        if not await c.js(f"({CLICK})('button', 'One-minute reset')"): problems.append('reset button not found')
-        await asyncio.sleep(5)
-        if not await c.js("!!document.querySelector('dialog[open]')"): problems.append('reset did not open')
-        await c.shot('reset')
-        # Android back button closes the sheet instead of leaving the app
-        back(); await asyncio.sleep(1.5)
-        if await c.js("!!document.querySelector('dialog[open]')"): problems.append('back button did not close the reset')
-        # settings sheet with the app-only reminder switch
-        print('opening Your space')
-        await c.js(f"({CLICK})('button', 'Open menu')"); await asyncio.sleep(1.5)
-        await c.js(f"({CLICK})('#menu button', 'Your space')"); await asyncio.sleep(1.5)
-        if not await c.js("!!document.querySelector('[role=switch][aria-label=\"Daily reminder\"]')"): problems.append('reminder switch missing in the app')
-        await c.shot('your-space')
-        back(); await asyncio.sleep(1.5)
-        if await c.js("!!document.querySelector('dialog[open]')"): problems.append('back button did not close Your space')
-        # back from a room returns home, the app stays open
-        await c.js("history.pushState(null, '', '/toolkit'); dispatchEvent(new PopStateEvent('popstate'))"); await asyncio.sleep(2)
-        back(); await asyncio.sleep(2)
-        here = await c.js('location.pathname'); print('after back from /toolkit:', here)
-        if here != '/': problems.append(f'back from a room went to {here}')
+async def connect():
+    for _ in range(20):
+        url = page_ws()
+        if url: break
+        await asyncio.sleep(2)
+    ws = await websockets.connect(url, max_size=50_000_000)
+    c = CDP(ws); c.task = asyncio.create_task(c.pump())
+    await c.send('Runtime.enable')
+    # record every back event the app receives from Android
+    await c.js("window.__backs = window.__backs || 0; if (!window.__bk) { window.__bk = 1; document.addEventListener('backbutton', () => window.__backs++) }")
+    return c
+
+async def press_back(c, label):
+    """Press Android back and report what happened. Returns a live connection (reconnecting if the app went away)."""
+    before = await c.js("({dialog: !!document.querySelector('dialog[open]'), menu: !!document.querySelector('#menu'), path: location.pathname})")
+    back(); await asyncio.sleep(2)
+    try:
+        after = await c.js("({dialog: !!document.querySelector('dialog[open]'), menu: !!document.querySelector('#menu'), path: location.pathname, backs: window.__backs})")
+        print(f'{label}: before {before} after {after}')
+        return c, after
+    except Exception as e:
+        print(f'{label}: before {before}, connection lost ({type(e).__name__}); focus now: {focus()}')
+        problems.append(f'{label}: back left the app (state before: {before})')
+        adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); await asyncio.sleep(4)
+        return await connect(), None
+
+async def features(_):
+    c = await connect()
+    await c.js("history.pushState(null, '', '/'); dispatchEvent(new PopStateEvent('popstate'))"); await asyncio.sleep(2)
+    print('opening the one-minute reset')
+    if not await c.js(f"({CLICK})('button', 'One-minute reset')"): problems.append('reset button not found')
+    await asyncio.sleep(4)
+    if not await c.js("!!document.querySelector('dialog[open]')"): problems.append('reset did not open')
+    await c.shot('reset')
+    c, after = await press_back(c, 'back with reset open')
+    if after and after['dialog']: problems.append('back button did not close the reset')
+
+    print('opening Your space')
+    await c.js(f"({CLICK})('button', 'Open menu')"); await asyncio.sleep(1.5)
+    await c.js(f"({CLICK})('#menu button', 'Your space')"); await asyncio.sleep(1.5)
+    if not await c.js("!!document.querySelector('[role=switch][aria-label=\"Daily reminder\"]')"): problems.append('reminder switch missing in the app')
+    await c.shot('your-space')
+    c, after = await press_back(c, 'back with Your space open')
+    if after and after['dialog']: problems.append('back button did not close Your space')
+
+    await c.js("history.pushState(null, '', '/toolkit'); dispatchEvent(new PopStateEvent('popstate'))"); await asyncio.sleep(2)
+    c, after = await press_back(c, 'back from /toolkit')
+    if after and after['path'] != '/': problems.append(f"back from a room went to {after['path']}")
+    c.task.cancel()
 
 asyncio.run(main())

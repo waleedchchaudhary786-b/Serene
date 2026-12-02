@@ -49,7 +49,8 @@ function openDialog() {
 /** Close the top-most open layer. Returns false when nothing was open. */
 function closeTopLayer() {
   const d = document.querySelector('dialog[open]') as HTMLDialogElement | null
-  if (d) { d.close(); return true }
+  // a cancel event lets the popup play its closing animation; close outright only if nothing handles it
+  if (d) { if (d.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close(); return true }
   if (!openDialog()) return false
   const ev = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
   ;(ev as unknown as Record<string, boolean>)[SYNTHETIC] = true

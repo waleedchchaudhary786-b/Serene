@@ -2,14 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { motion, useInView, useReducedMotion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { SplitText, Magnetic } from '../utils/motion'
+import { SourceTag } from '../components/SourceTag'
 
+// In for 4, out for 6: slow breathing with a longer out-breath, the pattern the research behind this site actually tested.
 const PHASES = [
   { key: 'in', label: 'Breathe in', s: 4 },
-  { key: 'hold', label: 'Hold', s: 7 },
-  { key: 'out', label: 'Breathe out', s: 8 },
+  { key: 'out', label: 'Breathe out', s: 6 },
 ] as const
 
-/** A live 4-7-8 breath that only runs while you can see it. */
+/** A live slow breath that only runs while you can see it. */
 export function BreathOrb() {
   const ref = useRef<HTMLDivElement>(null)
   const visible = useInView(ref, { margin: '-20%' })
@@ -22,7 +23,7 @@ export function BreathOrb() {
     const t = setInterval(() => {
       setLeft((l) => {
         if (l > 1) return l - 1
-        setI((x) => { const n = (x + 1) % 3; setLeft(PHASES[n].s); return n })
+        setI((x) => { const n = (x + 1) % PHASES.length; setLeft(PHASES[n].s); return n })
         return l
       })
     }, 1000)
@@ -41,7 +42,7 @@ export function BreathOrb() {
           <SplitText as="h2" inView className="mt-4 block text-[2.6rem] sm:text-[3.8rem]"
             words={['One', 'slow', 'breath', 'can', ['change', 'ital text-accent'], ['the', 'ital text-accent'], ['room.', 'ital text-accent']]} />
           <p className="mt-6 max-w-[44ch] text-[1.1rem] text-muted">
-            The 4-7-8 breath lengthens your out-breath, which tells your body it is safe to slow down. Follow the circle for a few rounds.
+            Breathing slowly, with the out-breath longer than the in-breath, steadies your heart rhythm. In studies, a single session of slow breathing lowered anxiety. Follow the circle for a few rounds. <SourceTag ids={['slowBreath', 'slowReview']} />
           </p>
           <div className="mt-8"><Magnetic><Link to="/toolkit" className="btn btn-ghost h-12 px-6 no-underline">Open the calm toolkit →</Link></Magnetic></div>
         </div>
@@ -55,7 +56,7 @@ export function BreathOrb() {
           </div>
           <motion.div className="absolute inset-[12%] rounded-full bg-[radial-gradient(circle_at_35%_30%,var(--peach),var(--glow)_45%,var(--accent)_120%)] opacity-90"
             animate={reduce ? { opacity: big ? 0.95 : 0.6 } : { scale: big ? 1 : 0.6 }}
-            transition={{ duration: ph.key === 'hold' ? 0.6 : ph.s, ease: [0.37, 0, 0.63, 1] }} />
+            transition={{ duration: ph.s, ease: [0.37, 0, 0.63, 1] }} />
           <motion.div className="absolute inset-[6%] rounded-full border border-accent/30"
             animate={reduce ? {} : { scale: big ? 1.04 : 0.66, opacity: big ? 1 : 0.4 }}
             transition={{ duration: ph.s, ease: [0.37, 0, 0.63, 1] }} />

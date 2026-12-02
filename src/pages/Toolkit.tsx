@@ -131,7 +131,7 @@ function Ground() {
         {done ? (
           <div>
             <h3 className="text-[2.4rem]">You’re back in the room.</h3>
-            <p className="mt-3 text-[1.05rem]">Noticing your senses pulls attention out of the spiral and into the present moment. Paying attention to the present is one of the NHS’s five steps to wellbeing. <SourceTag ids={['nhs5steps']} /></p>
+            <p className="mt-3 text-[1.05rem]">Noticing your senses pulls attention out of the spiral and into the present moment. The NHS recommends this 5-4-3-2-1 method when anxiety feels overwhelming, and paying attention to the present is one of its five steps to wellbeing. <SourceTag ids={['grounding', 'nhs5steps']} /></p>
             <button onClick={() => { setStep(0); setCount(0) }} className="btn btn-ghost mt-6">Go again</button>
           </div>
         ) : (
@@ -141,6 +141,7 @@ function Ground() {
               <h3 className="mt-3 text-[2.6rem]">Name {s.n} thing{s.n > 1 ? 's' : ''} you can <span className="ital" style={{ color: s.c }}>{s.verb}.</span></h3>
               <p className="mt-3 text-muted">{s.hint}</p>
               <motion.button whileTap={{ scale: 0.95 }} onClick={tap} className="btn mt-6 h-14 px-8 text-base text-white" style={{ background: s.c }}>I noticed one</motion.button>
+              {step === 0 && <p className="mt-5 text-[0.88rem] text-muted">The NHS suggests this 5-4-3-2-1 method when anxiety feels overwhelming. <SourceTag ids={['grounding']} /></p>}
             </motion.div>
           </AnimatePresence>
         )}

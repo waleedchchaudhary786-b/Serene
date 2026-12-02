@@ -1,4 +1,4 @@
-/* Every factual claim on the site points to one of these. Checked November 2026. */
+/* Every factual claim on the site points to one of these. Checked November and December 2026. */
 export type Source = { id: string; org: string; title: string; url: string; kind: 'health body' | 'study' | 'review' | 'guide' }
 
 export const SOURCES: Record<string, Source> = {
@@ -19,6 +19,10 @@ export const SOURCES: Record<string, Source> = {
   sleepEmotion: { id: 'sleepEmotion', org: 'Yoo, Walker et al., Current Biology 2007 (UC Berkeley)', title: 'Sleep loss makes the brain’s emotion centre about 60% more reactive', url: 'https://newsarchive.berkeley.edu/news/media/releases/2007/10/22_sleeploss.shtml', kind: 'study' },
   worryPost: { id: 'worryPost', org: 'Dippel et al., 2023 meta-analysis', title: 'Effects of worry postponement on daily worry', url: 'https://scholarlypublications.universiteitleiden.nl/access/item%3A4105123/download', kind: 'review' },
   cyclicSigh: { id: 'cyclicSigh', org: 'Stanford Medicine, 2023', title: '“Cyclic sighing” can help breathe away anxiety', url: 'https://med.stanford.edu/news/insights/2023/02/cyclic-sighing-can-help-breathe-away-anxiety.html', kind: 'study' },
+  slowReview: { id: 'slowReview', org: 'Zaccaro et al., Frontiers in Human Neuroscience 2018', title: 'Systematic review: slow breathing raises heart rate variability and calms the nervous system', url: 'https://pubmed.ncbi.nlm.nih.gov/30245619/', kind: 'review' },
+  grounding: { id: 'grounding', org: 'NHS inform (Scotland)', title: 'Grounding exercises, including the 5-4-3-2-1 method, for overwhelming anxiety and stress', url: 'https://www.nhsinform.scot/healthy-living/mental-wellbeing/breathing-and-relaxation-exercises/grounding-exercises', kind: 'health body' },
+  selfCompassion: { id: 'selfCompassion', org: 'MacBeth & Gumley, Clinical Psychology Review 2012', title: 'Meta-analysis: more self-compassion goes with less anxiety, depression and stress (r = −0.54)', url: 'https://pubmed.ncbi.nlm.nih.gov/22796446/', kind: 'review' },
+  selfCompassionRx: { id: 'selfCompassionRx', org: 'Wilson et al., Mindfulness 2018', title: 'Meta-analysis of 22 trials: self-compassion therapies reduced anxiety and depression', url: 'https://link.springer.com/article/10.1007/s12671-018-1037-6', kind: 'review' },
   slowBreath: { id: 'slowBreath', org: 'Magnon et al., Scientific Reports 2021', title: 'One session of deep, slow breathing reduced anxiety', url: 'https://pubmed.ncbi.nlm.nih.gov/34588511/', kind: 'study' },
   pmr: { id: 'pmr', org: 'NIH · NCCIH', title: 'Relaxation techniques: what the science says', url: 'https://files.nccih.nih.gov/s3fs-public/Relaxation_Techniques_05-31-2016.pdf', kind: 'health body' },
   pmrStudy: { id: 'pmrStudy', org: 'Luo et al., Frontiers in Psychology 2024', title: 'Progressive muscle relaxation eased anxiety and improved sleep', url: 'https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2024.1337318/full', kind: 'study' },

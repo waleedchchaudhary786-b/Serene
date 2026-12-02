@@ -177,7 +177,10 @@
 
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: 1.5rem; }
 
-  dialog::backdrop { background: color-mix(in oklab, #070a09 55%, transparent); backdrop-filter: blur(6px); }
+  dialog::backdrop { background: color-mix(in oklab, #070a09 55%, transparent); backdrop-filter: blur(6px); animation: backdrop-in 0.5s cubic-bezier(0.22, 1, 0.36, 1); transition: opacity 0.32s ease-in; }
+  dialog[data-state='closing']::backdrop { opacity: 0; }
+  /* The dialog box itself never scrolls: only the panel inside it does, so there is one scrollbar, not two. */
+  dialog { overflow: hidden; }
 
   .marquee-track { animation: marquee 70s linear infinite; }
   .marquee:hover .marquee-track { animation-play-state: paused; }
@@ -229,6 +232,20 @@ html.calm *, html.calm *::before, html.calm *::after {
 }
 
 /* Scrollbar in the house colours: a slim sage pebble on a beige (or night) track */
+@keyframes backdrop-in { from { opacity: 0; } }
+.ripple { position: absolute; border-radius: 9999px; pointer-events: none; background: currentColor; opacity: 0.18; transform: scale(0); animation: ripple 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+/* Text links in the body draw their underline in from the left on hover. */
+@media (hover: hover) {
+  main p a:not(.btn), main li a:not(.btn) { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+  main p a:not(.btn):hover, main li a:not(.btn):hover { background-size: 100% 1px; }
+}
+/* Locking the page behind a popup must not make the layout jump sideways when its scrollbar disappears. */
+html { scrollbar-gutter: stable; }
+html.locked { overflow: hidden; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.thin-scrollbar { scrollbar-width: thin; }
 html { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--accent) 70%, transparent) var(--bg); }
 ::-webkit-scrollbar { width: 12px; height: 10px; }
 ::-webkit-scrollbar-track { background: var(--bg); }

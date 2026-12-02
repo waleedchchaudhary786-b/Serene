@@ -6,6 +6,7 @@ import { Sheet } from './Sheet'
 import { EXHALE } from '../utils/motion'
 import { buzz, holdAwake } from '../native'
 import { local } from '../services/store'
+import { SourceTag } from './SourceTag'
 
 /* One minute, three movements: slow the breath, come back to the room, leave with one kind sentence.
    Built for the moment someone opens the app with their heart racing. */
@@ -77,7 +78,7 @@ export function Reset({ open, onClose }: { open: boolean; onClose: () => void })
   const restart = () => { setT(0); setDone(false); setFelt(null); last.current = -1; setRunning(true) }
 
   return (
-    <Sheet open={open} onClose={onClose} id="reset" tone="night" label="◌ One-minute reset" title={done ? <>That was <span className="ital">one minute.</span></> : <>Just <span className="ital">this minute.</span></>}>
+    <Sheet open={open} onClose={onClose} id="reset" tone="night" bare label="◌ One-minute reset" title={done ? <>That was <span className="ital">one minute.</span></> : <>Just <span className="ital">this minute.</span></>}>
       <AnimatePresence mode="wait" initial={false}>
         {!done ? (
           <motion.div key="run" exit={{ opacity: 0 }} className="flex flex-col items-center">
@@ -110,6 +111,14 @@ export function Reset({ open, onClose }: { open: boolean; onClose: () => void })
                 </motion.p>
               </AnimatePresence>
               <p className="mt-2 font-mono text-[0.75rem] text-[#ece6d2]/55">{Math.ceil(TOTAL - t)}s</p>
+              <AnimatePresence mode="wait">
+                <motion.p key={phase} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}
+                  className="mx-auto mt-2 max-w-[30ch] text-[0.78rem] text-[#ece6d2]/55">
+                  {phase === 'Breathe' && <>Slow breathing with a longer out-breath lowered anxiety in studies. <SourceTag tone="inherit" ids={['slowBreath', 'slowReview']} /></>}
+                  {phase === 'Ground' && <>A shorter form of the NHS 5-4-3-2-1 grounding method. <SourceTag tone="inherit" ids={['grounding']} /></>}
+                  {phase === 'Rest' && <>Kindness towards yourself goes with less anxiety and low mood. <SourceTag tone="inherit" ids={['selfCompassion', 'selfCompassionRx']} /></>}
+                </motion.p>
+              </AnimatePresence>
             </div>
             <div className="mt-3 flex gap-2">
               <button type="button" onClick={() => setRunning((r) => !r)} className="btn border border-white/20 text-[#ece6d2]" aria-label={running ? 'Pause' : 'Resume'}>
@@ -134,7 +143,7 @@ export function Reset({ open, onClose }: { open: boolean; onClose: () => void })
                 <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} transition={{ duration: 0.5, ease: EXHALE }} className="overflow-hidden">
                   <p className="text-[#ece6d2]/80">
                     {felt === 'lighter' && 'Good. You can come back to this any time, as often as you like.'}
-                    {felt === 'same' && 'That is normal. Bodies take a few rounds to settle. Another minute, or a longer tool, often helps.'}
+                    {felt === 'same' && 'That is okay. One minute is short. Another round, or a longer breathing or muscle-relaxation tool, may suit you better.'}
                     {felt === 'heavier' && 'Thank you for being honest. You do not have to carry this alone. Talking to someone can help right now.'}
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">

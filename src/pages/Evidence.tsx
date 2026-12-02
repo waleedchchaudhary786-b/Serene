@@ -1,4 +1,5 @@
-import { motion } from 'motion/react'
+import { useEffect, useRef } from 'react'
+import { animate, motion, useReducedMotion } from 'motion/react'
 import { PageHeader } from '../components/PageHeader'
 import { SOURCES, type Source } from '../data/sources'
 import { EXHALE } from '../utils/motion'
@@ -7,16 +8,47 @@ const GROUPS: [string, string[]][] = [
   ['Suicide prevention', ['nimhSigns', 'nimhFaq', 'askReview', 'safetyPlan', 'hopeBox']],
   ['Anxiety and panic', ['nhsGad', 'nhsGadTreat', 'nhsPanic', 'hseGad', 'nidirectAnx']],
   ['Sleep', ['cbti', 'sleepEmotion', 'caffeine', 'alcohol', 'light', 'naps']],
-  ['Calming techniques', ['cyclicSigh', 'slowBreath', 'pmr', 'pmrStudy', 'worryPost']],
+  ['Calming techniques', ['cyclicSigh', 'slowBreath', 'slowReview', 'grounding', 'pmr', 'pmrStudy', 'worryPost']],
+  ['Being kind to yourself', ['selfCompassion', 'selfCompassionRx']],
   ['Everyday wellbeing', ['nhs5steps', 'nhsActive', 'dehydration']],
 ]
 const KIND: Record<Source['kind'], string> = { 'health body': 'Health authority', study: 'Research study', review: 'Research review', guide: 'Expert-reviewed guide' }
+
+const ALL = Object.values(SOURCES)
+const COUNTS: [number, string][] = [
+  [ALL.length, 'sources'],
+  [ALL.filter((s) => s.kind === 'health body').length, 'health authorities'],
+  [ALL.filter((s) => s.kind === 'study' || s.kind === 'review').length, 'studies and reviews'],
+]
+
+/** Counts up from zero once, easing out like a breath. */
+function CountUp({ to, delay = 0 }: { to: number; delay?: number }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const reduce = useReducedMotion()
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (reduce) { el.textContent = String(to); return }
+    const c = animate(0, to, { duration: 1.6, delay, ease: EXHALE, onUpdate: (v) => { el.textContent = String(Math.round(v)) } })
+    return () => c.stop()
+  }, [to, delay, reduce])
+  return <span ref={ref}>0</span>
+}
 
 export default function Evidence() {
   return (
     <div className="zone min-h-full">
       <PageHeader index="§" label="Site information" title="Where our advice comes from"
-        purpose="Every factual claim and recommendation on Serene links to one of these. We prefer health authorities and published research, and we say plainly when evidence is limited." />
+        purpose="Every factual claim and recommendation on Serene links to one of these. We prefer health authorities and published research, and we say plainly when evidence is limited.">
+        <div className="mt-8 flex flex-wrap gap-8">
+          {COUNTS.map(([n, label], i) => (
+            <motion.div key={label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 + i * 0.12, duration: 0.8, ease: EXHALE }}>
+              <p className="serif text-[2.6rem] leading-none text-accent"><CountUp to={n} delay={0.9 + i * 0.12} /></p>
+              <p className="label mt-1">{label}</p>
+            </motion.div>
+          ))}
+        </div>
+      </PageHeader>
       <div className="mx-auto max-w-[84rem] space-y-12 px-5 pb-20">
         {GROUPS.map(([g, ids], gi) => (
           <section key={g}>

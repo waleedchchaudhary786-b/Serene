@@ -61,7 +61,7 @@ export default function Companion() {
       </div>
 
       <div className="mt-6 flex items-center justify-between">
-        <div className="flex items-center gap-3"><Orb thinking={thinking} /><div><p className="serif text-[1.4rem] leading-none">Serene companion</p><p className="label mt-1">{thinking ? 'thinking…' : stream !== null ? 'writing…' : mode === 'claude' || mode === 'endpoint' ? 'ai · here and listening' : 'here and listening'}</p></div></div>
+        <div className="flex items-center gap-3"><Orb thinking={thinking} /><div><h1 className="serif text-[1.4rem] leading-none">Serene companion</h1><p className="label mt-1">{thinking ? 'thinking…' : stream !== null ? 'writing…' : mode === 'claude' || mode === 'endpoint' ? 'ai · here and listening' : 'here and listening'}</p></div></div>
         <button onClick={() => { setMsgs([openingMessage()]); setCrisis(false) }} className="tap inline-flex items-center gap-2 rounded-full px-3 text-[0.85rem] text-muted hover:text-ink"><Trash2 size={15} />Clear</button>
       </div>
 

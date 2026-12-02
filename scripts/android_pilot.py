@@ -49,11 +49,24 @@ class CDP:
 
 CLICK = """(sel, text) => { const el = [...document.querySelectorAll(sel)].find(e => (e.getAttribute('aria-label') || e.textContent || '').trim().includes(text)); if (!el) return false; el.click(); return true }"""
 
+def focus():
+    return adb('shell', 'dumpsys window | grep -m1 mCurrentFocus') + ' / ' + adb('shell', 'dumpsys activity activities | grep -m1 -E "mResumedActivity|topResumedActivity"')
+
+def back():
+    # CI emulators often show a "System UI isn't responding" dialog that steals focus; close it so the key reaches the app.
+    adb('shell', 'am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS')
+    f = focus()
+    if PKG not in f:
+        adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(1.5); f = focus()
+    print('back pressed with focus:', f)
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+
 def wake_and_front():
     adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP'); adb('shell', 'wm', 'dismiss-keyguard'); adb('shell', 'input', 'keyevent', '82')
+    adb('shell', 'am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS')
     adb('shell', 'settings', 'put', 'system', 'screen_off_timeout', '1800000')
     adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/.MainActivity')
-    print('focus:', adb('shell', 'dumpsys', 'window', '|', 'grep', '-m1', 'mCurrentFocus'))
+    time.sleep(3); print('focus:', focus())
 
 async def step(name, coro):
     try: return await coro
@@ -84,7 +97,7 @@ async def main():
             ow = await c.js('document.documentElement.scrollWidth - innerWidth')
             h1 = await c.js("document.querySelector('h1')?.textContent?.trim().slice(0, 40) || ''")
             if ow > 1: problems.append(f'{r}: {ow}px sideways overflow')
-            if not h1: problems.append(f'{r}: page rendered no heading')
+            if not h1: problems.append(f'{r}: page has no main heading')
             await c.shot(r.strip('/') or 'home')
             print(f'visited {r:12} overflow {ow}  "{h1}"')
         for r in ROUTES: await step(f'visit {r}', visit(r))
@@ -106,18 +119,18 @@ async def features(c):
         if not await c.js("!!document.querySelector('dialog[open]')"): problems.append('reset did not open')
         await c.shot('reset')
         # Android back button closes the sheet instead of leaving the app
-        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); await asyncio.sleep(1.5)
+        back(); await asyncio.sleep(1.5)
         if await c.js("!!document.querySelector('dialog[open]')"): problems.append('back button did not close the reset')
         # settings sheet with the app-only reminder switch
         await c.js(f"({CLICK})('button', 'Open menu')"); await asyncio.sleep(1.5)
         await c.js(f"({CLICK})('#menu button', 'Your space')"); await asyncio.sleep(1.5)
         if not await c.js("!!document.querySelector('[role=switch][aria-label=\"Daily reminder\"]')"): problems.append('reminder switch missing in the app')
         await c.shot('your-space')
-        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); await asyncio.sleep(1.5)
+        back(); await asyncio.sleep(1.5)
         if await c.js("!!document.querySelector('dialog[open]')"): problems.append('back button did not close Your space')
         # back from a room returns home, the app stays open
         await c.js("history.pushState(null, '', '/toolkit'); dispatchEvent(new PopStateEvent('popstate'))"); await asyncio.sleep(2)
-        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); await asyncio.sleep(2)
+        back(); await asyncio.sleep(2)
         here = await c.js('location.pathname')
         if here != '/': problems.append(f'back from a room went to {here}')
 

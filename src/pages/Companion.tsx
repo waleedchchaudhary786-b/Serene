@@ -12,6 +12,8 @@ import { FaqBrowser, BotExtras, faqMsgs } from '../components/chat/ChatBits'
 import type { Faq } from '../data/faq'
 import { HelpCircle } from 'lucide-react'
 import { BuddyFace } from '../components/chat/Face'
+import { BuddyName } from '../components/chat/BuddyName'
+import { useBuddyName } from '../services/buddyName'
 import { setMood, useMood, flashFace } from '../services/buddyMood'
 import { aiMode, openingMessage, reply, type Msg, type CheckIn } from '../utils/companion'
 
@@ -78,6 +80,7 @@ const STARTERS = ['My mind won’t stop racing', 'I can’t sleep and it’s lat
 
 
 export default function Companion() {
+  const who = useBuddyName()
   const [msgs, setMsgs] = useState<Msg[]>([openingMessage()])
   const [text, setText] = useState('')
   const [thinking, setThinking] = useState(false)
@@ -122,7 +125,7 @@ export default function Companion() {
       </div>
 
       <div className="mt-6 flex items-center justify-between">
-        <div className="flex items-center gap-3"><BuddyFace size={52} thinking={thinking || stream !== null} listening={!!text.trim()} /><div><h1 className="serif text-[1.4rem] leading-none">Serene companion</h1><p className="label mt-1">{thinking ? 'thinking…' : stream !== null ? 'writing…' : mode === 'claude' || mode === 'endpoint' ? 'ai · here and listening' : 'here and listening'}</p></div></div>
+        <div className="flex items-center gap-3"><BuddyFace size={52} thinking={thinking || stream !== null} listening={!!text.trim()} /><div><BuddyName who={who} as="h1" className="text-[1.4rem]" /><p className="label mt-1">serene companion · {thinking ? 'thinking…' : stream !== null ? 'writing…' : mode === 'claude' || mode === 'endpoint' ? 'ai · here and listening' : 'here and listening'}</p></div></div>
         <button onClick={() => { setMsgs([openingMessage()]); setMood({ crisis: false, level: null }); setCheckin(null) }} className="tap inline-flex items-center gap-2 rounded-full px-3 text-[0.85rem] text-muted hover:text-ink"><Trash2 size={15} />Clear</button>
       </div>
 

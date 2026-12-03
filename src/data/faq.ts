@@ -138,6 +138,8 @@ export const FAQ: FaqGroup[] = [
       src: ['selfCompassion'], chips: [{ label: 'Hope box', ...T('hope') }] },
   ] },
   { k: 'about', t: 'About this chat', g: '?', items: [
+    { q: 'What’s your name?', kw: ['your name', 'who are you', 'kiran', 'mahtab', 'what are you called', 'naam'],
+      a: 'By day I’m Kiran, which means a ray of sunlight. After dark, when the site turns to night, I become Mahtab, which means moonlight. Same companion, two faces. I’m automated, not a person.' },
     { q: 'Am I talking to a real person?', kw: ['real person', 'human', 'bot', 'ai', 'robot'],
       a: 'No. I’m an automated companion, not a person, therapist or emergency service. For a real person, the helplines are free and confidential.',
       chips: [{ label: 'Talk to a person', to: '/helplines' }] },

@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion, useSpring, useTransform } fr
 import { useTheme } from '../../theme/ThemeProvider'
 import { ARRIVAL_MS, isLate, roomFor, tintFor, useMood, type Expression } from '../../services/buddyMood'
 
-/* The companion's face is Serene's own sun, rising over still water.
+/* The companion's face: Kiran, Serene's own sun rising over still water, who becomes Mahtab, the moon, in dark mode.
    - Its rays, ring, light and water take the colour of the room you are in, and it greets each room with its own face.
    - At night (dark mode) it becomes a pale moon with craters, and its rays turn into twinkling stars.
    - Its disc warms or cools with how heavy things feel (sage when light, amber in the middle, clay and brick when heavy).
@@ -27,9 +27,13 @@ const LOOKS: Record<Expression, Look> = {
   wink:      { lid: -7, slant: 0, eye: 1, arc: 1, brow: [5, -1, -3, -2], mouth: 'line', m: [10, 18], cheek: 0.45, rays: 1, tilt: -5, up: 0 },
   listening: { lid: -6.5, slant: 0, eye: 1.04, arc: 0, brow: [4, -1, -4, -1], mouth: 'line', m: [11, 14.5], cheek: 0.3, rays: 0.9, tilt: 6, up: 1.5 },
 }
-const INK = '#1d2320', LIGHT = '#fff4df', PEACH = '#f2c08e', MOON = '#dedac9', MOONLIGHT = '#fffcf2'
-// stars that replace the rays at night: angle, radius, size
+const INK = '#1d2320', LIGHT = '#fff4df', PEACH = '#f2c08e', MOON = '#d3d9e2', MOONLIGHT = '#f8fafd'
+// at night: stars that replace the rays (angle, radius, size), specks of stardust, the moon's dark seas and its craters
 const STARS = [[-80, 50, 1], [-35, 47, 0.6], [5, 53, 0.8], [40, 48, 0.55], [80, 52, 0.9], [125, 47, 0.6], [165, 51, 0.75], [205, 48, 0.5], [245, 53, 0.85], [290, 47, 0.6]]
+const DUST = [[-52, -30], [53, -15], [-45, 41], [37, 47], [-9, -59], [57, 31], [-58, 8], [22, -55]]
+const MARIA = { big: [[-18, -22, 9, 5.5, -20], [15, -28, 7, 4, 15], [-25, 18, 7.5, 5, 30], [23, 20, 6, 4, -15], [3, 31, 11, 4.5, 0]], small: [[-18, -22, 10, 6.5, -20], [16, -27, 8, 5, 15], [-22, 22, 9, 6, 30]] }
+const CRATERS = { big: [[-28, -12, 4.6], [24, -25, 3.4], [-14, -31, 2.4], [31, -3, 2.2], [-31, 4, 1.8], [9, -35, 1.6], [-6, 36, 2], [27, 27, 1.6]], small: [[-28, -13, 5.5], [25, -25, 4], [24, 24, 3.5]] }
+const sparkle = (z: number) => `M0 ${-z} Q${z * 0.16} ${-z * 0.16} ${z} 0 Q${z * 0.16} ${z * 0.16} 0 ${z} Q${-z * 0.16} ${z * 0.16} ${-z} 0 Q${-z * 0.16} ${-z * 0.16} 0 ${-z} Z`
 function mix(a: string, b: string, t: number) {
   const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
   const [x, y] = [p(a), p(b)]
@@ -62,11 +66,12 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
   // very dark room colours are warmed a little on the disc, so the face stays easy to read
   const lum = (h: string) => { const n = parseInt(h.slice(1), 16); return 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) }
   const raw = tintFor(lvl) ?? room.c
-  // by day a sun in the room's colour; at night a pale moon that only borrows a little of it
-  const disc = night ? mix(MOON, raw, 0.2) : lum(raw) < 90 ? mix(raw, PEACH, 0.3) : raw
-  const mid = night ? mix(MOONLIGHT, disc, 0.45) : mix(PEACH, disc, 0.3)
-  // starlight and moonlit water are the room's colour, washed pale
-  const star = mix(room.c, MOONLIGHT, 0.4), water = night ? mix(room.c, '#9fb7ad', 0.55) : room.c
+  // by day a sun in the room's colour; at night a cool silver moon that keeps only a trace of it
+  const disc = night ? mix(MOON, raw, 0.08) : lum(raw) < 90 ? mix(raw, PEACH, 0.3) : raw
+  const mid = night ? mix(MOONLIGHT, disc, 0.5) : mix(PEACH, disc, 0.3)
+  const rim = night ? mix(disc, '#4b5873', 0.35) : mix(disc, INK, 0.15)
+  // the glow around it: warm room light by day, blue-white moonlight at night
+  const glow = night ? '#cfe0ff' : room.c
 
   // pointer following
   const ex = useSpring(0, { stiffness: 170, damping: 17 }), ey = useSpring(0, { stiffness: 170, damping: 17 })
@@ -104,8 +109,17 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
           <motion.stop offset="0" initial={false} animate={{ stopColor: night ? MOONLIGHT : LIGHT }} transition={{ duration: 0.9 }} />
           <motion.stop offset="0.42" initial={false} animate={{ stopColor: mid }} transition={{ duration: 0.9 }} />
           <motion.stop offset="0.86" initial={false} animate={{ stopColor: disc }} transition={{ duration: 0.9 }} />
-          <motion.stop offset="1" initial={false} animate={{ stopColor: mix(disc, INK, 0.15) }} transition={{ duration: 0.9 }} />
+          <motion.stop offset="1" initial={false} animate={{ stopColor: rim }} transition={{ duration: 0.9 }} />
         </radialGradient>
+        {/* the halo: the sun's corona by day, moonglow at night */}
+        <radialGradient id={`${id}h`}>
+          <motion.stop offset="0.55" initial={false} animate={{ stopColor: glow }} stopOpacity={night ? 0.45 : 0.36} transition={{ duration: 0.9 }} />
+          <motion.stop offset="1" initial={false} animate={{ stopColor: glow }} stopOpacity="0" transition={{ duration: 0.9 }} />
+        </radialGradient>
+        {/* a star's soft glow, the shadow that makes the moon round, a shooting star's tail */}
+        <radialGradient id={`${id}s`}><stop offset="0" stopColor="#ffffff" stopOpacity=".95" /><stop offset=".35" stopColor="#dfe9ff" stopOpacity=".45" /><stop offset="1" stopColor="#dfe9ff" stopOpacity="0" /></radialGradient>
+        <linearGradient id={`${id}t`} x1="0" x2="1" y1="0.2" y2="0.8"><stop offset=".5" stopColor="#2c3548" stopOpacity="0" /><stop offset="1" stopColor="#2c3548" stopOpacity=".42" /></linearGradient>
+        <linearGradient id={`${id}m`} gradientUnits="userSpaceOnUse" x1="-22" y1="-8" x2="0" y2="0"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#fff" stopOpacity=".95" /></linearGradient>
         <clipPath id={`${id}c`}><circle r="40" /></clipPath>
         {[-1, 1].map((s) => (
           <clipPath key={s} id={`${id}l${s}`}>
@@ -117,15 +131,15 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
       </defs>
 
       <motion.g initial={false} animate={{ rotate: L.tilt }} transition={SPRING}>
-        {/* the room's ring and its travelling light */}
+        {/* the room's ring and its travelling light (moonlight at night) */}
         {detail && (
           <>
-            <motion.circle r="57" fill="none" strokeWidth="1.2" strokeDasharray="1 5" strokeLinecap="round" initial={false} animate={{ stroke: room.c }} opacity=".5" transition={{ duration: 0.9 }} />
+            <motion.circle r="57" fill="none" strokeWidth="1.2" strokeDasharray="1 5" strokeLinecap="round" initial={false} animate={{ stroke: night ? '#c8d6f2' : room.c, opacity: night ? 0.3 : 0.5 }} transition={{ duration: 0.9 }} />
             {!reduce && (
               <motion.g animate={{ rotate: -360 }} transition={{ duration: expr === 'thinking' ? 4 : 20, repeat: Infinity, ease: 'linear' }}>
                 <circle r="57" fill="none" stroke="none" />
-                <motion.circle cx="0" cy="-57" r="3" initial={false} animate={{ fill: room.c }} />
-                <motion.circle cx="0" cy="-57" r="6.5" initial={false} animate={{ fill: room.c }} opacity=".2" />
+                <motion.circle cx="0" cy="-57" r={night ? 7.5 : 6.5} initial={false} animate={{ fill: night ? '#dfe9ff' : room.c, opacity: night ? 0.35 : 0.2 }} />
+                <motion.circle cx="0" cy="-57" r={night ? 2.4 : 3} initial={false} animate={{ fill: night ? '#ffffff' : room.c }} />
               </motion.g>
             )}
           </>
@@ -138,64 +152,101 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
           )}
         </AnimatePresence>
 
-        {/* rays: long dashes and dots, opening out when glad, drawing in when heavy */}
-        <motion.g initial={false} animate={{ scale: night ? 0.7 : L.rays, opacity: night ? 0 : expr === 'sad' ? 0.35 : 0.9 }} transition={SPRING}>
+        {/* a soft halo, breathing */}
+        <motion.circle r="60" fill={`url(#${id}h)`} pointerEvents="none" animate={reduce ? {} : { scale: [1, 1.07, 1] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }} />
+
+        {/* sun rays: tapered long and short rays turning slowly, and a ring of dots turning the other way */}
+        <motion.g initial={false} animate={{ scale: night ? 0.7 : L.rays, opacity: night ? 0 : expr === 'sad' ? 0.35 : 0.95 }} transition={SPRING}>
           <motion.g animate={reduce ? {} : { rotate: 360 }} transition={{ duration: arriving ? 6 : 48, repeat: Infinity, ease: 'linear' }}>
-            {Array.from({ length: 16 }, (_, i) => {
-              const a = (i / 16) * Math.PI * 2, long = i % 2 === 0
-              return long
-                ? <motion.line key={i} x1={Math.cos(a) * 45} y1={Math.sin(a) * 45} x2={Math.cos(a) * 52} y2={Math.sin(a) * 52} strokeWidth={detail ? 3 : 4.5} strokeLinecap="round" initial={false} animate={{ stroke: room.c }} transition={{ duration: 0.9 }} />
-                : <motion.circle key={i} cx={Math.cos(a) * 48} cy={Math.sin(a) * 48} r={detail ? 1.6 : 2.4} initial={false} animate={{ fill: room.c }} transition={{ duration: 0.9 }} />
+            {Array.from({ length: 12 }, (_, i) => {
+              const long = i % 2 === 0, w = (detail ? 2.6 : 3.8) * (long ? 1 : 0.8), tip = long ? 55 : 50.5, m = -(44 + tip) / 2
+              return <motion.path key={i} transform={`rotate(${i * 30})`} d={`M${-w} -44 Q${-w * 0.45} ${m} 0 ${-tip} Q${w * 0.45} ${m} ${w} -44 Q0 -42.6 ${-w} -44 Z`}
+                initial={false} animate={{ fill: room.c }} transition={{ duration: 0.9 }} />
             })}
           </motion.g>
+          {detail && (
+            <motion.g animate={reduce ? {} : { rotate: -360 }} transition={{ duration: 70, repeat: Infinity, ease: 'linear' }}>
+              {Array.from({ length: 12 }, (_, i) => {
+                const a = ((i + 0.5) / 12) * Math.PI * 2
+                return <motion.circle key={i} cx={Math.cos(a) * 47.5} cy={Math.sin(a) * 47.5} r={i % 3 === 0 ? 1.7 : 1.1} initial={false} animate={{ fill: room.c }} transition={{ duration: 0.9 }} />
+              })}
+            </motion.g>
+          )}
         </motion.g>
 
-        {/* at night the rays give way to stars, twinkling in the room's colour */}
+        {/* at night the rays give way to white stars that glow and twinkle, with specks of stardust */}
         <motion.g initial={false} animate={{ opacity: night ? 1 : 0, scale: night ? L.rays : 0.6 }} transition={{ ...SPRING, opacity: { duration: 0.7 } }} pointerEvents="none">
           {STARS.map(([deg, r, k], i) => {
             const a = (deg * Math.PI) / 180, z = (detail ? 5.4 : 7.5) * k
             return (
               <g key={i} transform={`translate(${Math.cos(a) * r} ${Math.sin(a) * r})`}>
-                <motion.path d={`M0 ${-z} Q0.9 -0.9 ${z} 0 Q0.9 0.9 0 ${z} Q-0.9 0.9 ${-z} 0 Q-0.9 -0.9 0 ${-z} Z`} initial={false}
-                  animate={reduce || !night ? { fill: star } : { fill: star, opacity: [0.4, 1, 0.4], scale: [0.75, 1.15, 0.75] }}
-                  transition={{ fill: { duration: 0.9 }, default: { duration: 2.2 + (i % 4) * 0.7, repeat: Infinity, ease: 'easeInOut', delay: i * 0.31 } }} />
+                <motion.g animate={reduce || !night ? {} : { opacity: [0.45, 1, 0.45], scale: [0.75, 1.15, 0.75] }}
+                  transition={{ duration: 2.2 + (i % 4) * 0.7, repeat: Infinity, ease: 'easeInOut', delay: i * 0.31 }}>
+                  <circle r={z * 1.8} fill={`url(#${id}s)`} />
+                  <path d={sparkle(z)} fill="#ffffff" />
+                </motion.g>
               </g>
             )
           })}
+          {detail && DUST.map(([x, y], i) => (
+            <motion.circle key={`d${i}`} cx={x} cy={y} r=".9" fill="#eef3ff" animate={reduce || !night ? {} : { opacity: [0.2, 0.9, 0.2] }} transition={{ duration: 3 + (i % 3), repeat: Infinity, delay: i * 0.5 }} />
+          ))}
         </motion.g>
+
+        {/* now and then a shooting star slips behind the moon */}
+        {detail && night && !reduce && (
+          <motion.g initial={{ x: -62, y: -50, opacity: 0 }} animate={{ x: [-62, -10], y: [-50, -30], opacity: [0, 1, 0] }}
+            transition={{ duration: 1.1, repeat: Infinity, repeatDelay: 7, ease: 'easeOut', delay: 2 }}>
+            <line x1="-22" y1="-8" x2="0" y2="0" stroke={`url(#${id}m)`} strokeWidth="1.6" strokeLinecap="round" />
+            <circle r="1.6" fill="#ffffff" />
+          </motion.g>
+        )}
 
         {/* the disc, breathing slowly */}
         <motion.g animate={reduce ? {} : { scale: expr === 'joy' ? [1, 1.07, 1] : [1, 1.03, 1] }} transition={{ duration: expr === 'joy' ? 0.9 : expr === 'thinking' ? 1.8 : 10, repeat: Infinity, ease: 'easeInOut' }}>
           <circle r="40" fill={`url(#${id}d)`} />
-          {/* still water with the sun's reflection, like the logo */}
           <g clipPath={`url(#${id}c)`}>
-            {/* the moon's craters and the soft shadow along its edge */}
-            <motion.g initial={false} animate={{ opacity: night ? 1 : 0 }} transition={{ duration: 0.8 }}>
-              <path d="M-44 -44h88v88h-88z M-48 0a40 40 0 1 0 80 0a40 40 0 1 0 -80 0" fillRule="evenodd" fill={INK} fillOpacity=".13" />
-              {(detail ? [[-28, -12, 4.6], [24, -25, 3.4], [-14, -31, 2.4], [31, -3, 2.2], [-31, 4, 1.8]] : [[-28, -13, 5.5], [25, -25, 4]]).map(([x, y, r]) => (
-                <g key={`${x}${y}`}>
-                  <circle cx={x} cy={y} r={r} fill={INK} fillOpacity=".08" />
-                  <path d={`M${x - r * 0.8} ${y + r * 0.35} A${r} ${r} 0 0 0 ${x + r * 0.8} ${y + r * 0.35}`} fill="none" stroke={MOONLIGHT} strokeOpacity=".7" strokeWidth="1" strokeLinecap="round" />
-                </g>
+            {/* by day: a few soft sunspots, and still water holding the sun's reflection, like the logo */}
+            <motion.g initial={false} animate={{ opacity: night ? 0 : 1 }} transition={{ duration: 0.8 }}>
+              {detail && [[-22, -27, 1.8], [25, -21, 1.3], [-31, -9, 1.1], [17, -33, 0.9]].map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} fill={INK} fillOpacity=".09" />)}
+              <motion.rect x="-40" y="22" width="80" height="20" initial={false} animate={{ fill: room.c }} opacity=".3" transition={{ duration: 0.9 }} />
+              {[[24, 56], [30, 42], [35, 28]].map(([y, w], k) => (
+                <motion.line key={y} x1={-w / 2} x2={w / 2} y1={y} y2={y} stroke={INK} strokeOpacity={0.26 - k * 0.05} strokeWidth="2" strokeLinecap="round"
+                  animate={reduce ? {} : { x: [0, k % 2 ? -3 : 3, 0] }} transition={{ duration: 6 + k * 1.5, repeat: Infinity, ease: 'easeInOut' }} />
+              ))}
+              {detail && [[27, 10], [32.5, 6], [37, 3]].map(([y, w], k) => (
+                <motion.line key={`r${y}`} x1={-w / 2} x2={w / 2} y1={y} y2={y} stroke={LIGHT} strokeWidth="1.8" strokeLinecap="round"
+                  animate={reduce ? { opacity: 0.7 } : { opacity: [0.35, 0.9, 0.35], scaleX: [0.8, 1.15, 0.8] }} transition={{ duration: 3 + k, repeat: Infinity, ease: 'easeInOut', delay: k * 0.4 }} />
               ))}
             </motion.g>
-            <motion.rect x="-40" y="22" width="80" height="20" initial={false} animate={{ fill: water }} opacity=".3" transition={{ duration: 0.9 }} />
-            {[[24, 56], [30, 42], [35, 28]].map(([y, w], k) => (
-              <motion.line key={y} x1={-w / 2} x2={w / 2} y1={y} y2={y} stroke={INK} strokeOpacity={0.26 - k * 0.05} strokeWidth="2" strokeLinecap="round"
-                animate={reduce ? {} : { x: [0, k % 2 ? -3 : 3, 0] }} transition={{ duration: 6 + k * 1.5, repeat: Infinity, ease: 'easeInOut' }} />
-            ))}
-            {detail && [[27, 10], [32.5, 6], [37, 3]].map(([y, w], k) => (
-              <motion.line key={`r${y}`} x1={-w / 2} x2={w / 2} y1={y} y2={y} stroke={LIGHT} strokeWidth="1.8" strokeLinecap="round"
-                animate={reduce ? { opacity: 0.7 } : { opacity: [0.35, 0.9, 0.35], scaleX: [0.8, 1.15, 0.8] }} transition={{ duration: 3 + k, repeat: Infinity, ease: 'easeInOut', delay: k * 0.4 }} />
-            ))}
+            {/* by night: a silver moon with dark seas, craters with lit rims, and a shadow on one side that makes it round */}
+            <motion.g initial={false} animate={{ opacity: night ? 1 : 0 }} transition={{ duration: 0.8 }}>
+              {(detail ? MARIA.big : MARIA.small).map(([x, y, rx, ry, rot]) => (
+                <ellipse key={`${x}${y}`} cx={x} cy={y} rx={rx} ry={ry} transform={`rotate(${rot} ${x} ${y})`} fill="#6f7a90" fillOpacity=".2" />
+              ))}
+              {(detail ? CRATERS.big : CRATERS.small).map(([x, y, r]) => (
+                <g key={`${x}${y}`}>
+                  <circle cx={x} cy={y} r={r} fill="#55607a" fillOpacity=".16" />
+                  <path d={`M${x - r * 0.85} ${y - r * 0.2} A${r} ${r} 0 0 1 ${x + r * 0.85} ${y - r * 0.2}`} fill="none" stroke="#3d475c" strokeOpacity=".28" strokeWidth="1" strokeLinecap="round" />
+                  <path d={`M${x - r * 0.8} ${y + r * 0.35} A${r} ${r} 0 0 0 ${x + r * 0.8} ${y + r * 0.35}`} fill="none" stroke={MOONLIGHT} strokeOpacity=".85" strokeWidth="1" strokeLinecap="round" />
+                </g>
+              ))}
+              <rect x="-40" y="-40" width="80" height="80" fill={`url(#${id}t)`} />
+            </motion.g>
           </g>
-          {detail && <path d="M-27 -26 A36 36 0 0 1 -4 -36" fill="none" stroke={LIGHT} strokeOpacity=".55" strokeWidth="3" strokeLinecap="round" />}
+          {detail && <motion.path d="M-27 -26 A36 36 0 0 1 -4 -36" fill="none" initial={false} animate={{ stroke: night ? MOONLIGHT : LIGHT }} strokeOpacity=".55" strokeWidth="3" strokeLinecap="round" />}
           <circle r="40" fill="none" stroke={INK} strokeOpacity=".09" />
 
           {/* the face */}
           <motion.g style={{ x: faceX, y: faceY }}>
             {[-1, 1].map((s) => (
-              <motion.ellipse key={`c${s}`} cx={s * 22} cy="6" rx="6.5" ry="3.8" fill="#e8806a" initial={false} animate={{ opacity: night ? L.cheek * 0.7 : L.cheek }} transition={{ duration: 0.5 }} />
+              <motion.ellipse key={`c${s}`} cx={s * 22} cy="6" rx="6.5" ry="3.8" initial={false} animate={{ fill: night ? '#d99aae' : '#e8806a', opacity: night ? L.cheek * 0.8 : L.cheek }} transition={{ duration: 0.5 }} />
+            ))}
+            {/* freckles on the sun's cheeks */}
+            {detail && [-1, 1].map((s) => (
+              <motion.g key={`f${s}`} initial={false} animate={{ opacity: night ? 0 : 0.5 }} transition={{ duration: 0.6 }}>
+                {[[-2.6, -0.6], [0.6, -1.8], [1.2, 1.6]].map(([x, y], k) => <circle key={k} cx={s * (22 + x)} cy={6 + y} r=".85" fill="#9c4f2c" />)}
+              </motion.g>
             ))}
             {[-1, 1].map((s, k) => (
               <motion.line key={`b${s}`} x1={s * 8.5} x2={s * 18} y1="-17" y2="-17" stroke={INK} strokeWidth={detail ? 2.4 : 3} strokeLinecap="round" initial={false}

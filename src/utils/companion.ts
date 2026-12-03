@@ -1,3 +1,4 @@
+import { isNightNow, nameFor } from '../services/buddyName'
 /* Reflective listening companion. Runs entirely in the browser by default:
    it reflects, validates and asks open questions. It never diagnoses or gives medical advice.
    Set VITE_COMPANION_ENDPOINT to hand replies to a serverless model; crisis checks still run here first. */
@@ -47,7 +48,8 @@ const VENT = ['just vent', 'vent', 'let me talk', 'listen']
 const GENERIC = ['I’m listening. Can you tell me a bit more about that?', 'That sounds hard. What part of it is weighing on you most?', 'Thank you for sharing that with me. How is that sitting with you right now?', 'Mm. Take your time. What else is on your mind?']
 
 export function openingMessage(): Msg {
-  return { id: 'hello', from: 'bot', text: 'Hi. This is a quiet space to say what’s on your mind. There are no wrong words, and you can stop any time. How are you feeling right now?' }
+  const { name } = nameFor(isNightNow()), other = isNightNow() ? 'By day I’m Kiran, the sun.' : 'After dark I become Mahtab, the moon.'
+  return { id: 'hello', from: 'bot', text: `Hi, I’m ${name}. ${other} This is a quiet space to say what’s on your mind. There are no wrong words, and you can stop any time. How are you feeling right now?` }
 }
 
 export function localReply(text: string, turns: number, inCrisis: boolean): Msg {

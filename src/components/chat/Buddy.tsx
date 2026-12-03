@@ -9,19 +9,22 @@ import { buzz } from '../../native'
 import type { Faq } from '../../data/faq'
 import { FaqBrowser, BotExtras, faqMsgs } from './ChatBits'
 import { BuddyFace } from './Face'
+import { BuddyName } from './BuddyName'
+import { isNightNow, nameFor, useBuddyName } from '../../services/buddyName'
 import { setMood, useMood, flashFace } from '../../services/buddyMood'
 
 export { BuddyFace }
 
-const HELLO: Msg = { id: 'hello', from: 'bot', text: 'Hi. I’m here to listen, or you can pick a common question below. I’m automated, not a person.' }
+const hello = (): Msg => ({ id: 'hello', from: 'bot', text: `Hi, I’m ${nameFor(isNightNow()).name}. I’m here to listen, or you can pick a common question below. I’m automated, not a person.` })
 const SAFE_Q = new Set(['I’m thinking about ending my life. What do I do?', 'I’ve hurt myself. What should I do?'])
 
 /** A small chat that lives in the corner of every page, beside the back-to-top button. */
 export function ChatBuddy() {
   const { pathname } = useLocation()
+  const who = useBuddyName()
   const [open, setOpen] = useState(false)
   const [hover, setHover] = useState(false)
-  const [msgs, setMsgs] = useState<Msg[]>(() => { try { return JSON.parse(sessionStorage.getItem('sukoon-buddy') || '') as Msg[] } catch { return [HELLO] } })
+  const [msgs, setMsgs] = useState<Msg[]>(() => { try { return JSON.parse(sessionStorage.getItem('sukoon-buddy') || '') as Msg[] } catch { return [hello()] } })
   const [text, setText] = useState('')
   const [thinking, setThinking] = useState(false)
   const [stream, setStream] = useState<string | null>(null)
@@ -57,7 +60,7 @@ export function ChatBuddy() {
   return (
     <>
       <motion.button layout type="button" onClick={() => { setOpen((o) => !o); buzz('tick') }} aria-expanded={open} aria-controls="buddy-panel"
-        aria-label={open ? 'Close the chat' : 'Chat with the Serene companion'} onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}
+        aria-label={open ? 'Close the chat' : `Chat with ${who.name}, the Serene companion`} onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}
         initial={{ opacity: 0, scale: 0.6, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} whileHover={{ y: -4 }} whileTap={{ scale: 0.92 }}
         transition={{ layout: { duration: 0.5, ease: EXHALE }, default: { duration: 0.6, ease: EXHALE, delay: 0.8 } }}
         className="relative grid h-14 w-14 place-items-center rounded-full border border-line bg-surface/85 shadow-[0_14px_40px_-16px_rgba(20,25,22,0.45)] backdrop-blur-md">
@@ -72,14 +75,14 @@ export function ChatBuddy() {
 
       <AnimatePresence>
         {open && (
-          <motion.div id="buddy-panel" role="dialog" aria-label="Serene companion" data-lenis-prevent
+          <motion.div id="buddy-panel" role="dialog" aria-label={`${who.name}, the Serene companion`} data-lenis-prevent
             initial={{ opacity: 0, y: 24, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: 0.95, transition: { duration: 0.25 } }}
             transition={{ type: 'spring', stiffness: 260, damping: 24 }} style={{ transformOrigin: 'bottom right' }}
             className="fixed right-3 bottom-[calc(9.25rem+env(safe-area-inset-bottom))] z-[45] flex max-h-[min(36rem,calc(100dvh-12rem))] w-[min(23.5rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-[1.75rem] border border-line bg-zone shadow-[0_30px_80px_-30px_rgba(20,25,22,0.6)] lg:right-6 lg:bottom-24">
             <div className="flex items-center gap-3 border-b border-line px-4 py-3">
               <BuddyFace size={40} thinking={thinking || stream !== null} listening={!!text.trim()} />
               <div className="min-w-0 flex-1">
-                <p className="serif text-[1.15rem] leading-none">Serene companion</p>
+                <BuddyName who={who} className="text-[1.15rem]" />
                 <p className="mt-1 font-mono text-[0.62rem] tracking-[0.12em] text-muted uppercase">{thinking ? 'thinking…' : stream !== null ? 'writing…' : 'automated · not a person'}</p>
               </div>
               <Link to="/companion" aria-label="Open the full companion" title="Open the full companion" className="tap grid size-9 place-items-center rounded-full text-muted hover:text-ink"><Maximize2 size={16} /></Link>

@@ -9,7 +9,7 @@ import { buzz } from '../../native'
 import type { Faq } from '../../data/faq'
 import { FaqBrowser, BotExtras, faqMsgs } from './ChatBits'
 import { BuddyFace } from './Face'
-import { setMood, useMood } from '../../services/buddyMood'
+import { setMood, useMood, flashFace } from '../../services/buddyMood'
 
 export { BuddyFace }
 
@@ -50,7 +50,7 @@ export function ChatBuddy() {
     if (r.crisis) setCrisis(true)
     if (/i.?m (safe|okay|ok now)/i.test(t)) setCrisis(false)
     if (r.mode === 'local') await new Promise((res) => setTimeout(res, r.crisis ? 300 : 700))
-    setThinking(false); setStream(null); setMsgs((m) => [...m, r]); buzz('tick')
+    setThinking(false); setStream(null); setMsgs((m) => [...m, r]); buzz('tick'); if (!r.crisis) flashFace('surprised', 900)
   }
   const ask = (f: Faq) => { setMsgs((m) => [...m, ...faqMsgs(f)]); setFaq(false); if (SAFE_Q.has(f.q)) setCrisis(true); buzz('tick') }
 
@@ -61,7 +61,7 @@ export function ChatBuddy() {
         initial={{ opacity: 0, scale: 0.6, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} whileHover={{ y: -4 }} whileTap={{ scale: 0.92 }}
         transition={{ layout: { duration: 0.5, ease: EXHALE }, default: { duration: 0.6, ease: EXHALE, delay: 0.8 } }}
         className="relative grid h-14 w-14 place-items-center rounded-full border border-line bg-surface/85 shadow-[0_14px_40px_-16px_rgba(20,25,22,0.45)] backdrop-blur-md">
-        <BuddyFace size={44} happy={hover || open} thinking={thinking} />
+        <BuddyFace size={44} hover={hover && !open} happy={open} thinking={thinking} />
         <AnimatePresence>
           {!open && msgs.length === 1 && (
             <motion.span initial={{ opacity: 0, scale: 0 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0 }} transition={{ delay: 2.5, type: 'spring', stiffness: 300, damping: 18 }}
@@ -77,7 +77,7 @@ export function ChatBuddy() {
             transition={{ type: 'spring', stiffness: 260, damping: 24 }} style={{ transformOrigin: 'bottom right' }}
             className="fixed right-3 bottom-[calc(9.25rem+env(safe-area-inset-bottom))] z-[45] flex max-h-[min(36rem,calc(100dvh-12rem))] w-[min(23.5rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-[1.75rem] border border-line bg-zone shadow-[0_30px_80px_-30px_rgba(20,25,22,0.6)] lg:right-6 lg:bottom-24">
             <div className="flex items-center gap-3 border-b border-line px-4 py-3">
-              <BuddyFace size={40} thinking={thinking || stream !== null} happy={!thinking && msgs.length > 1} />
+              <BuddyFace size={40} thinking={thinking || stream !== null} listening={!!text.trim()} />
               <div className="min-w-0 flex-1">
                 <p className="serif text-[1.15rem] leading-none">Serene companion</p>
                 <p className="mt-1 font-mono text-[0.62rem] tracking-[0.12em] text-muted uppercase">{thinking ? 'thinking…' : stream !== null ? 'writing…' : 'automated · not a person'}</p>

@@ -12,7 +12,7 @@ import { HELPLINES } from '../data/helplines'
 import { pauseScroll } from './SmoothScroll'
 
 const INK = {
-  dark: { '--ink': '#f3ecdf', '--muted': 'rgba(243,236,223,0.75)', '--line': 'rgba(243,236,223,0.3)' },
+  dark: { '--mark': '#f3ecdf', '--ink': '#f3ecdf', '--muted': 'rgba(243,236,223,0.75)', '--line': 'rgba(243,236,223,0.3)' },
   light: { '--ink': '#1d2320', '--muted': 'rgba(29,35,32,0.7)', '--line': 'rgba(29,35,32,0.2)' },
 } as unknown as Record<'dark' | 'light', React.CSSProperties>
 

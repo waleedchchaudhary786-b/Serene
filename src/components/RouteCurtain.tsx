@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useReducedMotion } from 'motion/react'
 import { useLocation } from 'react-router-dom'
+import { arriveAt } from '../services/buddyMood'
 
 const COLOR: Record<string, string> = {
   '/': '#e9b48c', '/understand': '#2f5d50', '/loop': '#b04a2e', '/toolkit': '#e9b48c', '/lifestyle': '#c9d3c6',
@@ -23,6 +24,8 @@ export function RouteCurtain() {
   const first = useRef(true)
   const sheet = useRef<HTMLDivElement>(null), disc = useRef<HTMLSpanElement>(null)
 
+  // the companion's face takes on each room's colour as you arrive
+  useEffect(() => { const t = setTimeout(() => arriveAt(pathname), first.current ? 600 : 450); return () => clearTimeout(t) }, [pathname])
   useEffect(() => {
     if (first.current) { first.current = false; return }
     const el = sheet.current, d = disc.current

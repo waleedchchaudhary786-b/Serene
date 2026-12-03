@@ -12,7 +12,7 @@ import { FaqBrowser, BotExtras, faqMsgs } from '../components/chat/ChatBits'
 import type { Faq } from '../data/faq'
 import { HelpCircle } from 'lucide-react'
 import { BuddyFace } from '../components/chat/Face'
-import { setMood, useMood } from '../services/buddyMood'
+import { setMood, useMood, flashFace } from '../services/buddyMood'
 import { aiMode, openingMessage, reply, type Msg, type CheckIn } from '../utils/companion'
 
 const FAQ_SAFE = new Set(['I’m thinking about ending my life. What do I do?', 'I’ve hurt myself. What should I do?'])
@@ -105,7 +105,7 @@ export default function Companion() {
     if (/i.?m safe/i.test(t)) setCrisis(false)
     if (r.mode === 'local') await new Promise((res) => setTimeout(res, Math.max(0, (r.crisis ? 400 : 900 + Math.min(r.text.length * 12, 1600)) - (performance.now() - started))))
     setMode((m) => (m === 'local' || r.mode !== 'local' ? r.mode : m))
-    setThinking(false); setStream(null); setMsgs((m) => [...m, r])
+    setThinking(false); setStream(null); setMsgs((m) => [...m, r]); if (!r.crisis) flashFace('surprised', 900)
   }
 
   return (
@@ -122,7 +122,7 @@ export default function Companion() {
       </div>
 
       <div className="mt-6 flex items-center justify-between">
-        <div className="flex items-center gap-3"><BuddyFace size={52} thinking={thinking || stream !== null} happy={!thinking && msgs.length > 1} /><div><h1 className="serif text-[1.4rem] leading-none">Serene companion</h1><p className="label mt-1">{thinking ? 'thinking…' : stream !== null ? 'writing…' : mode === 'claude' || mode === 'endpoint' ? 'ai · here and listening' : 'here and listening'}</p></div></div>
+        <div className="flex items-center gap-3"><BuddyFace size={52} thinking={thinking || stream !== null} listening={!!text.trim()} /><div><h1 className="serif text-[1.4rem] leading-none">Serene companion</h1><p className="label mt-1">{thinking ? 'thinking…' : stream !== null ? 'writing…' : mode === 'claude' || mode === 'endpoint' ? 'ai · here and listening' : 'here and listening'}</p></div></div>
         <button onClick={() => { setMsgs([openingMessage()]); setMood({ crisis: false, level: null }); setCheckin(null) }} className="tap inline-flex items-center gap-2 rounded-full px-3 text-[0.85rem] text-muted hover:text-ink"><Trash2 size={15} />Clear</button>
       </div>
 

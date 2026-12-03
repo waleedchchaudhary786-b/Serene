@@ -1,3 +1,4 @@
+import { flashFace } from './buddyMood'
 /* Small shared pieces of care, all kept on this device: trusted people, days you showed up,
    and the scheduling of gentle reminders in the app. */
 import { useSyncExternalStore } from 'react'
@@ -32,6 +33,7 @@ export const smsHref = (text: string, phone = '') => {
 /* ── days you showed up (never resets, never a streak) ─── */
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 export function markShowedUp() {
+  flashFace('joy', 2200)
   const s = new Set(local.get<string[]>('showed-up', []))
   if (s.has(dayKey())) return
   s.add(dayKey()); local.set('showed-up', [...s])

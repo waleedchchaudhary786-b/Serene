@@ -10,8 +10,8 @@ import { pauseScroll } from './SmoothScroll'
 import { useHelp } from './HelpContext'
 import { detectCrisis } from '../utils/safety'
 
-type Entry = { t: string; sub: string; g: string; to?: string; state?: object; href?: string; kw?: string; act?: 'reset' | 'space' }
-const INDEX: Entry[] = [
+export type Entry = { t: string; sub: string; g: string; to?: string; state?: object; href?: string; kw?: string; act?: 'reset' | 'space' }
+export const INDEX: Entry[] = [
   { t: 'Understand', sub: 'Guides to suicidal thoughts, anxiety and insomnia', g: '01', to: '/understand' },
   { t: 'Suicidal thoughts guide', sub: 'Understand · warning signs, the next hour, safety plan', g: '◌', to: '/understand', state: { guide: 'thoughts' }, kw: 'suicide die hopeless warning signs friend safety plan' },
   { t: 'Anxiety guide', sub: 'Understand · body map, panic, what helps', g: '◌', to: '/understand', state: { guide: 'anxiety' }, kw: 'panic attack worry nervous heart chest' },

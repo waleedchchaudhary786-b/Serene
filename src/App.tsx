@@ -26,12 +26,12 @@ import { usePrefs } from './services/prefs'
 // Once the app is idle they all load quietly in the background, so moving between rooms (and using them offline) stays instant.
 const pages = {
   Helplines: () => import('./pages/Helplines'), About: () => import('./pages/About'), Privacy: () => import('./pages/Privacy'),
-  Soon: () => import('./pages/Soon'), Understand: () => import('./pages/Understand'), Loop: () => import('./pages/Loop'),
+  NotFound: () => import('./pages/NotFound'), Understand: () => import('./pages/Understand'), Loop: () => import('./pages/Loop'),
   Toolkit: () => import('./pages/Toolkit'), Lifestyle: () => import('./pages/Lifestyle'), Community: () => import('./pages/Community'),
   Companion: () => import('./pages/Companion'), Evidence: () => import('./pages/Evidence'),
   Safe: () => import('./pages/Safe'), Someone: () => import('./pages/Someone'),
 }
-const Helplines = lazy(pages.Helplines), About = lazy(pages.About), Privacy = lazy(pages.Privacy), Soon = lazy(pages.Soon)
+const Helplines = lazy(pages.Helplines), About = lazy(pages.About), Privacy = lazy(pages.Privacy), NotFound = lazy(pages.NotFound)
 const Understand = lazy(pages.Understand), Loop = lazy(pages.Loop), Toolkit = lazy(pages.Toolkit), Lifestyle = lazy(pages.Lifestyle)
 const Community = lazy(pages.Community), Companion = lazy(pages.Companion), Evidence = lazy(pages.Evidence)
 const Safe = lazy(pages.Safe), Someone = lazy(pages.Someone)
@@ -97,7 +97,7 @@ export default function App() {
               <Route path="/safe" element={<PageTransition><Safe /></PageTransition>} />
               <Route path="/someone" element={<PageTransition><Someone /></PageTransition>} />
               {ROOMS.map(([path, Page]) => <Route key={path} path={path} element={<PageTransition><Page /></PageTransition>} />)}
-              <Route path="*" element={<PageTransition><Soon index="§" label="Not found" title="This page drifted off" purpose="The link may be old. Everything that matters is in the menu above." /></PageTransition>} />
+              <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
             </Routes>
           </AnimatePresence>
           </Suspense>

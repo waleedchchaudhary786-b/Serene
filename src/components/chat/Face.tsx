@@ -33,8 +33,8 @@ function mix(a: string, b: string, t: number) {
 }
 const SPRING = { type: 'spring', stiffness: 230, damping: 20 } as const
 
-export function BuddyFace({ size = 56, thinking = false, happy = false, sad = false, hover = false, listening = false, level }: {
-  size?: number; thinking?: boolean; happy?: boolean; sad?: boolean; hover?: boolean; listening?: boolean; level?: number | null
+export function BuddyFace({ size = 56, thinking = false, happy = false, sad = false, hover = false, listening = false, level, force }: {
+  size?: number; thinking?: boolean; happy?: boolean; sad?: boolean; hover?: boolean; listening?: boolean; level?: number | null; force?: Expression
 }) {
   const id = useId().replace(/:/g, '')
   const mood = useMood()
@@ -49,9 +49,10 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
 
   // heavy feelings always win; then moments; then what you are doing; then the room's greeting; then the resting face
   const heavy = sad || mood.crisis || (lvl !== null && lvl >= 7)
-  const expr: Expression = heavy ? (mood.crisis ? 'caring' : 'sad')
+  let expr: Expression = heavy ? (mood.crisis ? 'caring' : 'sad')
     : flash ?? (thinking ? 'thinking' : listening ? 'listening' : hover ? 'wink' : happy ? 'happy'
       : arriving ? room.e : lvl !== null && lvl <= 3 ? 'happy' : isLate() ? 'sleepy' : 'calm')
+  if (force && !heavy) expr = force
   const L = LOOKS[expr]
   // very dark room colours are warmed a little on the disc, so the face stays easy to read
   const lum = (h: string) => { const n = parseInt(h.slice(1), 16); return 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) }

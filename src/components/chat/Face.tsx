@@ -26,6 +26,8 @@ const LOOKS: Record<Expression, Look> = {
   surprised: { lid: -10, slant: 0, eye: 1.28, arc: 0, brow: [0, -5, 0, -5], mouth: 'o', m: [12, 12], cheek: 0.2, rays: 1.15, tilt: 0, up: -1 },
   wink:      { lid: -7, slant: 0, eye: 1, arc: 1, brow: [5, -1, -3, -2], mouth: 'line', m: [10, 18], cheek: 0.45, rays: 1, tilt: -5, up: 0 },
   listening: { lid: -6.5, slant: 0, eye: 1.04, arc: 0, brow: [4, -1, -4, -1], mouth: 'line', m: [11, 14.5], cheek: 0.3, rays: 0.9, tilt: 6, up: 1.5 },
+  inhale:    { lid: -8.5, slant: 0, eye: 1.06, arc: 0, brow: [6, -3.5, -6, -3.5], mouth: 'line', m: [10, 16], cheek: 0.3, rays: 1.08, tilt: 0, up: -2 },
+  exhale:    { lid: -6.5, slant: 0, eye: 1, arc: 2, brow: [-3, 1, 3, 1], mouth: 'small-o', m: [12, 12], cheek: 0.4, rays: 0.82, tilt: 0, up: 1.5 },
 }
 const INK = '#1d2320', LIGHT = '#fff4df', PEACH = '#f2c08e', MOON = '#d3d9e2', MOONLIGHT = '#f8fafd'
 // at night: stars that replace the rays (angle, radius, size), specks of stardust, the moon's dark seas and its craters
@@ -41,8 +43,10 @@ function mix(a: string, b: string, t: number) {
 }
 const SPRING = { type: 'spring', stiffness: 230, damping: 20 } as const
 
-export function BuddyFace({ size = 56, thinking = false, happy = false, sad = false, hover = false, listening = false, level, force }: {
+export function BuddyFace({ size = 56, thinking = false, happy = false, sad = false, hover = false, listening = false, level, force, page, still = false }: {
   size?: number; thinking?: boolean; happy?: boolean; sad?: boolean; hover?: boolean; listening?: boolean; level?: number | null; force?: Expression
+  /** wear another room's colour, such as the next room's */ page?: string
+  /** skip the room arrival greeting, for faces that are part of a tool */ still?: boolean
 }) {
   const id = useId().replace(/:/g, '')
   const mood = useMood()
@@ -51,10 +55,10 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
   const ref = useRef<SVGSVGElement>(null)
   const detail = size >= 36
   const lvl = level !== undefined ? level : mood.level
-  const room = roomFor(mood.page)
+  const room = roomFor(page ?? mood.page)
   const now = performance.now()
   const flash = mood.flash && mood.flash.until > now ? mood.flash.e : null
-  const arriving = mood.arrived > 0 && now - mood.arrived < ARRIVAL_MS
+  const arriving = !still && mood.arrived > 0 && now - mood.arrived < ARRIVAL_MS
 
   // heavy feelings always win; then moments; then what you are doing; then the room's greeting; then the resting face
   const heavy = sad || mood.crisis || (lvl !== null && lvl >= 7)
@@ -67,7 +71,7 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
   const lum = (h: string) => { const n = parseInt(h.slice(1), 16); return 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) }
   const raw = tintFor(lvl) ?? room.c
   // by day a sun in the room's colour; at night a cool silver moon that keeps only a trace of it
-  const disc = night ? mix(MOON, raw, 0.08) : lum(raw) < 90 ? mix(raw, PEACH, 0.3) : raw
+  const disc = night ? mix(MOON, raw, tintFor(lvl) ? 0.32 : 0.08) : lum(raw) < 90 ? mix(raw, PEACH, 0.3) : raw
   const mid = night ? mix(MOONLIGHT, disc, 0.5) : mix(PEACH, disc, 0.3)
   const rim = night ? mix(disc, '#4b5873', 0.35) : mix(disc, INK, 0.15)
   // the glow around it: warm room light by day, blue-white moonlight at night

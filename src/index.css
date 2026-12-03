@@ -102,6 +102,7 @@
   --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
   --font-urdu: 'Noto Nastaliq Urdu', serif;
+  --font-hand: 'Caveat', 'Segoe Print', cursive;
   --ease-exhale: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -273,3 +274,6 @@ html { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--accent)
 ::-webkit-scrollbar-thumb:hover { background: var(--accent-strong); }
 .zone ::-webkit-scrollbar-track, dialog ::-webkit-scrollbar-track { background: var(--zone); }
 .zone ::-webkit-scrollbar-thumb, dialog ::-webkit-scrollbar-thumb { border-color: var(--zone); }
+
+/* small handwritten notes, like pencil in the margin */
+.hand { font-family: var(--font-hand); font-weight: 500; line-height: 1.05; letter-spacing: 0.01em; }

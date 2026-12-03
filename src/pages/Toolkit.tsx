@@ -1,3 +1,4 @@
+import { BuddyFace } from '../components/chat/Face'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { buzz, holdAwake } from '../native'
 import { markShowedUp } from '../services/care'
@@ -87,7 +88,11 @@ function Breathe() {
         ))}
         <motion.div className="absolute inset-[18%] rounded-full bg-[radial-gradient(circle_at_35%_30%,var(--peach),var(--glow)_50%,var(--accent)_125%)] shadow-[0_30px_80px_-20px_var(--glow)]"
           animate={reduce ? { opacity: big ? 1 : 0.6 } : { scale: big ? 1 : 0.6 }} transition={{ duration: ph.k === 'hold' || ph.k === 'rest' ? 0.6 : ph.s, ease: [0.37, 0, 0.63, 1] }} />
-        <div className="relative text-center text-[#1d2320]">
+        <div className="relative flex flex-col items-center text-center text-[#1d2320]">
+          {/* Kiran (or Mahtab) breathes with you: lifting on the in-breath, eyes closed and blowing out slowly on the out-breath */}
+          <motion.span className="mb-2 rounded-full bg-[#fff8ec]/75 p-1.5 shadow-[0_10px_30px_-12px_rgba(29,35,32,0.45)]" animate={reduce ? {} : { scale: big ? 1.08 : 0.94, y: big ? -4 : 2 }} transition={{ duration: ph.k === 'hold' || ph.k === 'rest' ? 0.6 : ph.s, ease: [0.37, 0, 0.63, 1] }}>
+            <BuddyFace size={88} still force={!run ? (rounds >= 3 ? 'joy' : 'calm') : ph.k === 'in' ? 'inhale' : ph.k === 'out' ? 'exhale' : 'calm'} />
+          </motion.span>
           <AnimatePresence mode="wait">
             <motion.p key={run ? `${i}-${ph.label}` : 'idle'} initial={{ opacity: 0, filter: 'blur(8px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }} className="serif text-[1.9rem]">
               {run ? ph.label : 'Press begin'}

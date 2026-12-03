@@ -10,6 +10,7 @@ export type Expression =
   | 'happy' | 'calm' | 'sad' | 'thinking'      // the everyday four
   | 'curious' | 'sleepy' | 'caring' | 'joy'    // set by rooms, time of day and finishing things
   | 'surprised' | 'wink' | 'listening'         // short moments
+  | 'inhale' | 'exhale'                        // breathing along in the toolkit
 
 export type Mood = { level: number | null; crisis: boolean; page: string; arrived: number; flash: { e: Expression; until: number } | null }
 const KEY = 'sukoon-buddy-mood'

@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { Play, Pause, RotateCcw } from 'lucide-react'
 import { buzz, holdAwake } from '../../native'
 import { SourceTag } from '../../components/SourceTag'
 import { EXHALE } from '../../utils/motion'
 import { Done } from './Done'
+import { WaveScene } from './WaveScene'
 
 /* Urge surfing: an urge rises, peaks and falls like a wave. You don't have to act on it, only ride it. */
 const KINDS = {
@@ -16,17 +17,6 @@ const KINDS = {
 } as const
 type Kind = keyof typeof KINDS
 
-const W = 600, H = 220
-function wavePath(t: number, amp: number) {
-  let d = `M0 ${H}`
-  for (let x = 0; x <= W; x += 10) {
-    const crest = Math.exp(-((x - W / 2) ** 2) / (2 * 110 ** 2)) // a single swell in the middle
-    const y = H * 0.78 - amp * crest * H * 0.6 - Math.sin(x / 38 + t * 1.6) * 7 - Math.sin(x / 17 - t * 2.3) * 3
-    d += ` L${x} ${y.toFixed(1)}`
-  }
-  return d + ` L${W} ${H} Z`
-}
-
 export function UrgeWave() {
   const [mins, setMins] = useState<5 | 15>(5)
   const [run, setRun] = useState(false)
@@ -34,15 +24,15 @@ export function UrgeWave() {
   const [before, setBefore] = useState(7)
   const [after, setAfter] = useState<number | null>(null)
   const [kind, setKind] = useState<Kind>('comfort')
-  const reduce = useReducedMotion()
-  const fill = useRef<SVGPathElement>(null), edge = useRef<SVGPathElement>(null)
-  const raf = useRef(0)
   const total = mins * 60
   const p = 1 - left / total
   // the swell: builds to a peak around a third of the way, then eases off
-  const amp = 0.12 + 0.88 * Math.sin(Math.min(1, p) * Math.PI) ** 1.4 * (p < 0.35 ? 1 : 1 - (p - 0.35) * 0.6)
+  // and the stronger the urge you start with, the bigger the wave you ride
+  const amp = 0.12 + 0.88 * (0.55 + (before / 10) * 0.45) * Math.sin(Math.min(1, p) * Math.PI) ** 1.4 * (p < 0.35 ? 1 : 1 - (p - 0.35) * 0.6)
 
   useEffect(() => { holdAwake(run); return () => { holdAwake(false) } }, [run])
+  // lets the pilot tests jump to any point in the wave
+  useEffect(() => { (window as unknown as { __serenWave: object }).__serenWave = { jump: (q: number) => setLeft(Math.round(total * (1 - q))) } }, [total])
   useEffect(() => {
     if (!run) return
     const id = setInterval(() => setLeft((l) => {
@@ -52,19 +42,6 @@ export function UrgeWave() {
     }), 1000)
     return () => clearInterval(id)
   }, [run])
-  const ampRef = useRef(amp)
-  useEffect(() => { ampRef.current = amp }, [amp])
-  // The water is drawn straight onto the SVG each frame, never through React, so it stays smooth on phones.
-  useEffect(() => {
-    const draw = (t: number) => { const d = wavePath(t, ampRef.current); fill.current?.setAttribute('d', d); edge.current?.setAttribute('d', d) }
-    if (reduce) { draw(0); return }
-    const t0 = performance.now()
-    const tick = (now: number) => { if (!document.hidden) draw((now - t0) / 1000); raf.current = requestAnimationFrame(tick) }
-    raf.current = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf.current)
-  }, [reduce])
-  useEffect(() => { if (reduce) { const d = wavePath(0, amp); fill.current?.setAttribute('d', d); edge.current?.setAttribute('d', d) } }, [reduce, amp])
-
   const done = left === 0
   const mm = Math.floor(left / 60), ss = String(left % 60).padStart(2, '0')
   const phase = p < 0.05 ? 'Notice the urge. You don’t have to do anything with it.' : p < 0.35 ? 'It is rising. Breathe out slowly and watch it, like a wave far out at sea.' : p < 0.55 ? 'This is the peak. It feels like it will last forever. It won’t.' : p < 0.85 ? 'Feel it start to ease, even a little. Stay on the board.' : 'The wave is passing. You rode it.'
@@ -94,18 +71,7 @@ export function UrgeWave() {
       </div>
 
       <div>
-        <div className="relative overflow-hidden rounded-[1.75rem] bg-[linear-gradient(180deg,#1d2b45,#2f5d50)] text-[#f3ecdf]">
-          <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" aria-hidden="true">
-            <defs><linearGradient id="wv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7fb5a3" /><stop offset="1" stopColor="#1f4238" /></linearGradient></defs>
-            <path ref={fill} d={wavePath(0, 0.15)} fill="url(#wv)" opacity="0.95" />
-            <path ref={edge} d={wavePath(0, 0.15)} fill="none" stroke="#e9f3ee" strokeOpacity="0.5" strokeWidth="2" />
-            <motion.circle cx={W / 2} r="9" fill="#ffd9a0" animate={{ cy: H * 0.78 - amp * H * 0.6 - 16 }} transition={{ duration: 1, ease: 'easeOut' }} />
-          </svg>
-          <div className="absolute inset-x-0 top-0 flex items-start justify-between p-4">
-            <p className="font-mono text-[2rem] leading-none" aria-live="off">{mm}:{ss}</p>
-            <p className="label !text-[#f3ecdf]/80">{Math.round(p * 100)}%</p>
-          </div>
-        </div>
+        <WaveScene p={p} amp={amp} run={run} started={p > 0} done={done} elapsed={total - left} mm={mm} ss={ss} />
         <AnimatePresence mode="wait">
           <motion.p key={phase} initial={{ opacity: 0, y: 8, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0 }} transition={{ duration: 0.7, ease: EXHALE }} className="serif mt-4 min-h-[3.5rem] text-[1.35rem]" aria-live="polite">
             {run || p > 0 ? phase : 'Press start, then pick something to do with your hands while you ride.'}

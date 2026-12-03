@@ -10,6 +10,7 @@ import { EXHALE } from '../utils/motion'
 import { useSwipe } from '../utils/swipe'
 import { waHref } from '../services/care'
 import { buzz } from '../native'
+import { useLang } from '../i18n/lang'
 
 /* Worried about someone: the five steps public health bodies teach, each with words to try and words to avoid. */
 const STEPS = [
@@ -36,6 +37,7 @@ const OPENERS = [
 ]
 
 export default function Someone() {
+  const { t } = useLang()
   const [i, setI] = useState(0)
   const [dir, setDir] = useState(1)
   const [copied, setCopied] = useState(-1)
@@ -97,8 +99,8 @@ export default function Someone() {
                 <motion.li key={o} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: k * 0.08, duration: 0.6, ease: EXHALE }}
                   className="flex items-start gap-2 rounded-2xl border border-line bg-surface p-3">
                   <span className="flex-1">{o}</span>
-                  <a href={waHref(o)} target="_blank" rel="noopener noreferrer" aria-label="Send on WhatsApp" className="tap grid size-10 shrink-0 place-items-center rounded-full bg-accent text-on-accent"><MessageCircle size={16} /></a>
-                  <button type="button" aria-label="Copy" onClick={async () => { try { await navigator.clipboard.writeText(o); setCopied(k); setTimeout(() => setCopied(-1), 1500) } catch { /* blocked */ } }} className="tap grid size-10 shrink-0 place-items-center rounded-full border border-line">
+                  <a href={waHref(t(o))} target="_blank" rel="noopener noreferrer" aria-label="Send on WhatsApp" className="tap grid size-10 shrink-0 place-items-center rounded-full bg-accent text-on-accent"><MessageCircle size={16} /></a>
+                  <button type="button" aria-label="Copy" onClick={async () => { try { await navigator.clipboard.writeText(t(o)); setCopied(k); setTimeout(() => setCopied(-1), 1500) } catch { /* blocked */ } }} className="tap grid size-10 shrink-0 place-items-center rounded-full border border-line">
                     {copied === k ? <Check size={16} /> : <Copy size={16} />}
                   </button>
                 </motion.li>

@@ -43,10 +43,11 @@ function mix(a: string, b: string, t: number) {
 }
 const SPRING = { type: 'spring', stiffness: 230, damping: 20 } as const
 
-export function BuddyFace({ size = 56, thinking = false, happy = false, sad = false, hover = false, listening = false, level, force, page, still = false }: {
+export function BuddyFace({ size = 56, thinking = false, happy = false, sad = false, hover = false, listening = false, level, force, page, still = false, breath }: {
   size?: number; thinking?: boolean; happy?: boolean; sad?: boolean; hover?: boolean; listening?: boolean; level?: number | null; force?: Expression
   /** wear another room's colour, such as the next room's */ page?: string
   /** skip the room arrival greeting, for faces that are part of a tool */ still?: boolean
+  /** breathe with someone: the whole face swells on the in-breath and settles on the out-breath, over s seconds */ breath?: { phase: 'in' | 'out' | 'hold' | 'rest'; s: number }
 }) {
   const id = useId().replace(/:/g, '')
   const mood = useMood()
@@ -67,6 +68,10 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
       : arriving ? room.e : lvl !== null && lvl <= 3 ? 'happy' : isLate() ? 'sleepy' : 'calm')
   if (force && !heavy) expr = force
   const L = LOOKS[expr]
+  // when breathing with someone: full on the in-breath and the hold, small on the out-breath and the rest
+  const full = breath ? breath.phase === 'in' || breath.phase === 'hold' : null
+  const bt = breath ? { duration: breath.phase === 'hold' || breath.phase === 'rest' ? 0.6 : breath.s, ease: [0.37, 0, 0.63, 1] as const } : null
+  const reach = full === null ? 1 : full ? 1.24 : 0.8
   // very dark room colours are warmed a little on the disc, so the face stays easy to read
   const lum = (h: string) => { const n = parseInt(h.slice(1), 16); return 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) }
   const raw = tintFor(lvl) ?? room.c
@@ -157,10 +162,14 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
         </AnimatePresence>
 
         {/* a soft halo, breathing */}
-        <motion.circle r="60" fill={`url(#${id}h)`} pointerEvents="none" animate={reduce ? {} : { scale: [1, 1.07, 1] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }} />
+        {bt ? (
+          <motion.circle r="60" fill={`url(#${id}h)`} pointerEvents="none" initial={false} animate={{ scale: full ? 1.3 : 0.85, opacity: full ? 1 : 0.6 }} transition={bt} />
+        ) : (
+          <motion.circle r="60" fill={`url(#${id}h)`} pointerEvents="none" animate={reduce ? {} : { scale: [1, 1.07, 1] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }} />
+        )}
 
         {/* sun rays: tapered long and short rays turning slowly, and a ring of dots turning the other way */}
-        <motion.g initial={false} animate={{ scale: night ? 0.7 : L.rays, opacity: night ? 0 : expr === 'sad' ? 0.35 : 0.95 }} transition={SPRING}>
+        <motion.g initial={false} animate={{ scale: night ? 0.7 : L.rays * reach, opacity: night ? 0 : expr === 'sad' ? 0.35 : 0.95 }} transition={bt ?? SPRING}>
           <motion.g animate={reduce ? {} : { rotate: 360 }} transition={{ duration: arriving ? 6 : 48, repeat: Infinity, ease: 'linear' }}>
             {Array.from({ length: 12 }, (_, i) => {
               const long = i % 2 === 0, w = (detail ? 2.6 : 3.8) * (long ? 1 : 0.8), tip = long ? 55 : 50.5, m = -(44 + tip) / 2
@@ -179,7 +188,7 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
         </motion.g>
 
         {/* at night the rays give way to white stars that glow and twinkle, with specks of stardust */}
-        <motion.g initial={false} animate={{ opacity: night ? 1 : 0, scale: night ? L.rays : 0.6 }} transition={{ ...SPRING, opacity: { duration: 0.7 } }} pointerEvents="none">
+        <motion.g initial={false} animate={{ opacity: night ? 1 : 0, scale: night ? L.rays * reach : 0.6 }} transition={{ ...(bt ?? SPRING), opacity: { duration: 0.7 } }} pointerEvents="none">
           {STARS.map(([deg, r, k], i) => {
             const a = (deg * Math.PI) / 180, z = (detail ? 5.4 : 7.5) * k
             return (
@@ -207,7 +216,8 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
         )}
 
         {/* the disc, breathing slowly */}
-        <motion.g animate={reduce ? {} : { scale: expr === 'joy' ? [1, 1.07, 1] : [1, 1.03, 1] }} transition={{ duration: expr === 'joy' ? 0.9 : expr === 'thinking' ? 1.8 : 10, repeat: Infinity, ease: 'easeInOut' }}>
+        <motion.g initial={false} animate={bt ? { scale: full ? 1.12 : 0.88 } : reduce ? {} : { scale: expr === 'joy' ? [1, 1.07, 1] : [1, 1.03, 1] }}
+          transition={bt ?? { duration: expr === 'joy' ? 0.9 : expr === 'thinking' ? 1.8 : 10, repeat: Infinity, ease: 'easeInOut' }}>
           <circle r="40" fill={`url(#${id}d)`} />
           <g clipPath={`url(#${id}c)`}>
             {/* by day: a few soft sunspots, and still water holding the sun's reflection, like the logo */}
@@ -287,6 +297,15 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
               animate={{ rx: L.mouth === 'o' ? 4.6 : 2.8, ry: L.mouth === 'o' ? 5.8 : 3.4, opacity: L.mouth === 'o' || L.mouth === 'small-o' ? 1 : 0 }} transition={SPRING} />
           </motion.g>
         </motion.g>
+
+        {/* on the out-breath, soft wisps of air leave the mouth and drift away */}
+        <AnimatePresence>
+          {detail && breath?.phase === 'out' && !reduce && [0, 1, 2].map((k) => (
+            <motion.path key={`air${k}`} d={`M${-6 + k * 6} 22 q${-4 + k * 4} 8 ${-2 + k * 2} 16 q${2 - k} 6 ${-1 + k} 12`} fill="none" stroke={night ? '#e8f0ff' : 'var(--ink)'} strokeOpacity=".35" strokeWidth="1.6" strokeLinecap="round"
+              initial={{ pathLength: 0, opacity: 0, y: 0 }} animate={{ pathLength: [0, 1, 1], opacity: [0, 0.9, 0], y: [0, 8, 22] }} exit={{ opacity: 0 }}
+              transition={{ duration: Math.max(2, breath.s * 0.8), delay: k * 0.35, ease: 'easeOut' }} />
+          ))}
+        </AnimatePresence>
 
         {/* small signs beside the bigger faces */}
         {detail && !reduce && (

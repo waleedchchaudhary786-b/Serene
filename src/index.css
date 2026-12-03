@@ -98,11 +98,11 @@
   --color-on-exit: var(--on-exit);
   --color-exit-ink: var(--exit-ink);
 
-  --font-serif: 'Fraunces Variable', Georgia, serif;
-  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --font-serif: 'Fraunces Variable', 'Noto Nastaliq Urdu', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans Variable', 'Noto Nastaliq Urdu', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'Noto Nastaliq Urdu', ui-monospace, monospace;
   --font-urdu: 'Noto Nastaliq Urdu', serif;
-  --font-hand: 'Caveat', 'Segoe Print', cursive;
+  --font-hand: 'Caveat', 'Noto Nastaliq Urdu', 'Segoe Print', cursive;
   --ease-exhale: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -277,3 +277,18 @@ html { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--accent)
 
 /* small handwritten notes, like pencil in the margin */
 .hand { font-family: var(--font-hand); font-weight: 500; line-height: 1.05; letter-spacing: 0.01em; }
+
+/* Urdu: the page reads right to left, and every Urdu letter falls back to Nastaliq (it is second in each font list above),
+   so English names and numbers keep their own type. Nastaliq is tall and leans, so lines get more room, letter-spacing goes,
+   and nothing is set in italics or capitals. */
+html.urdu body { line-height: 2.05; }
+html.urdu :is(h1, h2, h3, h4, .serif, p, li, button, a, span) { letter-spacing: 0 !important; }
+html.urdu :is(h1, h2, h3, h4, .serif) { line-height: 1.8 !important; }
+html.urdu :is([class*="leading-none"], [class*="leading-tight"], [class*="leading-snug"]) { line-height: 1.75 !important; }
+html.urdu :is(.ital, em, i) { font-style: normal; }
+html.urdu :is(.label, .font-mono, [class*="uppercase"]) { text-transform: none; }
+html.urdu .label { font-size: 0.82rem; }
+html.urdu .font-urdu { line-height: inherit; }
+/* Urdu words and chip rows can be wider than their English versions; let grid cells shrink instead of pushing the page sideways */
+html.urdu :is(.grid, [class*="grid-cols"]) > * { min-width: 0; }
+html.urdu body { overflow-x: clip; }

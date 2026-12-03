@@ -30,11 +30,12 @@ const pages = {
   Toolkit: () => import('./pages/Toolkit'), Lifestyle: () => import('./pages/Lifestyle'), Community: () => import('./pages/Community'),
   Companion: () => import('./pages/Companion'), Evidence: () => import('./pages/Evidence'),
   Safe: () => import('./pages/Safe'), Someone: () => import('./pages/Someone'),
+  Check: () => import('./pages/Check'), Family: () => import('./pages/Family'),
 }
 const Helplines = lazy(pages.Helplines), About = lazy(pages.About), Privacy = lazy(pages.Privacy), NotFound = lazy(pages.NotFound)
 const Understand = lazy(pages.Understand), Loop = lazy(pages.Loop), Toolkit = lazy(pages.Toolkit), Lifestyle = lazy(pages.Lifestyle)
 const Community = lazy(pages.Community), Companion = lazy(pages.Companion), Evidence = lazy(pages.Evidence)
-const Safe = lazy(pages.Safe), Someone = lazy(pages.Someone)
+const Safe = lazy(pages.Safe), Someone = lazy(pages.Someone), Check = lazy(pages.Check), Family = lazy(pages.Family)
 
 function prefetchAll() {
   // One page at a time, each in a quiet moment, so background loading never competes with scrolling or a tap.
@@ -96,6 +97,8 @@ export default function App() {
               <Route path="/evidence" element={<PageTransition><Evidence /></PageTransition>} />
               <Route path="/safe" element={<PageTransition><Safe /></PageTransition>} />
               <Route path="/someone" element={<PageTransition><Someone /></PageTransition>} />
+              <Route path="/check" element={<PageTransition><Check /></PageTransition>} />
+              <Route path="/family" element={<PageTransition><Family /></PageTransition>} />
               {ROOMS.map(([path, Page]) => <Route key={path} path={path} element={<PageTransition><Page /></PageTransition>} />)}
               <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
             </Routes>

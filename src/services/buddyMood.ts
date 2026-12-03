@@ -56,6 +56,8 @@ const ROOM: Record<string, { c: string; e: Expression }> = {
   '/about': { c: '#6f8fae', e: 'curious' },
   '/evidence': { c: '#6f8fae', e: 'thinking' },
   '/privacy': { c: '#2f5d50', e: 'calm' },
+  '/check': { c: '#6f8fae', e: 'listening' },
+  '/family': { c: '#c98b6b', e: 'caring' },
 }
 export const roomFor = (page: string) => ROOM[page] ?? ROOM['/']
 

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLang } from '../i18n/lang'
 import { AnimatePresence, motion } from 'motion/react'
 import { useNavigate } from 'react-router-dom'
 import { Search as Icon, CornerDownLeft } from 'lucide-react'
@@ -23,6 +24,8 @@ export const INDEX: Entry[] = [
   { t: 'Breathing exercise', sub: 'Toolkit · cyclic sigh, box, long exhale, slow breathing', g: '◌', to: '/toolkit', state: { tool: 'breathe' }, kw: 'breathe calm' },
   { t: '5-4-3-2-1 grounding', sub: 'Toolkit · come back to the room', g: '✦', to: '/toolkit', state: { tool: 'ground' }, kw: 'panic senses present' },
   { t: 'I’m not safe right now', sub: 'One calm page: emergency numbers, your people, your plan', g: '!', to: '/safe', kw: 'suicide suicidal kill myself end my life hurt myself self harm danger emergency crisis unsafe die' },
+  { t: 'Mood and worry check', sub: 'Private two-minute check-in · PHQ-9 and GAD-7', g: '◎', to: '/check', kw: 'test quiz check am i depressed anxiety depression screening phq gad self assessment' },
+  { t: 'Talking with family', sub: 'Words for Ammi and Abbu, myths and what is true', g: '⌂', to: '/family', kw: 'parents family ammi abbu tell mum dad nazar jadoo stigma log kya kahenge message' },
   { t: 'Worried about someone', sub: 'Five steps to help a friend or family member', g: '✦', to: '/someone', kw: 'friend family brother sister child parent help someone suicidal what to say ask' },
   { t: 'Ride the wave', sub: 'Toolkit · surf an urge for 5 or 15 minutes', g: '∿', to: '/toolkit', state: { tool: 'wave' }, kw: 'urge self harm craving impulse drink cut wave surf' },
   { t: 'Thought check', sub: 'Toolkit · catch it, check it, change it', g: '◇', to: '/toolkit', state: { tool: 'thought' }, kw: 'negative thoughts reframe cbt thinking traps overthinking' },
@@ -59,6 +62,7 @@ export function SearchButton({ onOpen }: { onOpen: () => void }) {
 }
 
 export function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { lang, t } = useLang()
   const [q, setQ] = useState('')
   const [i, setI] = useState(0)
   const nav = useNavigate()
@@ -70,8 +74,9 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
     // Words that sound like a crisis always bring the safe page and the helplines to the top.
     if (detectCrisis(n)) return [...INDEX.filter((e) => e.to === '/safe' || e.to === '/helplines' || e.to === '/someone')]
     return INDEX.map((e) => {
-      const hay = `${e.t} ${e.sub} ${e.kw ?? ''}`.toLowerCase()
-      const score = e.t.toLowerCase().startsWith(n) ? 3 : e.t.toLowerCase().includes(n) ? 2 : n.split(/\s+/).every((w) => hay.includes(w)) ? 1 : 0
+      const hay = `${e.t} ${e.sub} ${e.kw ?? ''} ${lang === 'ur' ? `${t(e.t)} ${t(e.sub)} ${e.kw ? t(e.kw) : ''}` : ''}`.toLowerCase()
+      const title = `${e.t} ${lang === 'ur' ? t(e.t) : ''}`.toLowerCase()
+      const score = title.startsWith(n) ? 3 : title.includes(n) ? 2 : n.split(/\s+/).every((w) => hay.includes(w)) ? 1 : 0
       return { e, score }
     }).filter((x) => x.score).sort((a, b) => b.score - a.score).map((x) => x.e).slice(0, 10)
   }, [q])

@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/
 import { LifeBuoy, Settings2 } from 'lucide-react'
 import { Wordmark } from './Wordmark'
 import { ThemeToggle } from './ThemeToggle'
+import { LangToggle } from './LangToggle'
 import { SearchButton } from './Search'
 import { useHelp } from './HelpContext'
 import { NAV } from './nav'
@@ -77,6 +78,7 @@ export function Navbar() {
           </ul>
           <div className="ml-auto flex items-center gap-1.5 lg:ml-0">
             <span className="hidden sm:inline-flex"><SearchButton onOpen={search} /></span>
+            <LangToggle />
             <ThemeToggle />
             <button type="button" onClick={space} aria-label="Your space: settings" aria-haspopup="dialog" className="tap hidden items-center justify-center rounded-full text-ink/75 transition-colors hover:text-ink sm:inline-flex">
               <motion.span whileHover={{ rotate: 90 }} transition={{ duration: 0.6, ease: EXHALE }} className="inline-flex"><Settings2 size={19} /></motion.span>

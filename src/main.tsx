@@ -10,6 +10,7 @@ import '@fontsource/caveat/700.css'
 import './index.css'
 import App from './App'
 import { ThemeProvider } from './theme/ThemeProvider'
+import { LangProvider } from './i18n/lang'
 import { initPrefs } from './services/prefs'
 import { initRipple } from './utils/ripple'
 import { initTilt } from './utils/tilt'
@@ -28,9 +29,9 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {import.meta.env.VITE_ROUTER === 'memory' ? (
       // Preview hosts that cannot serve deep links keep navigation in memory.
-      <MemoryRouter><ThemeProvider><App /></ThemeProvider></MemoryRouter>
+      <MemoryRouter><ThemeProvider><LangProvider><App /></LangProvider></ThemeProvider></MemoryRouter>
     ) : (
-      <BrowserRouter basename={import.meta.env.BASE_URL}><ThemeProvider><App /></ThemeProvider></BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}><ThemeProvider><LangProvider><App /></LangProvider></ThemeProvider></BrowserRouter>
     )}
   </StrictMode>,
 )

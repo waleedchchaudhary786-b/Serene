@@ -16,6 +16,8 @@
         if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
         document.documentElement.dataset.theme = t;
       } catch (e) {}
+      // and the language, so Urdu readers never see the page flip from left to right
+      try { if (localStorage.getItem('sukoon-lang') === 'ur') { var h = document.documentElement; h.lang = 'ur'; h.dir = 'rtl'; h.classList.add('urdu') } } catch (e) {}
     </script>
   </head>
   <body>

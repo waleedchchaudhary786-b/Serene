@@ -1,0 +1,37 @@
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+
+/* English or Urdu. The choice is kept on this device, set before first paint (index.html),
+   and turns the whole page right-to-left with Nastaliq type when Urdu is on. */
+export type Lang = 'en' | 'ur'
+const KEY = 'sukoon-lang'
+const read = (): Lang => { try { return localStorage.getItem(KEY) === 'ur' ? 'ur' : 'en' } catch { return 'en' } }
+
+type Ctx = { lang: Lang; ready: boolean; setLang: (l: Lang) => void; toggle: () => void; t: (s: string) => string }
+const LangCtx = createContext<Ctx>({ lang: 'en', ready: true, setLang: () => {}, toggle: () => {}, t: (s) => s })
+
+export function LangProvider({ children }: { children: ReactNode }) {
+  const [lang, setLangState] = useState<Lang>(read)
+  const [ready, setReady] = useState(lang === 'en')
+  const [, bump] = useState(0)
+  useEffect(() => {
+    const root = document.documentElement
+    root.lang = lang === 'ur' ? 'ur' : 'en'
+    root.dir = lang === 'ur' ? 'rtl' : 'ltr'
+    root.classList.toggle('urdu', lang === 'ur')
+    try { localStorage.setItem(KEY, lang) } catch { /* private mode */ }
+    let live = true
+    // the Urdu words are only downloaded by people who choose Urdu
+    import('./translate').then((m) => {
+      if (!live) return
+      if (lang === 'ur') m.start().then(() => { if (live) { setReady(true); bump((x) => x + 1) } })
+      else { m.stop(); setReady(true) }
+    })
+    return () => { live = false }
+  }, [lang])
+  const setLang = useCallback((l: Lang) => { setReady(l === 'en'); setLangState(l) }, [])
+  const toggle = useCallback(() => setLang(lang === 'ur' ? 'en' : 'ur'), [lang, setLang])
+  const t = useCallback((s: string) => (lang === 'ur' ? (window as unknown as { __serenT?: (s: string) => string }).__serenT?.(s) ?? s : s), [lang])
+  return <LangCtx.Provider value={{ lang, ready, setLang, toggle, t }}>{children}</LangCtx.Provider>
+}
+
+export const useLang = () => useContext(LangCtx)

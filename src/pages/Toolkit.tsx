@@ -1,4 +1,5 @@
 import { BuddyFace } from '../components/chat/Face'
+import { useLang } from '../i18n/lang'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { buzz, holdAwake } from '../native'
 import { markShowedUp } from '../services/care'
@@ -82,19 +83,14 @@ function Breathe() {
           <motion.circle cx="100" cy="100" r="96" fill="none" stroke="var(--glow)" strokeWidth="2.5" strokeLinecap="round"
             animate={{ pathLength: run ? progress : 0 }} transition={{ duration: 1, ease: 'linear' }} />
         </svg>
-        {[0, 1, 2].map((k) => (
-          <motion.div key={k} className="absolute rounded-full border border-accent/30" style={{ inset: `${12 + k * 6}%` }}
-            animate={reduce ? {} : { scale: big ? 1 + k * 0.03 : 0.62 - k * 0.04, opacity: big ? 0.8 - k * 0.2 : 0.3 }} transition={{ duration: ph.k === 'hold' || ph.k === 'rest' ? 0.6 : ph.s, ease: [0.37, 0, 0.63, 1] }} />
-        ))}
-        <motion.div className="absolute inset-[18%] rounded-full bg-[radial-gradient(circle_at_35%_30%,var(--peach),var(--glow)_50%,var(--accent)_125%)] shadow-[0_30px_80px_-20px_var(--glow)]"
-          animate={reduce ? { opacity: big ? 1 : 0.6 } : { scale: big ? 1 : 0.6 }} transition={{ duration: ph.k === 'hold' || ph.k === 'rest' ? 0.6 : ph.s, ease: [0.37, 0, 0.63, 1] }} />
-        <div className="relative flex flex-col items-center text-center text-[#1d2320]">
-          {/* Kiran (or Mahtab) breathes with you: lifting on the in-breath, eyes closed and blowing out slowly on the out-breath */}
-          <motion.span className="mb-2 rounded-full bg-[#fff8ec]/75 p-1.5 shadow-[0_10px_30px_-12px_rgba(29,35,32,0.45)]" animate={reduce ? {} : { scale: big ? 1.08 : 0.94, y: big ? -4 : 2 }} transition={{ duration: ph.k === 'hold' || ph.k === 'rest' ? 0.6 : ph.s, ease: [0.37, 0, 0.63, 1] }}>
-            <BuddyFace size={88} still force={!run ? (rounds >= 3 ? 'joy' : 'calm') : ph.k === 'in' ? 'inhale' : ph.k === 'out' ? 'exhale' : 'calm'} />
-          </motion.span>
+        {/* no orb: Kiran (or Mahtab at night) is the guide, swelling on the in-breath and blowing out slowly on the out-breath */}
+        <div className="relative flex flex-col items-center text-center">
+          <motion.div animate={reduce ? {} : { y: big ? -6 : 4 }} transition={{ duration: ph.k === 'hold' || ph.k === 'rest' ? 0.6 : ph.s, ease: [0.37, 0, 0.63, 1] }}>
+            <BuddyFace size={230} still force={!run ? (rounds >= 3 ? 'joy' : 'calm') : ph.k === 'in' ? 'inhale' : ph.k === 'out' ? 'exhale' : 'calm'}
+              breath={run && !reduce ? { phase: ph.k, s: ph.s } : undefined} />
+          </motion.div>
           <AnimatePresence mode="wait">
-            <motion.p key={run ? `${i}-${ph.label}` : 'idle'} initial={{ opacity: 0, filter: 'blur(8px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }} className="serif text-[1.9rem]">
+            <motion.p key={run ? `${i}-${ph.label}` : 'idle'} initial={{ opacity: 0, filter: 'blur(8px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }} className="serif mt-2 text-[1.9rem]">
               {run ? ph.label : 'Press begin'}
             </motion.p>
           </AnimatePresence>
@@ -114,7 +110,10 @@ const SENSES = [
   { n: 1, verb: 'taste', hint: 'Toothpaste, water, or just notice your mouth…', c: '#b04a2e' },
 ]
 
+const URDU_VERB: Record<string, string> = { see: 'دیکھ', feel: 'چھو کر محسوس کر', hear: 'سن', smell: 'سونگھ', taste: 'چکھ' }
+
 function Ground() {
+  const { lang } = useLang()
   const [step, setStep] = useState(0)
   const [count, setCount] = useState(0)
   const done = step >= SENSES.length
@@ -151,7 +150,9 @@ function Ground() {
           <AnimatePresence mode="wait">
             <motion.div key={step} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.5, ease: EXHALE }}>
               <p className="label">step {step + 1} of 5</p>
-              <h3 className="mt-3 text-[2.6rem]">Name {s.n} thing{s.n > 1 ? 's' : ''} you can <span className="ital" style={{ color: s.c }}>{s.verb}.</span></h3>
+              {lang === 'ur'
+                ? <h3 className="mt-3 text-[2.6rem]" data-no-tr>{s.n} {s.n > 1 ? 'چیزیں' : 'چیز'} بتائیں جو آپ <span className="ital" style={{ color: s.c }}>{URDU_VERB[s.verb]} سکتے ہیں۔</span></h3>
+                : <h3 className="mt-3 text-[2.6rem]">Name {s.n} thing{s.n > 1 ? 's' : ''} you can <span className="ital" style={{ color: s.c }}>{s.verb}.</span></h3>}
               <p className="mt-3 text-muted">{s.hint}</p>
               <motion.button whileTap={{ scale: 0.95 }} onClick={tap} className="btn mt-6 h-14 px-8 text-base text-white" style={{ background: s.c }}>I noticed one</motion.button>
               {step === 0 && <p className="mt-5 text-[0.88rem] text-muted">The NHS suggests this 5-4-3-2-1 method when anxiety feels overwhelming. <SourceTag ids={['grounding']} /></p>}

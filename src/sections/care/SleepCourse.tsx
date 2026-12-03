@@ -131,7 +131,7 @@ function SleepDiary() {
           <label className="block"><span className="label">got up</span><input type="time" value={n.wake} onChange={(e) => setN({ ...n, wake: e.target.value })} className={`${field} mt-1 w-full`} /></label>
         </div>
         <label className="mt-4 block"><span className="label">took about {n.latency} min to fall asleep</span><input type="range" min={0} max={120} step={5} value={n.latency} onChange={(e) => setN({ ...n, latency: +e.target.value })} className="mt-2 w-full accent-[var(--accent)]" data-noswipe /></label>
-        <label className="mt-3 block"><span className="label">woke up {n.wakes} time{n.wakes === 1 ? '' : 's'} in the night</span><input type="range" min={0} max={8} value={n.wakes} onChange={(e) => setN({ ...n, wakes: +e.target.value })} className="mt-2 w-full accent-[var(--accent)]" data-noswipe /></label>
+        <label className="mt-3 block"><span className="label">{`woke up ${n.wakes} time${n.wakes === 1 ? '' : 's'} in the night`}</span><input type="range" min={0} max={8} value={n.wakes} onChange={(e) => setN({ ...n, wakes: +e.target.value })} className="mt-2 w-full accent-[var(--accent)]" data-noswipe /></label>
         <p className="label mt-4">how rested do you feel?</p>
         <div className="mt-2 flex gap-2">{[1, 2, 3, 4, 5].map((q) => (
           <motion.button key={q} type="button" whileTap={{ scale: 0.9 }} aria-pressed={n.q === q} onClick={() => setN({ ...n, q })} className={`tap size-11 rounded-full border ${n.q === q ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}>{q}</motion.button>

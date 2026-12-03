@@ -50,6 +50,19 @@ export const SOURCES: Record<string, Source> = {
   nhsSleep: { id: 'nhsSleep', org: 'NHS Every Mind Matters', title: 'Sleep problems: a regular routine, no stimulants late, exercise earlier', url: 'https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/', kind: 'health body' },
   cdcSleep: { id: 'cdcSleep', org: 'CDC', title: 'About sleep: teens need 8 to 10 hours, adults 7 or more', url: 'https://www.cdc.gov/sleep/about/index.html', kind: 'health body' },
   depSigns: { id: 'depSigns', org: 'NHS', title: 'Depression symptoms: see a doctor if low most of the day for more than 2 weeks', url: 'https://www.nhs.uk/mental-health/conditions/depression-in-adults/symptoms/', kind: 'health body' },
+  // Self-check, Pakistan evidence, family and help-seeking (added December 2026)
+  phq9: { id: 'phq9', org: 'Kroenke, Spitzer & Williams, J Gen Intern Med 2001', title: 'The PHQ-9: validity of a brief depression severity measure', url: 'https://pubmed.ncbi.nlm.nih.gov/11556941/', kind: 'study' },
+  gad7: { id: 'gad7', org: 'Spitzer et al., Arch Intern Med 2006', title: 'A brief measure for assessing generalized anxiety disorder: the GAD-7', url: 'https://pubmed.ncbi.nlm.nih.gov/16717171/', kind: 'study' },
+  phq9Urdu: { id: 'phq9Urdu', org: 'J Pak Med Assoc 2018', title: 'Urdu translation and validation of PHQ-9 in Gilgit, Lahore and Karachi', url: 'https://pubmed.ncbi.nlm.nih.gov/30108380/', kind: 'study' },
+  gad7Urdu: { id: 'gad7Urdu', org: 'J Pak Med Assoc 2017', title: 'Urdu translation and validation of GAD-7 in primary health care', url: 'https://archive.jpma.org.pk/article-details/8391', kind: 'study' },
+  pkStudents: { id: 'pkStudents', org: 'Niazi et al., Global Mental Health 2025', title: 'Depression symptoms among Pakistani students: a meta-analysis of 35 studies (2000 to 2025)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12835943/', kind: 'review' },
+  pkStigma: { id: 'pkStigma', org: 'Daraz et al., 2025 (PMC)', title: 'Cultural narratives, social norms and stigma in mental health help-seeking, Peshawar', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12405294/', kind: 'study' },
+  pkAttrib: { id: 'pkAttrib', org: 'Abbas, Bracke & Delaruelle, 2025 (PMC)', title: 'Cultural causal attribution and care recommendation among Pakistani adolescents and young adults', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12392498/', kind: 'study' },
+  nyhl: { id: 'nyhl', org: 'UNFPA Pakistan, 2024', title: 'National Youth Helpline 0800-69457: help is a phone call away', url: 'https://pakistan.unfpa.org/en/news/national-youth-helpline-help-phone-call-away', kind: 'health body' },
+  pmPlus: { id: 'pmPlus', org: 'World Health Organization, 2016', title: 'Problem Management Plus trial in Peshawar: lower depression and anxiety', url: 'https://www.who.int/news-room/feature-stories/detail/who-behavioural-intervention-shows-promise-for-treating-depression-and-anxiety-in-conflict-affected-areas', kind: 'health body' },
+  therapyCost: { id: 'therapyCost', org: 'Marham, 2026 price listing', title: 'Typical session fees for psychologists in Pakistan, online and in clinic', url: 'https://www.marham.pk/all-services/cognitive-behavioral-therapy/mirpur-khas', kind: 'guide' },
+  examPk: { id: 'examPk', org: 'IACAPAP, 2025', title: 'The burden of hope: exam-related depression in adolescents in South Punjab', url: 'https://www.iacapap.org/news/the-burden-of-hope-exam-related-depression-in-adolescents-in-south-punjab-pakistan.html', kind: 'guide' },
+  whoOneIn7: { id: 'whoOneIn7', org: 'WHO EMRO', title: 'Empowering youth to bridge the mental health gap in Pakistan', url: 'https://www.emro.who.int/pak/pakistan-news/empowering-youth-to-bridge-the-mental-health-gap-in-pakistan.html', kind: 'health body' },
 }
 
 export const src = (...ids: string[]) => ids.map((i) => SOURCES[i])

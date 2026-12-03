@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLang } from '../i18n/lang'
 import { AnimatePresence, motion } from 'motion/react'
 import { Phone, MessageCircle, Plus, X, Copy, Check, Share2, MessageSquareText, UserRound } from 'lucide-react'
 import { EXHALE } from '../utils/motion'
@@ -59,12 +60,15 @@ export function MyPeople({ tone = 'page', compact }: { tone?: 'page' | 'night'; 
 /** Ready-made words for reaching out, editable, sent the way the person chooses. Nothing is ever sent automatically. */
 export function SayIt({ tone = 'page', initial = 'call' }: { tone?: 'page' | 'night'; initial?: string }) {
   const people = usePeople()
+  const { lang, ready, t } = useLang()
   const [k, setK] = useState<string>(initial)
   const [text, setText] = useState<string>(SCRIPTS.find((s) => s.k === initial)?.text ?? SCRIPTS[0].text)
+  // the words start in the language the page is in, and can still be changed freely
+  useEffect(() => { setText(t(SCRIPTS.find((s) => s.k === k)?.text ?? SCRIPTS[0].text)) }, [lang, ready]) // eslint-disable-line react-hooks/exhaustive-deps
   const [to, setTo] = useState<Person | null>(null)
   const [done, setDone] = useState('')
   const night = tone === 'night'
-  const pick = (s: (typeof SCRIPTS)[number]) => { setK(s.k); setText(s.text); buzz('tick') }
+  const pick = (s: (typeof SCRIPTS)[number]) => { setK(s.k); setText(t(s.text)); buzz('tick') }
   const flash = (v: string) => { setDone(v); setTimeout(() => setDone(''), 1800) }
   const chip = (on: boolean) => `tap shrink-0 rounded-full border px-4 text-[0.9rem] transition-colors ${on ? (night ? 'border-[#e8955a] bg-[#e8955a]/20' : 'border-accent bg-accent/10') : (night ? 'border-white/15' : 'border-line')}`
   return (
@@ -73,7 +77,7 @@ export function SayIt({ tone = 'page', initial = 'call' }: { tone?: 'page' | 'ni
         {SCRIPTS.map((s) => <button key={s.k} type="button" onClick={() => pick(s)} aria-pressed={k === s.k} className={chip(k === s.k)}>{s.t}</button>)}
       </div>
       <motion.textarea key={k} initial={{ opacity: 0.4, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EXHALE }}
-        value={text} onChange={(e) => setText(e.target.value)} rows={3} aria-label="Your message"
+        value={text} onChange={(e) => setText(e.target.value)} rows={3} aria-label="Your message" dir="auto"
         className={`mt-2 w-full resize-none rounded-2xl border p-4 text-[16px] leading-relaxed outline-none focus:border-accent ${night ? 'border-white/20 bg-white/5 text-[#ece6d2]' : 'border-line bg-surface'}`} />
       {people.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Send to">

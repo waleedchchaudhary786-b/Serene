@@ -63,6 +63,8 @@ export function Footer() {
             <li><Link className="tap inline-flex items-center font-semibold text-exit-ink no-underline hover:underline" to="/helplines">Crisis helplines</Link></li>
             <li><Link className="tap inline-flex items-center font-semibold text-alert no-underline hover:underline" to="/safe">I’m not safe right now</Link></li>
             <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/someone">Worried about someone</Link></li>
+            <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/family">Talking with family</Link></li>
+            <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/check">Mood and worry check</Link></li>
             <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/companion">Support companion</Link></li>
             <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/evidence">Our sources</Link></li>
             <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/about">About & safety policy</Link></li>

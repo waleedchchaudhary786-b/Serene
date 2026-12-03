@@ -102,7 +102,7 @@ export function UrgeWave() {
             {Array.from({ length: 11 }, (_, n) => (
               <button key={n} type="button" onClick={() => setAfter(n)} className={`tap size-11 rounded-full border ${after === n ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}>{n}</button>
             ))}
-            {after !== null && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="w-full text-muted">From {before} to {after}. {after < before ? 'It came down.' : 'It is still strong, and that is okay. Ride another wave, or reach out to someone.'}</motion.p>}
+            {after !== null && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="w-full text-muted">{`From ${before} to ${after}.`} {after < before ? 'It came down.' : 'It is still strong, and that is okay. Ride another wave, or reach out to someone.'}</motion.p>}
           </Done>
         </div>
       )}

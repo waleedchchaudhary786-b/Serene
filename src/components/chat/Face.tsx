@@ -1,9 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion, useSpring, useTransform } from 'motion/react'
+import { useTheme } from '../../theme/ThemeProvider'
 import { ARRIVAL_MS, isLate, roomFor, tintFor, useMood, type Expression } from '../../services/buddyMood'
 
 /* The companion's face is Serene's own sun, rising over still water.
    - Its rays, ring, light and water take the colour of the room you are in, and it greets each room with its own face.
+   - At night (dark mode) it becomes a pale moon with craters, and its rays turn into twinkling stars.
    - Its disc warms or cools with how heavy things feel (sage when light, amber in the middle, clay and brick when heavy).
    - It has eleven faces: happy, calm, sad, thinking, curious, sleepy (late at night), caring, joy (when you finish a tool),
      surprised (when a reply arrives), a wink (when you hover) and listening (while you type).
@@ -25,7 +27,9 @@ const LOOKS: Record<Expression, Look> = {
   wink:      { lid: -7, slant: 0, eye: 1, arc: 1, brow: [5, -1, -3, -2], mouth: 'line', m: [10, 18], cheek: 0.45, rays: 1, tilt: -5, up: 0 },
   listening: { lid: -6.5, slant: 0, eye: 1.04, arc: 0, brow: [4, -1, -4, -1], mouth: 'line', m: [11, 14.5], cheek: 0.3, rays: 0.9, tilt: 6, up: 1.5 },
 }
-const INK = '#1d2320', LIGHT = '#fff4df', PEACH = '#f2c08e'
+const INK = '#1d2320', LIGHT = '#fff4df', PEACH = '#f2c08e', MOON = '#dedac9', MOONLIGHT = '#fffcf2'
+// stars that replace the rays at night: angle, radius, size
+const STARS = [[-80, 50, 1], [-35, 47, 0.6], [5, 53, 0.8], [40, 48, 0.55], [80, 52, 0.9], [125, 47, 0.6], [165, 51, 0.75], [205, 48, 0.5], [245, 53, 0.85], [290, 47, 0.6]]
 function mix(a: string, b: string, t: number) {
   const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
   const [x, y] = [p(a), p(b)]
@@ -38,6 +42,7 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
 }) {
   const id = useId().replace(/:/g, '')
   const mood = useMood()
+  const night = useTheme().theme === 'night'
   const reduce = useReducedMotion()
   const ref = useRef<SVGSVGElement>(null)
   const detail = size >= 36
@@ -57,8 +62,11 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
   // very dark room colours are warmed a little on the disc, so the face stays easy to read
   const lum = (h: string) => { const n = parseInt(h.slice(1), 16); return 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) }
   const raw = tintFor(lvl) ?? room.c
-  const disc = lum(raw) < 90 ? mix(raw, PEACH, 0.3) : raw
-  const mid = mix(PEACH, disc, 0.3)
+  // by day a sun in the room's colour; at night a pale moon that only borrows a little of it
+  const disc = night ? mix(MOON, raw, 0.2) : lum(raw) < 90 ? mix(raw, PEACH, 0.3) : raw
+  const mid = night ? mix(MOONLIGHT, disc, 0.45) : mix(PEACH, disc, 0.3)
+  // starlight and moonlit water are the room's colour, washed pale
+  const star = mix(room.c, MOONLIGHT, 0.4), water = night ? mix(room.c, '#9fb7ad', 0.55) : room.c
 
   // pointer following
   const ex = useSpring(0, { stiffness: 170, damping: 17 }), ey = useSpring(0, { stiffness: 170, damping: 17 })
@@ -93,7 +101,7 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
       className="block shrink-0 overflow-visible" style={{ rotate: lean }} data-expr={expr}>
       <defs>
         <radialGradient id={`${id}d`} cx="38%" cy="30%" r="78%">
-          <stop offset="0" stopColor={LIGHT} />
+          <motion.stop offset="0" initial={false} animate={{ stopColor: night ? MOONLIGHT : LIGHT }} transition={{ duration: 0.9 }} />
           <motion.stop offset="0.42" initial={false} animate={{ stopColor: mid }} transition={{ duration: 0.9 }} />
           <motion.stop offset="0.86" initial={false} animate={{ stopColor: disc }} transition={{ duration: 0.9 }} />
           <motion.stop offset="1" initial={false} animate={{ stopColor: mix(disc, INK, 0.15) }} transition={{ duration: 0.9 }} />
@@ -131,7 +139,7 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
         </AnimatePresence>
 
         {/* rays: long dashes and dots, opening out when glad, drawing in when heavy */}
-        <motion.g initial={false} animate={{ scale: L.rays, opacity: expr === 'sad' ? 0.35 : 0.9 }} transition={SPRING}>
+        <motion.g initial={false} animate={{ scale: night ? 0.7 : L.rays, opacity: night ? 0 : expr === 'sad' ? 0.35 : 0.9 }} transition={SPRING}>
           <motion.g animate={reduce ? {} : { rotate: 360 }} transition={{ duration: arriving ? 6 : 48, repeat: Infinity, ease: 'linear' }}>
             {Array.from({ length: 16 }, (_, i) => {
               const a = (i / 16) * Math.PI * 2, long = i % 2 === 0
@@ -142,12 +150,36 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
           </motion.g>
         </motion.g>
 
+        {/* at night the rays give way to stars, twinkling in the room's colour */}
+        <motion.g initial={false} animate={{ opacity: night ? 1 : 0, scale: night ? L.rays : 0.6 }} transition={{ ...SPRING, opacity: { duration: 0.7 } }} pointerEvents="none">
+          {STARS.map(([deg, r, k], i) => {
+            const a = (deg * Math.PI) / 180, z = (detail ? 5.4 : 7.5) * k
+            return (
+              <g key={i} transform={`translate(${Math.cos(a) * r} ${Math.sin(a) * r})`}>
+                <motion.path d={`M0 ${-z} Q0.9 -0.9 ${z} 0 Q0.9 0.9 0 ${z} Q-0.9 0.9 ${-z} 0 Q-0.9 -0.9 0 ${-z} Z`} initial={false}
+                  animate={reduce || !night ? { fill: star } : { fill: star, opacity: [0.4, 1, 0.4], scale: [0.75, 1.15, 0.75] }}
+                  transition={{ fill: { duration: 0.9 }, default: { duration: 2.2 + (i % 4) * 0.7, repeat: Infinity, ease: 'easeInOut', delay: i * 0.31 } }} />
+              </g>
+            )
+          })}
+        </motion.g>
+
         {/* the disc, breathing slowly */}
         <motion.g animate={reduce ? {} : { scale: expr === 'joy' ? [1, 1.07, 1] : [1, 1.03, 1] }} transition={{ duration: expr === 'joy' ? 0.9 : expr === 'thinking' ? 1.8 : 10, repeat: Infinity, ease: 'easeInOut' }}>
           <circle r="40" fill={`url(#${id}d)`} />
           {/* still water with the sun's reflection, like the logo */}
           <g clipPath={`url(#${id}c)`}>
-            <motion.rect x="-40" y="22" width="80" height="20" initial={false} animate={{ fill: room.c }} opacity=".3" transition={{ duration: 0.9 }} />
+            {/* the moon's craters and the soft shadow along its edge */}
+            <motion.g initial={false} animate={{ opacity: night ? 1 : 0 }} transition={{ duration: 0.8 }}>
+              <path d="M-44 -44h88v88h-88z M-48 0a40 40 0 1 0 80 0a40 40 0 1 0 -80 0" fillRule="evenodd" fill={INK} fillOpacity=".13" />
+              {(detail ? [[-28, -12, 4.6], [24, -25, 3.4], [-14, -31, 2.4], [31, -3, 2.2], [-31, 4, 1.8]] : [[-28, -13, 5.5], [25, -25, 4]]).map(([x, y, r]) => (
+                <g key={`${x}${y}`}>
+                  <circle cx={x} cy={y} r={r} fill={INK} fillOpacity=".08" />
+                  <path d={`M${x - r * 0.8} ${y + r * 0.35} A${r} ${r} 0 0 0 ${x + r * 0.8} ${y + r * 0.35}`} fill="none" stroke={MOONLIGHT} strokeOpacity=".7" strokeWidth="1" strokeLinecap="round" />
+                </g>
+              ))}
+            </motion.g>
+            <motion.rect x="-40" y="22" width="80" height="20" initial={false} animate={{ fill: water }} opacity=".3" transition={{ duration: 0.9 }} />
             {[[24, 56], [30, 42], [35, 28]].map(([y, w], k) => (
               <motion.line key={y} x1={-w / 2} x2={w / 2} y1={y} y2={y} stroke={INK} strokeOpacity={0.26 - k * 0.05} strokeWidth="2" strokeLinecap="round"
                 animate={reduce ? {} : { x: [0, k % 2 ? -3 : 3, 0] }} transition={{ duration: 6 + k * 1.5, repeat: Infinity, ease: 'easeInOut' }} />
@@ -163,7 +195,7 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
           {/* the face */}
           <motion.g style={{ x: faceX, y: faceY }}>
             {[-1, 1].map((s) => (
-              <motion.ellipse key={`c${s}`} cx={s * 22} cy="6" rx="6.5" ry="3.8" fill="#e8806a" initial={false} animate={{ opacity: L.cheek }} transition={{ duration: 0.5 }} />
+              <motion.ellipse key={`c${s}`} cx={s * 22} cy="6" rx="6.5" ry="3.8" fill="#e8806a" initial={false} animate={{ opacity: night ? L.cheek * 0.7 : L.cheek }} transition={{ duration: 0.5 }} />
             ))}
             {[-1, 1].map((s, k) => (
               <motion.line key={`b${s}`} x1={s * 8.5} x2={s * 18} y1="-17" y2="-17" stroke={INK} strokeWidth={detail ? 2.4 : 3} strokeLinecap="round" initial={false}
@@ -205,7 +237,7 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
         {detail && !reduce && (
           <AnimatePresence>
             {expr === 'sleepy' && [0, 1].map((k) => (
-              <motion.text key={`z${k}`} x={30 + k * 9} y={-28 - k * 10} fontSize={11 - k * 2} fontFamily="var(--font-serif)" fontStyle="italic" fill={INK}
+              <motion.text key={`z${k}`} x={30 + k * 9} y={-28 - k * 10} fontSize={11 - k * 2} fontFamily="var(--font-serif)" fontStyle="italic" fill="var(--ink)"
                 initial={{ opacity: 0 }} animate={{ opacity: [0, 0.8, 0], y: [0, -10] }} exit={{ opacity: 0 }} transition={{ duration: 2.6, repeat: Infinity, delay: k * 1.1 }}>z</motion.text>
             ))}
             {expr === 'caring' && (
@@ -221,20 +253,20 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
               </g>
             ))}
             {expr === 'thinking' && [0, 1, 2].map((k) => (
-              <motion.circle key={`t${k}`} cx={30 + k * 7} cy={-30 - k * 7} r={1.8 + k * 0.9} fill={INK} fillOpacity=".55"
+              <motion.circle key={`t${k}`} cx={30 + k * 7} cy={-30 - k * 7} r={1.8 + k * 0.9} fill="var(--ink)" fillOpacity=".55"
                 initial={{ opacity: 0 }} animate={{ opacity: [0.15, 0.8, 0.15] }} exit={{ opacity: 0 }} transition={{ duration: 1.2, repeat: Infinity, delay: k * 0.2 }} />
             ))}
             {expr === 'listening' && [0, 1].map((k) => (
-              <motion.path key={`w${k}`} d={`M${46 + k * 6} -8 Q${52 + k * 8} 0 ${46 + k * 6} 8`} fill="none" stroke={INK} strokeOpacity=".5" strokeWidth="2" strokeLinecap="round"
+              <motion.path key={`w${k}`} d={`M${46 + k * 6} -8 Q${52 + k * 8} 0 ${46 + k * 6} 8`} fill="none" stroke="var(--ink)" strokeOpacity=".5" strokeWidth="2" strokeLinecap="round"
                 initial={{ opacity: 0 }} animate={{ opacity: [0, 0.8, 0] }} exit={{ opacity: 0 }} transition={{ duration: 1.4, repeat: Infinity, delay: k * 0.25 }} />
             ))}
             {expr === 'curious' && (
-              <motion.text key="q" x="36" y="-34" fontSize="16" fontFamily="var(--font-serif)" fontStyle="italic" fill={INK} fillOpacity=".7"
+              <motion.text key="q" x="36" y="-34" fontSize="16" fontFamily="var(--font-serif)" fontStyle="italic" fill="var(--ink)" fillOpacity=".7"
                 initial={{ opacity: 0 }} animate={{ opacity: 1, y: [0, -3, 0] }} exit={{ opacity: 0 }} transition={{ y: { duration: 2, repeat: Infinity } }}>?</motion.text>
             )}
             {expr === 'surprised' && [-30, 0, 30].map((d) => (
               <g key={`p${d}`} transform={`rotate(${d})`}>
-                <motion.line x1="0" y1="-50" x2="0" y2="-58" stroke={INK} strokeOpacity=".6" strokeWidth="2.4" strokeLinecap="round"
+                <motion.line x1="0" y1="-50" x2="0" y2="-58" stroke="var(--ink)" strokeOpacity=".6" strokeWidth="2.4" strokeLinecap="round"
                   initial={{ opacity: 0, pathLength: 0 }} animate={{ opacity: 1, pathLength: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} />
               </g>
             ))}

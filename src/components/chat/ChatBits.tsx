@@ -15,7 +15,7 @@ export function FaqBrowser({ onAsk, compact = false, start = 'feel' }: { onAsk: 
       <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" role="tablist" aria-label="Question topics" data-noswipe>
         {FAQ.map((x) => (
           <button key={x.k} type="button" role="tab" aria-selected={k === x.k} onClick={() => setK(x.k)}
-            className={`relative shrink-0 rounded-full px-3 py-1.5 text-[0.82rem] whitespace-nowrap transition-colors duration-300 ${k === x.k ? (x.k === 'safe' ? 'text-on-alert' : 'text-on-accent') : x.k === 'safe' ? 'text-alert' : 'text-muted hover:text-ink'}`}>
+            className={`relative min-h-10 shrink-0 rounded-full px-3.5 py-2 text-[0.86rem] whitespace-nowrap transition-colors duration-300 ${k === x.k ? (x.k === 'safe' ? 'text-on-alert' : 'text-on-accent') : x.k === 'safe' ? 'text-alert' : 'text-muted hover:text-ink'}`}>
             {k === x.k && <motion.span layoutId={compact ? 'faq-tab-mini' : 'faq-tab'} className={`absolute inset-0 rounded-full ${x.k === 'safe' ? 'bg-alert' : 'bg-accent'}`} transition={{ duration: 0.45, ease: EXHALE }} />}
             <span className="relative"><span aria-hidden="true" className="mr-1 font-mono">{x.g}</span>{x.t}</span>
           </button>

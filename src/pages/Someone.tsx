@@ -111,7 +111,7 @@ export default function Someone() {
             <h2 id="danger-h" className="text-[1.6rem]">If they are in danger now</h2>
             <p className="mt-1 text-muted">Stay with them if you can, and call.</p>
             <div className="mt-4 grid grid-cols-3 gap-2">
-              {EMERGENCY.map((h) => <a key={h.id} href={`tel:${h.tel}`} className="btn btn-alert h-auto flex-col gap-0 rounded-2xl py-3 no-underline"><span className="flex items-center gap-1.5 font-mono text-[1.3rem]"><Phone size={14} />{h.phone}</span><span className="text-[0.75rem] opacity-90">{h.name.replace(' Ambulance', '')}</span></a>)}
+              {EMERGENCY.map((h) => <a key={h.id} href={`tel:${h.tel}`} className="btn btn-alert h-auto flex-col gap-0 rounded-2xl py-3 no-underline"><span className="flex items-center gap-1.5 font-mono text-[1.3rem]"><Phone size={14} />{h.phone}</span><span className="text-[0.8rem] opacity-90">{h.name.replace(' Ambulance', '')}</span></a>)}
             </div>
             <div className="mt-auto pt-6">
               <p className="label">look after yourself too</p>

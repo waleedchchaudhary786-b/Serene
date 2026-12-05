@@ -53,7 +53,7 @@ export function Journal() {
           <div className="mt-6 grid grid-cols-5 gap-2">
             {MOODS.map((m, i) => (
               <motion.button key={m.t} whileHover={{ y: -3 }} whileTap={{ scale: 0.94 }} onClick={() => pick(i)} aria-pressed={mood === i}
-                className={`tap flex flex-col items-center gap-1.5 rounded-2xl border px-1 py-3 text-[0.78rem] transition-colors duration-500 ${mood === i ? 'border-transparent bg-surface shadow-[0_10px_30px_-18px_rgba(0,0,0,0.5)]' : 'border-line'}`}>
+                className={`tap flex flex-col items-center gap-1.5 rounded-2xl border px-1 py-3 text-[0.84rem] leading-tight transition-colors duration-500 ${mood === i ? 'border-transparent bg-surface shadow-[0_10px_30px_-18px_rgba(0,0,0,0.5)]' : 'border-line'}`}>
                 <motion.span className="block" animate={{ scale: mood === i ? 1.15 : mood === null ? 1 : 0.88, opacity: mood === null || mood === i ? 1 : 0.55 }} transition={{ type: 'spring', stiffness: 260, damping: 14 }}>
                   <BuddyFace size={50} force={m.e} level={LEVEL[i]} exact still />
                 </motion.span>{m.t}

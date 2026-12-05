@@ -96,7 +96,7 @@ export function SayIt({ tone = 'page', initial = 'call' }: { tone?: 'page' | 'ni
           {done === 'shared' ? <><Check size={16} />Shared</> : <><Share2 size={16} />Share</>}
         </button>
         <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(text); flash('copied') } catch { /* blocked */ } }} className={`btn ${night ? 'border border-white/20 text-[#ece6d2]' : 'btn-ghost'}`}>
-          {done === 'copied' ? <><Check size={16} />Copied</> : <><Copy size={16} />Copy</>}
+          {done === 'copied' ? <><Check size={16} className="pop-in" />Copied</> : <><Copy size={16} />Copy</>}
         </button>
       </div>
     </div>

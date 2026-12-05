@@ -25,7 +25,7 @@ export function MobileSafetyBar() {
         <button type="button" onClick={reset} aria-label="One-minute reset" aria-haspopup="dialog"
           className="tap relative -my-4 grid size-14 shrink-0 place-items-center rounded-full bg-[radial-gradient(circle_at_40%_35%,#f6c08f,#e8955a_60%,#c96f3c)] text-[#2b1a10] shadow-[0_8px_24px_-8px_rgba(201,111,60,0.7)]">
           <motion.span className="absolute inset-0 rounded-full border-2 border-[#e8955a]" animate={{ scale: [1, 1.35], opacity: [0.6, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: 'easeOut' }} aria-hidden="true" />
-          <span className="font-mono text-[0.62rem] font-semibold tracking-[0.12em] uppercase">Calm</span>
+          <span className="font-mono text-[0.7rem] font-semibold tracking-[0.1em] uppercase">Calm</span>
         </button>
         <Link to="/companion" className="btn btn-accent flex-1 px-3 no-underline"><MessageCircleHeart size={17} aria-hidden="true" />Talk</Link>
       </div>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion, useInView } from 'motion/react'
 import { ArrowRight, RotateCcw } from 'lucide-react'
 import { SourceTag } from '../../components/SourceTag'
 import { EXHALE } from '../../utils/motion'
@@ -22,8 +22,10 @@ const at = (r: number, i: number, n: number, turn = 0) => { const a = (i / n) * 
 export function FeelingsWheel({ onTool }: { onTool: (t: ToolKey) => void }) {
   const [core, setCore] = useState<number | null>(null)
   const [word, setWord] = useState<string | null>(null)
-  const reduce = useReducedMotion()
   const box = useRef<HTMLDivElement>(null)
+  // the wheel's slow breathing and ripples only run while it is on screen
+  const inView = useInView(box, { margin: '100px' })
+  const reduce = useReducedMotion() || !inView
   const [size, setSize] = useState(420)
   useEffect(() => {
     const el = box.current; if (!el) return
@@ -42,7 +44,8 @@ export function FeelingsWheel({ onTool }: { onTool: (t: ToolKey) => void }) {
         {/* a wash of the chosen colour, breathing */}
         <motion.div aria-hidden="true" className="absolute inset-[6%] rounded-full blur-2xl"
           animate={{ background: `radial-gradient(circle, ${C ? C.c : '#d49a4a'}40, transparent 66%)`, scale: reduce ? 1 : [0.92, 1.06, 0.92] }}
-          transition={{ background: { duration: 0.9 }, scale: { duration: 10, repeat: Infinity, ease: 'easeInOut' } }} />
+          transition={{ background: { duration: 0.9 }, scale: reduce ? { duration: 0.6 } : { duration: 10, repeat: Infinity, ease: 'easeInOut' } }}
+          style={{ willChange: 'transform' }} />
         {/* slow orbit rings */}
         {/* quiet rings, like the breathing tool, with one small marker travelling round */}
         {[0.48, 0.37, 0.2].map((r, k) => (
@@ -80,8 +83,8 @@ export function FeelingsWheel({ onTool }: { onTool: (t: ToolKey) => void }) {
               {/* the petal: softly lit, its outline breathing on its own rhythm */}
               <motion.span aria-hidden="true" className="absolute inset-0"
                 style={{ background: c.c, borderRadius: '50%', boxShadow: '0 22px 40px -26px rgba(20,25,22,0.55), inset 0 0 0 1px rgba(0,0,0,0.06)' }}
-                animate={reduce ? {} : { scale: [1, 1.04, 1] }}
-                transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut', delay: i * 1.6 }} />
+                animate={reduce ? { scale: 1 } : { scale: [1, 1.04, 1] }}
+                transition={reduce ? { duration: 0.4 } : { duration: 10, repeat: Infinity, ease: 'easeInOut', delay: i * 1.6 }} />
               {!reduce && core === null && (
                 <motion.span aria-hidden="true" className="absolute inset-0 rounded-full border" style={{ borderColor: c.c }}
                   animate={{ scale: [1, 1.3], opacity: [0.45, 0] }} transition={{ duration: 4, repeat: Infinity, delay: i * 0.7, ease: 'easeOut' }} />

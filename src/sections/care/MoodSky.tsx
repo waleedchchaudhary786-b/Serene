@@ -1,4 +1,5 @@
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useLive } from '../../utils/motion'
 
 /* Mood as weather. Each of the five moods is its own little sky, with layers that move at their own pace:
    a storm with lightning for very low, drizzle for low, clouds clearing for okay, sunshine and birds for good,
@@ -31,7 +32,7 @@ function Rain({ n, slant, speed, color, reduce, heavy }: { n: number; slant: num
         return (
           <motion.line key={i} x1={x} y1={0} x2={x - slant} y2={heavy ? 9 : 6}
             initial={{ y: 20, opacity: 0 }} animate={reduce ? { y: 40, opacity: 0.6 } : { y: [20, 84], opacity: [0, 0.9, 0.9, 0] }}
-            transition={{ duration: speed, repeat: Infinity, delay: d * speed, ease: 'linear' }} />
+            transition={reduce ? { duration: 0 } : { duration: speed, repeat: Infinity, delay: d * speed, ease: 'linear' }} />
         )
       })}
     </g>
@@ -138,11 +139,13 @@ function Scene({ m, reduce }: { m: number; reduce: boolean | null }) {
 }
 
 export function MoodSky({ mood }: { mood: number | null }) {
-  const reduce = useReducedMotion()
+  // the weather only moves while the little sky is on screen
+  const [box, live] = useLive<HTMLDivElement>()
+  const reduce = !live
   const m = mood ?? 2
   const S = SCENES[m]
   return (
-    <div className="relative h-28 w-44 shrink-0 overflow-hidden rounded-[1.25rem] shadow-[0_18px_40px_-22px_rgba(0,0,0,0.55)] sm:h-32 sm:w-52" aria-label={`Today's weather: ${mood === null ? 'pick a mood' : S.t}`} role="img">
+    <div ref={box} className="relative h-28 w-44 shrink-0 overflow-hidden rounded-[1.25rem] shadow-[0_18px_40px_-22px_rgba(0,0,0,0.55)] sm:h-32 sm:w-52" aria-label={`Today's weather: ${mood === null ? 'pick a mood' : S.t}`} role="img">
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
         <defs>
           <linearGradient id="ms-sky" x1="0" y1="0" x2="0" y2="1">
@@ -154,13 +157,13 @@ export function MoodSky({ mood }: { mood: number | null }) {
         <rect width={W} height={H} fill="url(#ms-sky)" />
         <AnimatePresence initial={false}>
           <motion.g key={m} initial={{ opacity: 0 }} animate={{ opacity: mood === null ? 0.6 : 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.9 }}>
-            <Scene m={m} reduce={reduce} />
+            <Scene key={String(live)} m={m} reduce={reduce} />
           </motion.g>
         </AnimatePresence>
       </svg>
       <AnimatePresence mode="wait">
         <motion.span key={mood === null ? 'none' : S.t} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
-          className="absolute bottom-2 left-2.5 rounded-full bg-black/25 px-2 py-0.5 font-mono text-[0.62rem] tracking-[0.12em] text-white uppercase backdrop-blur-sm">
+          className="absolute bottom-2 left-2.5 rounded-full bg-black/25 px-2 py-0.5 font-mono text-[0.7rem] tracking-[0.1em] text-white uppercase backdrop-blur-sm">
           {mood === null ? 'pick a mood' : S.t}
         </motion.span>
       </AnimatePresence>

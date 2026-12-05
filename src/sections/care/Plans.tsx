@@ -38,7 +38,7 @@ export function Reasons() {
       {list.length === 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
           <span className="text-[0.85rem] text-muted">ideas:</span>
-          {IDEAS.map((x) => <button key={x} type="button" onClick={() => setT(x)} className="rounded-full border border-dashed border-line px-3 py-1 text-[0.82rem] text-muted hover:text-ink">{x}</button>)}
+          {IDEAS.map((x) => <button key={x} type="button" onClick={() => setT(x)} className="min-h-10 rounded-full border border-dashed border-line px-3.5 py-1.5 text-[0.88rem] text-muted hover:text-ink">{x}</button>)}
         </div>
       )}
     </div>

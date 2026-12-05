@@ -16,7 +16,7 @@ function Copier({ n }: { n: string }) {
   return (
     <button type="button" className="btn btn-ghost" aria-label={`Copy ${n}`}
       onClick={async () => { try { await navigator.clipboard.writeText(n); setOk(true); setTimeout(() => setOk(false), 1500) } catch { /* blocked */ } }}>
-      {ok ? <><Check size={16} />Copied</> : <><Copy size={16} />Copy</>}
+      {ok ? <><Check size={16} className="pop-in" />Copied</> : <><Copy size={16} />Copy</>}
     </button>
   )
 }

@@ -15,7 +15,7 @@ export function HelpBand() {
             <p className="label">§ directory · free · confidential · no account</p>
             <SplitText as="h2" inView className="mt-4 block text-[2.8rem] sm:text-[4.2rem]" words={['If', 'today', 'is', ['heavy,', 'ital text-alert'], 'call.']} />
           </div>
-          <Link to="/helplines" className="font-semibold text-exit-ink no-underline hover:underline">Every helpline, incl. outside Pakistan →</Link>
+          <Link to="/helplines" className="inline-block py-2.5 font-semibold text-exit-ink no-underline hover:underline">Every helpline, incl. outside Pakistan →</Link>
         </div>
         <ul className="mt-12 border-t border-ink/15">
           {rows.map((h, i) => (
@@ -23,7 +23,7 @@ export function HelpBand() {
               <a href={`tel:${h.tel}`} onPointerMove={glow} data-cursor="call"
                 className="group relative grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 overflow-hidden border-b border-ink/15 py-6 no-underline sm:grid-cols-[minmax(12rem,0.9fr)_1.2fr_auto] sm:py-8">
                 <GlowLight color="var(--accent)" size="22rem" />
-                <span className="serif relative inline-block justify-self-start text-[2.6rem] leading-none text-ink sm:text-[3.6rem]" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                <span className="serif relative inline-block justify-self-start text-[clamp(1.9rem,10vw,2.6rem)] leading-none whitespace-nowrap text-ink sm:text-[3.6rem]" style={{ fontVariantNumeric: 'tabular-nums' }}>
                   {h.phone}
                   <Underline color="var(--accent)" />
                 </span>

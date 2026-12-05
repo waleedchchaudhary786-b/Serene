@@ -30,7 +30,7 @@ function Hero() {
       <HeroScene />
       <motion.div style={{ y, opacity: op }} className="relative z-10 mx-auto w-full max-w-[84rem] px-5 pt-32 sm:pt-40 lg:pt-44">
         <motion.p {...fade(0.2)} className="label flex items-center gap-3">
-          <span className="inline-block h-px w-10 bg-ink/40" /> a quieter place to land <span lang="ur" className="font-urdu normal-case tracking-normal">· پُرسکون</span>
+          <span className="inline-block h-px w-10 bg-ink/40" /> a quieter place to land <span lang="ur" className="font-urdu text-[0.95rem] normal-case tracking-normal">· پُرسکون</span>
         </motion.p>
         <h1 className="mt-6 max-w-[12ch] text-[3.3rem] leading-[0.95] sm:text-[5.6rem] lg:text-[7.4rem]">
           <SplitText delay={0.35 * PACE} step={0.09 * PACE} words={['You', 'don’t', 'have', 'to', 'carry', 'this']} />{' '}

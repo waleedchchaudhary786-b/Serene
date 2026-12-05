@@ -15,10 +15,9 @@ import { Intro } from './components/Intro'
 import { Dock } from './components/BackToTop'
 import { NightNudge } from './components/NightNudge'
 import { RouteCurtain } from './components/RouteCurtain'
-import { SearchPalette, useSearchShortcut } from './components/Search'
+import { ReadingProgress } from './components/ReadingProgress'
+import { useSearchShortcut } from './components/SearchButton'
 import Home from './pages/Home'
-import { Reset } from './components/Reset'
-import { YourSpace } from './components/YourSpace'
 import { OfflineNote } from './components/OfflineNote'
 import { usePrefs } from './services/prefs'
 
@@ -35,6 +34,12 @@ const pages = {
 const Helplines = lazy(pages.Helplines), About = lazy(pages.About), Privacy = lazy(pages.Privacy), NotFound = lazy(pages.NotFound)
 const Understand = lazy(pages.Understand), Loop = lazy(pages.Loop), Toolkit = lazy(pages.Toolkit), Lifestyle = lazy(pages.Lifestyle)
 const Community = lazy(pages.Community), Companion = lazy(pages.Companion), Evidence = lazy(pages.Evidence)
+// Overlays that open on demand load on first use, and are fetched quietly once the page is idle,
+// so the one-minute reset is still instant when someone reaches for it.
+const loadSearch = () => import('./components/Search'), loadReset = () => import('./components/Reset'), loadSpace = () => import('./components/YourSpace')
+const SearchPalette = lazy(() => loadSearch().then((m) => ({ default: m.SearchPalette })))
+const Reset = lazy(() => loadReset().then((m) => ({ default: m.Reset })))
+const YourSpace = lazy(() => loadSpace().then((m) => ({ default: m.YourSpace })))
 const Safe = lazy(pages.Safe), Someone = lazy(pages.Someone), Check = lazy(pages.Check), Family = lazy(pages.Family)
 
 function prefetchAll() {
@@ -71,6 +76,13 @@ export default function App() {
   const [search, setSearch] = useState(false)
   const [reset, setReset] = useState(false)
   const [space, setSpace] = useState(false)
+  // an overlay stays mounted once it has been opened, so its closing animation still plays
+  const [seen, setSeen] = useState({ search: false, reset: false, space: false })
+  useEffect(() => { if (search || reset || space) setSeen((x) => ({ search: x.search || search, reset: x.reset || reset, space: x.space || space })) }, [search, reset, space])
+  useEffect(() => {
+    const idle = (window as Window & { requestIdleCallback?: (f: () => void) => number }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 2500))
+    idle(() => { loadReset(); loadSearch(); loadSpace() })
+  }, [])
   const prefs = usePrefs()
   useEffect(prefetchAll, [])
   useSearchShortcut(() => setSearch(true))
@@ -108,12 +120,13 @@ export default function App() {
         <Footer />
         <MobileSafetyBar />
         <Dock />
+        <ReadingProgress />
         <NightNudge />
         <RouteCurtain />
-        <SearchPalette open={search} onClose={() => setSearch(false)} />
+        {(seen.search || search) && <Suspense fallback={null}><SearchPalette open={search} onClose={() => setSearch(false)} /></Suspense>}
         <HelpSheet open={help} onClose={() => setHelp(false)} />
-        <Reset open={reset} onClose={() => setReset(false)} />
-        <YourSpace open={space} onClose={() => setSpace(false)} />
+        {(seen.reset || reset) && <Suspense fallback={null}><Reset open={reset} onClose={() => setReset(false)} /></Suspense>}
+        {(seen.space || space) && <Suspense fallback={null}><YourSpace open={space} onClose={() => setSpace(false)} /></Suspense>}
         <OfflineNote />
       </div>
     </MotionConfig>

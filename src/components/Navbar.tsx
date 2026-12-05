@@ -5,7 +5,7 @@ import { LifeBuoy, Settings2 } from 'lucide-react'
 import { Wordmark } from './Wordmark'
 import { ThemeToggle } from './ThemeToggle'
 import { LangToggle } from './LangToggle'
-import { SearchButton } from './Search'
+import { SearchButton } from './SearchButton'
 import { useHelp } from './HelpContext'
 import { NAV } from './nav'
 import { EXHALE } from '../utils/motion'
@@ -63,7 +63,7 @@ export function Navbar() {
           style={!(solid || menu || loc.pathname === '/safe') && tone ? INK[tone] : undefined}
           className={`mx-auto flex max-w-[84rem] items-center gap-1 rounded-full py-1.5 pr-1.5 pl-3 transition-[background-color,border-color,box-shadow,color] duration-500 ease-[var(--ease-exhale)] sm:pl-5
             ${solid || menu || loc.pathname === '/safe' ? 'border border-line bg-surface/75 shadow-[0_10px_40px_-18px_rgba(20,25,22,0.35)] backdrop-blur-xl' : 'border border-transparent'}`}>
-          <Wordmark />
+          <span className="shrink-0"><Wordmark /></span>
           <ul className="mx-auto hidden items-center lg:flex">
             {NAV.map((n) => (
               <li key={n.to}>
@@ -80,7 +80,8 @@ export function Navbar() {
             <span className="hidden sm:inline-flex"><SearchButton onOpen={search} /></span>
             {/* on phones the language switch lives in the menu, so it never crowds the name */}
             <span className="hidden sm:inline-flex"><LangToggle /></span>
-            <ThemeToggle />
+            {/* on the narrowest phones the theme switch also moves into the menu, so the name always has room */}
+            <span className="hidden min-[360px]:inline-flex"><ThemeToggle /></span>
             <button type="button" onClick={space} aria-label="Your space: settings" aria-haspopup="dialog" className="tap hidden items-center justify-center rounded-full text-ink/75 transition-colors hover:text-ink sm:inline-flex">
               <motion.span whileHover={{ rotate: 90 }} transition={{ duration: 0.6, ease: EXHALE }} className="inline-flex"><Settings2 size={19} /></motion.span>
             </button>
@@ -113,7 +114,7 @@ export function Navbar() {
             <motion.button variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.25, duration: 0.5 } } }} onClick={() => { setMenu(false); search() }} className="mb-4 flex h-12 w-full items-center gap-3 rounded-full border border-line bg-surface px-5 text-left text-muted">
               <span aria-hidden>⌕</span>Search guides, tools and helplines…
             </motion.button>
-            <motion.div className="mb-2 flex sm:hidden" variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.25, duration: 0.5 } } }}><LangToggle wide /></motion.div>
+            <motion.div className="mb-2 flex sm:hidden" variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.25, duration: 0.5 } } }}><LangToggle wide /><span className="ml-2 inline-flex min-[360px]:hidden"><ThemeToggle /></span></motion.div>
             <ul className="flex-1">
               {NAV.map((n, i) => (
                 <motion.li key={n.to} variants={{ shut: { opacity: 0, y: 18, transition: { duration: 0.15 } }, open: { opacity: 1, y: 0, transition: { delay: 0.3 + i * 0.07, duration: 0.7, ease: EXHALE } } }}

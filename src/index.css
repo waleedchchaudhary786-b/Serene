@@ -170,8 +170,10 @@
   .btn {
     min-height: 44px; min-width: 44px;
     @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-5 text-[0.95rem] font-semibold;
-    transition: background-color 400ms var(--ease-exhale), color 400ms var(--ease-exhale), border-color 400ms var(--ease-exhale);
+    transition: background-color 400ms var(--ease-exhale), color 400ms var(--ease-exhale), border-color 400ms var(--ease-exhale), transform 180ms var(--ease-exhale);
   }
+  /* a soft press, felt more than seen */
+  .btn:active { transform: scale(0.97); }
   .btn-accent { background: var(--accent); color: var(--on-accent); }
   .btn-accent:hover { background: var(--accent-strong); }
   .btn-ghost { border: 1px solid color-mix(in oklab, var(--ink) 22%, transparent); color: var(--ink); }
@@ -181,6 +183,13 @@
   .btn-exit { background: var(--exit); color: var(--on-exit); }
 
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: 1.5rem; }
+  /* on a mouse, cards that lead somewhere lift a little towards you */
+  @media (hover: hover) and (pointer: fine) {
+    a.card, button.card, .card:has(> a:only-child) { transition: transform 500ms var(--ease-exhale), box-shadow 500ms var(--ease-exhale), border-color 400ms var(--ease-exhale); }
+    a.card:hover, button.card:hover, .card:has(> a:only-child):hover { transform: translateY(-3px); box-shadow: 0 18px 40px -26px rgba(20, 25, 22, 0.45); }
+  }
+  /* a small pop when something is done, like a number being copied */
+  .pop-in { animation: pop-in 420ms var(--ease-exhale) both; }
 
   dialog::backdrop { background: color-mix(in oklab, #070a09 55%, transparent); backdrop-filter: blur(6px); animation: backdrop-in 0.5s cubic-bezier(0.22, 1, 0.36, 1); transition: opacity 0.32s ease-in; }
   dialog[data-state='closing']::backdrop { opacity: 0; }
@@ -206,6 +215,7 @@
 @keyframes bird { from { transform: translateX(-10vw); } to { transform: translateX(110vw); } }
 @keyframes twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.9; } }
 @keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pop-in { 0% { transform: scale(0.5); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 /* While the theme switches, nothing fades on its own: the page changes in one step and only the reveal moves. */
@@ -214,6 +224,12 @@ html.theming .grain::after { animation-play-state: paused; }
 
 /* Phones: the film grain stays, but still. Animating a full-screen texture costs battery and frames. */
 html.touch .grain::after { animation: none; }
+/* Grid cells and text boxes may shrink below their content's natural width. Without this a sideways scroller or a
+   text box inside a card made the whole page wider than a small phone, which then showed the site zoomed out. */
+:is(.grid, [class*="grid-cols"]) > * { min-width: 0; }
+:is(.flex, .inline-flex) > :is(input, textarea, select) { min-width: 0; }
+/* Phones: sliders get a taller touch area, so they are easy to grab with a thumb. */
+html.touch input[type='range'] { min-height: 2rem; }
 /* Phones: a lighter blur behind the fixed bars, since it is redrawn on every scroll frame. */
 html.touch .backdrop-blur-xl, html.touch .backdrop-blur-md { backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2); }
 /* Low-power phones: no grain, lighter glass. */

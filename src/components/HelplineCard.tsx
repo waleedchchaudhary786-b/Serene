@@ -8,7 +8,7 @@ export function OpenDot({ h }: { h: Helpline }) {
   const st = openStatus(h.id, h.kind === 'emergency' || /round the clock|24/i.test(h.hours))
   if (!st) return null
   return (
-    <span className={`inline-flex items-center gap-1.5 text-[0.78rem] font-semibold ${st.open ? 'text-accent' : 'text-muted'}`}>
+    <span className={`inline-flex items-center gap-1.5 text-[0.84rem] font-semibold ${st.open ? 'text-accent' : 'text-muted'}`}>
       <span className="relative grid size-2 place-items-center" aria-hidden="true">{st.open && <span className="absolute size-2 animate-ping rounded-full bg-accent/50" />}<span className={`size-2 rounded-full ${st.open ? 'bg-accent' : 'bg-muted/60'}`} /></span>
       {st.text}
     </span>
@@ -19,7 +19,7 @@ function CopyNum({ n }: { n: string }) {
   const [ok, setOk] = useState(false)
   return (
     <button onClick={async () => { try { await navigator.clipboard.writeText(n); setOk(true); setTimeout(() => setOk(false), 1500) } catch { /* clipboard blocked */ } }}
-      className="btn btn-ghost" aria-label={`Copy ${n}`}>{ok ? <><Check size={16} />Copied</> : <><Copy size={16} />Copy</>}</button>
+      className="btn btn-ghost" aria-label={`Copy ${n}`}>{ok ? <><Check size={16} className="pop-in" />Copied</> : <><Copy size={16} />Copy</>}</button>
   )
 }
 

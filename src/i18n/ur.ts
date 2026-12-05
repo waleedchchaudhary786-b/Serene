@@ -2157,7 +2157,9 @@ export const UR: Record<string, string> = {
 "Take the check": "جانچ کریں",
 "My family says it’s nazar, jadoo or weak faith": "میرے گھر والے کہتے ہیں یہ نظر، جادو یا کمزور ایمان ہے",
 "Many families in Pakistan see it this way, and research in Peshawar found these beliefs are a big reason people delay getting help. Low mood and anxiety are health conditions with treatments that work, and faith and treatment can go together.": "پاکستان میں بہت سے گھرانے ایسا ہی سمجھتے ہیں، اور پشاور میں تحقیق سے پتا چلا کہ یہ عقائد ایک بڑی وجہ ہیں کہ لوگ مدد لینے میں دیر کرتے ہیں۔ اداسی اور گھبراہٹ صحت کے مسائل ہیں جن کے علاج کام کرتے ہیں، اور ایمان اور علاج ساتھ ساتھ چل سکتے ہیں۔",
-"alone.": "اکیلے نہیں سہنا۔"
+"alone.": "اکیلے نہیں سہنا۔",
+"Pick the face that fits today. Over two weeks you start to see how sleep and mood move together.": "وہ چہرہ چنیں جو آج کے دن سے ملتا ہو۔ دو ہفتوں میں آپ دیکھنے لگیں گے کہ نیند اور مزاج ساتھ ساتھ کیسے بدلتے ہیں۔",
+"Breathing slowly, with the out-breath longer than the in-breath, steadies your heart rhythm. In studies, a single session of slow breathing lowered anxiety. Breathe along with the face for a few rounds.": "آہستہ سانس، جس میں باہر نکالنا اندر لینے سے لمبا ہو، دل کی دھڑکن کو ٹھہراتی ہے۔ تحقیق میں آہستہ سانس کی ایک ہی نشست سے گھبراہٹ کم ہوئی۔ چند چکروں تک اس چہرے کے ساتھ سانس لیں۔"
 }
 export const PATTERNS: [string, string][] = [
 [
@@ -2275,6 +2277,14 @@ export const PATTERNS: [string, string][] = [
 [
 "about {0}",
 "{0} کے بارے میں"
+],
+[
+"{0} says",
+"{0} کا مشورہ"
+],
+[
+"{0} is here with you.",
+"{0} آپ کے ساتھ ہے۔"
 ],
 [
 "Thank you for telling me. {0} out of 10 is a lot to carry{1}. I’m here, and if it gets to feel unsafe, a person on a helpline can help more than I can. What is weighing on you most right now?",

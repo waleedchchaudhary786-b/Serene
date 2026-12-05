@@ -23,7 +23,9 @@ const WORD = ['Peaceful', 'Calm', 'Fairly calm', 'Okay', 'Okay-ish', 'Up and dow
 
 /** Before talking: how heavy it feels, 0 to 10, and what it is about. The companion keeps it in mind. */
 function CheckInCard({ onStart }: { onStart: (c: CheckIn) => void }) {
-  const [level, setLevel] = useState(5)
+  // start from today's check-in if there was one
+  const start = useMood().level
+  const [level, setLevel] = useState(start === null ? 5 : Math.round(start))
   const [topics, setTopics] = useState<string[]>([])
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.7, ease: EXHALE }} className="card mt-6 p-5">

@@ -41,7 +41,7 @@ PATTERNS = [
  ('{0} parked', '{0} رکھی گئیں'), ('{0} replies', '{0} جوابات'), ('Reply as {0}…', '{0} کے نام سے جواب دیں…'),
  ('My safety plan {0}', 'میرا حفاظتی منصوبہ {0}'), ('Open now · until {0}', 'ابھی کھلی · {0} تک'), ('Closed · opens {0} {1}', 'بند · کھلے گی {0} {1}'),
  ('Hi, I’m {0}. {1} This is a quiet space to say what’s on your mind. There are no wrong words, and you can stop any time. How are you feeling right now?', 'سلام، میں {0} ہوں۔ {1} یہ دل کی بات کہنے کی ایک خاموش جگہ ہے۔ کوئی لفظ غلط نہیں، اور آپ جب چاہیں رک سکتے ہیں۔ اس وقت آپ کیسا محسوس کر رہے ہیں؟'),
- ('about {0}', '{0} کے بارے میں'),
+ ('about {0}', '{0} کے بارے میں'), ('{0} says', '{0} کا مشورہ'), ('{0} is here with you.', '{0} آپ کے ساتھ ہے۔'),
  ('Thank you for telling me. {0} out of 10 is a lot to carry{1}. I’m here, and if it gets to feel unsafe, a person on a helpline can help more than I can. What is weighing on you most right now?', 'بتانے کا شکریہ۔ 10 میں سے {0} اٹھانے کو بہت ہے{1}۔ میں یہاں ہوں، اور اگر غیر محفوظ لگنے لگے تو ہیلپ لائن پر کوئی انسان مجھ سے زیادہ مدد کر سکتا ہے۔ اس وقت سب سے زیادہ کیا بوجھ ہے؟'),
  ('Thanks for checking in. Somewhere in the middle{0} can still be tiring. What’s been on your mind?', 'حال بتانے کا شکریہ۔ بیچ کی حالت{0} بھی تھکا سکتی ہے۔ ذہن میں کیا چل رہا ہے؟'),
  ('I’m glad it feels fairly settled right now. Is there anything{0} you’d like to talk through, even something small?', 'اچھا ہے کہ اس وقت کافی ٹھہراؤ ہے۔ کیا{0} کچھ ہے جس پر بات کرنا چاہیں، چاہے چھوٹی سی بات؟'),

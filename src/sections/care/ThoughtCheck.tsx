@@ -6,6 +6,8 @@ import { EXHALE } from '../../utils/motion'
 import { buzz } from '../../native'
 import { local } from '../../services/store'
 import { Done } from './Done'
+import { BuddyFace } from '../../components/chat/Face'
+import type { Expression } from '../../services/buddyMood'
 
 /* Catch it, check it, change it: the NHS way of looking at an unhelpful thought from another side. */
 const TRAPS = [
@@ -25,12 +27,18 @@ const QS = [
 ]
 type Saved = { at: number; thought: string; balanced: string; before: number; after: number }
 
+// the companion's face carries the weight of the thought: the more you believe it, the heavier the face
+const weight = (v: number): Expression => v >= 85 ? 'sad' : v >= 60 ? 'caring' : v >= 35 ? 'thinking' : v >= 15 ? 'calm' : 'happy'
+
 function Belief({ v, set, label }: { v: number; set: (n: number) => void; label: string }) {
   return (
-    <label className="mt-5 block">
-      <span className="label">{label} · {v}%</span>
-      <input type="range" min={0} max={100} step={5} value={v} onChange={(e) => set(+e.target.value)} className="mt-2 w-full accent-[var(--accent)]" data-noswipe />
-    </label>
+    <div className="mt-5 flex items-center gap-4">
+      <BuddyFace size={64} still exact force={weight(v)} />
+      <label className="block flex-1">
+        <span className="label">{label} · {v}%</span>
+        <input type="range" min={0} max={100} step={5} value={v} onChange={(e) => set(+e.target.value)} className="mt-2 w-full accent-[var(--accent)]" data-noswipe />
+      </label>
+    </div>
   )
 }
 
@@ -44,6 +52,7 @@ export function ThoughtCheck() {
   const [balanced, setBalanced] = useState('')
   const [after, setAfter] = useState(50)
   const reduce = useReducedMotion()
+  const [caught, setCaught] = useState(false)
   const go = (n: number) => { setDir(n > step ? 1 : -1); setStep(n); buzz('tick') }
   const finish = () => {
     const list = local.get<Saved[]>('thoughts', [])
@@ -82,14 +91,20 @@ export function ThoughtCheck() {
           )}
           {step === 1 && (
             <div className="card p-5 sm:p-7">
-              <p className="label">check it</p>
-              <h4 className="mt-1 text-[1.5rem]">Does it fall into any of these traps?</h4>
-              <p className="mt-1 text-muted">Everyone’s mind does these. Pick any that fit.</p>
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="label">check it</p>
+                  <h4 className="mt-1 text-[1.5rem]">Does it fall into any of these traps?</h4>
+                  <p className="mt-1 text-muted">Everyone’s mind does these. Pick any that fit.</p>
+                </div>
+                {/* the companion looks for traps with you and is pleased each time you spot one */}
+                <BuddyFace size={64} still force={caught ? 'surprised' : traps.length ? 'happy' : 'thinking'} />
+              </div>
               <div className="mt-4 grid gap-2 sm:grid-cols-2">
                 {TRAPS.map((t) => {
                   const on = traps.includes(t.k)
                   return (
-                    <motion.button key={t.k} type="button" whileTap={{ scale: 0.97 }} aria-pressed={on} onClick={() => { setTraps((x) => on ? x.filter((y) => y !== t.k) : [...x, t.k]); buzz('tick') }}
+                    <motion.button key={t.k} type="button" whileTap={{ scale: 0.97 }} aria-pressed={on} onClick={() => { setTraps((x) => on ? x.filter((y) => y !== t.k) : [...x, t.k]); buzz('tick'); if (!on) { setCaught(true); setTimeout(() => setCaught(false), 700) } }}
                       className={`relative overflow-hidden rounded-2xl border p-3 text-left transition-colors duration-500 ${on ? 'border-accent' : 'border-line'}`}>
                       <motion.span className="absolute inset-0 origin-left bg-accent/12" initial={false} animate={{ scaleX: on ? 1 : 0 }} transition={{ duration: 0.5, ease: EXHALE }} />
                       <span className="relative block font-semibold">{on ? '✓ ' : ''}{t.t}</span>

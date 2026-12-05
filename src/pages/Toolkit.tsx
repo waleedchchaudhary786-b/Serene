@@ -1,4 +1,5 @@
 import { BuddyFace } from '../components/chat/Face'
+import type { Expression } from '../services/buddyMood'
 import { useLang } from '../i18n/lang'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { buzz, holdAwake } from '../native'
@@ -110,6 +111,8 @@ const SENSES = [
   { n: 1, verb: 'taste', hint: 'Toothpaste, water, or just notice your mouth…', c: '#b04a2e' },
 ]
 
+// what the companion's face does for each sense: wide eyes to see, a tilt to listen, a deep breath in to smell
+const SENSE_FACE: Record<string, Expression> = { see: 'curious', feel: 'calm', hear: 'listening', smell: 'inhale', taste: 'happy' }
 const URDU_VERB: Record<string, string> = { see: 'دیکھ', feel: 'چھو کر محسوس کر', hear: 'سن', smell: 'سونگھ', taste: 'چکھ' }
 
 function Ground() {
@@ -119,7 +122,11 @@ function Ground() {
   const done = step >= SENSES.length
   useEffect(() => { if (done) { markShowedUp(); buzz('done') } }, [done])
   const s = SENSES[Math.min(step, 4)]
-  const tap = () => { if (count + 1 >= s.n) { setStep((x) => x + 1); setCount(0) } else setCount((c) => c + 1) }
+  const [wink, setWink] = useState(false)
+  const tap = () => {
+    setWink(true); setTimeout(() => setWink(false), 650); buzz('tick')
+    if (count + 1 >= s.n) { setStep((x) => x + 1); setCount(0) } else setCount((c) => c + 1)
+  }
   return (
     <div className="grid items-center gap-10 lg:grid-cols-2">
       <div className="relative mx-auto aspect-square w-full max-w-[26rem]">
@@ -131,12 +138,11 @@ function Ground() {
               animate={{ scale: lit ? [1, 1.6, 1] : 1 }} transition={{ duration: 0.6 }} />
           }))}
         </svg>
-        <div className="absolute inset-0 grid place-items-center text-center">
-          <AnimatePresence mode="wait">
-            <motion.div key={done ? 'done' : step} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.05 }} transition={{ duration: 0.6, ease: EXHALE }}>
-              {done ? <p className="serif ital text-[2rem] text-accent">You’re here.</p> : <><p className="serif text-[4.5rem] leading-none" style={{ color: s.c }}>{s.n - count}</p><p className="label">left to {s.verb}</p></>}
-            </motion.div>
-          </AnimatePresence>
+        {/* no counter in the middle: the companion notices with you, winking each time you find one, and lights up at the end */}
+        <div className="absolute inset-0 grid place-items-center">
+          <div className="w-[40%] [&>svg]:h-auto [&>svg]:w-full">
+            <BuddyFace size={170} still force={done ? 'joy' : wink ? 'wink' : SENSE_FACE[s.verb]} />
+          </div>
         </div>
       </div>
       <div>
@@ -154,7 +160,8 @@ function Ground() {
                 ? <h3 className="mt-3 text-[2.6rem]" data-no-tr>{s.n} {s.n > 1 ? 'چیزیں' : 'چیز'} بتائیں جو آپ <span className="ital" style={{ color: s.c }}>{URDU_VERB[s.verb]} سکتے ہیں۔</span></h3>
                 : <h3 className="mt-3 text-[2.6rem]">Name {s.n} thing{s.n > 1 ? 's' : ''} you can <span className="ital" style={{ color: s.c }}>{s.verb}.</span></h3>}
               <p className="mt-3 text-muted">{s.hint}</p>
-              <motion.button whileTap={{ scale: 0.95 }} onClick={tap} className="btn mt-6 h-14 px-8 text-base text-white" style={{ background: s.c }}>I noticed one</motion.button>
+              <p className="mt-5 flex items-baseline gap-2"><AnimatePresence mode="popLayout"><motion.span key={count} initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -10, opacity: 0 }} className="serif text-[2.6rem] leading-none" style={{ color: s.c }}>{s.n - count}</motion.span></AnimatePresence><span className="label">left to {s.verb}</span></p>
+              <motion.button whileTap={{ scale: 0.95 }} onClick={tap} className="btn mt-4 h-14 px-8 text-base text-white" style={{ background: s.c }}>I noticed one</motion.button>
               {step === 0 && <p className="mt-5 text-[0.88rem] text-muted">The NHS suggests this 5-4-3-2-1 method when anxiety feels overwhelming. <SourceTag ids={['grounding']} /></p>}
             </motion.div>
           </AnimatePresence>

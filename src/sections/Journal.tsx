@@ -5,11 +5,16 @@ import { EXHALE, SplitText } from '../utils/motion'
 import { markShowedUp } from '../services/care'
 import { buzz } from '../native'
 import { MoodSky, Sprout, WeekReflect } from './care/JournalBits'
+import { BuddyFace } from '../components/chat/Face'
+import { setMood as tellCompanion, flashFace, type Expression } from '../services/buddyMood'
 
 type Entry = { mood: number; sleep: number; note?: string }
-const MOODS = [
-  { t: 'Very low', c: '#b04a2e' }, { t: 'Low', c: '#c98b6b' }, { t: 'Okay', c: '#d49a4a' }, { t: 'Good', c: '#87a08a' }, { t: 'Calm', c: '#2f5d50' },
+// each mood is one of the companion's faces, so picking how today felt is picking a face
+const MOODS: { t: string; c: string; e: Expression }[] = [
+  { t: 'Very low', c: '#b04a2e', e: 'sad' }, { t: 'Low', c: '#c98b6b', e: 'caring' }, { t: 'Okay', c: '#d49a4a', e: 'calm' }, { t: 'Good', c: '#87a08a', e: 'joy' }, { t: 'Calm', c: '#2f5d50', e: 'happy' },
 ]
+// the same moods on the companion's 0 to 10 scale of how heavy things feel, which also sets each face's colour
+const LEVEL = [8, 6, 4, 2, 1]
 const key = (d: Date) => d.toISOString().slice(0, 10)
 
 /** A private daily check-in: mood and sleep, kept on this device, with a 14-day view. */
@@ -20,6 +25,8 @@ export function Journal() {
   const [sleep, setSleep] = useState<number>(log[today]?.sleep ?? 7)
   const [note, setNote] = useState(log[today]?.note ?? '')
   const [saved, setSaved] = useState(false)
+  // the check-in also tells the companion how today is, so its face and the chat start from there
+  const pick = (i: number) => { setMood(i); tellCompanion({ level: LEVEL[i] }); if (i >= 3) flashFace('joy', 1200); buzz('tick') }
   const save = () => {
     if (mood === null) return
     const n = { ...log, [today]: { mood, sleep, note: note.trim() || undefined } }
@@ -42,12 +49,14 @@ export function Journal() {
             <SplitText as="h2" inView className="block text-[2.4rem] sm:text-[3.2rem]" words={['How', 'was', ['today?', 'ital text-accent']]} />
             <MoodSky mood={mood} />
           </div>
-          <p className="mt-3 text-muted">Ten seconds a day. Over two weeks you start to see how sleep and mood move together.</p>
+          <p className="mt-3 text-muted">Pick the face that fits today. Over two weeks you start to see how sleep and mood move together.</p>
           <div className="mt-6 grid grid-cols-5 gap-2">
             {MOODS.map((m, i) => (
-              <motion.button key={m.t} whileHover={{ y: -3 }} whileTap={{ scale: 0.94 }} onClick={() => setMood(i)} aria-pressed={mood === i}
-                className={`tap flex flex-col items-center gap-2 rounded-2xl border px-1 py-3 text-[0.78rem] transition-colors duration-500 ${mood === i ? 'border-transparent bg-surface shadow-[0_10px_30px_-18px_rgba(0,0,0,0.5)]' : 'border-line'}`}>
-                <motion.span className="block h-7 w-7 rounded-full" style={{ background: m.c }} animate={{ scale: mood === i ? 1.2 : 1 }} transition={{ type: 'spring', stiffness: 260, damping: 14 }} />{m.t}
+              <motion.button key={m.t} whileHover={{ y: -3 }} whileTap={{ scale: 0.94 }} onClick={() => pick(i)} aria-pressed={mood === i}
+                className={`tap flex flex-col items-center gap-1.5 rounded-2xl border px-1 py-3 text-[0.78rem] transition-colors duration-500 ${mood === i ? 'border-transparent bg-surface shadow-[0_10px_30px_-18px_rgba(0,0,0,0.5)]' : 'border-line'}`}>
+                <motion.span className="block" animate={{ scale: mood === i ? 1.15 : mood === null ? 1 : 0.88, opacity: mood === null || mood === i ? 1 : 0.55 }} transition={{ type: 'spring', stiffness: 260, damping: 14 }}>
+                  <BuddyFace size={50} force={m.e} level={LEVEL[i]} exact still />
+                </motion.span>{m.t}
               </motion.button>
             ))}
           </div>

@@ -3,6 +3,7 @@ import { motion, useInView, useReducedMotion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { SplitText, Magnetic } from '../utils/motion'
 import { SourceTag } from '../components/SourceTag'
+import { BuddyFace } from '../components/chat/Face'
 
 // In for 4, out for 6: slow breathing with a longer out-breath, the pattern the research behind this site actually tested.
 const PHASES = [
@@ -10,7 +11,7 @@ const PHASES = [
   { key: 'out', label: 'Breathe out', s: 6 },
 ] as const
 
-/** A live slow breath that only runs while you can see it. */
+/** A live slow breath that only runs while you can see it, led by the companion's face. */
 export function BreathOrb() {
   const ref = useRef<HTMLDivElement>(null)
   const visible = useInView(ref, { margin: '-20%' })
@@ -42,7 +43,7 @@ export function BreathOrb() {
           <SplitText as="h2" inView className="mt-4 block text-[2.6rem] sm:text-[3.8rem]"
             words={['One', 'slow', 'breath', 'can', ['change', 'ital text-accent'], ['the', 'ital text-accent'], ['room.', 'ital text-accent']]} />
           <p className="mt-6 max-w-[44ch] text-[1.1rem] text-muted">
-            Breathing slowly, with the out-breath longer than the in-breath, steadies your heart rhythm. In studies, a single session of slow breathing lowered anxiety. Follow the circle for a few rounds. <SourceTag ids={['slowBreath', 'slowReview']} />
+            Breathing slowly, with the out-breath longer than the in-breath, steadies your heart rhythm. In studies, a single session of slow breathing lowered anxiety. Breathe along with the face for a few rounds. <SourceTag ids={['slowBreath', 'slowReview']} />
           </p>
           <div className="mt-8"><Magnetic><Link to="/toolkit" className="btn btn-ghost h-12 px-6 no-underline">Open the calm toolkit →</Link></Magnetic></div>
         </div>
@@ -54,16 +55,14 @@ export function BreathOrb() {
                 style={{ transform: `rotate(${k * 10}deg) translateY(-min(15rem, 46vw))`, opacity: 0.2 + (k % 3) * 0.2 }} />
             ))}
           </div>
-          <motion.div className="absolute inset-[12%] rounded-full bg-[radial-gradient(circle_at_35%_30%,var(--peach),var(--glow)_45%,var(--accent)_120%)] opacity-90"
-            animate={reduce ? { opacity: big ? 0.95 : 0.6 } : { scale: big ? 1 : 0.6 }}
-            transition={{ duration: ph.s, ease: [0.37, 0, 0.63, 1] }} />
-          <motion.div className="absolute inset-[6%] rounded-full border border-accent/30"
-            animate={reduce ? {} : { scale: big ? 1.04 : 0.66, opacity: big ? 1 : 0.4 }}
-            transition={{ duration: ph.s, ease: [0.37, 0, 0.63, 1] }} />
-          <div className="relative text-center text-[#1d2320]">
+          {/* no orb: Kiran by day (Mahtab at night) breathes with you, swelling on the in-breath and blowing out slowly on the out-breath */}
+          <div className="relative flex flex-col items-center text-center">
+            <motion.div className="w-[min(16rem,62vw)] [&>svg]:h-auto [&>svg]:w-full" animate={reduce ? {} : { y: big ? -6 : 4 }} transition={{ duration: ph.s, ease: [0.37, 0, 0.63, 1] }}>
+              <BuddyFace size={256} still force={ph.key === 'in' ? 'inhale' : 'exhale'} breath={visible && !reduce ? { phase: ph.key, s: ph.s } : undefined} />
+            </motion.div>
             <motion.p key={ph.key} initial={{ opacity: 0, y: 8, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              transition={{ duration: 0.8 }} className="serif text-[2rem] sm:text-[2.4rem]">{ph.label}</motion.p>
-            <p className="mt-1 font-mono text-sm tracking-widest">{left}</p>
+              transition={{ duration: 0.8 }} className="serif mt-3 text-[1.9rem] sm:text-[2.2rem]">{ph.label}</motion.p>
+            <p className="mt-1 font-mono text-sm tracking-widest text-muted">{left}</p>
           </div>
         </div>
       </div>

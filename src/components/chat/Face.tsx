@@ -43,10 +43,11 @@ function mix(a: string, b: string, t: number) {
 }
 const SPRING = { type: 'spring', stiffness: 230, damping: 20 } as const
 
-export function BuddyFace({ size = 56, thinking = false, happy = false, sad = false, hover = false, listening = false, level, force, page, still = false, breath }: {
+export function BuddyFace({ size = 56, thinking = false, happy = false, sad = false, hover = false, listening = false, level, force, page, still = false, breath, exact = false }: {
   size?: number; thinking?: boolean; happy?: boolean; sad?: boolean; hover?: boolean; listening?: boolean; level?: number | null; force?: Expression
   /** wear another room's colour, such as the next room's */ page?: string
   /** skip the room arrival greeting, for faces that are part of a tool */ still?: boolean
+  /** show exactly the forced face, even on heavy days (for a picker of faces) */ exact?: boolean
   /** breathe with someone: the whole face swells on the in-breath and settles on the out-breath, over s seconds */ breath?: { phase: 'in' | 'out' | 'hold' | 'rest'; s: number }
 }) {
   const id = useId().replace(/:/g, '')
@@ -66,7 +67,7 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
   let expr: Expression = heavy ? (mood.crisis ? 'caring' : 'sad')
     : flash ?? (thinking ? 'thinking' : listening ? 'listening' : hover ? 'wink' : happy ? 'happy'
       : arriving ? room.e : lvl !== null && lvl <= 3 ? 'happy' : isLate() ? 'sleepy' : 'calm')
-  if (force && !heavy) expr = force
+  if (force && (!heavy || exact)) expr = force
   const L = LOOKS[expr]
   // when breathing with someone: full on the in-breath and the hold, small on the out-breath and the rest
   const full = breath ? breath.phase === 'in' || breath.phase === 'hold' : null

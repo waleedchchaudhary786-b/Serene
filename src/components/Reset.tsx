@@ -7,6 +7,8 @@ import { EXHALE } from '../utils/motion'
 import { buzz, holdAwake } from '../native'
 import { local } from '../services/store'
 import { SourceTag } from './SourceTag'
+import { BuddyFace } from './chat/Face'
+import type { Expression } from '../services/buddyMood'
 
 /* One minute, three movements: slow the breath, come back to the room, leave with one kind sentence.
    Built for the moment someone opens the app with their heart racing. */
@@ -69,12 +71,14 @@ export function Reset({ open, onClose }: { open: boolean; onClose: () => void })
     else buzz('tick')
   }, [idx, running, step.kind])
 
-  const local01 = Math.min(1, (t - step.at) / step.len)
-  const breath = step.kind === 'in' ? local01 : step.kind === 'out' ? 1 - local01 : 0.35
-  const scale = reduce ? 1 : 0.62 + breath * 0.38
   const R = 118, C = 2 * Math.PI * R
   const phase = t < 30 ? 'Breathe' : t < 51 ? 'Ground' : 'Rest'
 
+  // while grounding, the face looks around with you and winks each time a new thing to notice appears
+  const since = t - step.at
+  const found = (step.kind === 'see' || step.kind === 'hear' || step.kind === 'feel') && since % 1.4 < 0.55 && since < (step.kind === 'see' ? 3 : step.kind === 'hear' ? 2 : 1) * 1.4
+  const look: Expression = step.kind === 'in' ? 'inhale' : step.kind === 'out' ? 'exhale'
+    : found ? 'wink' : step.kind === 'see' ? 'curious' : step.kind === 'hear' ? 'listening' : step.kind === 'feel' ? 'calm' : 'happy'
   const restart = () => { setT(0); setDone(false); setFelt(null); last.current = -1; setRunning(true) }
 
   return (
@@ -92,16 +96,17 @@ export function Reset({ open, onClose }: { open: boolean; onClose: () => void })
                   return <circle key={m} cx={130 + R * Math.cos(a)} cy={130 + R * Math.sin(a)} r="3.5" fill={t >= m ? '#e8955a' : 'rgba(236,230,210,0.35)'} />
                 })}
               </svg>
-              {/* the breath: a soft sun that grows and settles */}
-              <div className="absolute size-[68%] rounded-full bg-[radial-gradient(circle,rgba(242,180,126,0.55),rgba(242,180,126,0)_70%)] transition-transform duration-300 ease-linear" style={{ transform: `scale(${scale * 1.25})` }} />
-              <div className="absolute size-[46%] rounded-full bg-[radial-gradient(circle_at_40%_35%,#f6c08f,#e8955a_60%,#c96f3c)] shadow-[0_0_60px_rgba(232,149,90,0.45)] transition-transform duration-300 ease-linear" style={{ transform: `scale(${scale})` }} />
+              {/* the breath: no orb, the companion breathes with you, then looks around with you, then smiles */}
+              <div className="absolute w-[64%] [&>svg]:h-auto [&>svg]:w-full">
+                <BuddyFace size={180} still force={look} breath={running && !reduce && (step.kind === 'in' || step.kind === 'out') ? { phase: step.kind, s: step.len } : undefined} />
+              </div>
               {/* grounding: points of attention drift in, one per thing to notice */}
               {(['see', 'hear', 'feel'] as const).includes(step.kind as 'see') && Array.from({ length: step.kind === 'see' ? 3 : step.kind === 'hear' ? 2 : 1 }, (_, k) => (
                 <motion.span key={`${step.kind}${k}`} className="absolute size-2.5 rounded-full bg-[#ece6d2]"
                   initial={{ opacity: 0, scale: 0 }} animate={{ opacity: 0.9, scale: 1, x: Math.cos((k / 3) * 6.28 - 1.57) * 96, y: Math.sin((k / 3) * 6.28 - 1.57) * 96 }}
                   transition={{ delay: k * 1.4, duration: 1.2, ease: EXHALE }} />
               ))}
-              <span className="relative font-mono text-[0.72rem] tracking-[0.2em] text-[#2b1a10]/80 uppercase">{phase}</span>
+              <span className="absolute bottom-[13%] font-mono text-[0.66rem] tracking-[0.2em] text-[#ece6d2]/70 uppercase">{phase}</span>
             </div>
             <div className="min-h-[5.5rem] text-center" aria-live="polite">
               <AnimatePresence mode="wait">
@@ -129,7 +134,11 @@ export function Reset({ open, onClose }: { open: boolean; onClose: () => void })
           </motion.div>
         ) : (
           <motion.div key="done" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EXHALE }} className="space-y-5">
-            <p className="text-[#ece6d2]/75">How does your body feel now, compared with a minute ago?</p>
+            <div className="flex items-center gap-4">
+              {/* the face answers with you: glad if it helped, steady if not yet, gentle if it got heavier */}
+              <BuddyFace size={76} still force={felt === 'lighter' ? 'joy' : felt === 'heavier' ? 'caring' : felt === 'same' ? 'calm' : 'happy'} />
+              <p className="text-[#ece6d2]/75">How does your body feel now, compared with a minute ago?</p>
+            </div>
             <div className="grid grid-cols-3 gap-2">
               {(['lighter', 'same', 'heavier'] as const).map((f) => (
                 <motion.button key={f} type="button" whileTap={{ scale: 0.95 }} onClick={() => { setFelt(f); buzz('tick') }} aria-pressed={felt === f}

@@ -128,10 +128,7 @@ export function WaveScene({ p, amp, run, started, done, elapsed, mm, ss }: { p: 
             </svg>
           </div>
           <div className="absolute -left-[30px] -top-[61px]">
-            {run && !reduce && (
-              <motion.span className="absolute inset-[-10px] rounded-full border border-white/40" animate={{ scale: breathIn ? 1.25 : 0.9, opacity: breathIn ? 0.8 : 0.3 }} transition={{ duration: breathIn ? 4 : 6, ease: [0.37, 0, 0.63, 1] }} />
-            )}
-            <BuddyFace size={60} force={face} still />
+            <BuddyFace size={60} force={face} still breath={run && !reduce ? { phase: breathIn ? 'in' : 'out', s: breathIn ? 4 : 6 } : undefined} />
           </div>
         </div>
       </div>

@@ -53,10 +53,10 @@ export default function Safe() {
               const st = openStatus(h.id)
               return (
                 <li key={h.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/[0.04] p-3">
-                  <span className="min-w-0 flex-1">
+                  <span className="min-w-[9.5rem] flex-1">
                     <span className="block font-semibold">{h.name}</span>
-                    <span className="flex items-center gap-2 text-[0.85rem] text-[#ece6d2]/65">
-                      {st && <span className={`inline-block size-2 rounded-full ${st.open ? 'bg-[#7fd1a5] shadow-[0_0_10px_#7fd1a5]' : 'bg-[#ece6d2]/35'}`} aria-hidden="true" />}
+                    <span className="flex items-start gap-2 text-[0.85rem] leading-snug text-[#ece6d2]/65">
+                      {st && <span className={`mt-1.5 inline-block size-2 shrink-0 rounded-full ${st.open ? 'bg-[#7fd1a5] shadow-[0_0_10px_#7fd1a5]' : 'bg-[#ece6d2]/35'}`} aria-hidden="true" />}
                       {st ? st.text : h.hours}
                     </span>
                   </span>

@@ -61,7 +61,7 @@ export const REMINDER = { checkin: 1001, worry: 1002, winddown: 1003 } as const
 /* ── "open now", in Pakistan time whatever the phone's time zone ── */
 type Window = { days: number[]; from: string; to: string }
 export const HOURS: Record<string, Window> = {
-  'pk-rozan': { days: [1, 2, 3, 4, 5], from: '09:30', to: '17:00' },
+  'pk-rozan': { days: [1, 2, 3, 4, 5], from: '09:00', to: '17:00' },
   'pk-taskeen': { days: [1, 2, 3, 4, 5, 6], from: '11:00', to: '23:00' },
 }
 const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']

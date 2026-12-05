@@ -72,7 +72,7 @@ export function Journal() {
         <div className="card p-5 sm:p-7">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="label">last 14 days</p>
-            <p className="font-mono text-[0.8rem] text-muted">{logged} day{logged === 1 ? '' : 's'} logged · avg sleep {avgSleep} h</p>
+            <p className="font-mono text-[0.8rem] text-muted">{logged ? <>{logged} day{logged === 1 ? '' : 's'} logged · avg sleep {avgSleep} h</> : 'nothing logged yet · your first day starts the chart'}</p>
           </div>
           <svg viewBox={`0 0 ${W} ${H + 24}`} className="mt-4 w-full">
             {days.map((d, i) => d.e && (

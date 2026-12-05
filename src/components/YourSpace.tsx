@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { Bell, Download, Trash2, Type, Waves, Vibrate, Check } from 'lucide-react'
+import { lastDays, faceFor } from '../services/moodLog'
+import { BuddyFace } from './chat/Face'
 import { Link } from 'react-router-dom'
 import { Sheet } from './Sheet'
 import { setPrefs, usePrefs, touch, type Prefs } from '../services/prefs'
@@ -101,6 +103,7 @@ export function YourSpace({ open, onClose }: { open: boolean; onClose: () => voi
   return (
     <Sheet open={open} onClose={onClose} id="space" label="⚙ Your space" title={<>Make it <span className="ital">yours.</span></>}>
       <p className="text-[0.95rem] text-muted">These settings stay on this device. Nothing here is sent anywhere.</p>
+      <MoodWeek />
       <div className="mt-2">
         <Row icon={<Type size={18} />} title="Text size" note="Bigger words, same layout.">
           <div className="flex rounded-full border border-line p-1" role="radiogroup" aria-label="Text size">
@@ -142,5 +145,30 @@ export function YourSpace({ open, onClose }: { open: boolean; onClose: () => voi
       </div>
       {note && <motion.p initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="mt-4 rounded-2xl bg-surface p-3 text-[0.9rem] text-ink" role="status">{note}</motion.p>}
     </Sheet>
+  )
+}
+
+/** The last seven days of arrival check-ins, as small faces. Only on this device. */
+function MoodWeek() {
+  const days = lastDays(7)
+  const any = days.some((d) => d.entry)
+  return (
+    <div className="mt-4 rounded-2xl border border-line bg-surface p-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="label">Your week</h3>
+        <span className="font-mono text-[0.7rem] text-muted">{any ? `${days.filter((d) => d.entry).length} of 7 days` : 'answer the companion to begin'}</span>
+      </div>
+      <ol className="mt-3 grid grid-cols-7 gap-1 text-center">
+        {days.map(({ day, entry }, i) => (
+          <li key={i} className="flex flex-col items-center gap-1" title={entry ? entry.label : 'No answer'}>
+            {entry
+              ? <BuddyFace size={30} force={faceFor(entry.level)} exact still level={entry.level} />
+              : <span className="grid size-[30px] place-items-center"><span className="size-2 rounded-full bg-line" /></span>}
+            <span className={`font-mono text-[0.68rem] ${i === 6 ? 'text-accent' : 'text-muted'}`}>{i === 6 ? 'today' : day.toLocaleDateString('en', { weekday: 'narrow' })}</span>
+            <span className="sr-only">{day.toDateString()}: {entry ? entry.label : 'no answer'}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
   )
 }

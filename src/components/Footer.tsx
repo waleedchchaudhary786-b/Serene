@@ -8,8 +8,8 @@ import { NAV } from './nav'
 function Lockup() {
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] })
-  const rise = useTransform(scrollYProgress, [0, 1], [9, 0])
-  const draw = useTransform(scrollYProgress, [0, 0.8], [0.15, 1])
+  const rise = useTransform(scrollYProgress, [0, 0.9], [6, 0])
+  const draw = useTransform(scrollYProgress, [0, 0.7], [0.4, 1])
   const glow = useTransform(scrollYProgress, [0.3, 1], [0, 0.55])
   const words = useTransform(scrollYProgress, [0.2, 1], [30, 0])
   const fade = useTransform(scrollYProgress, [0.2, 0.9], [0, 1])
@@ -42,17 +42,21 @@ function Lockup() {
 
 export function Footer() {
   const { reset, space } = useHelp()
+  // "tonight" only after dark, "today" in the day
+  const h = new Date().getHours(), night = h >= 18 || h < 5
   return (
     <footer className="zone relative mt-auto overflow-hidden">
       <div className="mx-auto grid max-w-[84rem] gap-10 px-5 pt-16 pb-10 md:grid-cols-[1.4fr_1fr_1fr]">
         <div className="space-y-4">
-          <p className="serif text-[2rem] leading-tight">Be gentle with yourself <span className="ital text-accent">tonight.</span></p>
+          <p className="serif text-[2rem] leading-tight">{night ? 'Be gentle with yourself' : 'Go gently with yourself'} <span className="ital text-accent">{night ? 'tonight.' : 'today.'}</span></p>
           <p className="max-w-[40ch] text-[0.95rem] text-muted">Serene offers information and self-help tools. It is not a medical or emergency service. If you are in danger, call 1122.</p>
           <div className="flex flex-wrap gap-2">
             <Link to="/companion" className="btn btn-accent no-underline">Talk to the companion →</Link>
             <button type="button" onClick={reset} className="btn btn-ghost">◌ One-minute reset</button>
           </div>
         </div>
+        {/* on phones the two link lists sit side by side, so the footer is half as long */}
+        <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:contents">
         <nav aria-label="Sections">
           <p className="label mb-3">§ read & regulate</p>
           <ul>{NAV.map((n) => <li key={n.to}><Link className="tap inline-flex items-center text-ink no-underline transition-colors hover:text-accent" to={n.to}>{n.label}</Link></li>)}</ul>
@@ -72,6 +76,7 @@ export function Footer() {
             <li><button type="button" onClick={space} className="tap inline-flex items-center text-ink hover:text-accent">Your space · settings</button></li>
           </ul>
         </nav>
+        </div>
       </div>
       <div className="border-t border-line"><Lockup /></div>
       <div className="border-t border-line">

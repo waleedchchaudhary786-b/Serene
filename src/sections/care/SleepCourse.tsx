@@ -152,7 +152,7 @@ function SleepDiary() {
       <div className="card p-5 sm:p-7">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="label">last 14 nights</p>
-          <p className="font-mono text-[0.8rem] text-muted">{logged.length} logged · about {avg} h asleep a night</p>
+          <p className="font-mono text-[0.8rem] text-muted">{logged.length ? <>{logged.length} logged · about {avg} h asleep a night</> : 'no nights logged yet · save last night to begin'}</p>
         </div>
         <svg viewBox={`0 0 ${W + 40} ${H + 26}`} className="mt-4 w-full" role="img" aria-label="Sleep times over the last 14 nights">
           <defs><linearGradient id="night" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#1d2b45" /><stop offset="1" stopColor="#6f8fae" /></linearGradient></defs>

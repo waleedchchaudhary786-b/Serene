@@ -40,10 +40,10 @@ export const HELPLINES: Helpline[] = [
   },
   {
     id: 'pk-rozan', name: 'Rozan Counseling Helpline', country: 'PK', kind: 'counselling',
-    phone: '0800-22444', tel: '080022444', hours: 'Mon–Fri · 9:30 am – 5 pm', is_free: true,
+    phone: '0800-22444', tel: '080022444', hours: 'Mon–Fri · 9 am – 5 pm', is_free: true,
     who: 'Confidential, non-judgmental counselling for everyone, in Urdu and English. Also by email at helpline@rozan.org.',
     note: 'Second line 0304-111-1741 (normal call charges).',
-    verified: 'Nov 2026', source: 'rozan.org · findahelpline.com',
+    verified: 'Dec 2026', source: 'rozan.org · findahelpline.com',
   },
   {
     id: 'pk-taskeen', name: 'Taskeen Helpline', country: 'PK', kind: 'counselling',

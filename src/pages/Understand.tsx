@@ -186,7 +186,7 @@ export default function Understand() {
       <RoomHero n="01" label="Understand" art="understand" bg="#2f5d50" fg="#f3ecdf" title="Make sense of what you feel"
         purpose="Short, hands-on guides to suicidal thoughts, anxiety and sleepless nights. Tap, flip and explore. Every claim links to its source." />
       <div className="sticky top-[4.5rem] z-30 mx-auto max-w-[84rem] px-5 py-3 sm:top-[5.2rem]">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-2 -bottom-2 bg-gradient-to-b from-bg via-bg/80 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-3 -bottom-5 bg-[linear-gradient(to_bottom,var(--bg)_0%,var(--bg)_72%,transparent)]" />
         <Tabs id="guide" value={g} onChange={(k) => { setG(k); document.getElementById('guide-top')?.scrollIntoView({ behavior: 'smooth' }) }}
           tabs={[{ key: 'thoughts', label: 'Suicidal thoughts' }, { key: 'anxiety', label: 'Anxiety' }, { key: 'sleep', label: 'Insomnia' }]} />
       </div>

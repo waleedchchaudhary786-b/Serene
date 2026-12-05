@@ -77,8 +77,8 @@ export function ValuesCompass() {
   )
   return (
     <section className="mx-auto grid max-w-[84rem] items-center gap-10 px-5 py-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]" aria-labelledby="values-h">
-      <div ref={box} className="relative mx-auto aspect-[312/288] w-full max-w-[30rem]">
-        <svg viewBox="-36 -24 312 288" className="absolute inset-0 h-full w-full overflow-visible" onPointerLeave={() => setHover(null)}>
+      <div ref={box} className="relative mx-auto aspect-[348/288] w-full max-w-[32rem]">
+        <svg viewBox="-54 -24 348 288" className="absolute inset-0 h-full w-full overflow-visible" onPointerLeave={() => setHover(null)}>
           {/* a quiet face, drawn the way the rest of Serene is: thin lines, warm paper, one glowing marker */}
           <circle cx="120" cy="120" r="108" fill="var(--surface)" stroke="var(--line)" />
           <circle cx="120" cy="120" r="94" fill="none" stroke="var(--ink)" strokeOpacity=".08" />
@@ -99,7 +99,7 @@ export function ValuesCompass() {
           {VALUES.map((x, i) => {
             const a = (i * step - 90) * (Math.PI / 180)
             const cx = 120 + 76 * Math.cos(a), cy = 120 + 76 * Math.sin(a)
-            const lx = 120 + 128 * Math.cos(a), ly = 120 + 128 * Math.sin(a)
+            const lx = 120 + 124 * Math.cos(a), ly = 120 + 126 * Math.sin(a)
             const on = v === i, hot = hover === i
             const anchor = Math.abs(Math.cos(a)) < 0.2 ? 'middle' : Math.cos(a) > 0 ? 'start' : 'end'
             return (

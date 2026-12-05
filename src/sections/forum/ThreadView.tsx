@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { X, CornerDownRight, Check, Flag } from 'lucide-react'
-import { EXHALE } from '../../utils/motion'
+import { EXHALE, useMedia } from '../../utils/motion'
+import { pauseScroll } from '../../components/SmoothScroll'
 import { moderate } from '../../utils/safety'
 import { needsCW, isLive, SPACES, createReply, deleteReply, editReply, editThread, hasReacted, listReplies, markHelpful, react, report, type Reply, type Thread } from '../../services/forum'
 import { Avatar, Edited, GrowArea, Menu, Pill, ReactionBar, Toast, since } from './bits'
@@ -21,8 +22,31 @@ export function ThreadView({ thread, myId, pseudonym, onClose, onChanged, onDele
   const panel = useRef<HTMLDivElement>(null)
   const mine = thread.author === myId
   const space = SPACES.find((s) => s.key === thread.space)!
+  const wide = useMedia('(min-width: 640px)')
+  const reduce = useReducedMotion()
+  // the page behind stays still while a thread is open
+  useEffect(() => {
+    const html = document.documentElement, was = html.style.overflow
+    html.style.overflow = 'hidden'; pauseScroll(true)
+    return () => { html.style.overflow = was; pauseScroll(false) }
+  }, [])
+  /* The panel moves as one whole transform, which the browser runs on the compositor, so it stays smooth on phones.
+     Phones get a sheet that rises from the bottom, wider screens a panel that glides in from the side.
+     Opening uses a long, soft settle. Closing is quicker and accelerates away, the way a sheet is pushed off. */
+  const off = reduce ? 'translate(0px, 0px) scale(0.985)' : wide ? 'translate(calc(100% + 1.5rem), 0px) scale(1)' : 'translate(0px, 100%) scale(1)'
+  const sheet = {
+    shut: { opacity: reduce ? 0 : 1, transform: off },
+    // closing keeps everything inside visible, so it reads as the same sheet being slid away
+    gone: { opacity: reduce ? 0 : 1, transform: off, transition: { duration: reduce ? 0.25 : 0.46, ease: [0.4, 0, 0.8, 0.4] as const } },
+    open: { opacity: 1, transform: 'translate(0px, 0px) scale(1)', transition: { duration: reduce ? 0.3 : 0.72, ease: [0.22, 0.9, 0.24, 1] as const } },
+  }
 
-  useEffect(() => { listReplies(thread.id).then((r) => { setReplies(r); setLoading(false) }) }, [thread.id])
+  // replies are fetched once the sheet has nearly settled, so drawing them never competes with the slide
+  useEffect(() => {
+    let live = true
+    const t = setTimeout(() => listReplies(thread.id).then((r) => { if (live) { setReplies(r); setLoading(false) } }), 420)
+    return () => { live = false; clearTimeout(t) }
+  }, [thread.id])
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose(); addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [onClose])
 
   const tree = useMemo(() => {
@@ -47,12 +71,12 @@ export function ThreadView({ thread, myId, pseudonym, onClose, onChanged, onDele
   }
 
   return (
-    <motion.div className="fixed inset-0 z-[60] flex justify-end" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <motion.div className="absolute inset-0 bg-[#070a09]/45 backdrop-blur-[3px]" onClick={onClose} />
-      <motion.div ref={panel} layoutId={`thread-${thread.id}`} role="dialog" aria-modal="true" aria-label={thread.title} data-lenis-prevent
-        className="relative flex h-full w-full max-w-[46rem] flex-col overflow-y-auto overscroll-contain bg-bg sm:m-3 sm:h-[calc(100%-1.5rem)] sm:rounded-[2rem] sm:border sm:border-line"
-        transition={{ duration: 0.6, ease: EXHALE }}>
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-bg/90 px-5 py-3 backdrop-blur sm:px-7">
+    <motion.div className="fixed inset-0 z-[60] flex items-end justify-end sm:items-stretch" initial="shut" animate="open" exit="gone">
+      <motion.div className="absolute inset-0 bg-[#070a09]/50 sm:backdrop-blur-[3px]" onClick={onClose}
+        variants={{ shut: { opacity: 0 }, gone: { opacity: 0, transition: { duration: 0.42, ease: 'easeIn' } }, open: { opacity: 1, transition: { duration: 0.5, ease: 'easeOut' } } }} />
+      <motion.div ref={panel} variants={sheet} role="dialog" aria-modal="true" aria-label={thread.title} data-lenis-prevent style={{ willChange: 'transform' }}
+        className="relative flex h-[calc(100%-1.25rem-env(safe-area-inset-top))] w-full max-w-[46rem] flex-col overflow-y-auto overscroll-contain rounded-t-[1.75rem] border-t border-line bg-bg shadow-[0_-24px_60px_-30px_rgba(0,0,0,0.45)] sm:m-3 sm:h-[calc(100%-1.5rem)] sm:rounded-[2rem] sm:border sm:shadow-[0_30px_80px_-30px_rgba(0,0,0,0.45)]">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-bg px-5 py-3 sm:bg-bg/90 sm:px-7 sm:backdrop-blur">
           <Pill c={space.c}>{space.g} {space.t}</Pill>
           <div className="flex items-center gap-1">
             {mine ? <Menu items={[{ label: 'Edit post', onClick: () => setEditing(true) }, { label: 'Delete post', onClick: () => onDelete(thread), danger: true }]} />
@@ -61,7 +85,7 @@ export function ThreadView({ thread, myId, pseudonym, onClose, onChanged, onDele
           </div>
         </div>
 
-        <motion.article className="px-5 pt-6 pb-6 sm:px-7" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.6, ease: EXHALE }}>
+        <motion.article className="px-5 pt-6 pb-6 sm:px-7" variants={{ shut: { opacity: 0, transform: 'translateY(18px)' }, open: { opacity: 1, transform: 'translateY(0px)', transition: { delay: 0.22, duration: 0.7, ease: EXHALE } } }}>
           <div className="flex items-center gap-3">
             <Avatar name={thread.pseudonym} size={42} />
             <div><p className="font-semibold">{thread.pseudonym}{mine && <span className="ml-2 font-mono text-[0.72rem] text-accent">you</span>}</p>
@@ -86,7 +110,7 @@ export function ThreadView({ thread, myId, pseudonym, onClose, onChanged, onDele
           <p className="label mb-4">{tree.length ? `${replies.filter((r) => !hidden.has(r.id)).length} replies` : loading ? 'loading replies…' : 'no replies yet'}</p>
           {loading && [0, 1].map((k) => <div key={k} className="mb-4 h-20 animate-pulse rounded-2xl bg-surface" />)}
           {!loading && tree.length === 0 && <p className="serif ital text-[1.3rem] text-muted">Be the first to reply. A few kind words can mean a lot.</p>}
-          <motion.ul className="space-y-5" initial="h" animate="s" variants={{ h: {}, s: { transition: { staggerChildren: 0.08 } } }}>
+          <motion.ul className="space-y-5" initial="h" animate="s" variants={{ h: {}, s: { transition: { delayChildren: 0.32, staggerChildren: 0.08 } } }}>
             <AnimatePresence>
               {tree.map(({ r, kids }) => (
                 <motion.li key={r.id} layout variants={{ h: { opacity: 0, y: 14 }, s: { opacity: 1, y: 0 } }} exit={{ opacity: 0, x: -20, height: 0 }} transition={{ duration: 0.5, ease: EXHALE }}>

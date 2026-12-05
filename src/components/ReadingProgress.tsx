@@ -8,7 +8,8 @@ export function ReadingProgress() {
   const reduce = useReducedMotion()
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 26, restDelta: 0.001 })
-  if (pathname === '/' || pathname === '/safe') return null
+  // Understand already has its own progress line
+  if (pathname === '/' || pathname === '/safe' || pathname === '/understand') return null
   return (
     <motion.div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-[env(safe-area-inset-top)] z-[60] h-[3px] origin-left bg-accent/80 rtl:origin-right"
       style={{ scaleX: reduce ? scrollYProgress : scaleX, willChange: 'transform' }} />

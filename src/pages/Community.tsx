@@ -20,7 +20,7 @@ function ThreadCard({ t, i, fresh, mine, onOpen }: { t: Thread; i: number; fresh
   const total = t.counts.heart + t.counts.alone + t.counts.calm
   return (
     <motion.li layout initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, height: 0, marginBottom: 0 }} transition={{ duration: 0.6, ease: EXHALE, delay: Math.min(i, 8) * 0.04 }}>
-      <motion.button layoutId={`thread-${t.id}`} onClick={onOpen} whileHover={{ y: -3 }} transition={{ duration: 0.5, ease: EXHALE }}
+      <motion.button onClick={onOpen} whileHover={{ y: -3 }} whileTap={{ scale: 0.985 }} transition={{ duration: 0.5, ease: EXHALE }}
         data-cursor="read" className="tilt group relative block w-full overflow-hidden rounded-[1.6rem] border border-line bg-surface p-5 text-left hover:border-ink/25 sm:p-6">
         <span aria-hidden className="absolute inset-y-0 left-0 w-1 origin-top scale-y-0 transition-transform duration-700 ease-[var(--ease-exhale)] group-hover:scale-y-100" style={{ background: s.c }} />
         {fresh && <motion.span aria-hidden className="pointer-events-none absolute inset-0 rounded-[1.6rem] border-2 border-glow" initial={{ opacity: 1 }} animate={{ opacity: [1, 0.3, 1, 0] }} transition={{ duration: 3 }} />}

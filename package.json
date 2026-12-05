@@ -12,7 +12,8 @@
     "app:sync": "npm run app:build && cap sync",
     "app:android": "npm run app:sync && cap open android",
     "app:ios": "npm run app:sync && cap open ios",
-    "app:assets": "capacitor-assets generate --iconBackgroundColor \"#EEE4D3\" --iconBackgroundColorDark \"#0F1514\" --splashBackgroundColor \"#EEE4D3\" --splashBackgroundColorDark \"#0F1514\""
+    "app:assets": "capacitor-assets generate --iconBackgroundColor \"#EEE4D3\" --iconBackgroundColorDark \"#0F1514\" --splashBackgroundColor \"#EEE4D3\" --splashBackgroundColorDark \"#0F1514\" && npm run app:icons",
+    "app:icons": "python3 tools/icons/make_icons.py"
   },
   "dependencies": {
     "@capacitor/app": "^8.1.2",

@@ -6,6 +6,10 @@ When you change the website, the apps change with it after one `npm run app:sync
 What the apps add on top of the site:
 
 - App icon and splash screen (the rising sun), light and dark
+  - iOS 26 and later: a layered Liquid Glass icon (`ios/App/App/AppIcon.icon`, Icon Composer's format). The arch, the sun and the water are separate glass layers, so the system lifts them apart, lights their edges, and draws the dark, clear and tinted looks itself
+  - iOS 18: separate light, dark and tinted icons in the asset catalogue, used by Xcode versions before 26
+  - Android: a night version of the launcher icon for dark mode, and a one-colour layer for Android 13 themed icons
+  - the browser tab icon follows the phone's or computer's light or dark setting
 - Status bar that follows the day and night theme
 - Android back button closes the open sheet or menu first, then goes back a page, then leaves the app
 - Quick Exit closes the app on Android and covers it with a neutral web page on iOS (Apple does not let apps close themselves)
@@ -78,7 +82,12 @@ npm run dev           # the website, in the browser
 npm run app:sync      # build the site and copy it into android/ and ios/
 npm run app:android   # sync, then open Android Studio
 npm run app:ios       # sync, then open Xcode (Mac only)
-npm run app:assets    # regenerate icons and splash screens from assets/*.png
+npm run app:assets    # regenerate splash screens, then every icon
+npm run app:icons     # regenerate only the icons (tools/icons/make_icons.py, needs Python, Pillow, Playwright and Chrome)
 ```
 
 Before every store upload, raise `versionName` in `android/app/build.gradle` and the Version in Xcode. CI sets the Android `versionCode` automatically.
+
+## The Liquid Glass icon
+
+`ios/App/App/AppIcon.icon` needs Xcode 26 or later. Open it in Icon Composer (Xcode → Open Developer Tool → Icon Composer) to preview it in light, dark, clear and tinted, and to fine tune the glass. Older Xcode versions ignore it and use the icons in `Assets.xcassets/AppIcon.appiconset` instead. Both are called AppIcon, which is the name the build settings ask for.

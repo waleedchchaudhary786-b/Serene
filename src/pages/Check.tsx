@@ -92,7 +92,7 @@ export default function Check() {
         <div className="card relative overflow-hidden p-5 sm:p-8">
           <div className="grid gap-8 lg:grid-cols-[auto_1fr] lg:items-start">
             <div className="flex items-center gap-4 lg:flex-col lg:items-center">
-              <BuddyFace size={150} three force={face} still />
+              <BuddyFace size={150} force={face} still />
               <p className="hand max-w-[14rem] text-center text-[1.3rem] text-muted">
                 {!T ? `${who.name} here. Pick one, there are no wrong answers.` : !done ? 'Take your time. Go with your first answer.' : heavy ? 'Thank you for being honest. Let’s find you some support.' : 'Thank you for checking in with yourself.'}
               </p>

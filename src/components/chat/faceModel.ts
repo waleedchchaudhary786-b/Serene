@@ -23,6 +23,19 @@ export const LOOKS: Record<Expression, Look> = {
 export const INK = '#1d2320', LIGHT = '#fff4df', PEACH = '#f2c08e', MOON = '#d3d9e2', MOONLIGHT = '#f8fafd'
 // at night: stars that replace the rays (angle, radius, size), specks of stardust, the moon's dark seas and its craters
 export const STARS = [[-80, 50, 1], [-35, 47, 0.6], [5, 53, 0.8], [40, 48, 0.55], [80, 52, 0.9], [125, 47, 0.6], [165, 51, 0.75], [205, 48, 0.5], [245, 53, 0.85], [290, 47, 0.6]]
+// sun surface: granulation cells, the bright spots of a simmering surface (deterministic so every face matches)
+export const GRAIN: [number, number, number][] = (() => {
+  let seed = 9; const r = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
+  const out: [number, number, number][] = []
+  while (out.length < 54) { const x = r() * 72 - 36, y = r() * 72 - 36; if (x * x + y * y < 34 * 34) out.push([x, y, 0.7 + r() * 1.1]) }
+  return out
+})()
+// corona streamers around the sun: angle, length, width
+export const STREAMERS = [[-70, 15, 5], [-25, 11, 4], [15, 14, 4.6], [60, 10, 3.8], [105, 16, 5], [150, 11, 4], [195, 14, 4.8], [240, 10, 3.6], [285, 13, 4.4]]
+// prominences: little loops of fire standing on the sun's edge, at these angles
+export const FLARES = [[-58, 1], [128, 0.8], [212, 0.65]]
+// tiny far-off stars, fainter than the main ones
+export const FAR = [[-60, -48], [48, -50], [-64, -14], [62, -2], [-34, 58], [30, 60], [-12, -64], [64, 44], [-66, 34]]
 export const DUST = [[-52, -30], [53, -15], [-45, 41], [37, 47], [-9, -59], [57, 31], [-58, 8], [22, -55]]
 export const MARIA = { big: [[-18, -22, 9, 5.5, -20], [15, -28, 7, 4, 15], [-25, 18, 7.5, 5, 30], [23, 20, 6, 4, -15], [3, 31, 11, 4.5, 0]], small: [[-18, -22, 10, 6.5, -20], [16, -27, 8, 5, 15], [-22, 22, 9, 6, 30]] }
 export const CRATERS = { big: [[-28, -12, 4.6], [24, -25, 3.4], [-14, -31, 2.4], [31, -3, 2.2], [-31, 4, 1.8], [9, -35, 1.6], [-6, 36, 2], [27, 27, 1.6]], small: [[-28, -13, 5.5], [25, -25, 4], [24, 24, 3.5]] }
@@ -39,8 +52,6 @@ export type FaceProps = {
   /** skip the room arrival greeting, for faces that are part of a tool */ still?: boolean
   /** show exactly the forced face, even on heavy days (for a picker of faces) */ exact?: boolean
   /** breathe with someone: the whole face swells on the in-breath and settles on the out-breath, over s seconds */ breath?: { phase: 'in' | 'out' | 'hold' | 'rest'; s: number }
-  /** a real 3D face (WebGL) for the big faces; falls back to the drawn one */ three?: boolean
-  /** fill the width of its container instead of a fixed size */ fluid?: boolean
 }
 
 /** Everything both faces (drawn and 3D) agree on: which expression, which colours, how far the breath reaches. */

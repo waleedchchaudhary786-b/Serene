@@ -70,7 +70,7 @@ export function Wayfinder() {
                 className="grid h-full min-h-[22rem] place-items-center rounded-[2rem] border border-dashed border-line p-8 text-center">
                 <div>
                   {/* no orb: the companion waits with you, and its face follows whichever option you are about to pick */}
-                  <div className="mx-auto w-fit"><BuddyFace size={120} three force={peek === null ? 'curious' : OPTS[peek].e} exact={peek !== null} still /></div>
+                  <div className="mx-auto w-fit"><BuddyFace size={120} force={peek === null ? 'curious' : OPTS[peek].e} exact={peek !== null} still /></div>
                   <p className="serif ital mt-5 text-[1.5rem]">Pick whatever is closest.</p><p className="mt-1 text-muted">{peek === null ? 'We’ll point you to what helps first.' : `${who.name} is here with you.`}</p></div>
               </motion.div>
             )}

@@ -131,7 +131,7 @@ export default function NotFound() {
               onHoverStart={() => setFace('wink')} onHoverEnd={() => setFace('curious')}
               className="absolute bottom-10 left-1/2 -ml-[4.5rem] cursor-grab active:cursor-grabbing" style={{ touchAction: 'pan-y' }} aria-label="The Serene companion, floating" role="img">
               <motion.div animate={reduce ? {} : { y: [0, -10, 0], rotate: [-3, 3, -3] }} transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}>
-                <BuddyFace size={144} three force={face} />
+                <BuddyFace size={144} force={face} />
               </motion.div>
               {/* its own ripple on the water */}
               {!reduce && <motion.span aria-hidden="true" className="absolute -bottom-3 left-1/2 h-3 w-28 -translate-x-1/2 rounded-[50%] border border-accent/40" animate={{ scaleX: [0.8, 1.15, 0.8], opacity: [0.6, 0.2, 0.6] }} transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }} />}

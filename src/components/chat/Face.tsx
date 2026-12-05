@@ -1,6 +1,6 @@
-import { Suspense, lazy, useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion, useSpring, useTransform } from 'motion/react'
-import { CRATERS, DUST, INK, LIGHT, MARIA, MOONLIGHT, STARS, sparkle, useFaceState, type FaceProps, type Look } from './faceModel'
+import { CRATERS, DUST, FAR, FLARES, GRAIN, INK, LIGHT, MARIA, MOONLIGHT, STARS, STREAMERS, sparkle, useFaceState, type FaceProps, type Look } from './faceModel'
 
 /* The companion's face: Kiran, Serene's own sun rising over still water, who becomes Mahtab, the moon, in dark mode.
    - Its rays, ring, light and water take the colour of the room you are in, and it greets each room with its own face.
@@ -14,32 +14,7 @@ import { CRATERS, DUST, INK, LIGHT, MARIA, MOONLIGHT, STARS, sparkle, useFaceSta
 const SPRING = { type: 'spring', stiffness: 230, damping: 20 } as const
 
 export function BuddyFace(props: FaceProps) {
-  const want = !!props.three && can3D()
-  const host = useRef<HTMLSpanElement>(null)
-  const [near, setNear] = useState(false)
-  // only fetch the 3D engine once a big face is about to scroll into view
-  useEffect(() => {
-    if (!want || near || !host.current) return
-    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) setNear(true) }, { rootMargin: '300px' })
-    io.observe(host.current); return () => io.disconnect()
-  }, [want, near])
-  if (!want) return <DrawnFace {...props} />
-  const drawn = <DrawnFace {...props} />
-  return near
-    ? <Suspense fallback={drawn}><Face3D {...props} fallback={drawn} /></Suspense>
-    : <span ref={host} className={props.fluid ? 'block w-full [&>svg]:h-auto [&>svg]:w-full' : 'inline-flex shrink-0'}>{drawn}</span>
-}
-
-const Face3D = lazy(() => import('./Face3D'))
-let webgl: boolean | null = null
-/** 3D only where it will run well: WebGL works, motion is welcome, and the device is not a very low-end one. */
-function can3D() {
-  if (typeof window === 'undefined') return false
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('calm')) return false
-  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } }
-  if ((nav.deviceMemory ?? 8) < 3 || (nav.hardwareConcurrency ?? 8) < 3 || nav.connection?.saveData) return false
-  if (webgl === null) { try { webgl = !!document.createElement('canvas').getContext('webgl2') } catch { webgl = false } }
-  return webgl
+  return <DrawnFace {...props} />
 }
 
 function DrawnFace(props: FaceProps) {
@@ -99,6 +74,12 @@ function DrawnFace(props: FaceProps) {
         <linearGradient id={`${id}t`} x1="0" x2="1" y1="0.2" y2="0.8"><stop offset=".5" stopColor="#2c3548" stopOpacity="0" /><stop offset="1" stopColor="#2c3548" stopOpacity=".42" /></linearGradient>
         <linearGradient id={`${id}m`} gradientUnits="userSpaceOnUse" x1="-22" y1="-8" x2="0" y2="0"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#fff" stopOpacity=".95" /></linearGradient>
         <clipPath id={`${id}c`}><circle r="40" /></clipPath>
+        {/* the sun's own textures: a streamer of corona, a hot glowing core, a warm glow for floating motes */}
+        <radialGradient id={`${id}cs`} cx="50%" cy="85%" r="75%"><motion.stop offset="0" initial={false} animate={{ stopColor: room.c }} stopOpacity=".55" /><motion.stop offset="1" initial={false} animate={{ stopColor: room.c }} stopOpacity="0" /></radialGradient>
+        <radialGradient id={`${id}hc`} cx="42%" cy="40%" r="55%"><stop offset="0" stopColor="#fff6e2" stopOpacity=".75" /><stop offset=".6" stopColor="#ffe2b8" stopOpacity=".18" /><stop offset="1" stopColor="#ffe2b8" stopOpacity="0" /></radialGradient>
+        <radialGradient id={`${id}w`}><stop offset="0" stopColor="#fff4dc" stopOpacity=".95" /><stop offset=".35" stopColor="#ffd9a8" stopOpacity=".45" /><stop offset="1" stopColor="#ffd9a8" stopOpacity="0" /></radialGradient>
+        <radialGradient id={`${id}u`}><stop offset="0" stopColor="#5a2a12" stopOpacity=".55" /><stop offset=".45" stopColor="#5a2a12" stopOpacity=".38" /><stop offset=".55" stopColor="#7a3a18" stopOpacity=".16" /><stop offset="1" stopColor="#7a3a18" stopOpacity="0" /></radialGradient>
+        <radialGradient id={`${id}cl`}><stop offset="0" stopColor="#c9d3e6" stopOpacity=".5" /><stop offset="1" stopColor="#c9d3e6" stopOpacity="0" /></radialGradient>
         {/* sculpting: shade that turns the disc into a ball, a glossy highlight, glassy eyes, soft blush, and a lift off the page */}
         <radialGradient id={`${id}v`} cx="36%" cy="30%" r="80%">
           <stop offset="0" stopColor="#ffffff" stopOpacity=".18" /><stop offset=".45" stopColor="#ffffff" stopOpacity="0" />
@@ -146,23 +127,36 @@ function DrawnFace(props: FaceProps) {
           <motion.circle r="60" fill={`url(#${id}h)`} pointerEvents="none" animate={reduce ? {} : { scale: [1, 1.07, 1] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }} />
         )}
 
-        {/* sun rays: tapered long and short rays turning slowly, and a ring of dots turning the other way */}
-        <motion.g initial={false} animate={{ scale: night ? 0.7 : L.rays * reach, opacity: night ? 0 : expr === 'sad' ? 0.35 : 0.95 }} transition={bt ?? SPRING}>
-          <motion.g animate={reduce ? {} : { rotate: 360 }} transition={{ duration: arriving ? 6 : 48, repeat: Infinity, ease: 'linear' }}>
-            {Array.from({ length: 12 }, (_, i) => {
-              const long = i % 2 === 0, w = (detail ? 2.6 : 3.8) * (long ? 1 : 0.8), tip = long ? 55 : 50.5, m = -(44 + tip) / 2
-              return <motion.path key={i} transform={`rotate(${i * 30})`} d={`M${-w} -44 Q${-w * 0.45} ${m} 0 ${-tip} Q${w * 0.45} ${m} ${w} -44 Q0 -42.6 ${-w} -44 Z`}
-                initial={false} animate={{ fill: room.c }} transition={{ duration: 0.9 }} />
-            })}
+        {/* by day, no spikes: the sun wears a soft corona of light streamers, little loops of fire on its edge,
+            and warm motes that float and glow around it, the daytime twin of the moon's stars */}
+        <motion.g initial={false} animate={{ scale: night ? 0.7 : L.rays * reach, opacity: night ? 0 : expr === 'sad' ? 0.4 : 1 }} transition={{ ...(bt ?? SPRING), opacity: { duration: 0.7 } }} pointerEvents="none">
+          <motion.g animate={reduce ? {} : { rotate: 360 }} transition={{ duration: arriving ? 10 : 90, repeat: Infinity, ease: 'linear' }}>
+            {STREAMERS.slice(0, detail ? 9 : 6).map(([deg, len, w], i) => (
+              <g key={i} transform={`rotate(${deg})`}>
+                <motion.ellipse cx="0" cy={-(38 + len / 2)} rx={w * (detail ? 1 : 1.3)} ry={len / 2 + 6} fill={`url(#${id}cs)`}
+                  animate={reduce ? {} : { scaleY: [1, 1.18, 1], opacity: [0.75, 1, 0.75] }} transition={{ duration: 5 + (i % 4), repeat: Infinity, ease: 'easeInOut', delay: i * 0.6 }} />
+              </g>
+            ))}
           </motion.g>
-          {detail && (
-            <motion.g animate={reduce ? {} : { rotate: -360 }} transition={{ duration: 70, repeat: Infinity, ease: 'linear' }}>
-              {Array.from({ length: 12 }, (_, i) => {
-                const a = ((i + 0.5) / 12) * Math.PI * 2
-                return <motion.circle key={i} cx={Math.cos(a) * 47.5} cy={Math.sin(a) * 47.5} r={i % 3 === 0 ? 1.7 : 1.1} initial={false} animate={{ fill: room.c }} transition={{ duration: 0.9 }} />
-              })}
-            </motion.g>
-          )}
+          {detail && FLARES.map(([deg, k], i) => (
+            <g key={`fl${i}`} transform={`rotate(${deg})`}>
+              <motion.path d={`M${-4 * k} -39 C${-5 * k} ${-39 - 7 * k} ${2 * k} ${-39 - 8 * k} ${4.5 * k} -39`} fill="none" stroke="#f6a86c" strokeWidth={1.6 * k} strokeLinecap="round"
+                animate={reduce ? { opacity: 0.45 } : { opacity: [0.15, 0.55, 0.15], scaleY: [0.8, 1.1, 0.8] }} style={{ transformOrigin: '0px -40px' }}
+                transition={{ duration: 4 + i * 1.3, repeat: Infinity, ease: 'easeInOut', delay: i * 0.9 }} />
+            </g>
+          ))}
+          {STARS.map(([deg, r, k], i) => {
+            const a = (deg * Math.PI) / 180, z = (detail ? 4.2 : 6) * k
+            return (
+              <g key={`m${i}`} transform={`translate(${Math.cos(a) * r} ${Math.sin(a) * r})`}>
+                <motion.g animate={reduce || night ? {} : { opacity: [0.35, 1, 0.35], scale: [0.8, 1.12, 0.8], y: [0, -2, 0] }}
+                  transition={{ duration: 2.8 + (i % 4) * 0.8, repeat: Infinity, ease: 'easeInOut', delay: i * 0.37 }}>
+                  <circle r={z * 1.9} fill={`url(#${id}w)`} />
+                  {i % 2 === 0 ? <path d={sparkle(z * 0.85)} fill="#fff6e4" /> : <circle r={z * 0.38} fill="#fff6e4" />}
+                </motion.g>
+              </g>
+            )
+          })}
         </motion.g>
 
         {/* at night the rays give way to white stars that glow and twinkle, with specks of stardust */}
@@ -179,11 +173,18 @@ function DrawnFace(props: FaceProps) {
               </g>
             )
           })}
+          {detail && FAR.map(([x, y], i) => <circle key={`far${i}`} cx={x} cy={y} r=".55" fill="#dfe8ff" opacity={0.35 + (i % 3) * 0.15} />)}
           {detail && DUST.map(([x, y], i) => (
             <motion.circle key={`d${i}`} cx={x} cy={y} r=".9" fill="#eef3ff" animate={reduce || !night ? {} : { opacity: [0.2, 0.9, 0.2] }} transition={{ duration: 3 + (i % 3), repeat: Infinity, delay: i * 0.5 }} />
           ))}
         </motion.g>
 
+        {/* a thin night cloud drifts slowly past behind the moon */}
+        {detail && night && !reduce && (
+          <motion.g initial={{ x: -90, opacity: 0 }} animate={{ x: [-90, 90], opacity: [0, 0.9, 0.9, 0] }} transition={{ duration: 38, repeat: Infinity, ease: 'linear', times: [0, 0.15, 0.85, 1] }} pointerEvents="none">
+            <ellipse cx="0" cy="34" rx="22" ry="5" fill={`url(#${id}cl)`} /><ellipse cx="9" cy="30" rx="12" ry="4.5" fill={`url(#${id}cl)`} /><ellipse cx="-10" cy="31" rx="9" ry="3.5" fill={`url(#${id}cl)`} />
+          </motion.g>
+        )}
         {/* now and then a shooting star slips behind the moon */}
         {detail && night && !reduce && (
           <motion.g initial={{ x: -62, y: -50, opacity: 0 }} animate={{ x: [-62, -10], y: [-50, -30], opacity: [0, 1, 0] }}
@@ -198,18 +199,28 @@ function DrawnFace(props: FaceProps) {
           transition={bt ?? { duration: expr === 'joy' ? 0.9 : expr === 'thinking' ? 1.8 : 10, repeat: Infinity, ease: 'easeInOut' }}>
           <circle r="40" fill={`url(#${id}d)`} filter={detail ? `url(#${id}f)` : undefined} />
           <g clipPath={`url(#${id}c)`}>
-            {/* by day: a few soft sunspots, and still water holding the sun's reflection, like the logo */}
+            {/* by day: a simmering surface. Granulation, a hot bright core, two sunspots with dark centres,
+                bright faculae near the edge and faint swirls of plasma, the same kind of detail the moon has in its seas and craters */}
             <motion.g initial={false} animate={{ opacity: night ? 0 : 1 }} transition={{ duration: 0.8 }}>
-              {detail && [[-22, -27, 1.8], [25, -21, 1.3], [-31, -9, 1.1], [17, -33, 0.9]].map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} fill={INK} fillOpacity=".09" />)}
-              <motion.rect x="-40" y="22" width="80" height="20" initial={false} animate={{ fill: room.c }} opacity=".3" transition={{ duration: 0.9 }} />
-              {[[24, 56], [30, 42], [35, 28]].map(([y, w], k) => (
-                <motion.line key={y} x1={-w / 2} x2={w / 2} y1={y} y2={y} stroke={INK} strokeOpacity={0.26 - k * 0.05} strokeWidth="2" strokeLinecap="round"
-                  animate={reduce ? {} : { x: [0, k % 2 ? -3 : 3, 0] }} transition={{ duration: 6 + k * 1.5, repeat: Infinity, ease: 'easeInOut' }} />
-              ))}
-              {detail && [[27, 10], [32.5, 6], [37, 3]].map(([y, w], k) => (
-                <motion.line key={`r${y}`} x1={-w / 2} x2={w / 2} y1={y} y2={y} stroke={LIGHT} strokeWidth="1.8" strokeLinecap="round"
-                  animate={reduce ? { opacity: 0.7 } : { opacity: [0.35, 0.9, 0.35], scaleX: [0.8, 1.15, 0.8] }} transition={{ duration: 3 + k, repeat: Infinity, ease: 'easeInOut', delay: k * 0.4 }} />
-              ))}
+              <circle cx="-6" cy="-6" r="34" fill={`url(#${id}hc)`} />
+              {detail && GRAIN.map(([x, y, r], i) => <circle key={`g${i}`} cx={x} cy={y} r={r} fill={i % 3 ? LIGHT : '#b8602e'} fillOpacity={i % 3 ? 0.1 : 0.05} />)}
+              {detail && (
+                <>
+                  <circle cx="-22" cy="-25" r="4.2" fill={`url(#${id}u)`} /><circle cx="-22" cy="-25" r="1.6" fill="#4a210e" fillOpacity=".32" />
+                  <circle cx="25" cy="-21" r="3" fill={`url(#${id}u)`} /><circle cx="25" cy="-21" r="1.1" fill="#4a210e" fillOpacity=".3" />
+                  <circle cx="28.5" cy="-17.5" r="1.8" fill={`url(#${id}u)`} />
+                  {[['M-33 14 q3 5 8 7', 0.55], ['M30 20 q-2 5 -7 8', 0.45], ['M-28 25 q4 3 9 4', 0.4]].map(([d, o], k) => (
+                    <motion.path key={`fa${k}`} d={d as string} fill="none" stroke={LIGHT} strokeWidth="1.4" strokeLinecap="round"
+                      animate={reduce ? { opacity: o as number } : { opacity: [(o as number) * 0.5, o as number, (o as number) * 0.5] }} transition={{ duration: 4 + k, repeat: Infinity, ease: 'easeInOut' }} />
+                  ))}
+                  <motion.path d="M-30 -6 C-20 -16 -6 -14 2 -24" fill="none" stroke="#fff1da" strokeOpacity=".2" strokeWidth="2.2" strokeLinecap="round"
+                    animate={reduce ? {} : { pathLength: [0.6, 1, 0.6] }} transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }} />
+                  <motion.path d="M10 30 C18 24 30 22 34 10" fill="none" stroke="#fff1da" strokeOpacity=".16" strokeWidth="2" strokeLinecap="round"
+                    animate={reduce ? {} : { pathLength: [1, 0.6, 1] }} transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }} />
+                </>
+              )}
+              {/* a little limb darkening, the edge of a ball of fire */}
+              <circle r="38.5" fill="none" stroke="#b5562a" strokeOpacity=".16" strokeWidth="3" />
             </motion.g>
             {/* by night: a silver moon with dark seas, craters with lit rims, and a shadow on one side that makes it round */}
             <motion.g initial={false} animate={{ opacity: night ? 1 : 0 }} transition={{ duration: 0.8 }}>
@@ -223,6 +234,17 @@ function DrawnFace(props: FaceProps) {
                   <path d={`M${x - r * 0.8} ${y + r * 0.35} A${r} ${r} 0 0 0 ${x + r * 0.8} ${y + r * 0.35}`} fill="none" stroke={MOONLIGHT} strokeOpacity=".85" strokeWidth="1" strokeLinecap="round" />
                 </g>
               ))}
+              {detail && (
+                <>
+                  {/* bright rays thrown out by one young crater, and a scatter of tiny pits */}
+                  {[[-20, 2, 30], [6, 12, 95], [10, -6, 160], [-8, -18, 230], [18, 6, 300]].map(([len, off, deg], k) => (
+                    <path key={`ray${k}`} d={`M0 0 L${len} ${off}`} transform={`translate(19 25) rotate(${deg})`} stroke={MOONLIGHT} strokeOpacity=".16" strokeWidth=".8" strokeLinecap="round" />
+                  ))}
+                  {[[-4, -30], [12, -28], [-33, 12], [32, -4], [-14, 30], [6, 34], [-26, -14], [28, 28], [-6, 22], [36, 12]].map(([x, y], k) => (
+                    <circle key={`pit${k}`} cx={x} cy={y} r={0.7 + (k % 3) * 0.35} fill="#4a5470" fillOpacity=".22" />
+                  ))}
+                </>
+              )}
               <rect x="-40" y="-40" width="80" height="80" fill={`url(#${id}t)`} />
             </motion.g>
           </g>

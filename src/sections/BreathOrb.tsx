@@ -58,7 +58,7 @@ export function BreathOrb() {
           {/* no orb: Kiran by day (Mahtab at night) breathes with you, swelling on the in-breath and blowing out slowly on the out-breath */}
           <div className="relative flex flex-col items-center text-center">
             <motion.div className="w-[min(16rem,62vw)] [&>svg]:h-auto [&>svg]:w-full" animate={reduce ? {} : { y: big ? -6 : 4 }} transition={{ duration: ph.s, ease: [0.37, 0, 0.63, 1] }}>
-              <BuddyFace size={256} still force={ph.key === 'in' ? 'inhale' : 'exhale'} breath={visible && !reduce ? { phase: ph.key, s: ph.s } : undefined} />
+              <BuddyFace size={256} three fluid still force={ph.key === 'in' ? 'inhale' : 'exhale'} breath={visible && !reduce ? { phase: ph.key, s: ph.s } : undefined} />
             </motion.div>
             <motion.p key={ph.key} initial={{ opacity: 0, y: 8, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               transition={{ duration: 0.8 }} className="serif mt-3 text-[1.9rem] sm:text-[2.2rem]">{ph.label}</motion.p>

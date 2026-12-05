@@ -98,7 +98,7 @@ export function Reset({ open, onClose }: { open: boolean; onClose: () => void })
               </svg>
               {/* the breath: no orb, the companion breathes with you, then looks around with you, then smiles */}
               <div className="absolute w-[64%] [&>svg]:h-auto [&>svg]:w-full">
-                <BuddyFace size={180} still force={look} breath={running && !reduce && (step.kind === 'in' || step.kind === 'out') ? { phase: step.kind, s: step.len } : undefined} />
+                <BuddyFace size={180} three fluid still force={look} breath={running && !reduce && (step.kind === 'in' || step.kind === 'out') ? { phase: step.kind, s: step.len } : undefined} />
               </div>
               {/* grounding: points of attention drift in, one per thing to notice */}
               {(['see', 'hear', 'feel'] as const).includes(step.kind as 'see') && Array.from({ length: step.kind === 'see' ? 3 : step.kind === 'hear' ? 2 : 1 }, (_, k) => (

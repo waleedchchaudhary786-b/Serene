@@ -87,7 +87,7 @@ function Breathe() {
         {/* no orb: Kiran (or Mahtab at night) is the guide, swelling on the in-breath and blowing out slowly on the out-breath */}
         <div className="relative flex flex-col items-center text-center">
           <motion.div animate={reduce ? {} : { y: big ? -6 : 4 }} transition={{ duration: ph.k === 'hold' || ph.k === 'rest' ? 0.6 : ph.s, ease: [0.37, 0, 0.63, 1] }}>
-            <BuddyFace size={230} still force={!run ? (rounds >= 3 ? 'joy' : 'calm') : ph.k === 'in' ? 'inhale' : ph.k === 'out' ? 'exhale' : 'calm'}
+            <BuddyFace size={230} three still force={!run ? (rounds >= 3 ? 'joy' : 'calm') : ph.k === 'in' ? 'inhale' : ph.k === 'out' ? 'exhale' : 'calm'}
               breath={run && !reduce ? { phase: ph.k, s: ph.s } : undefined} />
           </motion.div>
           <AnimatePresence mode="wait">
@@ -141,7 +141,7 @@ function Ground() {
         {/* no counter in the middle: the companion notices with you, winking each time you find one, and lights up at the end */}
         <div className="absolute inset-0 grid place-items-center">
           <div className="w-[40%] [&>svg]:h-auto [&>svg]:w-full">
-            <BuddyFace size={170} still force={done ? 'joy' : wink ? 'wink' : SENSE_FACE[s.verb]} />
+            <BuddyFace size={170} three fluid still force={done ? 'joy' : wink ? 'wink' : SENSE_FACE[s.verb]} />
           </div>
         </div>
       </div>

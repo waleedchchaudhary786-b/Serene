@@ -1,7 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useId, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion, useSpring, useTransform } from 'motion/react'
-import { useTheme } from '../../theme/ThemeProvider'
-import { ARRIVAL_MS, isLate, roomFor, tintFor, useMood, type Expression } from '../../services/buddyMood'
+import { CRATERS, DUST, INK, LIGHT, MARIA, MOONLIGHT, STARS, sparkle, useFaceState, type FaceProps, type Look } from './faceModel'
 
 /* The companion's face: Kiran, Serene's own sun rising over still water, who becomes Mahtab, the moon, in dark mode.
    - Its rays, ring, light and water take the colour of the room you are in, and it greets each room with its own face.
@@ -12,80 +11,49 @@ import { ARRIVAL_MS, isLate, roomFor, tintFor, useMood, type Expression } from '
    - The eyes have lids that lower, slant and blink, and they follow your pointer. Small signs float beside the bigger
      faces: z's when sleepy, a heart when caring, sparkles for joy, dots while thinking, sound arcs while listening. */
 
-type Look = { lid: number; slant: number; eye: number; arc: 0 | 1 | 2; brow: [number, number, number, number]; mouth: 'line' | 'open' | 'o' | 'small-o'; m: [number, number]; cheek: number; rays: number; tilt: number; up: number }
-// brow: [left rotate, left y, right rotate, right y]; m: the line mouth's ends and middle
-const LOOKS: Record<Expression, Look> = {
-  happy:     { lid: -9, slant: 0, eye: 1, arc: 2, brow: [6, -1.5, -6, -1.5], mouth: 'line', m: [10, 19], cheek: 0.5, rays: 1, tilt: 0, up: 0 },
-  calm:      { lid: -6.5, slant: 0, eye: 1, arc: 0, brow: [0, 0, 0, 0], mouth: 'line', m: [10, 14], cheek: 0.28, rays: 0.86, tilt: 0, up: 0 },
-  sad:       { lid: -3.5, slant: 18, eye: 1, arc: 0, brow: [-16, 1, 16, 1], mouth: 'line', m: [15, 9], cheek: 0.12, rays: 0.55, tilt: 3, up: 1.5 },
-  thinking:  { lid: -6.5, slant: 0, eye: 0.95, arc: 0, brow: [0, 0, -10, -3.5], mouth: 'line', m: [12.5, 12.5], cheek: 0.18, rays: 0.9, tilt: -4, up: -3.5 },
-  curious:   { lid: -9, slant: 0, eye: 1.12, arc: 0, brow: [0, 0, -12, -4.5], mouth: 'small-o', m: [12, 12], cheek: 0.25, rays: 0.92, tilt: -7, up: -1 },
-  sleepy:    { lid: -0.5, slant: 0, eye: 1, arc: 0, brow: [0, 2, 0, 2], mouth: 'line', m: [12, 13.5], cheek: 0.22, rays: 0.65, tilt: 5, up: 1 },
-  caring:    { lid: -3.5, slant: 6, eye: 1, arc: 0, brow: [-9, 0, 9, 0], mouth: 'line', m: [11, 15.5], cheek: 0.42, rays: 0.82, tilt: 7, up: 0.5 },
-  joy:       { lid: -9, slant: 0, eye: 1, arc: 2, brow: [8, -3, -8, -3], mouth: 'open', m: [9, 20], cheek: 0.6, rays: 1.1, tilt: 0, up: 0 },
-  surprised: { lid: -10, slant: 0, eye: 1.28, arc: 0, brow: [0, -5, 0, -5], mouth: 'o', m: [12, 12], cheek: 0.2, rays: 1.15, tilt: 0, up: -1 },
-  wink:      { lid: -7, slant: 0, eye: 1, arc: 1, brow: [5, -1, -3, -2], mouth: 'line', m: [10, 18], cheek: 0.45, rays: 1, tilt: -5, up: 0 },
-  listening: { lid: -6.5, slant: 0, eye: 1.04, arc: 0, brow: [4, -1, -4, -1], mouth: 'line', m: [11, 14.5], cheek: 0.3, rays: 0.9, tilt: 6, up: 1.5 },
-  inhale:    { lid: -8.5, slant: 0, eye: 1.06, arc: 0, brow: [6, -3.5, -6, -3.5], mouth: 'line', m: [10, 16], cheek: 0.3, rays: 1.08, tilt: 0, up: -2 },
-  exhale:    { lid: -6.5, slant: 0, eye: 1, arc: 2, brow: [-3, 1, 3, 1], mouth: 'small-o', m: [12, 12], cheek: 0.4, rays: 0.82, tilt: 0, up: 1.5 },
-}
-const INK = '#1d2320', LIGHT = '#fff4df', PEACH = '#f2c08e', MOON = '#d3d9e2', MOONLIGHT = '#f8fafd'
-// at night: stars that replace the rays (angle, radius, size), specks of stardust, the moon's dark seas and its craters
-const STARS = [[-80, 50, 1], [-35, 47, 0.6], [5, 53, 0.8], [40, 48, 0.55], [80, 52, 0.9], [125, 47, 0.6], [165, 51, 0.75], [205, 48, 0.5], [245, 53, 0.85], [290, 47, 0.6]]
-const DUST = [[-52, -30], [53, -15], [-45, 41], [37, 47], [-9, -59], [57, 31], [-58, 8], [22, -55]]
-const MARIA = { big: [[-18, -22, 9, 5.5, -20], [15, -28, 7, 4, 15], [-25, 18, 7.5, 5, 30], [23, 20, 6, 4, -15], [3, 31, 11, 4.5, 0]], small: [[-18, -22, 10, 6.5, -20], [16, -27, 8, 5, 15], [-22, 22, 9, 6, 30]] }
-const CRATERS = { big: [[-28, -12, 4.6], [24, -25, 3.4], [-14, -31, 2.4], [31, -3, 2.2], [-31, 4, 1.8], [9, -35, 1.6], [-6, 36, 2], [27, 27, 1.6]], small: [[-28, -13, 5.5], [25, -25, 4], [24, 24, 3.5]] }
-const sparkle = (z: number) => `M0 ${-z} Q${z * 0.16} ${-z * 0.16} ${z} 0 Q${z * 0.16} ${z * 0.16} 0 ${z} Q${-z * 0.16} ${z * 0.16} ${-z} 0 Q${-z * 0.16} ${-z * 0.16} 0 ${-z} Z`
-function mix(a: string, b: string, t: number) {
-  const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
-  const [x, y] = [p(a), p(b)]
-  return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('')
-}
 const SPRING = { type: 'spring', stiffness: 230, damping: 20 } as const
 
-export function BuddyFace({ size = 56, thinking = false, happy = false, sad = false, hover = false, listening = false, level, force, page, still = false, breath, exact = false }: {
-  size?: number; thinking?: boolean; happy?: boolean; sad?: boolean; hover?: boolean; listening?: boolean; level?: number | null; force?: Expression
-  /** wear another room's colour, such as the next room's */ page?: string
-  /** skip the room arrival greeting, for faces that are part of a tool */ still?: boolean
-  /** show exactly the forced face, even on heavy days (for a picker of faces) */ exact?: boolean
-  /** breathe with someone: the whole face swells on the in-breath and settles on the out-breath, over s seconds */ breath?: { phase: 'in' | 'out' | 'hold' | 'rest'; s: number }
-}) {
+export function BuddyFace(props: FaceProps) {
+  const want = !!props.three && can3D()
+  const host = useRef<HTMLSpanElement>(null)
+  const [near, setNear] = useState(false)
+  // only fetch the 3D engine once a big face is about to scroll into view
+  useEffect(() => {
+    if (!want || near || !host.current) return
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) setNear(true) }, { rootMargin: '300px' })
+    io.observe(host.current); return () => io.disconnect()
+  }, [want, near])
+  if (!want) return <DrawnFace {...props} />
+  const drawn = <DrawnFace {...props} />
+  return near
+    ? <Suspense fallback={drawn}><Face3D {...props} fallback={drawn} /></Suspense>
+    : <span ref={host} className={props.fluid ? 'block w-full [&>svg]:h-auto [&>svg]:w-full' : 'inline-flex shrink-0'}>{drawn}</span>
+}
+
+const Face3D = lazy(() => import('./Face3D'))
+let webgl: boolean | null = null
+/** 3D only where it will run well: WebGL works, motion is welcome, and the device is not a very low-end one. */
+function can3D() {
+  if (typeof window === 'undefined') return false
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('calm')) return false
+  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } }
+  if ((nav.deviceMemory ?? 8) < 3 || (nav.hardwareConcurrency ?? 8) < 3 || nav.connection?.saveData) return false
+  if (webgl === null) { try { webgl = !!document.createElement('canvas').getContext('webgl2') } catch { webgl = false } }
+  return webgl
+}
+
+function DrawnFace(props: FaceProps) {
+  const { size = 56, breath } = props
   const id = useId().replace(/:/g, '')
-  const mood = useMood()
-  const night = useTheme().theme === 'night'
+  const { mood, night, room, arriving, expr, L, full, bt, reach, disc, mid, rim, glow } = useFaceState(props)
   const reduce = useReducedMotion()
   const ref = useRef<SVGSVGElement>(null)
   const detail = size >= 36
-  const lvl = level !== undefined ? level : mood.level
-  const room = roomFor(page ?? mood.page)
-  const now = performance.now()
-  const flash = mood.flash && mood.flash.until > now ? mood.flash.e : null
-  const arriving = !still && mood.arrived > 0 && now - mood.arrived < ARRIVAL_MS
-
-  // heavy feelings always win; then moments; then what you are doing; then the room's greeting; then the resting face
-  const heavy = sad || mood.crisis || (lvl !== null && lvl >= 7)
-  let expr: Expression = heavy ? (mood.crisis ? 'caring' : 'sad')
-    : flash ?? (thinking ? 'thinking' : listening ? 'listening' : hover ? 'wink' : happy ? 'happy'
-      : arriving ? room.e : lvl !== null && lvl <= 3 ? 'happy' : isLate() ? 'sleepy' : 'calm')
-  if (force && (!heavy || exact)) expr = force
-  const L = LOOKS[expr]
-  // when breathing with someone: full on the in-breath and the hold, small on the out-breath and the rest
-  const full = breath ? breath.phase === 'in' || breath.phase === 'hold' : null
-  const bt = breath ? { duration: breath.phase === 'hold' || breath.phase === 'rest' ? 0.6 : breath.s, ease: [0.37, 0, 0.63, 1] as const } : null
-  const reach = full === null ? 1 : full ? 1.24 : 0.8
-  // very dark room colours are warmed a little on the disc, so the face stays easy to read
-  const lum = (h: string) => { const n = parseInt(h.slice(1), 16); return 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) }
-  const raw = tintFor(lvl) ?? room.c
-  // by day a sun in the room's colour; at night a cool silver moon that keeps only a trace of it
-  const disc = night ? mix(MOON, raw, tintFor(lvl) ? 0.32 : 0.08) : lum(raw) < 90 ? mix(raw, PEACH, 0.3) : raw
-  const mid = night ? mix(MOONLIGHT, disc, 0.5) : mix(PEACH, disc, 0.3)
-  const rim = night ? mix(disc, '#4b5873', 0.35) : mix(disc, INK, 0.15)
-  // the glow around it: warm room light by day, blue-white moonlight at night
-  const glow = night ? '#cfe0ff' : room.c
-
   // pointer following
   const ex = useSpring(0, { stiffness: 170, damping: 17 }), ey = useSpring(0, { stiffness: 170, damping: 17 })
   const lean = useTransform(ex, (v) => v * 1.5)
+  // the whole face turns a little towards your pointer, in depth, like a ball rolling to look at you
+  const turnY = useTransform(ex, (v) => v * 3.2), turnX = useTransform(ey, (v) => -v * 3.2)
   const faceX = useTransform(ex, (v) => v * 0.45), faceY = useTransform(ey, (v) => v * 0.45)
   const [blink, setBlink] = useState(false)
   useEffect(() => {
@@ -113,7 +81,7 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
   const shown = (m: Look['mouth']) => (L.mouth === m ? 1 : 0)
   return (
     <motion.svg ref={ref} viewBox={detail ? '-62 -62 124 124' : '-47 -47 94 94'} width={size} height={size} aria-hidden="true"
-      className="block shrink-0 overflow-visible" style={{ rotate: lean }} data-expr={expr}>
+      className="block shrink-0 overflow-visible" style={{ rotate: lean, rotateY: turnY, rotateX: turnX, transformPerspective: 420 }} data-expr={expr}>
       <defs>
         <radialGradient id={`${id}d`} cx="38%" cy="30%" r="78%">
           <motion.stop offset="0" initial={false} animate={{ stopColor: night ? MOONLIGHT : LIGHT }} transition={{ duration: 0.9 }} />
@@ -131,6 +99,15 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
         <linearGradient id={`${id}t`} x1="0" x2="1" y1="0.2" y2="0.8"><stop offset=".5" stopColor="#2c3548" stopOpacity="0" /><stop offset="1" stopColor="#2c3548" stopOpacity=".42" /></linearGradient>
         <linearGradient id={`${id}m`} gradientUnits="userSpaceOnUse" x1="-22" y1="-8" x2="0" y2="0"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#fff" stopOpacity=".95" /></linearGradient>
         <clipPath id={`${id}c`}><circle r="40" /></clipPath>
+        {/* sculpting: shade that turns the disc into a ball, a glossy highlight, glassy eyes, soft blush, and a lift off the page */}
+        <radialGradient id={`${id}v`} cx="36%" cy="30%" r="80%">
+          <stop offset="0" stopColor="#ffffff" stopOpacity=".18" /><stop offset=".45" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset=".8" stopColor={night ? '#1b2233' : '#3a1d0c'} stopOpacity=".16" /><stop offset="1" stopColor={night ? '#1b2233' : '#3a1d0c'} stopOpacity=".38" />
+        </radialGradient>
+        <radialGradient id={`${id}g`}><stop offset="0" stopColor="#ffffff" stopOpacity=".95" /><stop offset=".5" stopColor="#ffffff" stopOpacity=".35" /><stop offset="1" stopColor="#ffffff" stopOpacity="0" /></radialGradient>
+        <radialGradient id={`${id}e`} cx="35%" cy="28%" r="75%"><stop offset="0" stopColor="#56625c" /><stop offset=".55" stopColor={INK} /><stop offset="1" stopColor="#0b0f0d" /></radialGradient>
+        <radialGradient id={`${id}k`}><stop offset="0" stopColor={night ? '#d99aae' : '#e8806a'} /><stop offset=".6" stopColor={night ? '#d99aae' : '#e8806a'} stopOpacity=".55" /><stop offset="1" stopColor={night ? '#d99aae' : '#e8806a'} stopOpacity="0" /></radialGradient>
+        {detail && <filter id={`${id}f`} x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3.5" stdDeviation="3" floodColor={night ? '#000000' : '#5a2e12'} floodOpacity={night ? 0.45 : 0.22} /></filter>}
         {[-1, 1].map((s) => (
           <clipPath key={s} id={`${id}l${s}`}>
             {/* the eyelid: everything below this edge shows, so lowering it closes the eye */}
@@ -219,7 +196,7 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
         {/* the disc, breathing slowly */}
         <motion.g initial={false} animate={bt ? { scale: full ? 1.12 : 0.88 } : reduce ? {} : { scale: expr === 'joy' ? [1, 1.07, 1] : [1, 1.03, 1] }}
           transition={bt ?? { duration: expr === 'joy' ? 0.9 : expr === 'thinking' ? 1.8 : 10, repeat: Infinity, ease: 'easeInOut' }}>
-          <circle r="40" fill={`url(#${id}d)`} />
+          <circle r="40" fill={`url(#${id}d)`} filter={detail ? `url(#${id}f)` : undefined} />
           <g clipPath={`url(#${id}c)`}>
             {/* by day: a few soft sunspots, and still water holding the sun's reflection, like the logo */}
             <motion.g initial={false} animate={{ opacity: night ? 0 : 1 }} transition={{ duration: 0.8 }}>
@@ -249,13 +226,17 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
               <rect x="-40" y="-40" width="80" height="80" fill={`url(#${id}t)`} />
             </motion.g>
           </g>
+          {/* the ball: shade towards the lower right, a back-light along the bottom edge, and a soft glossy highlight */}
+          <circle r="40" fill={`url(#${id}v)`} pointerEvents="none" />
+          {detail && <path d="M33 22 A40 40 0 0 1 -4 39.6" fill="none" stroke={night ? '#cfe0ff' : LIGHT} strokeOpacity={night ? 0.5 : 0.6} strokeWidth="1.8" strokeLinecap="round" />}
+          <ellipse cx="-15" cy="-22" rx={detail ? 10 : 12} ry={detail ? 5.5 : 7} transform="rotate(-32 -15 -22)" fill={`url(#${id}g)`} opacity={night ? 0.7 : 0.8} pointerEvents="none" />
           {detail && <motion.path d="M-27 -26 A36 36 0 0 1 -4 -36" fill="none" initial={false} animate={{ stroke: night ? MOONLIGHT : LIGHT }} strokeOpacity=".55" strokeWidth="3" strokeLinecap="round" />}
           <circle r="40" fill="none" stroke={INK} strokeOpacity=".09" />
 
           {/* the face */}
           <motion.g style={{ x: faceX, y: faceY }}>
             {[-1, 1].map((s) => (
-              <motion.ellipse key={`c${s}`} cx={s * 22} cy="6" rx="6.5" ry="3.8" initial={false} animate={{ fill: night ? '#d99aae' : '#e8806a', opacity: night ? L.cheek * 0.8 : L.cheek }} transition={{ duration: 0.5 }} />
+              <motion.ellipse key={`c${s}`} cx={s * 22} cy="6" rx="8" ry="4.8" fill={`url(#${id}k)`} initial={false} animate={{ opacity: Math.min(1, (night ? L.cheek * 0.8 : L.cheek) * 1.5) }} transition={{ duration: 0.5 }} />
             ))}
             {/* freckles on the sun's cheeks */}
             {detail && [-1, 1].map((s) => (
@@ -276,7 +257,7 @@ export function BuddyFace({ size = 56, thinking = false, happy = false, sad = fa
                     <g key={s} transform={`translate(${s * 13} -5)`}>
                       <motion.g initial={false} animate={{ scale: L.eye, opacity: closed ? 0 : 1 }} transition={SPRING}>
                         <g clipPath={`url(#${id}l${s})`}>
-                          <ellipse rx="4.4" ry="5.6" fill={INK} />
+                          <ellipse rx="4.4" ry="5.6" fill={`url(#${id}e)`} />
                           <circle cx="1.6" cy="-2.2" r="1.6" fill="#fff8ec" />
                           {detail && <circle cx="-1.6" cy="2.2" r=".8" fill="#fff8ec" opacity=".7" />}
                         </g>

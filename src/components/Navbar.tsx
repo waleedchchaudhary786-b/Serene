@@ -109,14 +109,14 @@ export function Navbar() {
               style={{ width: '300vmax', height: '300vmax', right: 'calc(2.5rem - 150vmax)', top: 'calc(2.2rem - 150vmax)', willChange: 'transform' }}
               // a whole transform string (not 'scale') lets the browser run this on the graphics chip, so a busy moment
               // while the menu renders cannot make the disc stutter
-              variants={{ shut: { transform: 'scale(0)', transition: { duration: 0.45, ease: [0.4, 0, 0.2, 1], delay: 0.1 } }, open: { transform: 'scale(1)', transition: { duration: 0.6, ease: EXHALE } } }} />
-            <motion.button variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.1, duration: 0.4 } } }} onClick={() => { setMenu(false); search() }} className="mb-4 flex h-12 w-full items-center gap-3 rounded-full border border-line bg-surface px-5 text-left text-muted">
+              variants={{ shut: { transform: 'scale(0)', transition: { duration: 0.55, ease: [0.55, 0, 0.45, 1], delay: 0.12 } }, open: { transform: 'scale(1)', transition: { duration: 0.95, ease: [0.65, 0, 0.35, 1] } } }} />
+            <motion.button variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.25, duration: 0.5 } } }} onClick={() => { setMenu(false); search() }} className="mb-4 flex h-12 w-full items-center gap-3 rounded-full border border-line bg-surface px-5 text-left text-muted">
               <span aria-hidden>⌕</span>Search guides, tools and helplines…
             </motion.button>
-            <motion.div className="mb-2 flex sm:hidden" variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.1, duration: 0.4 } } }}><LangToggle wide /></motion.div>
+            <motion.div className="mb-2 flex sm:hidden" variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.25, duration: 0.5 } } }}><LangToggle wide /></motion.div>
             <ul className="flex-1">
               {NAV.map((n, i) => (
-                <motion.li key={n.to} variants={{ shut: { opacity: 0, y: 18, transition: { duration: 0.15 } }, open: { opacity: 1, y: 0, transition: { delay: 0.12 + i * 0.05, duration: 0.55, ease: EXHALE } } }}
+                <motion.li key={n.to} variants={{ shut: { opacity: 0, y: 18, transition: { duration: 0.15 } }, open: { opacity: 1, y: 0, transition: { delay: 0.3 + i * 0.07, duration: 0.7, ease: EXHALE } } }}
                   className="border-b border-line">
                   <NavLink to={n.to} className={({ isActive }) => `flex items-baseline gap-4 py-4 no-underline ${isActive ? 'text-accent' : 'text-ink'}`}>
                     <span className="font-mono text-xs text-muted">0{i + 1}</span>
@@ -125,22 +125,22 @@ export function Navbar() {
                 </motion.li>
               ))}
             </ul>
-            <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.4 } } }} className="grid grid-cols-3 gap-2">
+            <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.7, duration: 0.5 } } }} className="grid grid-cols-3 gap-2">
               {HELPLINES.filter((h) => h.kind === 'emergency').map((h) => (
                 <a key={h.id} href={`tel:${h.tel}`} className="btn btn-alert flex-col gap-0 rounded-2xl py-2 no-underline">
                   <span className="font-mono text-lg">{h.phone}</span><span className="text-[0.7rem] opacity-90">{h.name.split(' ')[0]}</span>
                 </a>
               ))}
             </motion.div>
-            <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.45 } } }} className="mt-3 grid grid-cols-2 gap-2">
+            <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.78, duration: 0.5 } } }} className="mt-3 grid grid-cols-2 gap-2">
               <Link to="/safe" onClick={() => setMenu(false)} className="btn bg-[#0f1514] text-[#ece6d2] no-underline">I’m not safe</Link>
               <Link to="/someone" onClick={() => setMenu(false)} className="btn btn-ghost no-underline">Worried about someone</Link>
             </motion.div>
-            <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.5 } } }} className="mt-3 grid grid-cols-2 gap-2">
+            <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.85, duration: 0.5 } } }} className="mt-3 grid grid-cols-2 gap-2">
               <button type="button" onClick={() => { setMenu(false); reset() }} className="btn btn-ghost">◌ One-minute reset</button>
               <button type="button" onClick={() => { setMenu(false); space() }} className="btn btn-ghost"><Settings2 size={16} aria-hidden="true" />Your space</button>
             </motion.div>
-            <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.55 } } }}><Link to="/about" className="label mt-4 inline-block no-underline">About & safety policy →</Link></motion.div>
+            <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.9, duration: 0.5 } } }}><Link to="/about" className="label mt-4 inline-block no-underline">About & safety policy →</Link></motion.div>
           </motion.div>
         )}
       </AnimatePresence>

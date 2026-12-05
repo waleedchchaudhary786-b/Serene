@@ -76,10 +76,16 @@ export function ChatBuddy() {
       <AnimatePresence>
         {open && (
           <motion.div id="buddy-panel" role="dialog" aria-label={`${who.name}, the Serene companion`} data-lenis-prevent
-            initial={{ opacity: 0, y: 24, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: 0.95, transition: { duration: 0.25 } }}
-            transition={{ type: 'spring', stiffness: 260, damping: 24 }} style={{ transformOrigin: 'bottom right' }}
+            /* The panel grows out of the companion's button and folds back into it. Only a whole transform string and
+               opacity are animated, so the phone's graphics chip runs it smoothly even while the chat is still setting up. */
+            initial="shut" animate="open" exit="shut"
+            variants={{
+              shut: { opacity: 0, transform: 'translate(0px, 28px) scale(0.18)', transition: { duration: 0.42, ease: [0.55, 0, 0.45, 1] } },
+              open: { opacity: 1, transform: 'translate(0px, 0px) scale(1)', transition: { duration: 0.6, ease: [0.45, 0, 0.15, 1], opacity: { duration: 0.35 } } },
+            }}
+            style={{ transformOrigin: 'calc(100% - 1.75rem) calc(100% + 4.5rem)', willChange: 'transform, opacity' }}
             className="fixed right-3 bottom-[calc(9.25rem+env(safe-area-inset-bottom))] z-[45] flex max-h-[min(36rem,calc(100dvh-12rem))] w-[min(23.5rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-[1.75rem] border border-line bg-zone shadow-[0_30px_80px_-30px_rgba(20,25,22,0.6)] lg:right-6 lg:bottom-24">
-            <div className="flex items-center gap-3 border-b border-line px-4 py-3">
+            <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.12 } }, open: { opacity: 1, transition: { delay: 0.18, duration: 0.4 } } }} className="flex items-center gap-3 border-b border-line px-4 py-3">
               <BuddyFace size={40} thinking={thinking || stream !== null} listening={!!text.trim()} />
               <div className="min-w-0 flex-1">
                 <BuddyName who={who} className="text-[1.15rem]" />
@@ -89,8 +95,8 @@ export function ChatBuddy() {
               <button type="button" onClick={() => setOpen(false)} aria-label="Close the chat" className="tap grid size-9 place-items-center rounded-full text-muted hover:text-ink">
                 <motion.span whileHover={{ rotate: 90 }} className="inline-flex"><X size={18} /></motion.span>
               </button>
-            </div>
-            <div ref={list} className="thin-scrollbar flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4" aria-live="polite">
+            </motion.div>
+            <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.12 } }, open: { opacity: 1, transition: { delay: 0.26, duration: 0.45 } } }} ref={list} className="thin-scrollbar flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4" aria-live="polite">
               <AnimatePresence initial={false}>
                 {msgs.map((m) => (
                   <motion.div key={m.id} initial={{ opacity: 0, y: 10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.45, ease: EXHALE }}
@@ -110,7 +116,7 @@ export function ChatBuddy() {
                   </motion.div>
                 )}
               </AnimatePresence>
-            </div>
+            </motion.div>
             <div className="border-t border-line px-3 pt-2 pb-3">
               <button type="button" onClick={() => setFaq((f) => !f)} aria-expanded={faq} className="mb-1 inline-flex items-center gap-1.5 px-1 py-1 text-[0.8rem] text-muted hover:text-ink">
                 <HelpCircle size={14} />{faq ? 'Hide common questions' : 'Common questions'}

@@ -1,9 +1,19 @@
 /* One motion kit for the whole site. Slow, organic, exhale-shaped. */
-import { motion, useReducedMotion, type HTMLMotionProps, type Variants } from 'motion/react'
+import { motion, useInView, useReducedMotion, type HTMLMotionProps, type Variants } from 'motion/react'
+import { useLang } from '../i18n/lang'
 import { Children, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useMotionValue, useSpring } from 'motion/react'
 
 export const EXHALE = [0.22, 1, 0.36, 1] as const
+
+/** Whether endless decorative loops should run here: only while the element is on (or near) the screen, and never with
+    reduced motion. Animations off screen still cost frames on phones, which is what made scrolling jitter. */
+export function useLive<T extends Element>(margin = '100px') {
+  const ref = useRef<T>(null)
+  const inView = useInView(ref, { margin: margin as `${number}px` })
+  const reduce = useReducedMotion()
+  return [ref, inView && !reduce] as const
+}
 export const DUR = { quick: 0.3, base: 0.45, slow: 0.6 } as const
 
 /** Gentle opacity + 12px rise. Fires once. Children stagger if `stagger` is set. */
@@ -73,10 +83,24 @@ export function SplitText({ words, className = '', delay = 0, step = 0.07, inVie
   words: (string | [string, string])[]; className?: string; delay?: number; step?: number; inView?: boolean; as?: 'span' | 'h1' | 'h2' | 'p'
 }) {
   const reduce = useReducedMotion()
+  const { lang, ready, t } = useLang()
+  // In Urdu the sentence is translated whole (word order differs), with ‹ › around the words that carry the accent style.
+  if (lang === 'ur' && ready) {
+    const style = words.find((w) => typeof w !== 'string') as [string, string] | undefined
+    let key = '', open = false
+    words.forEach((w, i) => { const styled = typeof w !== 'string'; if (styled && !open) { key += '‹'; open = true } if (!styled && open) { key = key.trimEnd() + '› '; open = false } key += (styled ? w[0] : w) + (i < words.length - 1 ? ' ' : '') })
+    if (open) key += '›'
+    const plain = key.replace(/[‹›]/g, '')
+    const ur = t(key) !== key ? t(key) : t(plain) !== plain ? t(plain) : null
+    // with no marks in the Urdu, the accent sits on the last word, as it does in the English titles
+    const styledCount = words.filter((w) => typeof w !== 'string').length
+    if (ur && !ur.includes('‹') && styledCount) { const w = ur.split(' '); const n = Math.min(styledCount, 2); words = [...w.slice(0, -n), ...w.slice(-n).map((x) => [x, style?.[1] ?? ''] as [string, string])] }
+    else if (ur) words = ur.split(/(‹[^›]*›)/).filter(Boolean).flatMap((part): (string | [string, string])[] => part.startsWith('‹') ? part.slice(1, -1).split(' ').filter(Boolean).map((x) => [x, style?.[1] ?? ''] as [string, string]) : part.split(' ').filter(Boolean))
+  }
   const M = motion[as] as typeof motion.span
   const trigger = inView ? { whileInView: 'show', viewport: { once: true, margin: '-60px' } } : { animate: 'show' }
   return (
-    <M className={className} initial="hidden" {...trigger}
+    <M className={className} initial="hidden" {...trigger} data-no-tr={lang === 'ur' && ready ? '' : undefined}
       variants={{ hidden: {}, show: { transition: { staggerChildren: step, delayChildren: delay } } }}>
       {words.map((w, i) => {
         const [t, c] = typeof w === 'string' ? [w, ''] : w

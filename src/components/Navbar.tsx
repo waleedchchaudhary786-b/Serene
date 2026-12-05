@@ -1,23 +1,51 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
-import { LifeBuoy } from 'lucide-react'
+import { LifeBuoy, Settings2 } from 'lucide-react'
 import { Wordmark } from './Wordmark'
 import { ThemeToggle } from './ThemeToggle'
-import { SearchButton } from './Search'
+import { LangToggle } from './LangToggle'
+import { SearchButton } from './SearchButton'
 import { useHelp } from './HelpContext'
 import { NAV } from './nav'
 import { EXHALE } from '../utils/motion'
 import { HELPLINES } from '../data/helplines'
 import { pauseScroll } from './SmoothScroll'
 
+const INK = {
+  dark: { '--mark': '#f3ecdf', '--ink': '#f3ecdf', '--muted': 'rgba(243,236,223,0.75)', '--line': 'rgba(243,236,223,0.3)' },
+  light: { '--ink': '#1d2320', '--muted': 'rgba(29,35,32,0.7)', '--line': 'rgba(29,35,32,0.2)' },
+} as unknown as Record<'dark' | 'light', React.CSSProperties>
+
 export function Navbar() {
-  const { open, search } = useHelp()
+  const { open, search, space, reset } = useHelp()
   const [menu, setMenu] = useState(false)
   const [solid, setSolid] = useState(false)
   const { scrollY } = useScroll()
   useMotionValueEvent(scrollY, 'change', (v) => setSolid(v > 40))
   const loc = useLocation()
+  // Over a dark room (in day theme) or a pale one (in night theme), the see-through navbar swaps its ink so it stays readable.
+  const [tone, setTone] = useState<'dark' | 'light' | null>(null)
+  useEffect(() => {
+    let raf = 0
+    const check = () => {
+      raf = 0
+      const els = document.elementsFromPoint(innerWidth / 2, 36)
+      let t: 'dark' | 'light' | null = null
+      for (const el of els) {
+        if (el.closest('header')) continue
+        const host = el.closest('[data-tone]') as HTMLElement | null
+        t = (host?.dataset.tone as 'dark' | 'light' | undefined) ?? null
+        break
+      }
+      setTone(t)
+    }
+    const soon = () => { if (!raf) raf = requestAnimationFrame(check) }
+    const timers = [60, 400, 800, 1300, 2000].map((ms) => setTimeout(check, ms)) // the next page arrives under the curtain
+    addEventListener('scroll', soon, { passive: true }); addEventListener('resize', soon)
+    const mo = new MutationObserver(soon); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => { timers.forEach(clearTimeout); removeEventListener('scroll', soon); removeEventListener('resize', soon); mo.disconnect(); if (raf) cancelAnimationFrame(raf) }
+  }, [loc.pathname])
   useEffect(() => setMenu(false), [loc.pathname])
   useEffect(() => {
     if (!menu) return
@@ -31,10 +59,11 @@ export function Navbar() {
     <>
       <motion.header initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1, ease: EXHALE, delay: 0.1 }}
         className="fixed inset-x-0 top-0 z-50 px-2 pt-[calc(0.5rem+env(safe-area-inset-top))] sm:px-4 sm:pt-[calc(1rem+env(safe-area-inset-top))]">
-        <nav aria-label="Main"
-          className={`mx-auto flex max-w-[84rem] items-center gap-1 rounded-full py-1.5 pr-1.5 pl-3 transition-all duration-700 ease-[var(--ease-exhale)] sm:pl-5
-            ${solid || menu ? 'border border-line bg-surface/75 shadow-[0_10px_40px_-18px_rgba(20,25,22,0.35)] backdrop-blur-xl' : 'border border-transparent'}`}>
-          <Wordmark />
+        <nav aria-label="Main" data-tone-over={tone ?? undefined}
+          style={!(solid || menu || loc.pathname === '/safe') && tone ? INK[tone] : undefined}
+          className={`mx-auto flex max-w-[84rem] items-center gap-1 rounded-full py-1.5 pr-1.5 pl-3 transition-[background-color,border-color,box-shadow,color] duration-500 ease-[var(--ease-exhale)] sm:pl-5
+            ${solid || menu || loc.pathname === '/safe' ? 'border border-line bg-surface/75 shadow-[0_10px_40px_-18px_rgba(20,25,22,0.35)] backdrop-blur-xl' : 'border border-transparent'}`}>
+          <span className="shrink-0"><Wordmark /></span>
           <ul className="mx-auto hidden items-center lg:flex">
             {NAV.map((n) => (
               <li key={n.to}>
@@ -49,7 +78,13 @@ export function Navbar() {
           </ul>
           <div className="ml-auto flex items-center gap-1.5 lg:ml-0">
             <span className="hidden sm:inline-flex"><SearchButton onOpen={search} /></span>
-            <ThemeToggle />
+            {/* on phones the language switch lives in the menu, so it never crowds the name */}
+            <span className="hidden sm:inline-flex"><LangToggle /></span>
+            {/* on the narrowest phones the theme switch also moves into the menu, so the name always has room */}
+            <span className="hidden min-[360px]:inline-flex"><ThemeToggle /></span>
+            <button type="button" onClick={space} aria-label="Your space: settings" aria-haspopup="dialog" className="tap hidden items-center justify-center rounded-full text-ink/75 transition-colors hover:text-ink sm:inline-flex">
+              <motion.span whileHover={{ rotate: 90 }} transition={{ duration: 0.6, ease: EXHALE }} className="inline-flex"><Settings2 size={19} /></motion.span>
+            </button>
             <button type="button" onClick={open} className="btn btn-alert whitespace-nowrap px-4 sm:px-5" aria-haspopup="dialog">
               <motion.span animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }} className="inline-flex"><LifeBuoy size={17} aria-hidden="true" /></motion.span>
               <span className="sm:hidden">Help now</span><span className="hidden sm:inline">Need help now?</span>
@@ -57,8 +92,8 @@ export function Navbar() {
             <button type="button" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-controls="menu" aria-label={menu ? 'Close menu' : 'Open menu'}
               className="tap relative inline-flex items-center justify-center rounded-full lg:hidden">
               <span className="relative block h-3 w-6">
-                <motion.span className="absolute left-0 h-[1.5px] w-6 bg-ink" animate={menu ? { top: 5, rotate: 45 } : { top: 0, rotate: 0 }} transition={{ duration: 0.5, ease: EXHALE }} />
-                <motion.span className="absolute left-0 h-[1.5px] bg-ink" animate={menu ? { top: 5, rotate: -45, width: 24 } : { top: 10, rotate: 0, width: 16 }} transition={{ duration: 0.5, ease: EXHALE }} />
+                <motion.span className="absolute top-0 left-0 h-[1.5px] w-6 bg-ink" animate={menu ? { y: 5, rotate: 45 } : { y: 0, rotate: 0 }} transition={{ duration: 0.45, ease: EXHALE }} />
+                <motion.span className="absolute top-0 left-0 h-[1.5px] w-6 bg-ink" animate={menu ? { y: 5, rotate: -45, scaleX: 1, x: 0 } : { y: 10, rotate: 0, scaleX: 0.667, x: -4 }} style={{ transformOrigin: '50% 50%' }} transition={{ duration: 0.45, ease: EXHALE }} />
               </span>
             </button>
           </div>
@@ -67,16 +102,23 @@ export function Navbar() {
 
       <AnimatePresence>
         {menu && (
-          <motion.div id="menu" data-lenis-prevent className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-bg px-5 pt-[calc(7rem+env(safe-area-inset-top))] pb-28 lg:hidden"
-            initial={{ clipPath: 'circle(0% at 92% 4%)' }} animate={{ clipPath: 'circle(150% at 92% 4%)' }} exit={{ clipPath: 'circle(0% at 92% 4%)' }}
-            transition={{ duration: 0.9, ease: EXHALE }}>
-            <button onClick={() => { setMenu(false); search() }} className="mb-4 flex h-12 w-full items-center gap-3 rounded-full border border-line bg-surface px-5 text-left text-muted">
+          <motion.div id="menu" data-lenis-prevent className="fixed inset-0 z-40 flex flex-col overflow-y-auto px-5 pt-[calc(7rem+env(safe-area-inset-top))] pb-28 lg:hidden"
+            initial="shut" animate="open" exit="shut">
+            {/* The reveal is a big disc of the page colour growing from the menu button. It only scales, which the
+                graphics chip does on its own; animating a clip-path redrew the whole screen every frame and stuttered. */}
+            <motion.span aria-hidden="true" className="pointer-events-none fixed -z-10 rounded-full bg-bg"
+              style={{ width: '300vmax', height: '300vmax', right: 'calc(2.5rem - 150vmax)', top: 'calc(2.2rem - 150vmax)', willChange: 'transform' }}
+              // a whole transform string (not 'scale') lets the browser run this on the graphics chip, so a busy moment
+              // while the menu renders cannot make the disc stutter
+              variants={{ shut: { transform: 'scale(0)', transition: { duration: 0.55, ease: [0.55, 0, 0.45, 1], delay: 0.12 } }, open: { transform: 'scale(1)', transition: { duration: 0.95, ease: [0.65, 0, 0.35, 1] } } }} />
+            <motion.button variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.25, duration: 0.5 } } }} onClick={() => { setMenu(false); search() }} className="mb-4 flex h-12 w-full items-center gap-3 rounded-full border border-line bg-surface px-5 text-left text-muted">
               <span aria-hidden>⌕</span>Search guides, tools and helplines…
-            </button>
+            </motion.button>
+            <motion.div className="mb-2 flex sm:hidden" variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.25, duration: 0.5 } } }}><LangToggle wide /><span className="ml-2 inline-flex min-[360px]:hidden"><ThemeToggle /></span></motion.div>
             <ul className="flex-1">
               {NAV.map((n, i) => (
-                <motion.li key={n.to} initial={{ opacity: 0, y: 30, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  transition={{ delay: 0.2 + i * 0.07, duration: 0.8, ease: EXHALE }} className="border-b border-line">
+                <motion.li key={n.to} variants={{ shut: { opacity: 0, y: 18, transition: { duration: 0.15 } }, open: { opacity: 1, y: 0, transition: { delay: 0.3 + i * 0.07, duration: 0.7, ease: EXHALE } } }}
+                  className="border-b border-line">
                   <NavLink to={n.to} className={({ isActive }) => `flex items-baseline gap-4 py-4 no-underline ${isActive ? 'text-accent' : 'text-ink'}`}>
                     <span className="font-mono text-xs text-muted">0{i + 1}</span>
                     <span className="serif text-[2.6rem] leading-none">{n.label}</span>
@@ -84,14 +126,22 @@ export function Navbar() {
                 </motion.li>
               ))}
             </ul>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="grid grid-cols-3 gap-2">
+            <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.7, duration: 0.5 } } }} className="grid grid-cols-3 gap-2">
               {HELPLINES.filter((h) => h.kind === 'emergency').map((h) => (
                 <a key={h.id} href={`tel:${h.tel}`} className="btn btn-alert flex-col gap-0 rounded-2xl py-2 no-underline">
                   <span className="font-mono text-lg">{h.phone}</span><span className="text-[0.7rem] opacity-90">{h.name.split(' ')[0]}</span>
                 </a>
               ))}
             </motion.div>
-            <Link to="/about" className="label mt-4 no-underline">About & safety policy →</Link>
+            <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.78, duration: 0.5 } } }} className="mt-3 grid grid-cols-2 gap-2">
+              <Link to="/safe" onClick={() => setMenu(false)} className="btn bg-[#0f1514] text-[#ece6d2] no-underline">I’m not safe</Link>
+              <Link to="/someone" onClick={() => setMenu(false)} className="btn btn-ghost no-underline">Worried about someone</Link>
+            </motion.div>
+            <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.85, duration: 0.5 } } }} className="mt-3 grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => { setMenu(false); reset() }} className="btn btn-ghost">◌ One-minute reset</button>
+              <button type="button" onClick={() => { setMenu(false); space() }} className="btn btn-ghost"><Settings2 size={16} aria-hidden="true" />Your space</button>
+            </motion.div>
+            <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.9, duration: 0.5 } } }}><Link to="/about" className="label mt-4 inline-block no-underline">About & safety policy →</Link></motion.div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -28,6 +28,7 @@ const config: CapacitorConfig = {
       splashImmersive: false,
     },
     SystemBars: { insetsHandling: 'css', initialViewportFitValueHint: 'cover' },
+    LocalNotifications: { smallIcon: 'ic_stat_serene', iconColor: '#2F5D50' },
     Keyboard: { resize: 'native', resizeOnFullScreen: true },
   },
 }

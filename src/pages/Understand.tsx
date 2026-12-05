@@ -10,6 +10,7 @@ import { ReadProgress } from '../components/ReadProgress'
 import { SourceTag } from '../components/SourceTag'
 import { SOURCES } from '../data/sources'
 import { EXHALE } from '../utils/motion'
+import { Reasons } from '../sections/care/Plans'
 import { Section, GuideCover, Tunnel, SafetyPlan, BodyMap, BedtimeBuilder, SleepCheck, type Guide } from '../sections/understand/Parts'
 import { Expand, ChipReveal, SignsExplorer, NextHour, Stepper, PanicWave, VolumeDown } from '../sections/understand/Interactive'
 
@@ -19,7 +20,7 @@ function Sources({ ids }: { ids: string[] }) {
       <p className="label mb-3">§ sources for this guide</p>
       <ul className="grid gap-2 sm:grid-cols-2">
         {ids.map((id) => { const s = SOURCES[id]; return (
-          <li key={id}><a href={s.url} target="_blank" rel="noopener noreferrer" className="card flex h-full flex-col p-4 no-underline transition-colors duration-300 hover:border-accent">
+          <li key={id}><a href={s.url} target="_blank" rel="noopener noreferrer" data-cursor="read ↗" className="tilt card relative flex h-full flex-col p-4 no-underline transition-colors duration-300 hover:border-accent">
             <span className="label">{s.org}</span><span className="mt-1 text-[0.95rem] text-exit-ink">{s.title} ↗</span></a></li>
         ) })}
       </ul>
@@ -62,6 +63,7 @@ function Thoughts() {
       <Section n={6} k="♡ plan ahead" title="A safety plan, ready for a hard day">
         <p className="text-muted">In a large study, making a safety plan with follow-up calls halved suicidal behaviour over six months. <SourceTag ids={['safetyPlan']} /></p>
         <SafetyPlan />
+        <Reasons />
       </Section>
       <Section n={7} k="♡ for friends" title="If you’re worried about someone">
         <Stepper steps={[
@@ -72,6 +74,7 @@ function Thoughts() {
           ['Follow up.', 'A message the next day matters more than you think.'],
         ]} />
         <SourceTag ids={['askReview', 'nimhFaq']} />
+        <Link to="/someone" className="btn btn-ghost no-underline">The full step-by-step guide, with words to use →</Link>
       </Section>
       <Section n={8} k="↻ myth or fact" title="Things people get wrong">
         <FlipCards items={[
@@ -183,7 +186,7 @@ export default function Understand() {
       <RoomHero n="01" label="Understand" art="understand" bg="#2f5d50" fg="#f3ecdf" title="Make sense of what you feel"
         purpose="Short, hands-on guides to suicidal thoughts, anxiety and sleepless nights. Tap, flip and explore. Every claim links to its source." />
       <div className="sticky top-[4.5rem] z-30 mx-auto max-w-[84rem] px-5 py-3 sm:top-[5.2rem]">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-2 -bottom-2 bg-gradient-to-b from-bg via-bg/80 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-3 -bottom-5 bg-[linear-gradient(to_bottom,var(--bg)_0%,var(--bg)_72%,transparent)]" />
         <Tabs id="guide" value={g} onChange={(k) => { setG(k); document.getElementById('guide-top')?.scrollIntoView({ behavior: 'smooth' }) }}
           tabs={[{ key: 'thoughts', label: 'Suicidal thoughts' }, { key: 'anxiety', label: 'Anxiety' }, { key: 'sleep', label: 'Insomnia' }]} />
       </div>

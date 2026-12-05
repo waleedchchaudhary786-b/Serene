@@ -15,7 +15,7 @@
   --accent: #2f5d50;
   --accent-strong: #1f4238;
   --on-accent: #f7f0e4;
-  --alert: #b04a2e;
+  --alert: #9c2f24;
   --on-alert: #fffaf3;
   --peach: #e9b48c;
   --glow: #d49a4a;
@@ -51,7 +51,7 @@
   --accent: #7fb5a3;
   --accent-strong: #a3d0c0;
   --on-accent: #0c1110;
-  --alert: #e07a5f;
+  --alert: #f08a80;
   --on-alert: #121514;
   --peach: #c98b6b;
   --glow: #d9a85e;
@@ -98,10 +98,11 @@
   --color-on-exit: var(--on-exit);
   --color-exit-ink: var(--exit-ink);
 
-  --font-serif: 'Fraunces Variable', Georgia, serif;
-  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --font-serif: 'Fraunces Variable', 'Noto Nastaliq Urdu', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans Variable', 'Noto Nastaliq Urdu', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'Noto Nastaliq Urdu', ui-monospace, monospace;
   --font-urdu: 'Noto Nastaliq Urdu', serif;
+  --font-hand: 'Caveat', 'Noto Nastaliq Urdu', 'Segoe Print', cursive;
   --ease-exhale: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -136,7 +137,11 @@
   .ital { font-style: italic; font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 144; }
   input, textarea, select { font-size: 16px; }
   ::selection { background: color-mix(in oklab, var(--accent) 25%, transparent); }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+  /* Focus rings are for keyboard users: they show after a key press and disappear on the next click or tap. */
+  html.kbd :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+  html:not(.kbd) :focus { outline: none; }
+  svg :focus { outline: none; }
+  html.kbd svg :focus-visible { outline: none; filter: drop-shadow(0 0 0.35rem var(--accent)); }
   a { text-underline-offset: 0.2em; }
 }
 
@@ -165,8 +170,10 @@
   .btn {
     min-height: 44px; min-width: 44px;
     @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-5 text-[0.95rem] font-semibold;
-    transition: background-color 400ms var(--ease-exhale), color 400ms var(--ease-exhale), border-color 400ms var(--ease-exhale);
+    transition: background-color 400ms var(--ease-exhale), color 400ms var(--ease-exhale), border-color 400ms var(--ease-exhale), transform 180ms var(--ease-exhale);
   }
+  /* a soft press, felt more than seen */
+  .btn:active { transform: scale(0.97); }
   .btn-accent { background: var(--accent); color: var(--on-accent); }
   .btn-accent:hover { background: var(--accent-strong); }
   .btn-ghost { border: 1px solid color-mix(in oklab, var(--ink) 22%, transparent); color: var(--ink); }
@@ -176,8 +183,18 @@
   .btn-exit { background: var(--exit); color: var(--on-exit); }
 
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: 1.5rem; }
+  /* on a mouse, cards that lead somewhere lift a little towards you */
+  @media (hover: hover) and (pointer: fine) {
+    a.card, button.card, .card:has(> a:only-child) { transition: transform 500ms var(--ease-exhale), box-shadow 500ms var(--ease-exhale), border-color 400ms var(--ease-exhale); }
+    a.card:hover, button.card:hover, .card:has(> a:only-child):hover { transform: translateY(-3px); box-shadow: 0 18px 40px -26px rgba(20, 25, 22, 0.45); }
+  }
+  /* a small pop when something is done, like a number being copied */
+  .pop-in { animation: pop-in 420ms var(--ease-exhale) both; }
 
-  dialog::backdrop { background: color-mix(in oklab, #070a09 55%, transparent); backdrop-filter: blur(6px); }
+  dialog::backdrop { background: color-mix(in oklab, #070a09 55%, transparent); backdrop-filter: blur(6px); animation: backdrop-in 0.5s cubic-bezier(0.22, 1, 0.36, 1); transition: opacity 0.32s ease-in; }
+  dialog[data-state='closing']::backdrop { opacity: 0; }
+  /* The dialog box itself never scrolls: only the panel inside it does, so there is one scrollbar, not two. */
+  dialog { overflow: hidden; }
 
   .marquee-track { animation: marquee 70s linear infinite; }
   .marquee:hover .marquee-track { animation-play-state: paused; }
@@ -198,8 +215,39 @@
 @keyframes bird { from { transform: translateX(-10vw); } to { transform: translateX(110vw); } }
 @keyframes twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.9; } }
 @keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pop-in { 0% { transform: scale(0.5); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* While the theme switches, nothing fades on its own: the page changes in one step and only the reveal moves. */
+html.theming, html.theming *, html.theming *::before, html.theming *::after { transition: none !important; }
+html.theming .grain::after { animation-play-state: paused; }
+
+/* Phones: the film grain stays, but still. Animating a full-screen texture costs battery and frames. */
+html.touch .grain::after { animation: none; }
+/* Grid cells and text boxes may shrink below their content's natural width. Without this a sideways scroller or a
+   text box inside a card made the whole page wider than a small phone, which then showed the site zoomed out. */
+:is(.grid, [class*="grid-cols"]) > * { min-width: 0; }
+:is(.flex, .inline-flex) > :is(input, textarea, select) { min-width: 0; }
+/* Phones: sliders get a taller touch area, so they are easy to grab with a thumb. */
+html.touch input[type='range'] { min-height: 2rem; }
+/* Phones: a lighter blur behind the fixed bars, since it is redrawn on every scroll frame. */
+html.touch .backdrop-blur-xl, html.touch .backdrop-blur-md { backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2); }
+/* Low-power phones: no grain, lighter glass. */
+html.lite .grain::after { display: none; }
+html.lite .backdrop-blur-xl, html.lite .backdrop-blur-md, html.lite .backdrop-blur { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+/* Phones: no grey flash on tap, no long-press callout on controls, no accidental double-tap zoom on buttons. */
+html.touch { -webkit-tap-highlight-color: transparent; }
+/* Sideways swipes switch tools; they must never trigger the browser's swipe-to-go-back and leave the page. */
+html, body { overscroll-behavior-x: none; }
+html.touch button, html.touch [role='tab'], html.touch .btn { touch-action: manipulation; -webkit-touch-callout: none; user-select: none; }
+
+/* "Calmer motion" in Your space behaves like the system reduced-motion setting. */
+html.calm *, html.calm *::before, html.calm *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 150ms !important;
+  scroll-behavior: auto !important;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -210,6 +258,29 @@
 }
 
 /* Scrollbar in the house colours: a slim sage pebble on a beige (or night) track */
+@keyframes backdrop-in { from { opacity: 0; } }
+/* Tilt cards (utils/tilt.ts): depth from the parent, a quick follow while moving, a slow settle when the mouse leaves. */
+:where(*):has(> .tilt) { perspective: 1100px; }
+.tilt { transition: rotate 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+.tilt.tilting { transition: rotate 0.12s linear; }
+.tilt::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.5s;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.28), transparent 55%); mix-blend-mode: soft-light; z-index: 2; }
+.tilt.tilting::after { opacity: 1; }
+/* Everything you can press shows a pointer (Tailwind's reset leaves buttons with an arrow). */
+button:not(:disabled), [role='button'], [role='tab'], [role='switch'], [role='radio'], summary, label[for], select, input[type='range'], input[type='checkbox'] { cursor: pointer; }
+.ripple { position: absolute; border-radius: 9999px; pointer-events: none; background: currentColor; opacity: 0.18; transform: scale(0); animation: ripple 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+/* Text links in the body draw their underline in from the left on hover. */
+@media (hover: hover) {
+  main p a:not(.btn), main li a:not(.btn) { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+  main p a:not(.btn):hover, main li a:not(.btn):hover { background-size: 100% 1px; }
+}
+/* Locking the page behind a popup must not make the layout jump sideways when its scrollbar disappears. */
+html { scrollbar-gutter: stable; }
+html.locked { overflow: hidden; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.thin-scrollbar { scrollbar-width: thin; }
 html { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--accent) 70%, transparent) var(--bg); }
 ::-webkit-scrollbar { width: 12px; height: 10px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
@@ -221,3 +292,21 @@ html { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--accent)
 ::-webkit-scrollbar-thumb:hover { background: var(--accent-strong); }
 .zone ::-webkit-scrollbar-track, dialog ::-webkit-scrollbar-track { background: var(--zone); }
 .zone ::-webkit-scrollbar-thumb, dialog ::-webkit-scrollbar-thumb { border-color: var(--zone); }
+
+/* small handwritten notes, like pencil in the margin */
+.hand { font-family: var(--font-hand); font-weight: 500; line-height: 1.05; letter-spacing: 0.01em; }
+
+/* Urdu: the page reads right to left, and every Urdu letter falls back to Nastaliq (it is second in each font list above),
+   so English names and numbers keep their own type. Nastaliq is tall and leans, so lines get more room, letter-spacing goes,
+   and nothing is set in italics or capitals. */
+html.urdu body { line-height: 2.05; }
+html.urdu :is(h1, h2, h3, h4, .serif, p, li, button, a, span) { letter-spacing: 0 !important; }
+html.urdu :is(h1, h2, h3, h4, .serif) { line-height: 1.8 !important; }
+html.urdu :is([class*="leading-none"], [class*="leading-tight"], [class*="leading-snug"]) { line-height: 1.75 !important; }
+html.urdu :is(.ital, em, i) { font-style: normal; }
+html.urdu :is(.label, .font-mono, [class*="uppercase"]) { text-transform: none; }
+html.urdu .label { font-size: 0.82rem; }
+html.urdu .font-urdu { line-height: inherit; }
+/* Urdu words and chip rows can be wider than their English versions; let grid cells shrink instead of pushing the page sideways */
+html.urdu :is(.grid, [class*="grid-cols"]) > * { min-width: 0; }
+html.urdu body { overflow-x: clip; }

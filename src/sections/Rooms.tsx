@@ -15,7 +15,7 @@ const ROOMS = [
 
 function Card({ r, i }: { r: typeof ROOMS[number]; i: number }) {
   return (
-    <Link to={r.to} className="group relative flex h-[min(34rem,52svh)] w-[min(26rem,78vw)] shrink-0 lg:h-[min(34rem,72vh)] flex-col overflow-hidden rounded-[2rem] p-7 no-underline sm:p-9"
+    <Link to={r.to} data-cursor="enter" className="group relative flex h-[min(34rem,52svh)] w-[min(26rem,78vw)] shrink-0 lg:h-[min(34rem,72vh)] flex-col overflow-hidden rounded-[2rem] p-7 no-underline sm:p-9"
       style={{ background: r.bg, color: r.fg, ['--on-room' as string]: r.fg }}>
       <span aria-hidden className="pointer-events-none absolute top-16 right-7 serif text-[6.5rem] leading-none opacity-40 transition-all duration-700 ease-[var(--ease-exhale)] group-hover:-translate-y-1 group-hover:opacity-70 sm:text-[8rem]"
         style={{ color: 'transparent', WebkitTextStroke: `1.5px ${r.fg}` }}>{String(i + 1).padStart(2, '0')}</span>

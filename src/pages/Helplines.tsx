@@ -5,6 +5,8 @@ import { getHelplines } from '../services/store'
 import { HELPLINES, type Helpline } from '../data/helplines'
 import { Reveal } from '../utils/motion'
 import { CityDirectory } from '../sections/CityDirectory'
+import { WhoToCall } from '../sections/care/WhoToCall'
+import { MyPeople, SayIt } from '../components/People'
 
 export default function Helplines() {
   const [list, setList] = useState<Helpline[]>(HELPLINES)
@@ -19,6 +21,7 @@ export default function Helplines() {
       <PageHeader index="§" label="Directory" title="Helplines & care"
         purpose="Free, confidential lines you can call today, and places across Pakistan where you can be seen in person or online." />
       <div className="mx-auto max-w-[84rem] space-y-12 px-5 pb-16">
+        <WhoToCall />
         {groups.map(([title, kinds]) => (
           <section key={title}>
             <h2 className="label mb-4">{title}</h2>
@@ -27,6 +30,18 @@ export default function Helplines() {
             </Reveal>
           </section>
         ))}
+        <div className="grid gap-4 lg:grid-cols-2">
+          <section className="card p-5 sm:p-7" aria-labelledby="mine-h">
+            <h2 id="mine-h" className="text-[1.8rem]">My people</h2>
+            <p className="mt-1 text-muted">Two or three people you could call. Saved only on this phone.</p>
+            <div className="mt-4"><MyPeople tone="page" /></div>
+          </section>
+          <section className="card p-5 sm:p-7" aria-labelledby="say-h">
+            <h2 id="say-h" className="text-[1.8rem]">Hard to find the words?</h2>
+            <p className="mt-1 text-muted">Pick a message, change it if you like, and send it.</p>
+            <div className="mt-4"><SayIt tone="page" initial="call" /></div>
+          </section>
+        </div>
         <CityDirectory />
         <p className="card measure p-5 text-[0.95rem] text-muted">
           <strong className="text-ink">A note on hours.</strong> We could not confirm a Pakistani mental health line that is open

@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { X, RefreshCw, ArrowLeft } from 'lucide-react'
-import { CrisisCard } from '../../components/CrisisCard'
 import { EXHALE } from '../../utils/motion'
 import { moderate } from '../../utils/safety'
 import { randomName } from '../../services/community'
-import { SPACES, createThread, type Space, type Thread } from '../../services/forum'
+import { SPACES, createThread, needsCW, isLive, type Space, type Thread } from '../../services/forum'
+import { ChatSafeTips, CWToggle, CrisisRoute } from './care'
 
 /** Two gentle steps: pick a space, then write. */
 export function NewThread({ initialSpace, pseudonym, setPseudonym, onClose, onPosted }: {
@@ -15,14 +15,19 @@ export function NewThread({ initialSpace, pseudonym, setPseudonym, onClose, onPo
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [state, setState] = useState<'idle' | 'crisis' | 'blocked' | 'error' | 'sending'>('idle')
+  const [cw, setCw] = useState<boolean | null>(null)
+  const autoCw = needsCW(`${title} ${body}`)
+  const cwOn = cw ?? autoCw
   const btn = useRef<HTMLButtonElement>(null)
-  const send = async () => {
+  const send = async (held = false) => {
     if (!space) return
     const a = moderate(title, 120), b = moderate(body, 1500)
-    if (!a.ok || !b.ok) { setState([a, b].some((m) => !m.ok && m.reason === 'crisis') ? 'crisis' : 'blocked'); return }
+    const crisis = [a, b].some((m) => !m.ok && m.reason === 'crisis')
+    if (!held && (!a.ok || !b.ok)) { setState(crisis ? 'crisis' : 'blocked'); return }
+    if (held && [a, b].some((m) => !m.ok && m.reason !== 'crisis')) { setState('blocked'); return }
     setState('sending')
     try {
-      const t = await createThread({ space, title: title.trim(), body: body.trim(), pseudonym: pseudonym.trim() || 'Quiet Visitor' })
+      const t = await createThread({ space, title: title.trim(), body: body.trim(), pseudonym: pseudonym.trim() || 'Quiet Visitor', cw: cwOn }, held)
       const r = btn.current?.getBoundingClientRect()
       onPosted(t, { x: r ? r.left + r.width / 2 : innerWidth / 2, y: r ? r.top : innerHeight / 2 })
     } catch { setState('error') }
@@ -63,15 +68,14 @@ export function NewThread({ initialSpace, pseudonym, setPseudonym, onClose, onPo
                 <input value={pseudonym} onChange={(e) => setPseudonym(e.target.value.slice(0, 40))} className="w-40 rounded-full border border-line bg-surface px-3 py-1.5 text-ink focus:border-accent focus:outline-none" />
                 <button onClick={() => setPseudonym(randomName())} className="tap inline-flex items-center justify-center rounded-full" aria-label="New random name"><RefreshCw size={15} /></button>
               </label>
-              <AnimatePresence>
-                {state === 'crisis' && <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="mt-4 overflow-hidden">
-                  <p className="mb-2 text-[0.95rem]">We haven’t posted this. It sounds like you’re carrying something really painful, and you deserve to talk to a real person right now.</p><CrisisCard compact /></motion.div>}
-              </AnimatePresence>
+              <ChatSafeTips typing={body.length} />
+              <CWToggle on={cwOn} auto={autoCw && cw === null} set={setCw} />
+              <AnimatePresence>{(state === 'crisis' || (state === 'sending' && moderate(body, 1500).ok === false)) && <CrisisRoute sending={state === 'sending'} onPrivate={() => send(true)} onEdit={() => setState('idle')} />}</AnimatePresence>
               {state === 'blocked' && <p className="mt-3 text-[0.9rem] text-alert">This space can’t include harsh words, medication doses or descriptions of harm. Could you say it another way?</p>}
               {state === 'error' && <p className="mt-3 text-[0.9rem] text-alert">That didn’t send. Please try again.</p>}
               <div className="mt-6 flex items-center justify-between gap-3">
-                <p className="max-w-[24ch] text-[0.8rem] text-muted">Posts that sound like a crisis are not published. You’ll be shown helplines instead.</p>
-                <button ref={btn} onClick={send} disabled={title.trim().length < 3 || body.trim().length < 3 || state === 'sending'} className="btn btn-accent h-12 px-6 disabled:opacity-40">Release a lantern ✦</button>
+                <p className="max-w-[28ch] text-[0.8rem] text-muted">{isLive() ? 'A moderator reads each post before others see it. You’ll see yours straight away.' : 'Posts stay on this device until the shared forum is switched on.'}</p>
+                <button ref={btn} onClick={() => send()} disabled={title.trim().length < 3 || body.trim().length < 3 || state === 'sending'} className="btn btn-accent h-12 px-6 disabled:opacity-40">Release a lantern ✦</button>
               </div>
             </motion.div>
           )}

@@ -30,21 +30,20 @@ export function ThreadView({ thread, myId, pseudonym, onClose, onChanged, onDele
     html.style.overflow = 'hidden'; pauseScroll(true)
     return () => { html.style.overflow = was; pauseScroll(false) }
   }, [])
-  /* The panel moves as one whole transform, which the browser runs on the compositor, so it stays smooth on phones.
-     Phones get a sheet that rises from the bottom, wider screens a panel that glides in from the side.
-     Opening uses a long, soft settle. Closing is quicker and accelerates away, the way a sheet is pushed off. */
-  const off = reduce ? 'translate(0px, 0px) scale(0.985)' : wide ? 'translate(calc(100% + 1.5rem), 0px) scale(1)' : 'translate(0px, 100%) scale(1)'
-  const sheet = {
-    shut: { opacity: reduce ? 0 : 1, transform: off },
-    // closing keeps everything inside visible, so it reads as the same sheet being slid away
-    gone: { opacity: reduce ? 0 : 1, transform: off, transition: { duration: reduce ? 0.25 : 0.46, ease: [0.4, 0, 0.8, 0.4] as const } },
-    open: { opacity: 1, transform: 'translate(0px, 0px) scale(1)', transition: { duration: reduce ? 0.3 : 0.72, ease: [0.22, 0.9, 0.24, 1] as const } },
+  /* The card grows into the panel, as before. Only an empty background shape (the "shell") carries the shared layoutId,
+     so each frame moves one plain box instead of stretching every line of text. The post itself fades in on top
+     once the shell has nearly arrived, and fades out first when closing, so text is never squashed. */
+  const grow = { duration: reduce ? 0 : 0.6, ease: [0.22, 0.9, 0.24, 1] as const }
+  const content = {
+    shut: { opacity: 0 },
+    gone: { opacity: 0, transition: { duration: 0.16, ease: 'easeIn' as const } },
+    open: { opacity: 1, transition: { delay: reduce ? 0 : 0.28, duration: 0.4, ease: 'easeOut' as const } },
   }
 
-  // replies are fetched once the sheet has nearly settled, so drawing them never competes with the slide
+  // replies are fetched once the panel has nearly opened, so drawing them never competes with the growth
   useEffect(() => {
     let live = true
-    const t = setTimeout(() => listReplies(thread.id).then((r) => { if (live) { setReplies(r); setLoading(false) } }), 420)
+    const t = setTimeout(() => listReplies(thread.id).then((r) => { if (live) { setReplies(r); setLoading(false) } }), 480)
     return () => { live = false; clearTimeout(t) }
   }, [thread.id])
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose(); addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [onClose])
@@ -71,11 +70,14 @@ export function ThreadView({ thread, myId, pseudonym, onClose, onChanged, onDele
   }
 
   return (
-    <motion.div className="fixed inset-0 z-[60] flex items-end justify-end sm:items-stretch" initial="shut" animate="open" exit="gone">
-      <motion.div className="absolute inset-0 bg-[#070a09]/50 sm:backdrop-blur-[3px]" onClick={onClose}
-        variants={{ shut: { opacity: 0 }, gone: { opacity: 0, transition: { duration: 0.42, ease: 'easeIn' } }, open: { opacity: 1, transition: { duration: 0.5, ease: 'easeOut' } } }} />
-      <motion.div ref={panel} variants={sheet} role="dialog" aria-modal="true" aria-label={thread.title} data-lenis-prevent style={{ willChange: 'transform' }}
-        className="relative flex h-[calc(100%-1.25rem-env(safe-area-inset-top))] w-full max-w-[46rem] flex-col overflow-y-auto overscroll-contain rounded-t-[1.75rem] border-t border-line bg-bg shadow-[0_-24px_60px_-30px_rgba(0,0,0,0.45)] sm:m-3 sm:h-[calc(100%-1.5rem)] sm:rounded-[2rem] sm:border sm:shadow-[0_30px_80px_-30px_rgba(0,0,0,0.45)]">
+    <motion.div className="fixed inset-0 z-[60] flex justify-end" initial="shut" animate="open" exit="gone">
+      <motion.div className="absolute inset-0 bg-[#070a09]/45 sm:backdrop-blur-[3px]" onClick={onClose}
+        variants={{ shut: { opacity: 0 }, gone: { opacity: 0, transition: { duration: 0.45, ease: 'easeIn' } }, open: { opacity: 1, transition: { duration: 0.45, ease: 'easeOut' } } }} />
+      <div className="relative h-full w-full max-w-[46rem] sm:m-3 sm:h-[calc(100%-1.5rem)]">
+        <motion.div aria-hidden layoutId={reduce ? undefined : `thread-${thread.id}`} transition={grow}
+          className="absolute inset-0 border-line bg-bg sm:border" style={{ borderRadius: wide ? 32 : 0, willChange: 'transform' }} />
+        <motion.div ref={panel} variants={content} role="dialog" aria-modal="true" aria-label={thread.title} data-lenis-prevent
+          className="relative flex h-full w-full flex-col overflow-y-auto overscroll-contain sm:rounded-[2rem]">
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-bg px-5 py-3 sm:bg-bg/90 sm:px-7 sm:backdrop-blur">
           <Pill c={space.c}>{space.g} {space.t}</Pill>
           <div className="flex items-center gap-1">
@@ -85,7 +87,7 @@ export function ThreadView({ thread, myId, pseudonym, onClose, onChanged, onDele
           </div>
         </div>
 
-        <motion.article className="px-5 pt-6 pb-6 sm:px-7" variants={{ shut: { opacity: 0, transform: 'translateY(18px)' }, open: { opacity: 1, transform: 'translateY(0px)', transition: { delay: 0.22, duration: 0.7, ease: EXHALE } } }}>
+        <motion.article className="px-5 pt-6 pb-6 sm:px-7" variants={{ shut: { opacity: 0, transform: 'translateY(14px)' }, open: { opacity: 1, transform: 'translateY(0px)', transition: { delay: 0.3, duration: 0.6, ease: EXHALE } } }}>
           <div className="flex items-center gap-3">
             <Avatar name={thread.pseudonym} size={42} />
             <div><p className="font-semibold">{thread.pseudonym}{mine && <span className="ml-2 font-mono text-[0.72rem] text-accent">you</span>}</p>
@@ -139,7 +141,8 @@ export function ThreadView({ thread, myId, pseudonym, onClose, onChanged, onDele
 
         <ReplyBox thread={thread} pseudonym={pseudonym} replyTo={replyTo} clearReplyTo={() => setReplyTo(null)}
           onPosted={(r) => { setReplies((x) => [...x, r]); onChanged({ ...thread, reply_count: thread.reply_count + 1 }); setReplyTo(null); setTimeout(() => panel.current?.scrollTo({ top: panel.current.scrollHeight, behavior: 'smooth' }), 100) }} />
-      </motion.div>
+        </motion.div>
+      </div>
       <AnimatePresence>{toast && <Toast key={toast.msg + Date.now()} msg={toast.msg} onUndo={toast.undo} onClose={() => setToast(null)} />}</AnimatePresence>
     </motion.div>
   )

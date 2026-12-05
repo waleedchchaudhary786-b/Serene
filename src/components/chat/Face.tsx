@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion, useSpring, useTransform } from 'motion/react'
-import { CRATERS, DUST, FAR, FLARES, GRAIN, INK, LIGHT, MARIA, MOONLIGHT, STARS, STREAMERS, sparkle, useFaceState, type FaceProps, type Look } from './faceModel'
+import { AnimatePresence, motion, useInView, useReducedMotion, useSpring, useTransform } from 'motion/react'
+import { CRATERS, DUST, FAR, GRAIN, INK, LIGHT, MARIA, MOONLIGHT, STARS, sparkle, useFaceState, type FaceProps, type Look } from './faceModel'
 
 /* The companion's face: Kiran, Serene's own sun rising over still water, who becomes Mahtab, the moon, in dark mode.
    - Its rays, ring, light and water take the colour of the room you are in, and it greets each room with its own face.
@@ -23,7 +23,13 @@ function DrawnFace(props: FaceProps) {
   const { mood, night, room, arriving, expr, L, full, bt, reach, disc, mid, rim, glow } = useFaceState(props)
   const reduce = useReducedMotion()
   const ref = useRef<SVGSVGElement>(null)
-  const detail = size >= 36
+  // nothing loops while the face is off screen: each face has dozens of small animations, and on a phone
+  // the ones nobody can see were still costing frames during scrolling
+  const inView = useInView(ref, { margin: '120px' })
+  const calm = !!reduce || !inView
+  const detail = size >= 48
+  // the finest grain (granulation, crater pits, far stars) only where it can be seen; it is hundreds of nodes otherwise
+  const rich = size >= 100
   // pointer following
   const ex = useSpring(0, { stiffness: 170, damping: 17 }), ey = useSpring(0, { stiffness: 170, damping: 17 })
   const lean = useTransform(ex, (v) => v * 1.5)
@@ -32,7 +38,7 @@ function DrawnFace(props: FaceProps) {
   const faceX = useTransform(ex, (v) => v * 0.45), faceY = useTransform(ey, (v) => v * 0.45)
   const [blink, setBlink] = useState(false)
   useEffect(() => {
-    if (reduce) return
+    if (calm) return
     let raf = 0, px = innerWidth / 2, py = innerHeight / 2
     const look = () => {
       raf = 0
@@ -45,13 +51,13 @@ function DrawnFace(props: FaceProps) {
     addEventListener('pointermove', mv, { passive: true }); addEventListener('pointerdown', mv, { passive: true })
     const wander = setInterval(() => { if (document.documentElement.classList.contains('touch')) { px = Math.random() * innerWidth; py = Math.random() * innerHeight * 0.8; look() } }, 3600)
     return () => { removeEventListener('pointermove', mv); removeEventListener('pointerdown', mv); clearInterval(wander); if (raf) cancelAnimationFrame(raf) }
-  }, [ex, ey, reduce])
+  }, [ex, ey, calm])
   useEffect(() => {
-    if (reduce) return
+    if (calm) return
     let t: ReturnType<typeof setTimeout>, u: ReturnType<typeof setTimeout>
     const next = () => { t = setTimeout(() => { setBlink(true); u = setTimeout(() => setBlink(false), 130); next() }, 2400 + Math.random() * 4000) }
     next(); return () => { clearTimeout(t); clearTimeout(u) }
-  }, [reduce])
+  }, [calm])
 
   const shown = (m: Look['mouth']) => (L.mouth === m ? 1 : 0)
   return (
@@ -75,6 +81,11 @@ function DrawnFace(props: FaceProps) {
         <linearGradient id={`${id}m`} gradientUnits="userSpaceOnUse" x1="-22" y1="-8" x2="0" y2="0"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#fff" stopOpacity=".95" /></linearGradient>
         <clipPath id={`${id}c`}><circle r="40" /></clipPath>
         {/* the sun's own textures: a streamer of corona, a hot glowing core, a warm glow for floating motes */}
+        <linearGradient id={`${id}ry`} gradientUnits="userSpaceOnUse" x1="0" y1="-41" x2="0" y2="-52">
+          <motion.stop offset="0" initial={false} animate={{ stopColor: room.c }} transition={{ duration: 0.9 }} />
+          <motion.stop offset=".55" initial={false} animate={{ stopColor: room.c }} stopOpacity=".9" transition={{ duration: 0.9 }} />
+          <stop offset="1" stopColor="#ffd6a6" stopOpacity=".75" />
+        </linearGradient>
         <radialGradient id={`${id}cs`} cx="50%" cy="85%" r="75%"><motion.stop offset="0" initial={false} animate={{ stopColor: room.c }} stopOpacity=".55" /><motion.stop offset="1" initial={false} animate={{ stopColor: room.c }} stopOpacity="0" /></radialGradient>
         <radialGradient id={`${id}hc`} cx="42%" cy="40%" r="55%"><stop offset="0" stopColor="#fff6e2" stopOpacity=".75" /><stop offset=".6" stopColor="#ffe2b8" stopOpacity=".18" /><stop offset="1" stopColor="#ffe2b8" stopOpacity="0" /></radialGradient>
         <radialGradient id={`${id}w`}><stop offset="0" stopColor="#fff4dc" stopOpacity=".95" /><stop offset=".35" stopColor="#ffd9a8" stopOpacity=".45" /><stop offset="1" stopColor="#ffd9a8" stopOpacity="0" /></radialGradient>
@@ -88,7 +99,7 @@ function DrawnFace(props: FaceProps) {
         <radialGradient id={`${id}g`}><stop offset="0" stopColor="#ffffff" stopOpacity=".95" /><stop offset=".5" stopColor="#ffffff" stopOpacity=".35" /><stop offset="1" stopColor="#ffffff" stopOpacity="0" /></radialGradient>
         <radialGradient id={`${id}e`} cx="35%" cy="28%" r="75%"><stop offset="0" stopColor="#56625c" /><stop offset=".55" stopColor={INK} /><stop offset="1" stopColor="#0b0f0d" /></radialGradient>
         <radialGradient id={`${id}k`}><stop offset="0" stopColor={night ? '#d99aae' : '#e8806a'} /><stop offset=".6" stopColor={night ? '#d99aae' : '#e8806a'} stopOpacity=".55" /><stop offset="1" stopColor={night ? '#d99aae' : '#e8806a'} stopOpacity="0" /></radialGradient>
-        {detail && <filter id={`${id}f`} x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3.5" stdDeviation="3" floodColor={night ? '#000000' : '#5a2e12'} floodOpacity={night ? 0.45 : 0.22} /></filter>}
+        <radialGradient id={`${id}f`}><stop offset=".72" stopColor={night ? '#000000' : '#5a2e12'} stopOpacity={night ? 0.4 : 0.2} /><stop offset="1" stopColor={night ? '#000000' : '#5a2e12'} stopOpacity="0" /></radialGradient>
         {[-1, 1].map((s) => (
           <clipPath key={s} id={`${id}l${s}`}>
             {/* the eyelid: everything below this edge shows, so lowering it closes the eye */}
@@ -98,12 +109,13 @@ function DrawnFace(props: FaceProps) {
         ))}
       </defs>
 
-      <motion.g initial={false} animate={{ rotate: L.tilt }} transition={SPRING}>
+      {/* remounted when the face leaves or enters the screen, so its endless loops really stop */}
+      <motion.g key={calm ? 'still' : 'live'} initial={false} animate={{ rotate: L.tilt }} transition={SPRING}>
         {/* the room's ring and its travelling light (moonlight at night) */}
         {detail && (
           <>
             <motion.circle r="57" fill="none" strokeWidth="1.2" strokeDasharray="1 5" strokeLinecap="round" initial={false} animate={{ stroke: night ? '#c8d6f2' : room.c, opacity: night ? 0.3 : 0.5 }} transition={{ duration: 0.9 }} />
-            {!reduce && (
+            {!calm && (
               <motion.g animate={{ rotate: -360 }} transition={{ duration: expr === 'thinking' ? 4 : 20, repeat: Infinity, ease: 'linear' }}>
                 <circle r="57" fill="none" stroke="none" />
                 <motion.circle cx="0" cy="-57" r={night ? 7.5 : 6.5} initial={false} animate={{ fill: night ? '#dfe9ff' : room.c, opacity: night ? 0.35 : 0.2 }} />
@@ -114,7 +126,7 @@ function DrawnFace(props: FaceProps) {
         )}
         {/* arriving in a new room: a ripple in its colour */}
         <AnimatePresence>
-          {arriving && !reduce && (
+          {arriving && !calm && (
             <motion.circle key={mood.arrived} r="40" fill="none" strokeWidth="2.5" stroke={room.c}
               initial={{ scale: 1, opacity: 0.8 }} animate={{ scale: 1.5, opacity: 0 }} exit={{ opacity: 0 }} transition={{ duration: 1.2, ease: 'easeOut' }} />
           )}
@@ -124,48 +136,35 @@ function DrawnFace(props: FaceProps) {
         {bt ? (
           <motion.circle r="60" fill={`url(#${id}h)`} pointerEvents="none" initial={false} animate={{ scale: full ? 1.3 : 0.85, opacity: full ? 1 : 0.6 }} transition={bt} />
         ) : (
-          <motion.circle r="60" fill={`url(#${id}h)`} pointerEvents="none" animate={reduce ? {} : { scale: [1, 1.07, 1] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }} />
+          <motion.circle r="60" fill={`url(#${id}h)`} pointerEvents="none" animate={calm || !detail ? {} : { scale: [1, 1.07, 1] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }} />
         )}
 
-        {/* by day, no spikes: the sun wears a soft corona of light streamers, little loops of fire on its edge,
-            and warm motes that float and glow around it, the daytime twin of the moon's stars */}
-        <motion.g initial={false} animate={{ scale: night ? 0.7 : L.rays * reach, opacity: night ? 0 : expr === 'sad' ? 0.4 : 1 }} transition={{ ...(bt ?? SPRING), opacity: { duration: 0.7 } }} pointerEvents="none">
-          <motion.g animate={reduce ? {} : { rotate: 360 }} transition={{ duration: arriving ? 10 : 90, repeat: Infinity, ease: 'linear' }}>
-            {STREAMERS.slice(0, detail ? 9 : 6).map(([deg, len, w], i) => (
-              <g key={i} transform={`rotate(${deg})`}>
-                <motion.ellipse cx="0" cy={-(38 + len / 2)} rx={w * (detail ? 1 : 1.3)} ry={len / 2 + 6} fill={`url(#${id}cs)`}
-                  animate={reduce ? {} : { scaleY: [1, 1.18, 1], opacity: [0.75, 1, 0.75] }} transition={{ duration: 5 + (i % 4), repeat: Infinity, ease: 'easeInOut', delay: i * 0.6 }} />
-              </g>
-            ))}
-          </motion.g>
-          {detail && FLARES.map(([deg, k], i) => (
-            <g key={`fl${i}`} transform={`rotate(${deg})`}>
-              <motion.path d={`M${-4 * k} -39 C${-5 * k} ${-39 - 7 * k} ${2 * k} ${-39 - 8 * k} ${4.5 * k} -39`} fill="none" stroke="#f6a86c" strokeWidth={1.6 * k} strokeLinecap="round"
-                animate={reduce ? { opacity: 0.45 } : { opacity: [0.15, 0.55, 0.15], scaleY: [0.8, 1.1, 0.8] }} style={{ transformOrigin: '0px -40px' }}
-                transition={{ duration: 4 + i * 1.3, repeat: Infinity, ease: 'easeInOut', delay: i * 0.9 }} />
+        {/* by day: soft rounded rays, long and short, that glow from the sun's colour out to warm light.
+            The whole crown turns slowly and breathes as one, so it costs a single transform instead of one loop per ray. */}
+        <motion.g initial={false} animate={{ scale: night ? 0.7 : bt ? (full ? 1.12 : 0.88) : 1, opacity: night ? 0 : expr === 'sad' ? 0.4 : 1 }} transition={{ ...(bt ?? SPRING), opacity: { duration: 0.7 } }} pointerEvents="none">
+          <motion.g animate={calm || !detail ? {} : { rotate: 360 }} transition={{ duration: arriving ? 10 : 80, repeat: Infinity, ease: 'linear' }}>
+            {/* the rays stay rooted on the sun's edge and only grow longer or shorter with its mood and the breath */}
+            <g>
+              {Array.from({ length: 12 }, (_, i) => {
+                // soft rounded petals of light that sit close to the sun, long and short in turn
+                const long = i % 2 === 0, k = detail ? 1 : 1.3, w = (long ? 5.2 : 4.2) * k
+                const tip = 41.5 + ((long ? 10.5 : 6.5) * Math.max(0.4, L.rays) * (bt ? (full ? 1.15 : 0.8) : 1))
+                return (
+                  <path key={i} transform={`rotate(${i * 30})`} fill={`url(#${id}ry)`}
+                    d={`M${-w} -41.5 C${-w * 1.05} ${-tip + 5} ${-w * 0.62} ${-tip + 0.4} 0 ${-tip} C${w * 0.62} ${-tip + 0.4} ${w * 1.05} ${-tip + 5} ${w} -41.5 Z`} />
+                )
+              })}
             </g>
-          ))}
-          {STARS.map(([deg, r, k], i) => {
-            const a = (deg * Math.PI) / 180, z = (detail ? 4.2 : 6) * k
-            return (
-              <g key={`m${i}`} transform={`translate(${Math.cos(a) * r} ${Math.sin(a) * r})`}>
-                <motion.g animate={reduce || night ? {} : { opacity: [0.35, 1, 0.35], scale: [0.8, 1.12, 0.8], y: [0, -2, 0] }}
-                  transition={{ duration: 2.8 + (i % 4) * 0.8, repeat: Infinity, ease: 'easeInOut', delay: i * 0.37 }}>
-                  <circle r={z * 1.9} fill={`url(#${id}w)`} />
-                  {i % 2 === 0 ? <path d={sparkle(z * 0.85)} fill="#fff6e4" /> : <circle r={z * 0.38} fill="#fff6e4" />}
-                </motion.g>
-              </g>
-            )
-          })}
+          </motion.g>
         </motion.g>
 
         {/* at night the rays give way to white stars that glow and twinkle, with specks of stardust */}
         <motion.g initial={false} animate={{ opacity: night ? 1 : 0, scale: night ? L.rays * reach : 0.6 }} transition={{ ...(bt ?? SPRING), opacity: { duration: 0.7 } }} pointerEvents="none">
-          {STARS.map(([deg, r, k], i) => {
+          {night && STARS.map(([deg, r, k], i) => {
             const a = (deg * Math.PI) / 180, z = (detail ? 5.4 : 7.5) * k
             return (
               <g key={i} transform={`translate(${Math.cos(a) * r} ${Math.sin(a) * r})`}>
-                <motion.g animate={reduce || !night ? {} : { opacity: [0.45, 1, 0.45], scale: [0.75, 1.15, 0.75] }}
+                <motion.g animate={calm || !night ? {} : { opacity: [0.45, 1, 0.45], scale: [0.75, 1.15, 0.75] }}
                   transition={{ duration: 2.2 + (i % 4) * 0.7, repeat: Infinity, ease: 'easeInOut', delay: i * 0.31 }}>
                   <circle r={z * 1.8} fill={`url(#${id}s)`} />
                   <path d={sparkle(z)} fill="#ffffff" />
@@ -173,20 +172,20 @@ function DrawnFace(props: FaceProps) {
               </g>
             )
           })}
-          {detail && FAR.map(([x, y], i) => <circle key={`far${i}`} cx={x} cy={y} r=".55" fill="#dfe8ff" opacity={0.35 + (i % 3) * 0.15} />)}
-          {detail && DUST.map(([x, y], i) => (
-            <motion.circle key={`d${i}`} cx={x} cy={y} r=".9" fill="#eef3ff" animate={reduce || !night ? {} : { opacity: [0.2, 0.9, 0.2] }} transition={{ duration: 3 + (i % 3), repeat: Infinity, delay: i * 0.5 }} />
+          {rich && night && FAR.map(([x, y], i) => <circle key={`far${i}`} cx={x} cy={y} r=".55" fill="#dfe8ff" opacity={0.35 + (i % 3) * 0.15} />)}
+          {detail && night && DUST.map(([x, y], i) => (
+            <motion.circle key={`d${i}`} cx={x} cy={y} r=".9" fill="#eef3ff" animate={calm || !night ? {} : { opacity: [0.2, 0.9, 0.2] }} transition={{ duration: 3 + (i % 3), repeat: Infinity, delay: i * 0.5 }} />
           ))}
         </motion.g>
 
         {/* a thin night cloud drifts slowly past behind the moon */}
-        {detail && night && !reduce && (
+        {detail && night && !calm && (
           <motion.g initial={{ x: -90, opacity: 0 }} animate={{ x: [-90, 90], opacity: [0, 0.9, 0.9, 0] }} transition={{ duration: 38, repeat: Infinity, ease: 'linear', times: [0, 0.15, 0.85, 1] }} pointerEvents="none">
             <ellipse cx="0" cy="34" rx="22" ry="5" fill={`url(#${id}cl)`} /><ellipse cx="9" cy="30" rx="12" ry="4.5" fill={`url(#${id}cl)`} /><ellipse cx="-10" cy="31" rx="9" ry="3.5" fill={`url(#${id}cl)`} />
           </motion.g>
         )}
         {/* now and then a shooting star slips behind the moon */}
-        {detail && night && !reduce && (
+        {detail && night && !calm && (
           <motion.g initial={{ x: -62, y: -50, opacity: 0 }} animate={{ x: [-62, -10], y: [-50, -30], opacity: [0, 1, 0] }}
             transition={{ duration: 1.1, repeat: Infinity, repeatDelay: 7, ease: 'easeOut', delay: 2 }}>
             <line x1="-22" y1="-8" x2="0" y2="0" stroke={`url(#${id}m)`} strokeWidth="1.6" strokeLinecap="round" />
@@ -195,15 +194,16 @@ function DrawnFace(props: FaceProps) {
         )}
 
         {/* the disc, breathing slowly */}
-        <motion.g initial={false} animate={bt ? { scale: full ? 1.12 : 0.88 } : reduce ? {} : { scale: expr === 'joy' ? [1, 1.07, 1] : [1, 1.03, 1] }}
+        <motion.g initial={false} animate={bt ? { scale: full ? 1.12 : 0.88 } : calm ? {} : { scale: expr === 'joy' ? [1, 1.07, 1] : [1, 1.03, 1] }}
           transition={bt ?? { duration: expr === 'joy' ? 0.9 : expr === 'thinking' ? 1.8 : 10, repeat: Infinity, ease: 'easeInOut' }}>
-          <circle r="40" fill={`url(#${id}d)`} filter={detail ? `url(#${id}f)` : undefined} />
+          {detail && <circle cy="3.5" r="45" fill={`url(#${id}f)`} />}
+          <circle r="40" fill={`url(#${id}d)`} />
           <g clipPath={`url(#${id}c)`}>
             {/* by day: a simmering surface. Granulation, a hot bright core, two sunspots with dark centres,
                 bright faculae near the edge and faint swirls of plasma, the same kind of detail the moon has in its seas and craters */}
-            <motion.g initial={false} animate={{ opacity: night ? 0 : 1 }} transition={{ duration: 0.8 }}>
+            {!night && <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }}>
               <circle cx="-6" cy="-6" r="34" fill={`url(#${id}hc)`} />
-              {detail && GRAIN.map(([x, y, r], i) => <circle key={`g${i}`} cx={x} cy={y} r={r} fill={i % 3 ? LIGHT : '#b8602e'} fillOpacity={i % 3 ? 0.1 : 0.05} />)}
+              {rich && GRAIN.map(([x, y, r], i) => <circle key={`g${i}`} cx={x} cy={y} r={r} fill={i % 3 ? LIGHT : '#b8602e'} fillOpacity={i % 3 ? 0.1 : 0.05} />)}
               {detail && (
                 <>
                   <circle cx="-22" cy="-25" r="4.2" fill={`url(#${id}u)`} /><circle cx="-22" cy="-25" r="1.6" fill="#4a210e" fillOpacity=".32" />
@@ -211,19 +211,19 @@ function DrawnFace(props: FaceProps) {
                   <circle cx="28.5" cy="-17.5" r="1.8" fill={`url(#${id}u)`} />
                   {[['M-33 14 q3 5 8 7', 0.55], ['M30 20 q-2 5 -7 8', 0.45], ['M-28 25 q4 3 9 4', 0.4]].map(([d, o], k) => (
                     <motion.path key={`fa${k}`} d={d as string} fill="none" stroke={LIGHT} strokeWidth="1.4" strokeLinecap="round"
-                      animate={reduce ? { opacity: o as number } : { opacity: [(o as number) * 0.5, o as number, (o as number) * 0.5] }} transition={{ duration: 4 + k, repeat: Infinity, ease: 'easeInOut' }} />
+                      animate={calm ? { opacity: o as number } : { opacity: [(o as number) * 0.5, o as number, (o as number) * 0.5] }} transition={calm ? { duration: 0 } : { duration: 4 + k, repeat: Infinity, ease: 'easeInOut' }} />
                   ))}
                   <motion.path d="M-30 -6 C-20 -16 -6 -14 2 -24" fill="none" stroke="#fff1da" strokeOpacity=".2" strokeWidth="2.2" strokeLinecap="round"
-                    animate={reduce ? {} : { pathLength: [0.6, 1, 0.6] }} transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }} />
+                    animate={calm ? {} : { pathLength: [0.6, 1, 0.6] }} transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }} />
                   <motion.path d="M10 30 C18 24 30 22 34 10" fill="none" stroke="#fff1da" strokeOpacity=".16" strokeWidth="2" strokeLinecap="round"
-                    animate={reduce ? {} : { pathLength: [1, 0.6, 1] }} transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }} />
+                    animate={calm ? {} : { pathLength: [1, 0.6, 1] }} transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }} />
                 </>
               )}
               {/* a little limb darkening, the edge of a ball of fire */}
               <circle r="38.5" fill="none" stroke="#b5562a" strokeOpacity=".16" strokeWidth="3" />
-            </motion.g>
+            </motion.g>}
             {/* by night: a silver moon with dark seas, craters with lit rims, and a shadow on one side that makes it round */}
-            <motion.g initial={false} animate={{ opacity: night ? 1 : 0 }} transition={{ duration: 0.8 }}>
+            {night && <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }}>
               {(detail ? MARIA.big : MARIA.small).map(([x, y, rx, ry, rot]) => (
                 <ellipse key={`${x}${y}`} cx={x} cy={y} rx={rx} ry={ry} transform={`rotate(${rot} ${x} ${y})`} fill="#6f7a90" fillOpacity=".2" />
               ))}
@@ -234,7 +234,7 @@ function DrawnFace(props: FaceProps) {
                   <path d={`M${x - r * 0.8} ${y + r * 0.35} A${r} ${r} 0 0 0 ${x + r * 0.8} ${y + r * 0.35}`} fill="none" stroke={MOONLIGHT} strokeOpacity=".85" strokeWidth="1" strokeLinecap="round" />
                 </g>
               ))}
-              {detail && (
+              {rich && (
                 <>
                   {/* bright rays thrown out by one young crater, and a scatter of tiny pits */}
                   {[[-20, 2, 30], [6, 12, 95], [10, -6, 160], [-8, -18, 230], [18, 6, 300]].map(([len, off, deg], k) => (
@@ -246,7 +246,7 @@ function DrawnFace(props: FaceProps) {
                 </>
               )}
               <rect x="-40" y="-40" width="80" height="80" fill={`url(#${id}t)`} />
-            </motion.g>
+            </motion.g>}
           </g>
           {/* the ball: shade towards the lower right, a back-light along the bottom edge, and a soft glossy highlight */}
           <circle r="40" fill={`url(#${id}v)`} pointerEvents="none" />
@@ -261,7 +261,7 @@ function DrawnFace(props: FaceProps) {
               <motion.ellipse key={`c${s}`} cx={s * 22} cy="6" rx="8" ry="4.8" fill={`url(#${id}k)`} initial={false} animate={{ opacity: Math.min(1, (night ? L.cheek * 0.8 : L.cheek) * 1.5) }} transition={{ duration: 0.5 }} />
             ))}
             {/* freckles on the sun's cheeks */}
-            {detail && [-1, 1].map((s) => (
+            {detail && !night && [-1, 1].map((s) => (
               <motion.g key={`f${s}`} initial={false} animate={{ opacity: night ? 0 : 0.5 }} transition={{ duration: 0.6 }}>
                 {[[-2.6, -0.6], [0.6, -1.8], [1.2, 1.6]].map(([x, y], k) => <circle key={k} cx={s * (22 + x)} cy={6 + y} r=".85" fill="#9c4f2c" />)}
               </motion.g>
@@ -304,7 +304,7 @@ function DrawnFace(props: FaceProps) {
 
         {/* on the out-breath, soft wisps of air leave the mouth and drift away */}
         <AnimatePresence>
-          {detail && breath?.phase === 'out' && !reduce && [0, 1, 2].map((k) => (
+          {detail && breath?.phase === 'out' && !calm && [0, 1, 2].map((k) => (
             <motion.path key={`air${k}`} d={`M${-6 + k * 6} 22 q${-4 + k * 4} 8 ${-2 + k * 2} 16 q${2 - k} 6 ${-1 + k} 12`} fill="none" stroke={night ? '#e8f0ff' : 'var(--ink)'} strokeOpacity=".35" strokeWidth="1.6" strokeLinecap="round"
               initial={{ pathLength: 0, opacity: 0, y: 0 }} animate={{ pathLength: [0, 1, 1], opacity: [0, 0.9, 0], y: [0, 8, 22] }} exit={{ opacity: 0 }}
               transition={{ duration: Math.max(2, breath.s * 0.8), delay: k * 0.35, ease: 'easeOut' }} />
@@ -312,7 +312,7 @@ function DrawnFace(props: FaceProps) {
         </AnimatePresence>
 
         {/* small signs beside the bigger faces */}
-        {detail && !reduce && (
+        {detail && !calm && (
           <AnimatePresence>
             {expr === 'sleepy' && [0, 1].map((k) => (
               <motion.text key={`z${k}`} x={30 + k * 9} y={-28 - k * 10} fontSize={11 - k * 2} fontFamily="var(--font-serif)" fontStyle="italic" fill="var(--ink)"

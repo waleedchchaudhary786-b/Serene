@@ -30,10 +30,6 @@ export const GRAIN: [number, number, number][] = (() => {
   while (out.length < 54) { const x = r() * 72 - 36, y = r() * 72 - 36; if (x * x + y * y < 34 * 34) out.push([x, y, 0.7 + r() * 1.1]) }
   return out
 })()
-// corona streamers around the sun: angle, length, width
-export const STREAMERS = [[-70, 15, 5], [-25, 11, 4], [15, 14, 4.6], [60, 10, 3.8], [105, 16, 5], [150, 11, 4], [195, 14, 4.8], [240, 10, 3.6], [285, 13, 4.4]]
-// prominences: little loops of fire standing on the sun's edge, at these angles
-export const FLARES = [[-58, 1], [128, 0.8], [212, 0.65]]
 // tiny far-off stars, fainter than the main ones
 export const FAR = [[-60, -48], [48, -50], [-64, -14], [62, -2], [-34, 58], [30, 60], [-12, -64], [64, 44], [-66, 34]]
 export const DUST = [[-52, -30], [53, -15], [-45, 41], [37, 47], [-9, -59], [57, 31], [-58, 8], [22, -55]]

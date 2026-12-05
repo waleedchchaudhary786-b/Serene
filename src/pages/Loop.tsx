@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { RoomHero } from '../components/RoomHero'
 import { NextRoom } from '../components/NextRoom'
-import { Reveal, EXHALE } from '../utils/motion'
+import { Reveal, EXHALE, useLive } from '../utils/motion'
 import { InTheBody, ExampleWeek, LinkQuiz, Feeders } from '../sections/LoopExtras'
 import { SleepCourse } from '../sections/care/SleepCourse'
 
@@ -24,7 +24,7 @@ function Flow({ d, broken, color, i }: { d: string; broken: boolean; color: stri
   const dur = broken ? 9 : 2.6
   return (
     <>
-      {[0, 1, 2, 3].map((k) => (
+      {(document.documentElement.classList.contains('touch') ? [0, 2] : [0, 1, 2, 3]).map((k) => (
         <circle key={`${k}-${broken}`} r={broken ? 4 : 6} fill={color} opacity={broken ? 0.35 : 0.95}>
           <animateMotion dur={`${dur}s`} repeatCount="indefinite" begin={`${-(k * dur) / 4 - i * 0.3}s`} path={d} />
         </circle>
@@ -39,6 +39,9 @@ export default function Loop() {
   const heat = 1 - broken.length / 3
   const node = sel in NODES ? NODES[sel as NodeId] : null
   const edge = EDGES.find((e) => e.id === sel)
+  // the diagram's flowing dots and pulsing circles stop while it is off screen
+  const [diagram, live] = useLive<SVGSVGElement>()
+  useEffect(() => { const el = diagram.current; if (!el) return; if (live) el.unpauseAnimations(); else el.pauseAnimations() }, [live, diagram])
 
   return (
     <>
@@ -50,7 +53,7 @@ export default function Loop() {
           <div className="relative">
             <motion.div className="absolute inset-[10%] rounded-full blur-3xl" animate={{ opacity: 0.15 + heat * 0.35, scale: 0.85 + heat * 0.2 }} transition={{ duration: 1.5 }}
               style={{ background: 'radial-gradient(circle, var(--alert), transparent 70%)' }} />
-            <svg viewBox="0 0 1000 700" className="relative w-full">
+            <svg ref={diagram} viewBox="0 0 1000 700" className="relative w-full">
               <defs>
                 <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="var(--ink)" opacity=".5" /></marker>
               </defs>
@@ -75,7 +78,7 @@ export default function Loop() {
                 const n = NODES[k]
                 return (
                   <g key={k} onClick={() => setSel(k)} className="cursor-pointer" role="button" tabIndex={0} aria-label={n.t} onKeyDown={(e) => e.key === 'Enter' && setSel(k)}>
-                    <motion.circle cx={n.x} cy={n.y} fill={n.c} opacity=".18" animate={{ r: [70, 70 + 18 * heat, 70] }} transition={{ duration: 2.4 - heat, repeat: Infinity, delay: i * 0.4 }} />
+                    <motion.circle cx={n.x} cy={n.y} fill={n.c} opacity=".18" animate={live ? { r: [70, 70 + 18 * heat, 70] } : { r: 70 }} transition={live ? { duration: 2.4 - heat, repeat: Infinity, delay: i * 0.4 } : { duration: 0 }} />
                     <motion.circle cx={n.x} cy={n.y} r="62" fill={n.c} animate={{ scale: sel === k ? 1.08 : 1 }} style={{ transformOrigin: '50% 50%' }} transition={{ duration: 0.6, ease: EXHALE }} />
                     <text x={n.x} y={n.y + 7} textAnchor="middle" fontSize="23" fontFamily="Fraunces Variable, serif" fill="#fff8ee">{n.t}</text>
                   </g>

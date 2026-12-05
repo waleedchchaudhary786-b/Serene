@@ -5,7 +5,7 @@ import { SourceTag } from '../../components/SourceTag'
 import { local } from '../../services/store'
 import { markShowedUp } from '../../services/care'
 import { buzz } from '../../native'
-import { EXHALE } from '../../utils/motion'
+import { EXHALE, useLive } from '../../utils/motion'
 
 /* Values compass: when motivation is low, doing one small thing that matters to you can lift mood (behavioural activation). */
 const VALUES = [
@@ -61,6 +61,8 @@ export function ValuesCompass() {
   const [hover, setHover] = useState<number | null>(null)
   const [done, setDone] = useState<string | null>(() => { const d = local.get<{ day: string; act: string } | null>('value-act', null); return d?.day === key() ? d.act : null })
   const reduce = useReducedMotion()
+  // the compass only turns while it is on screen
+  const [box, live] = useLive<HTMLDivElement>()
   const step = 360 / VALUES.length
   const aim = hover ?? v
   const { g, shadow } = useNeedle(aim === null ? null : aim * step, reduce)
@@ -75,7 +77,7 @@ export function ValuesCompass() {
   )
   return (
     <section className="mx-auto grid max-w-[84rem] items-center gap-10 px-5 py-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]" aria-labelledby="values-h">
-      <div className="relative mx-auto aspect-[312/288] w-full max-w-[30rem]">
+      <div ref={box} className="relative mx-auto aspect-[312/288] w-full max-w-[30rem]">
         <svg viewBox="-36 -24 312 288" className="absolute inset-0 h-full w-full overflow-visible" onPointerLeave={() => setHover(null)}>
           {/* a quiet face, drawn the way the rest of Serene is: thin lines, warm paper, one glowing marker */}
           <circle cx="120" cy="120" r="108" fill="var(--surface)" stroke="var(--line)" />
@@ -85,7 +87,7 @@ export function ValuesCompass() {
             const a = (k * 5 - 90) * Math.PI / 180, big = k % 9 === 0, r0 = big ? 98 : 102
             return <line key={k} x1={120 + r0 * Math.cos(a)} y1={120 + r0 * Math.sin(a)} x2={120 + 106 * Math.cos(a)} y2={120 + 106 * Math.sin(a)} stroke={big ? 'var(--accent)' : 'var(--ink)'} strokeOpacity={big ? 0.55 : 0.14} strokeWidth={big ? 1.2 : 0.7} strokeLinecap="round" />
           })}
-          {!reduce && (
+          {live && (
             <motion.g animate={{ rotate: 360 }} transition={{ duration: 60, repeat: Infinity, ease: 'linear' }} style={{ originX: '50%', originY: '50%' }}>
               <circle cx="120" cy="120" r="108" fill="none" stroke="none" />
               <circle cx="120" cy="12" r="2.6" fill="var(--glow)" />
@@ -104,7 +106,7 @@ export function ValuesCompass() {
               <g key={x.k} role="button" tabIndex={0} aria-label={x.t} aria-pressed={on} style={{ cursor: 'pointer' }}
                 onClick={() => choose(i)} onPointerEnter={() => setHover(i)} onFocus={() => setHover(i)} onBlur={() => setHover(null)}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(i) } }}>
-                {on && !reduce && <motion.circle cx={cx} cy={cy} r="12" fill="none" stroke={x.c} strokeWidth="1" animate={{ r: [12, 24], opacity: [0.7, 0] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'easeOut' }} />}
+                {on && live && <motion.circle cx={cx} cy={cy} r="12" fill="none" stroke={x.c} strokeWidth="1" animate={{ r: [12, 24], opacity: [0.7, 0] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'easeOut' }} />}
                 <circle cx={cx} cy={cy} r="20" fill="transparent" />
                 <motion.circle cx={cx} cy={cy} fill={x.c} initial={false}
                   animate={{ r: on ? 13 : hot ? 12 : 9.5, opacity: v === null || on || hot ? 1 : 0.5 }} transition={{ type: 'spring', stiffness: 300, damping: 18 }} />
@@ -118,7 +120,7 @@ export function ValuesCompass() {
           {/* the needle: a slim brick-red point and a pale tail, with a soft shadow, on the Serene sun */}
           <g ref={shadow} opacity=".12" pointerEvents="none">{needle('var(--ink)', 'var(--ink)')}</g>
           <g ref={g} pointerEvents="none">{needle('#b04a2e', 'var(--line)')}</g>
-          {!reduce && <motion.circle cx="120" cy="120" fill="var(--disc-halo)" pointerEvents="none" animate={{ r: [10, 14, 10], opacity: [0.35, 0.15, 0.35] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }} />}
+          {live && <motion.circle cx="120" cy="120" fill="var(--disc-halo)" pointerEvents="none" animate={{ r: [10, 14, 10], opacity: [0.35, 0.15, 0.35] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }} />}
           <circle cx="120" cy="120" r="7" fill="var(--disc)" pointerEvents="none" />
         </svg>
       </div>

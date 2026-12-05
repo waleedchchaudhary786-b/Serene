@@ -1,10 +1,19 @@
 /* One motion kit for the whole site. Slow, organic, exhale-shaped. */
-import { motion, useReducedMotion, type HTMLMotionProps, type Variants } from 'motion/react'
+import { motion, useInView, useReducedMotion, type HTMLMotionProps, type Variants } from 'motion/react'
 import { useLang } from '../i18n/lang'
 import { Children, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useMotionValue, useSpring } from 'motion/react'
 
 export const EXHALE = [0.22, 1, 0.36, 1] as const
+
+/** Whether endless decorative loops should run here: only while the element is on (or near) the screen, and never with
+    reduced motion. Animations off screen still cost frames on phones, which is what made scrolling jitter. */
+export function useLive<T extends Element>(margin = '100px') {
+  const ref = useRef<T>(null)
+  const inView = useInView(ref, { margin: margin as `${number}px` })
+  const reduce = useReducedMotion()
+  return [ref, inView && !reduce] as const
+}
 export const DUR = { quick: 0.3, base: 0.45, slow: 0.6 } as const
 
 /** Gentle opacity + 12px rise. Fires once. Children stagger if `stagger` is set. */

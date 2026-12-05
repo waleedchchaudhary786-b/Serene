@@ -1,7 +1,7 @@
-import { useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion, useAnimationFrame, useReducedMotion } from 'motion/react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { AnimatePresence, motion, useAnimationFrame } from 'motion/react'
 import { Link } from 'react-router-dom'
-import { Reveal, SplitText, EXHALE } from '../utils/motion'
+import { Reveal, SplitText, EXHALE, useLive } from '../utils/motion'
 import { SourceTag } from '../components/SourceTag'
 
 /* ── 1. What happens in the body ─────────────────────────── */
@@ -18,14 +18,14 @@ export function InTheBody() {
       <Reveal stagger={0.12} className="mt-10 grid gap-4 md:grid-cols-3">
         {items.map((it) => (
           <div key={it.t} className="card h-full overflow-hidden p-6">
-            <svg viewBox="0 0 200 80" className="h-20 w-full">
+            <LiveArt>{(live) => <svg key={String(live)} /* remounting makes sure a loop really stops */ viewBox="0 0 200 80" className="h-20 w-full">
               {it.art === 'pulse' && <motion.path d="M0 40 H60 L72 14 L86 66 L98 30 L108 40 H200" fill="none" stroke={it.c} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
-                initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: false }} transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 0.6, ease: 'easeInOut' }} />}
+                initial={{ pathLength: 0 }} animate={live ? { pathLength: 1 } : { pathLength: 1 }} transition={live ? { duration: 1.6, repeat: Infinity, repeatDelay: 0.6, ease: 'easeInOut' } : { duration: 0 }} />}
               {it.art === 'waves' && [0, 1, 2].map((k) => <motion.path key={k} d="M0 40 Q25 10 50 40 T100 40 T150 40 T200 40" fill="none" stroke={it.c} strokeWidth="2.5" opacity={1 - k * 0.3}
-                animate={{ x: [0, -50] }} transition={{ duration: 2 + k, repeat: Infinity, ease: 'linear' }} style={{ translateY: k * 8 - 8 }} />)}
+                animate={live ? { x: [0, -50] } : {}} transition={{ duration: 2 + k, repeat: Infinity, ease: 'linear' }} style={{ translateY: k * 8 - 8 }} />)}
               {it.art === 'volume' && [0, 1, 2, 3, 4, 5, 6].map((k) => <motion.rect key={k} x={20 + k * 24} width="12" rx="6" fill={it.c}
-                animate={{ height: [10, 20 + k * 7, 14], y: [35, 40 - (20 + k * 7) / 2, 33] }} transition={{ duration: 1.4, repeat: Infinity, delay: k * 0.1, ease: 'easeInOut' }} />)}
-            </svg>
+                animate={live ? { height: [10, 20 + k * 7, 14], y: [35, 40 - (20 + k * 7) / 2, 33] } : { height: 20 + k * 4, y: 40 - (20 + k * 4) / 2 }} transition={live ? { duration: 1.4, repeat: Infinity, delay: k * 0.1, ease: 'easeInOut' } : { duration: 0 }} />)}
+            </svg>}</LiveArt>
             <h3 className="mt-4 text-[1.7rem]" style={{ color: it.c }}>{it.t}</h3>
             <p className="mt-2 text-[0.98rem] text-muted">{it.d}</p>
             <SourceTag ids={[...it.src]} className="mt-3" />
@@ -135,13 +135,18 @@ const placeChip = (i: number, turn: number) => {
   return `translate(-50%, -50%) translate(${Math.cos(a) * rx}cqw, ${Math.sin(a) * 42}cqw)`
 }
 
+function LiveArt({ children }: { children: (live: boolean) => ReactNode }) {
+  const [ref, live] = useLive<HTMLDivElement>()
+  return <div ref={ref}>{children(live)}</div>
+}
+
 export function Feeders() {
   const [hover, setHover] = useState<number | null>(null)
   const chips = useRef<(HTMLButtonElement | null)[]>([])
   const turn = useRef(0)
-  const reduce = useReducedMotion()
+  const [ring, live] = useLive<HTMLDivElement>()
   useAnimationFrame((_, dt) => {
-    if (hover !== null || reduce) return
+    if (hover !== null || !live) return
     turn.current += dt * 0.00009
     chips.current.forEach((el, i) => { if (el) el.style.transform = placeChip(i, turn.current) })
   })
@@ -157,7 +162,7 @@ export function Feeders() {
             </motion.p>
           </AnimatePresence>
         </div>
-        <div className="relative mx-auto aspect-square w-full max-w-[32rem] [container-type:inline-size]">
+        <div ref={ring} className="relative mx-auto aspect-square w-full max-w-[32rem] [container-type:inline-size]">
           <div className="absolute inset-[10%] rounded-full border border-dashed border-[#eae5d8]/15" />
           {FEEDERS.map(([t], i) => (
             <button key={t} ref={(el) => { chips.current[i] = el }} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onClick={() => setHover(i)}
@@ -165,7 +170,7 @@ export function Feeders() {
               style={{ transform: placeChip(i, 0) }}>{t}</button>
           ))}
           <div className="absolute inset-[30%] grid place-items-center rounded-full border border-[#eae5d8]/20">
-            <motion.div className="h-full w-full rounded-full bg-[radial-gradient(circle,rgba(176,74,46,0.6),transparent_70%)]" animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 3, repeat: Infinity }} />
+            <motion.div className="h-full w-full rounded-full bg-[radial-gradient(circle,rgba(176,74,46,0.6),transparent_70%)]" animate={live ? { scale: [1, 1.08, 1] } : {}} transition={{ duration: 3, repeat: Infinity }} />
             <span className="serif ital absolute text-[1.4rem]">the loop</span>
           </div>
         </div>

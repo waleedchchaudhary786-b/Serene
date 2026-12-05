@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
-import { LifeBuoy } from 'lucide-react'
+import { LifeBuoy, Settings2 } from 'lucide-react'
 import { Wordmark } from './Wordmark'
 import { ThemeToggle } from './ThemeToggle'
+import { LangToggle } from './LangToggle'
 import { SearchButton } from './Search'
 import { useHelp } from './HelpContext'
 import { NAV } from './nav'
@@ -11,13 +12,40 @@ import { EXHALE } from '../utils/motion'
 import { HELPLINES } from '../data/helplines'
 import { pauseScroll } from './SmoothScroll'
 
+const INK = {
+  dark: { '--mark': '#f3ecdf', '--ink': '#f3ecdf', '--muted': 'rgba(243,236,223,0.75)', '--line': 'rgba(243,236,223,0.3)' },
+  light: { '--ink': '#1d2320', '--muted': 'rgba(29,35,32,0.7)', '--line': 'rgba(29,35,32,0.2)' },
+} as unknown as Record<'dark' | 'light', React.CSSProperties>
+
 export function Navbar() {
-  const { open, search } = useHelp()
+  const { open, search, space, reset } = useHelp()
   const [menu, setMenu] = useState(false)
   const [solid, setSolid] = useState(false)
   const { scrollY } = useScroll()
   useMotionValueEvent(scrollY, 'change', (v) => setSolid(v > 40))
   const loc = useLocation()
+  // Over a dark room (in day theme) or a pale one (in night theme), the see-through navbar swaps its ink so it stays readable.
+  const [tone, setTone] = useState<'dark' | 'light' | null>(null)
+  useEffect(() => {
+    let raf = 0
+    const check = () => {
+      raf = 0
+      const els = document.elementsFromPoint(innerWidth / 2, 36)
+      let t: 'dark' | 'light' | null = null
+      for (const el of els) {
+        if (el.closest('header')) continue
+        const host = el.closest('[data-tone]') as HTMLElement | null
+        t = (host?.dataset.tone as 'dark' | 'light' | undefined) ?? null
+        break
+      }
+      setTone(t)
+    }
+    const soon = () => { if (!raf) raf = requestAnimationFrame(check) }
+    const timers = [60, 400, 800, 1300, 2000].map((ms) => setTimeout(check, ms)) // the next page arrives under the curtain
+    addEventListener('scroll', soon, { passive: true }); addEventListener('resize', soon)
+    const mo = new MutationObserver(soon); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => { timers.forEach(clearTimeout); removeEventListener('scroll', soon); removeEventListener('resize', soon); mo.disconnect(); if (raf) cancelAnimationFrame(raf) }
+  }, [loc.pathname])
   useEffect(() => setMenu(false), [loc.pathname])
   useEffect(() => {
     if (!menu) return
@@ -31,9 +59,10 @@ export function Navbar() {
     <>
       <motion.header initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1, ease: EXHALE, delay: 0.1 }}
         className="fixed inset-x-0 top-0 z-50 px-2 pt-[calc(0.5rem+env(safe-area-inset-top))] sm:px-4 sm:pt-[calc(1rem+env(safe-area-inset-top))]">
-        <nav aria-label="Main"
+        <nav aria-label="Main" data-tone-over={tone ?? undefined}
+          style={!(solid || menu || loc.pathname === '/safe') && tone ? INK[tone] : undefined}
           className={`mx-auto flex max-w-[84rem] items-center gap-1 rounded-full py-1.5 pr-1.5 pl-3 transition-all duration-700 ease-[var(--ease-exhale)] sm:pl-5
-            ${solid || menu ? 'border border-line bg-surface/75 shadow-[0_10px_40px_-18px_rgba(20,25,22,0.35)] backdrop-blur-xl' : 'border border-transparent'}`}>
+            ${solid || menu || loc.pathname === '/safe' ? 'border border-line bg-surface/75 shadow-[0_10px_40px_-18px_rgba(20,25,22,0.35)] backdrop-blur-xl' : 'border border-transparent'}`}>
           <Wordmark />
           <ul className="mx-auto hidden items-center lg:flex">
             {NAV.map((n) => (
@@ -49,7 +78,11 @@ export function Navbar() {
           </ul>
           <div className="ml-auto flex items-center gap-1.5 lg:ml-0">
             <span className="hidden sm:inline-flex"><SearchButton onOpen={search} /></span>
+            <LangToggle />
             <ThemeToggle />
+            <button type="button" onClick={space} aria-label="Your space: settings" aria-haspopup="dialog" className="tap hidden items-center justify-center rounded-full text-ink/75 transition-colors hover:text-ink sm:inline-flex">
+              <motion.span whileHover={{ rotate: 90 }} transition={{ duration: 0.6, ease: EXHALE }} className="inline-flex"><Settings2 size={19} /></motion.span>
+            </button>
             <button type="button" onClick={open} className="btn btn-alert whitespace-nowrap px-4 sm:px-5" aria-haspopup="dialog">
               <motion.span animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }} className="inline-flex"><LifeBuoy size={17} aria-hidden="true" /></motion.span>
               <span className="sm:hidden">Help now</span><span className="hidden sm:inline">Need help now?</span>
@@ -90,6 +123,14 @@ export function Navbar() {
                   <span className="font-mono text-lg">{h.phone}</span><span className="text-[0.7rem] opacity-90">{h.name.split(' ')[0]}</span>
                 </a>
               ))}
+            </motion.div>
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65 }} className="mt-3 grid grid-cols-2 gap-2">
+              <Link to="/safe" onClick={() => setMenu(false)} className="btn bg-[#0f1514] text-[#ece6d2] no-underline">I’m not safe</Link>
+              <Link to="/someone" onClick={() => setMenu(false)} className="btn btn-ghost no-underline">Worried about someone</Link>
+            </motion.div>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }} className="mt-3 grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => { setMenu(false); reset() }} className="btn btn-ghost">◌ One-minute reset</button>
+              <button type="button" onClick={() => { setMenu(false); space() }} className="btn btn-ghost"><Settings2 size={16} aria-hidden="true" />Your space</button>
             </motion.div>
             <Link to="/about" className="label mt-4 no-underline">About & safety policy →</Link>
           </motion.div>

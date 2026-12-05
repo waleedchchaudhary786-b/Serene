@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
-import { motion } from 'motion/react'
-import { EXHALE } from '../utils/motion'
+import { Reviewed } from './Reviewed'
+import { morphFrom } from './RouteCurtain'
+import { ArrowCircle, GlowLight, Underline, glow } from './ArrowCircle'
 
 const ORDER = [
   { to: '/understand', t: 'Understand', bg: '#2f5d50', fg: '#f3ecdf', s: 'Plain guides to heavy thoughts, anxiety and sleep.' },
@@ -11,21 +12,30 @@ const ORDER = [
   { to: '/companion', t: 'Companion', bg: '#d49a4a', fg: '#1d2320', s: 'A quiet place to say what is on your mind.' },
 ]
 
-/** Big band at the end of each room that leads on to the next one. */
+/** Big band at the end of each room that leads on to the next one.
+    On hover a soft light follows the pointer, the room's name is underlined, the arrow hands off to a fresh one inside a filling circle. */
 export function NextRoom({ from }: { from: string }) {
   const i = ORDER.findIndex((o) => o.to === from)
   const n = ORDER[(i + 1) % ORDER.length]
   return (
-    <Link to={n.to} className="group relative block overflow-hidden no-underline" style={{ background: n.bg, color: n.fg }}>
-      <motion.span className="absolute inset-0 origin-left bg-black/10" initial={{ scaleX: 0 }} whileHover={{ scaleX: 1 }} transition={{ duration: 0.9, ease: EXHALE }} />
+    <>
+    <Reviewed className="border-t border-line" />
+    <Link to={n.to} onClick={(e) => morphFrom(e.currentTarget, n.bg)} data-cursor="enter" onPointerMove={glow}
+      className="group relative block overflow-hidden no-underline" style={{ background: n.bg, color: n.fg }}>
+      {/* a soft light that follows the pointer */}
+      <GlowLight color={n.fg} />
       <span className="relative mx-auto flex max-w-[84rem] flex-wrap items-end justify-between gap-6 px-5 py-14 sm:py-20">
         <span>
           <span className="block font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-75">next room</span>
-          <span className="serif mt-3 block text-[3rem] leading-none sm:text-[5rem]">{n.t}</span>
-          <span className="mt-3 block max-w-[40ch] opacity-85">{n.s}</span>
+          <span className="serif relative mt-3 inline-block text-[3rem] leading-none sm:text-[5rem]">
+            {n.t}
+            <Underline color={n.fg} />
+          </span>
+          <span className="mt-4 block max-w-[40ch] opacity-85">{n.s}</span>
         </span>
-        <span className="grid h-20 w-20 place-items-center rounded-full border text-3xl transition-transform duration-700 ease-[var(--ease-exhale)] group-hover:translate-x-2 group-hover:-rotate-45" style={{ borderColor: n.fg }}>→</span>
+        <ArrowCircle fg={n.fg} bg={n.bg} />
       </span>
     </Link>
+    </>
   )
 }

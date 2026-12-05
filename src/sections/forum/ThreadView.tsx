@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { X, CornerDownRight, Check, Flag } from 'lucide-react'
-import { CrisisCard } from '../../components/CrisisCard'
 import { EXHALE } from '../../utils/motion'
 import { moderate } from '../../utils/safety'
-import { SPACES, createReply, deleteReply, editReply, editThread, hasReacted, listReplies, markHelpful, react, report, type Reply, type Thread } from '../../services/forum'
+import { needsCW, isLive, SPACES, createReply, deleteReply, editReply, editThread, hasReacted, listReplies, markHelpful, react, report, type Reply, type Thread } from '../../services/forum'
 import { Avatar, Edited, GrowArea, Menu, Pill, ReactionBar, Toast, since } from './bits'
+import { ChatSafeTips, CWBody, CWToggle, CrisisRoute, StatusBadge } from './care'
 
 type Props = { thread: Thread; myId: string; pseudonym: string; onClose: () => void; onChanged: (t: Thread) => void; onDelete: (t: Thread) => void }
 
@@ -34,7 +34,7 @@ export function ThreadView({ thread, myId, pseudonym, onClose, onChanged, onDele
     const m1 = moderate(title, 120), m2 = moderate(body, 1500)
     if (!m1.ok || !m2.ok) return
     await editThread(thread.id, { title: title.trim(), body: body.trim() })
-    const t = { ...thread, title: title.trim(), body: body.trim(), edited_at: new Date().toISOString() }
+    const t: Thread = { ...thread, title: title.trim(), body: body.trim(), edited_at: new Date().toISOString(), status: isLive() && thread.status !== 'held' ? 'pending' : thread.status }
     onChanged(t); setEditing(false)
   }
 
@@ -75,8 +75,9 @@ export function ThreadView({ thread, myId, pseudonym, onClose, onChanged, onDele
               <div className="flex gap-2"><button onClick={saveThread} className="btn btn-accent">Save changes</button><button onClick={() => { setEditing(false); setTitle(thread.title); setBody(thread.body) }} className="btn btn-ghost">Cancel</button></div>
             </div>
           ) : (<>
+            {mine && <div className="mt-4"><StatusBadge status={thread.status} /></div>}
             <h2 className="mt-5 text-[2rem] leading-tight sm:text-[2.4rem]">{thread.title}</h2>
-            <p className="mt-4 text-[1.08rem] leading-relaxed whitespace-pre-line">{thread.body}</p>
+            <div className="mt-4"><CWBody cw={thread.cw && !mine}><p className="text-[1.08rem] leading-relaxed whitespace-pre-line">{thread.body}</p></CWBody></div>
           </>)}
           <div className="mt-6"><ReactionBar id={thread.id} counts={thread.counts} /></div>
         </motion.article>
@@ -151,7 +152,7 @@ function ReplyItem({ r, thread, myId, small, onReply, onDelete, onSaved, onHelpf
           <div className="flex gap-2"><button disabled={!ok} onClick={async () => { await editReply(r.id, text.trim()); onSaved(text.trim()); setEdit(false) }} className="btn btn-accent h-10 min-h-0 text-[0.85rem] disabled:opacity-40">Save</button>
             <button onClick={() => { setEdit(false); setText(r.body) }} className="btn btn-ghost h-10 min-h-0 text-[0.85rem]">Cancel</button></div>
         </div>
-      ) : <p className="mt-2.5 leading-relaxed whitespace-pre-line">{r.body}</p>}
+      ) : <div className="mt-2.5">{mine && <div className="mb-2"><StatusBadge status={r.status} /></div>}<CWBody cw={r.cw && !mine}><p className="leading-relaxed whitespace-pre-line">{r.body}</p></CWBody></div>}
       <div className="mt-3 flex flex-wrap items-center gap-1">
         <button onClick={async () => { if (await react(r.id, 'reply-heart')) setHearts((h) => h + 1) }} aria-pressed={hasReacted(r.id, 'reply-heart')}
           className="tap inline-flex items-center gap-1.5 rounded-full px-3 text-[0.85rem] text-muted hover:text-ink">♡ <motion.span key={hearts} initial={{ y: -5, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="font-mono">{hearts}</motion.span></button>
@@ -167,13 +168,15 @@ function ReplyItem({ r, thread, myId, small, onReply, onDelete, onSaved, onHelpf
 function ReplyBox({ thread, pseudonym, replyTo, clearReplyTo, onPosted }: { thread: Thread; pseudonym: string; replyTo: Reply | null; clearReplyTo: () => void; onPosted: (r: Reply) => void }) {
   const [text, setText] = useState('')
   const [state, setState] = useState<'idle' | 'crisis' | 'blocked' | 'error' | 'sending'>('idle')
+  const [cw, setCw] = useState<boolean | null>(null)
+  const autoCw = needsCW(text), cwOn = cw ?? autoCw
   const area = useRef<HTMLTextAreaElement>(null)
   useEffect(() => { if (replyTo) area.current?.focus() }, [replyTo])
-  const send = async () => {
+  const send = async (held = false) => {
     const m = moderate(text, 800)
-    if (!m.ok) { setState(m.reason === 'crisis' ? 'crisis' : m.reason === 'blocked' ? 'blocked' : 'idle'); return }
+    if (!m.ok && !(held && m.reason === 'crisis')) { setState(m.reason === 'crisis' ? 'crisis' : m.reason === 'blocked' ? 'blocked' : 'idle'); return }
     setState('sending')
-    try { const r = await createReply({ thread_id: thread.id, parent_id: replyTo?.id ?? null, body: text.trim(), pseudonym }); setText(''); setState('idle'); onPosted(r) } catch { setState('error') }
+    try { const r = await createReply({ thread_id: thread.id, parent_id: replyTo?.id ?? null, body: text.trim(), pseudonym, cw: cwOn }, held); setText(''); setCw(null); setState('idle'); onPosted(r) } catch { setState('error') }
   }
   return (
     <div className="sticky bottom-0 border-t border-line bg-bg/95 px-5 py-4 backdrop-blur sm:px-7">
@@ -182,19 +185,20 @@ function ReplyBox({ thread, pseudonym, replyTo, clearReplyTo, onPosted }: { thre
           <CornerDownRight size={14} />Replying to <strong className="text-ink">{replyTo.pseudonym}</strong>
           <button onClick={clearReplyTo} className="ml-1 underline">cancel</button>
         </motion.p>)}</AnimatePresence>
-      <AnimatePresence>{state === 'crisis' && (
-        <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="mb-3 overflow-hidden">
-          <p className="mb-2 text-[0.92rem]">We haven’t posted this. It sounds like you’re going through something really painful, and you deserve real support right now.</p>
-          <CrisisCard compact />
-        </motion.div>)}</AnimatePresence>
+      <AnimatePresence>{state === 'crisis' && <div className="mb-3"><CrisisRoute sending={false} onPrivate={() => send(true)} onEdit={() => setState('idle')} /></div>}</AnimatePresence>
       {state === 'blocked' && <p className="mb-2 text-[0.88rem] text-alert">This space can’t include harsh words, medication doses or descriptions of harm.</p>}
       {state === 'error' && <p className="mb-2 text-[0.88rem] text-alert">That didn’t send. Please try again.</p>}
       <div className="flex items-end gap-2 rounded-[1.4rem] border border-line bg-surface p-2 pl-4 focus-within:border-accent">
         <GrowArea ref={area} value={text} onChange={(e) => { setText(e.target.value.slice(0, 800)); if (state !== 'idle' && state !== 'sending') setState('idle') }}
           placeholder={`Reply as ${pseudonym}…`} className="min-h-[44px] flex-1 resize-none bg-transparent py-2.5 placeholder:text-muted/70 focus:outline-none"
           onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) send() }} />
-        <button onClick={send} disabled={text.trim().length < 2 || state === 'sending'} className="btn btn-accent h-11 min-h-0 disabled:opacity-40">{state === 'sending' ? 'Sending…' : 'Reply'}</button>
+        <button onClick={() => send()} disabled={text.trim().length < 2 || state === 'sending'} className="btn btn-accent h-11 min-h-0 disabled:opacity-40">{state === 'sending' ? 'Sending…' : 'Reply'}</button>
       </div>
+      <AnimatePresence>{text.length > 0 && (
+        <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+          <ChatSafeTips typing={text.length} />
+          <CWToggle on={cwOn} auto={autoCw && cw === null} set={setCw} />
+        </motion.div>)}</AnimatePresence>
       <p className="mt-1.5 font-mono text-[0.68rem] text-muted">{text.length}/800 · Ctrl+Enter to send · be kind</p>
     </div>
   )

@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { initNative } from './native'
-import { AnimatePresence } from 'motion/react'
+import { AnimatePresence, MotionConfig } from 'motion/react'
 import { Navbar } from './components/Navbar'
 import { Footer } from './components/Footer'
 import { MobileSafetyBar } from './components/MobileSafetyBar'
@@ -12,21 +12,54 @@ import { PageTransition } from './utils/motion'
 import { SmoothScroll } from './components/SmoothScroll'
 import { Cursor } from './components/Cursor'
 import { Intro } from './components/Intro'
-import { BackToTop } from './components/BackToTop'
+import { Dock } from './components/BackToTop'
 import { NightNudge } from './components/NightNudge'
 import { RouteCurtain } from './components/RouteCurtain'
 import { SearchPalette, useSearchShortcut } from './components/Search'
 import Home from './pages/Home'
-import Helplines from './pages/Helplines'
-import About from './pages/About'
-import Soon from './pages/Soon'
-import Understand from './pages/Understand'
-import Loop from './pages/Loop'
-import Toolkit from './pages/Toolkit'
-import Lifestyle from './pages/Lifestyle'
-import Community from './pages/Community'
-import Companion from './pages/Companion'
-import Evidence from './pages/Evidence'
+import { Reset } from './components/Reset'
+import { YourSpace } from './components/YourSpace'
+import { OfflineNote } from './components/OfflineNote'
+import { usePrefs } from './services/prefs'
+
+// Every page except Home loads on demand, so a phone has far less to parse before the first screen.
+// Once the app is idle they all load quietly in the background, so moving between rooms (and using them offline) stays instant.
+const pages = {
+  Helplines: () => import('./pages/Helplines'), About: () => import('./pages/About'), Privacy: () => import('./pages/Privacy'),
+  NotFound: () => import('./pages/NotFound'), Understand: () => import('./pages/Understand'), Loop: () => import('./pages/Loop'),
+  Toolkit: () => import('./pages/Toolkit'), Lifestyle: () => import('./pages/Lifestyle'), Community: () => import('./pages/Community'),
+  Companion: () => import('./pages/Companion'), Evidence: () => import('./pages/Evidence'),
+  Safe: () => import('./pages/Safe'), Someone: () => import('./pages/Someone'),
+  Check: () => import('./pages/Check'), Family: () => import('./pages/Family'),
+}
+const Helplines = lazy(pages.Helplines), About = lazy(pages.About), Privacy = lazy(pages.Privacy), NotFound = lazy(pages.NotFound)
+const Understand = lazy(pages.Understand), Loop = lazy(pages.Loop), Toolkit = lazy(pages.Toolkit), Lifestyle = lazy(pages.Lifestyle)
+const Community = lazy(pages.Community), Companion = lazy(pages.Companion), Evidence = lazy(pages.Evidence)
+const Safe = lazy(pages.Safe), Someone = lazy(pages.Someone), Check = lazy(pages.Check), Family = lazy(pages.Family)
+
+function prefetchAll() {
+  // One page at a time, each in a quiet moment, so background loading never competes with scrolling or a tap.
+  const w = window as Window & { requestIdleCallback?: (f: (d: { timeRemaining: () => number }) => void, o?: { timeout: number }) => number }
+  const queue = Object.values(pages)
+  const idle = (f: () => void) => w.requestIdleCallback ? w.requestIdleCallback(f, { timeout: 6000 }) : setTimeout(f, 400)
+  let last = 0
+  addEventListener('scroll', () => { last = performance.now() }, { passive: true })
+  const next = () => {
+    if (!queue.length) return
+    if (performance.now() - last < 600) { setTimeout(() => idle(next), 600); return } // wait for scrolling to stop
+    queue.shift()!().catch(() => {}).finally(() => idle(next))
+  }
+  setTimeout(() => idle(next), 1500)
+}
+
+/** While a page's code arrives: a breathing dot, never a blank screen. */
+function Loading() {
+  return (
+    <div className="grid min-h-[70dvh] place-items-center" role="status" aria-label="Loading">
+      <span className="block size-3 animate-pulse rounded-full bg-accent" />
+    </div>
+  )
+}
 
 const ROOMS = [
   ['/understand', Understand], ['/loop', Loop], ['/toolkit', Toolkit],
@@ -36,6 +69,10 @@ const ROOMS = [
 export default function App() {
   const [help, setHelp] = useState(false)
   const [search, setSearch] = useState(false)
+  const [reset, setReset] = useState(false)
+  const [space, setSpace] = useState(false)
+  const prefs = usePrefs()
+  useEffect(prefetchAll, [])
   useSearchShortcut(() => setSearch(true))
   const loc = useLocation()
   useQuickExitShortcut()
@@ -43,31 +80,43 @@ export default function App() {
   useEffect(() => { initNative(() => nav(-1)) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <HelpCtx.Provider value={{ open: () => setHelp(true), search: () => setSearch(true) }}>
+    <HelpCtx.Provider value={{ open: () => setHelp(true), search: () => setSearch(true), reset: () => setReset(true), space: () => setSpace(true) }}>
+    <MotionConfig reducedMotion={prefs.calm ? 'always' : 'user'}>
       <div className="grain flex min-h-[100dvh] flex-col pt-[env(safe-area-inset-top)] pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0">
         <SmoothScroll /><Intro /><Cursor />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2">Skip to content</a>
         <Navbar />
         <main id="main" className="flex flex-1 flex-col">
+          <Suspense fallback={<Loading />}>
           <AnimatePresence mode="wait">
             <Routes location={loc} key={loc.pathname}>
               <Route path="/" element={<PageTransition><Home /></PageTransition>} />
               <Route path="/helplines" element={<PageTransition><Helplines /></PageTransition>} />
               <Route path="/about" element={<PageTransition><About /></PageTransition>} />
+              <Route path="/privacy" element={<PageTransition><Privacy /></PageTransition>} />
               <Route path="/evidence" element={<PageTransition><Evidence /></PageTransition>} />
+              <Route path="/safe" element={<PageTransition><Safe /></PageTransition>} />
+              <Route path="/someone" element={<PageTransition><Someone /></PageTransition>} />
+              <Route path="/check" element={<PageTransition><Check /></PageTransition>} />
+              <Route path="/family" element={<PageTransition><Family /></PageTransition>} />
               {ROOMS.map(([path, Page]) => <Route key={path} path={path} element={<PageTransition><Page /></PageTransition>} />)}
-              <Route path="*" element={<PageTransition><Soon index="§" label="Not found" title="This page drifted off" purpose="The link may be old. Everything that matters is in the menu above." /></PageTransition>} />
+              <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
             </Routes>
           </AnimatePresence>
+          </Suspense>
         </main>
         <Footer />
         <MobileSafetyBar />
-        <BackToTop />
+        <Dock />
         <NightNudge />
         <RouteCurtain />
         <SearchPalette open={search} onClose={() => setSearch(false)} />
         <HelpSheet open={help} onClose={() => setHelp(false)} />
+        <Reset open={reset} onClose={() => setReset(false)} />
+        <YourSpace open={space} onClose={() => setSpace(false)} />
+        <OfflineNote />
       </div>
+    </MotionConfig>
     </HelpCtx.Provider>
   )
 }

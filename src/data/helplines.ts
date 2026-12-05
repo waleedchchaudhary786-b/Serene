@@ -52,6 +52,13 @@ export const HELPLINES: Helpline[] = [
     verified: 'Nov 2026', source: 'therapyroute.com (checked at source, Aug 2026)',
   },
   {
+    id: 'pk-nyhl', name: 'National Youth Helpline', country: 'PK', kind: 'counselling',
+    phone: '0800-69457', tel: '080069457', hours: 'Daytime, in two shifts', is_free: true,
+    who: 'For young people. Psychologists from HEC and UNFPA offer psychosocial first aid, counselling and referrals for mental health, study and health worries.',
+    note: 'Over 4,000 calls in the first four months of 2024, mostly from under-25s.',
+    verified: 'Dec 2026', source: 'pakistan.unfpa.org',
+  },
+  {
     id: 'pk-1166', name: 'Sehat Tahaffuz 1166 · Humraaz', country: 'PK', kind: 'referral',
     phone: '1166', tel: '1166', hours: 'Hours not published', is_free: true,
     who: 'Federal health helpline. Its Humraaz service connects you to a counsellor or hospital.',

@@ -37,61 +37,8 @@ export function InTheBody() {
 }
 
 /* ── 2. An example week ──────────────────────────────────── */
-const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-const LOOP = { sleep: [6.5, 5.5, 5, 4.5, 4, 6, 4.5], stress: [5, 6, 7, 8, 8.5, 7, 8] }
-const BROKE = { sleep: [6.5, 6, 6.5, 7, 7, 7.5, 7], stress: [5, 5.5, 5, 4.5, 4, 3.5, 4] }
+export { ExampleWeek } from './ExampleWeek'
 
-export function ExampleWeek() {
-  const [broken, setBroken] = useState(false)
-  const d = broken ? BROKE : LOOP
-  const W = 700, H = 280, bw = 52, gap = (W - bw * 7) / 7
-  const line = d.stress.map((v, i) => `${i ? 'L' : 'M'} ${gap / 2 + i * (bw + gap) + bw / 2} ${H - 20 - v * 24}`).join(' ')
-  return (
-    <section className="zone py-20">
-      <div className="mx-auto max-w-[84rem] px-5">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <p className="label">◌ an example week</p>
-            <h2 className="mt-3 max-w-[20ch] text-[2.4rem] sm:text-[3.2rem]">Watch one week <span className="ital text-accent">tighten, or loosen.</span></h2>
-          </div>
-          <div className="flex gap-1 rounded-full border border-line bg-surface p-1">
-            {[false, true].map((b) => (
-              <button key={String(b)} onClick={() => setBroken(b)} className={`relative tap rounded-full px-4 text-[0.92rem] font-semibold ${broken === b ? 'text-on-accent' : 'text-muted'}`}>
-                {broken === b && <motion.span layoutId="wk" className={`absolute inset-0 rounded-full ${b ? 'bg-accent' : 'bg-alert'}`} transition={{ duration: 0.6, ease: EXHALE }} />}
-                <span className="relative">{b ? 'With break points' : 'Inside the loop'}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="card mt-8 p-4 sm:p-8">
-          <svg viewBox={`0 0 ${W} ${H + 30}`} className="w-full">
-            {[2, 4, 6, 8].map((v) => <line key={v} x1="0" x2={W} y1={H - 20 - v * 24} y2={H - 20 - v * 24} stroke="var(--line)" strokeDasharray="3 6" />)}
-            {d.sleep.map((v, i) => (
-              <motion.rect key={i} x={gap / 2 + i * (bw + gap)} width={bw} rx="10" fill="var(--accent)" fillOpacity=".75"
-                initial={false} animate={{ height: v * 24, y: H - 20 - v * 24 }} transition={{ duration: 1, delay: i * 0.06, ease: EXHALE }} />
-            ))}
-            <motion.path d={line} fill="none" stroke="var(--alert)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" initial={false} animate={{ d: line }} transition={{ duration: 1, ease: EXHALE }} />
-            {d.stress.map((v, i) => <motion.circle key={i} r="6" fill="var(--alert)" initial={false} animate={{ cx: gap / 2 + i * (bw + gap) + bw / 2, cy: H - 20 - v * 24 }} transition={{ duration: 1, ease: EXHALE }} />)}
-            {DAYS.map((dd, i) => <text key={dd} x={gap / 2 + i * (bw + gap) + bw / 2} y={H + 16} textAnchor="middle" fontSize="15" fill="var(--muted)" fontFamily="JetBrains Mono Variable, monospace">{dd}</text>)}
-          </svg>
-          <div className="mt-4 flex flex-wrap items-center gap-5 text-[0.9rem]">
-            <span className="flex items-center gap-2"><span className="h-3 w-5 rounded bg-accent/75" />hours of sleep</span>
-            <span className="flex items-center gap-2"><span className="h-1 w-5 rounded bg-alert" />how stressed it felt (0 to 10)</span>
-            <span className="ml-auto font-mono text-[0.75rem] text-muted">illustrative example, not real data</span>
-          </div>
-        </div>
-        <AnimatePresence mode="wait">
-          <motion.p key={String(broken)} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-6 max-w-[64ch] text-[1.05rem]">
-            {broken ? 'Same exams, same family, same pressure. But a fixed wake time, an evening worry slot and one small next step each day let sleep recover, and stress drifts down instead of up.'
-              : 'Monday’s deadline costs a little sleep. Tuesday feels harder because of it, so worry grows, so Wednesday’s sleep is worse. By Friday nothing has changed except that everything feels bigger.'}
-          </motion.p>
-        </AnimatePresence>
-      </div>
-    </section>
-  )
-}
-
-/* ── 3. Which link is strongest for you? ─────────────────── */
 const QS: { q: string; e: 'sa' | 'ai' | 'is' }[] = [
   { q: 'Pressure from school, work or home is on my mind most of the day', e: 'sa' },
   { q: 'When something goes wrong, I keep imagining the worst outcome', e: 'sa' },
@@ -214,7 +161,7 @@ export function Feeders() {
           <div className="absolute inset-[10%] rounded-full border border-dashed border-[#eae5d8]/15" />
           {FEEDERS.map(([t], i) => (
             <button key={t} ref={(el) => { chips.current[i] = el }} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onClick={() => setHover(i)}
-              className={`absolute top-1/2 left-1/2 rounded-full border px-3 py-1.5 text-[0.78rem] whitespace-nowrap sm:px-4 sm:py-2 sm:text-[0.9rem] transition-colors duration-500 ${hover === i ? 'border-glow bg-glow text-[#1d2320]' : 'border-[#eae5d8]/25 bg-[#1d2a27] text-[#eae5d8]'}`}
+              className={`absolute top-1/2 left-1/2 rounded-full border px-3 py-1.5 text-[0.78rem] before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] whitespace-nowrap sm:px-4 sm:py-2 sm:text-[0.9rem] transition-colors duration-500 ${hover === i ? 'border-glow bg-glow text-[#1d2320]' : 'border-[#eae5d8]/25 bg-[#1d2a27] text-[#eae5d8]'}`}
               style={{ transform: placeChip(i, 0) }}>{t}</button>
           ))}
           <div className="absolute inset-[30%] grid place-items-center rounded-full border border-[#eae5d8]/20">

@@ -7,6 +7,9 @@ import { EXHALE, Reveal } from '../utils/motion'
 import { local } from '../services/store'
 import { SourceTag } from '../components/SourceTag'
 import { Journal } from '../sections/Journal'
+import { ValuesCompass } from '../sections/care/Values'
+import { WellnessPlan } from '../sections/care/Plans'
+import { showedUpDays, markShowedUp } from '../services/care'
 
 type Energy = 0 | 1 | 2
 const LEVELS = [
@@ -93,6 +96,7 @@ export default function Lifestyle() {
     const n = done.includes(id) ? done.filter((x) => x !== id) : [...done, id]
     setDone(n); local.set('shifts', { day: today, ids: n })
     const h = { ...hist, [today]: n.length }; setHist(h); local.set('shift-history', h)
+    if (n.length > done.length) markShowedUp()
   }
   const week = Array.from({ length: 7 }, (_, k) => { const d = new Date(); d.setDate(d.getDate() - (6 - k)); const key = d.toDateString(); return { key, label: d.toLocaleDateString('en', { weekday: 'short' })[0], n: key === today ? done.length : hist[key] ?? 0 } })
   const shuffle = () => { const pool = list.filter((h) => !done.includes(h.id)); setPick(pool.length ? pool[Math.floor(Math.random() * pool.length)].id : null) }
@@ -117,6 +121,7 @@ export default function Lifestyle() {
                 </div>
               ))}
             </div>
+            {showedUpDays() > 0 && <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-accent/10 px-3 py-1 font-mono text-[0.75rem] text-accent"><motion.span className="size-1.5 rounded-full bg-accent" animate={{ scale: [1, 1.6, 1] }} transition={{ duration: 2.5, repeat: Infinity }} />you’ve shown up on {showedUpDays()} day{showedUpDays() === 1 ? '' : 's'}</p>}
             <p className="mt-2 text-[0.95rem] text-muted">{done.length === 0 ? 'Tick anything you manage. Your plant grows with you.' : done.length < 4 ? 'That counts. Really.' : 'Look at that. Be proud of today.'}</p>
           </div>
         </div>
@@ -146,7 +151,7 @@ export default function Lifestyle() {
                 const d = done.includes(h.id)
                 return (
                   <motion.li key={h.id} layout initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.5, ease: EXHALE }}>
-                    <button onClick={() => toggle(h.id)} aria-pressed={d} className={`card group relative h-full w-full overflow-hidden p-5 text-left transition-colors duration-500 ${d ? 'border-accent' : 'hover:border-ink/30'}`}>
+                    <button onClick={() => toggle(h.id)} aria-pressed={d} data-cursor={d ? "undo" : "done"} className={`tilt card group relative h-full w-full overflow-hidden p-5 text-left transition-colors duration-500 ${d ? 'border-accent' : 'hover:border-ink/30'}`}>
                       <motion.span className="absolute inset-0 origin-bottom bg-accent/12" animate={{ scaleY: d ? 1 : 0 }} transition={{ duration: 0.7, ease: EXHALE }} />
                       <span className="relative flex items-center justify-between"><span className="label">{h.cat} · {LEVELS[h.e].t.split(' ')[0].toLowerCase()}</span>
                         <motion.span animate={{ scale: d ? 1 : 0.7, rotate: d ? 0 : -90 }} className={`grid h-8 w-8 place-items-center rounded-full border ${d ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}>{d ? '✓' : ''}</motion.span></span>
@@ -164,7 +169,9 @@ export default function Lifestyle() {
           Ticks reset each day and stay on this device. These are gentle supports, not a cure. If you’ve been struggling for weeks, talking to a doctor or counsellor is a strong next step.
         </Reveal>
       </section>
+      <ValuesCompass />
       <Journal />
+      <WellnessPlan />
       <NextRoom from="/lifestyle" />
     </>
   )

@@ -1,51 +1,116 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Link } from 'react-router-dom'
-import { ArrowUp, ShieldCheck, Trash2 } from 'lucide-react'
+import { ArrowUp, ShieldCheck, Trash2, Heart, Phone } from 'lucide-react'
+import { local } from '../services/store'
+import { TALK } from '../data/helplines'
+import { openStatus } from '../services/care'
+import { buzz } from '../native'
 import { CrisisCard } from '../components/CrisisCard'
 import { EXHALE } from '../utils/motion'
-import { aiMode, openingMessage, reply, type Msg } from '../utils/companion'
+import { FaqBrowser, BotExtras, faqMsgs } from '../components/chat/ChatBits'
+import type { Faq } from '../data/faq'
+import { HelpCircle } from 'lucide-react'
+import { BuddyFace } from '../components/chat/Face'
+import { BuddyName } from '../components/chat/BuddyName'
+import { useBuddyName } from '../services/buddyName'
+import { setMood, useMood, flashFace } from '../services/buddyMood'
+import { aiMode, openingMessage, reply, type Msg, type CheckIn } from '../utils/companion'
 
-const MOODS = [
-  { t: 'Calm', c: '#7fb5a3', say: 'Today I feel fairly calm, I just want to check in.' },
-  { t: 'Okay-ish', c: '#d49a4a', say: 'Today feels okay-ish, a bit up and down.' },
-  { t: 'Heavy', c: '#c98b6b', say: 'Today feels heavy.' },
-  { t: 'Really heavy', c: '#b04a2e', say: 'Today feels really heavy and I’m struggling.' },
-]
-const STARTERS = ['My mind won’t stop racing', 'I can’t sleep and it’s late', 'I feel completely exhausted', 'Just let me vent']
+const FAQ_SAFE = new Set(['I’m thinking about ending my life. What do I do?', 'I’ve hurt myself. What should I do?'])
+const TOPICS = ['sleep', 'worry', 'studies', 'family', 'loneliness', 'feeling low', 'anger', 'relationships', 'health']
+const WORD = ['Peaceful', 'Calm', 'Fairly calm', 'Okay', 'Okay-ish', 'Up and down', 'Heavy', 'Heavy', 'Really heavy', 'Very hard', 'Unbearable']
 
-function Orb({ thinking }: { thinking: boolean }) {
+/** Before talking: how heavy it feels, 0 to 10, and what it is about. The companion keeps it in mind. */
+function CheckInCard({ onStart }: { onStart: (c: CheckIn) => void }) {
+  // start from today's check-in if there was one
+  const start = useMood().level
+  const [level, setLevel] = useState(start === null ? 5 : Math.round(start))
+  const [topics, setTopics] = useState<string[]>([])
   return (
-    <motion.span className="relative inline-block h-9 w-9 shrink-0 rounded-full bg-[radial-gradient(circle_at_35%_30%,var(--peach),var(--glow)_55%,var(--accent)_130%)]"
-      animate={{ scale: thinking ? [1, 1.15, 1] : [1, 1.05, 1] }} transition={{ duration: thinking ? 1.2 : 5, repeat: Infinity, ease: 'easeInOut' }}>
-      <span className="absolute inset-0 rounded-full shadow-[0_0_24px_4px_var(--glow)] opacity-40" />
-    </motion.span>
+    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.7, ease: EXHALE }} className="card mt-6 p-5">
+      <div className="flex items-center gap-4">
+        <BuddyFace size={72} level={level} />
+        <label className="flex-1">
+          <span className="label">how heavy does it feel right now · {level}/10</span>
+          <AnimatePresence mode="wait"><motion.span key={WORD[level]} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} className="serif mt-1 block text-[1.3rem]">{WORD[level]}</motion.span></AnimatePresence>
+          <input type="range" min={0} max={10} value={level} onChange={(e) => { setLevel(+e.target.value); setMood({ level: +e.target.value }); buzz('tick') }} className="mt-2 w-full accent-[var(--accent)]" />
+        </label>
+      </div>
+      <p className="label mt-4">what is it mostly about? pick any</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {TOPICS.map((t) => {
+          const on = topics.includes(t)
+          return <motion.button key={t} type="button" whileTap={{ scale: 0.94 }} aria-pressed={on} onClick={() => setTopics((x) => on ? x.filter((y) => y !== t) : [...x, t].slice(-4))}
+            className={`tap rounded-full border px-3.5 text-[0.9rem] transition-colors duration-300 ${on ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface'}`}>{t}</motion.button>
+        })}
+      </div>
+      <button type="button" onClick={() => onStart({ level, topics })} className="btn btn-accent mt-4">Start talking</button>
+    </motion.div>
   )
 }
 
+/** When it is very heavy, a person may help more than a chat. Shows who is open now, in Pakistan time. */
+function HumanBar() {
+  const open = TALK.filter((h) => h.tel).map((h) => ({ h, st: openStatus(h.id) })).filter((x) => x.st?.open)
+  return (
+    <motion.div initial={{ opacity: 0, y: -8, height: 0 }} animate={{ opacity: 1, y: 0, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.6, ease: EXHALE }} className="overflow-hidden">
+      <div className="mt-2 flex flex-wrap items-center gap-2 rounded-2xl border border-alert/40 bg-alert/10 px-4 py-3 text-[0.9rem]">
+        <span className="flex-1 min-w-[12rem]"><strong>A person might help more right now.</strong> {open.length ? 'These are open now.' : 'Counselling lines are closed at this hour; 1122 is always there.'}</span>
+        {open.slice(0, 2).map(({ h }) => <a key={h.id} href={`tel:${h.tel}`} className="btn btn-exit h-10 px-3 text-[0.85rem] no-underline"><Phone size={14} />{h.name.split(' ')[0]}</a>)}
+        <Link to="/safe" className="btn h-10 bg-[#0f1514] px-3 text-[0.85rem] text-[#ece6d2] no-underline">I’m not safe</Link>
+      </div>
+    </motion.div>
+  )
+}
+
+function SaveToHope({ text }: { text: string }) {
+  const [saved, setSaved] = useState(false)
+  return (
+    <button type="button" aria-label="Keep this in my hope box" title="Keep this in my hope box" onClick={() => {
+      if (saved) return
+      const items = local.get<{ id: string; kind: string; text: string }[]>('hope-box', [])
+      local.set('hope-box', [{ id: crypto.randomUUID(), kind: 'words', text }, ...items]); setSaved(true); buzz('done')
+    }} className="tap inline-flex items-center gap-1.5 rounded-full px-2 text-[0.78rem] text-muted hover:text-accent">
+      <motion.span animate={saved ? { scale: [1, 1.5, 1] } : {}} transition={{ duration: 0.5 }} className="inline-flex"><Heart size={14} fill={saved ? 'currentColor' : 'none'} className={saved ? 'text-alert' : ''} /></motion.span>
+      {saved ? 'In your hope box' : 'Keep'}
+    </button>
+  )
+}
+
+const STARTERS = ['My mind won’t stop racing', 'I can’t sleep and it’s late', 'I feel completely exhausted', 'Just let me vent']
+
+
 export default function Companion() {
+  const who = useBuddyName()
   const [msgs, setMsgs] = useState<Msg[]>([openingMessage()])
   const [text, setText] = useState('')
   const [thinking, setThinking] = useState(false)
-  const [crisis, setCrisis] = useState(false)
+  const mood = useMood()
+  const crisis = mood.crisis
+  const setCrisis = (v: boolean) => setMood({ crisis: v })
   const end = useRef<HTMLDivElement>(null)
   const [mode, setMode] = useState<'endpoint' | 'claude' | 'local' | null>(null)
   const [stream, setStream] = useState<string | null>(null)
+  const [checkin, setCheckin] = useState<CheckIn | null>(null)
+  const [faqOpen, setFaqOpen] = useState(false)
+  const lastBot = [...msgs].reverse().find((m) => m.from === 'bot')?.id
+  const ask = (f: Faq) => { setMsgs((m) => [...m, ...faqMsgs(f)]); setFaqOpen(false); if (FAQ_SAFE.has(f.q)) setCrisis(true) }
   useEffect(() => { aiMode().then(setMode) }, [])
   useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [msgs, thinking])
 
-  const send = async (raw: string) => {
+  const send = async (raw: string, ci: CheckIn | null = checkin) => {
     const t = raw.trim(); if (!t || thinking) return
     const mine: Msg = { id: crypto.randomUUID(), from: 'me', text: t }
     const hist = [...msgs, mine]
     setMsgs(hist); setText(''); setThinking(true)
     const started = performance.now()
-    const r = await reply(msgs, t, crisis, (partial) => { setThinking(false); setStream(partial) })
+    const r = await reply(msgs, t, crisis, (partial) => { setThinking(false); setStream(partial) }, ci)
     if (r.crisis) setCrisis(true)
     if (/i.?m safe/i.test(t)) setCrisis(false)
     if (r.mode === 'local') await new Promise((res) => setTimeout(res, Math.max(0, (r.crisis ? 400 : 900 + Math.min(r.text.length * 12, 1600)) - (performance.now() - started))))
     setMode((m) => (m === 'local' || r.mode !== 'local' ? r.mode : m))
-    setThinking(false); setStream(null); setMsgs((m) => [...m, r])
+    setThinking(false); setStream(null); setMsgs((m) => [...m, r]); if (!r.crisis) flashFace('surprised', 900)
   }
 
   return (
@@ -58,28 +123,25 @@ export default function Companion() {
           <ShieldCheck size={18} className="mt-0.5 shrink-0 text-accent" aria-hidden />
           <p><strong>I am an automated reflective listening companion, not a therapist, doctor or emergency service.</strong> {mode === 'claude' || mode === 'endpoint' ? 'Replies are written by AI and may get things wrong. Messages are not stored by Serene.' : 'Your messages are not saved.'} If you are in danger, <Link to="/helplines" className="font-semibold text-exit-ink">call a helpline</Link>.</p>
         </div>
+        <AnimatePresence>{(crisis || (checkin?.level ?? 0) >= 7) && <HumanBar />}</AnimatePresence>
       </div>
 
       <div className="mt-6 flex items-center justify-between">
-        <div className="flex items-center gap-3"><Orb thinking={thinking} /><div><p className="serif text-[1.4rem] leading-none">Serene companion</p><p className="label mt-1">{thinking ? 'thinking…' : stream !== null ? 'writing…' : mode === 'claude' || mode === 'endpoint' ? 'ai · here and listening' : 'here and listening'}</p></div></div>
-        <button onClick={() => { setMsgs([openingMessage()]); setCrisis(false) }} className="tap inline-flex items-center gap-2 rounded-full px-3 text-[0.85rem] text-muted hover:text-ink"><Trash2 size={15} />Clear</button>
+        <div className="flex items-center gap-3"><BuddyFace size={52} thinking={thinking || stream !== null} listening={!!text.trim()} /><div><BuddyName who={who} as="h1" className="text-[1.4rem]" /><p className="label mt-1">serene companion · {thinking ? 'thinking…' : stream !== null ? 'writing…' : mode === 'claude' || mode === 'endpoint' ? 'ai · here and listening' : 'here and listening'}</p></div></div>
+        <button onClick={() => { setMsgs([openingMessage()]); setMood({ crisis: false, level: null }); setCheckin(null) }} className="tap inline-flex items-center gap-2 rounded-full px-3 text-[0.85rem] text-muted hover:text-ink"><Trash2 size={15} />Clear</button>
       </div>
 
       <div className="mt-6 flex-1 space-y-4" aria-live="polite">
         <AnimatePresence initial={false}>
           {msgs.map((m) => (
             <motion.div key={m.id} layout initial={{ opacity: 0, y: 16, scale: 0.98, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }} transition={{ duration: 0.6, ease: EXHALE }}
-              className={`flex ${m.from === 'me' ? 'justify-end' : 'justify-start'}`}>
+              className={`flex items-start gap-2.5 ${m.from === 'me' ? 'justify-end' : 'justify-start'}`}>
+              {m.from === 'bot' && (m.id === lastBot ? <motion.span layoutId="bot-face" className="mt-1.5 shrink-0"><BuddyFace size={32} sad={!!m.crisis} /></motion.span> : <span className="w-[30px] shrink-0" />)}
               <div className={`max-w-[85%] ${m.from === 'me' ? '' : 'w-full sm:w-auto'}`}>
                 <p className={`rounded-[1.4rem] px-5 py-3.5 text-[1.03rem] leading-relaxed ${m.from === 'me' ? 'rounded-br-md bg-accent text-on-accent' : 'rounded-bl-md border border-line bg-surface'}`}>{m.text}</p>
+                {m.from === 'bot' && m.id !== 'hello' && !m.crisis && <div className="mt-1"><SaveToHope text={m.text} /></div>}
                 {m.crisis && <div className="mt-3"><CrisisCard /></div>}
-                {m.chips && (
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {m.chips.map((c) => c.to
-                      ? <Link key={c.label} to={c.to} className="rounded-full border border-line bg-bg/60 px-3 py-1.5 text-[0.85rem] no-underline hover:border-accent">{c.label} →</Link>
-                      : <button key={c.label} onClick={() => send(c.say!)} className="rounded-full border border-line bg-bg/60 px-3 py-1.5 text-[0.85rem] hover:border-accent">{c.label}</button>)}
-                  </div>
-                )}
+                {m.from === 'bot' && <BotExtras m={m} onSay={send} />}
               </div>
             </motion.div>
           ))}
@@ -89,26 +151,22 @@ export default function Companion() {
             </motion.div>
           )}
           {thinking && (
-            <motion.div key="typing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex gap-1.5 rounded-[1.4rem] rounded-bl-md border border-line bg-surface px-5 py-4 w-fit">
+            <motion.div key="typing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-end gap-2.5">
+              <BuddyFace size={32} thinking />
+              <div className="flex gap-1.5 rounded-[1.4rem] rounded-bl-md border border-line bg-surface px-5 py-4 w-fit">
               {[0, 1, 2].map((k) => <motion.span key={k} className="h-2 w-2 rounded-full bg-accent" animate={{ y: [0, -5, 0], opacity: [0.4, 1, 0.4] }} transition={{ duration: 1.1, repeat: Infinity, delay: k * 0.18 }} />)}
+            </div>
             </motion.div>
           )}
         </AnimatePresence>
         <div ref={end} />
       </div>
 
-      {msgs.length < 2 && (
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.7 }} className="mt-6">
-          <p className="label mb-2">how heavy does today feel?</p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {MOODS.map((m) => (
-              <motion.button key={m.t} whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }} onClick={() => send(m.say)}
-                className="tap flex items-center gap-2.5 rounded-2xl border border-line bg-surface px-3 py-3 text-[0.95rem] hover:border-ink/30">
-                <motion.span className="h-4 w-4 shrink-0 rounded-full" style={{ background: m.c }} animate={{ scale: [1, 1.2, 1] }} transition={{ duration: 3, repeat: Infinity }} />{m.t}
-              </motion.button>
-            ))}
-          </div>
-        </motion.div>
+      {msgs.length < 2 && !checkin && (
+        <CheckInCard onStart={(c) => {
+          setCheckin(c)
+          send(`Right now it feels about ${c.level} out of 10${c.topics.length ? `, mostly about ${c.topics.join(', ')}` : ''}.`, c)
+        }} />
       )}
       {msgs.length < 3 && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="mt-4 flex flex-wrap gap-2">
@@ -117,6 +175,22 @@ export default function Companion() {
               className="tap rounded-full border border-line bg-surface px-4 py-2 text-[0.95rem] hover:border-accent">{s}</motion.button>
           ))}
         </motion.div>
+      )}
+
+      {msgs.length < 3 ? (
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55, duration: 0.7, ease: EXHALE }} className="card mt-6 p-4 sm:p-5">
+          <p className="label mb-3">questions people often ask · answered straight away</p>
+          <FaqBrowser onAsk={ask} />
+        </motion.div>
+      ) : (
+        <div className="mt-4">
+          <button type="button" onClick={() => setFaqOpen((o) => !o)} aria-expanded={faqOpen} className="tap inline-flex items-center gap-1.5 rounded-full px-3 text-[0.88rem] text-muted hover:text-ink"><HelpCircle size={15} />Common questions</button>
+          <AnimatePresence>{faqOpen && (
+            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.45, ease: EXHALE }} className="overflow-hidden">
+              <div className="card mt-2 p-4"><FaqBrowser onAsk={ask} /></div>
+            </motion.div>)}
+          </AnimatePresence>
+        </div>
       )}
 
       <form onSubmit={(e) => { e.preventDefault(); send(text) }} className="sticky bottom-[calc(4.6rem+env(safe-area-inset-bottom))] mt-5 lg:bottom-4">

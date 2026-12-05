@@ -148,10 +148,11 @@ function DrawnFace(props: FaceProps) {
               {Array.from({ length: 12 }, (_, i) => {
                 // soft rounded petals of light that sit close to the sun, long and short in turn
                 const long = i % 2 === 0, k = detail ? 1 : 1.3, w = (long ? 5.2 : 4.2) * k
-                const tip = 41.5 + ((long ? 10.5 : 6.5) * Math.max(0.4, L.rays) * (bt ? (full ? 1.15 : 0.8) : 1))
+                // the length eases with the mood; the breath itself is carried by the whole crown scaling with the sun
+                const tip = 41.5 + (long ? 10.5 : 6.5) * Math.max(0.4, L.rays)
                 return (
-                  <path key={i} transform={`rotate(${i * 30})`} fill={`url(#${id}ry)`}
-                    d={`M${-w} -41.5 C${-w * 1.05} ${-tip + 5} ${-w * 0.62} ${-tip + 0.4} 0 ${-tip} C${w * 0.62} ${-tip + 0.4} ${w * 1.05} ${-tip + 5} ${w} -41.5 Z`} />
+                  <motion.path key={i} transform={`rotate(${i * 30})`} fill={`url(#${id}ry)`} initial={false} transition={SPRING}
+                    animate={{ d: `M${-w} -41.5 C${-w * 1.05} ${-tip + 5} ${-w * 0.62} ${-tip + 0.4} 0 ${-tip} C${w * 0.62} ${-tip + 0.4} ${w * 1.05} ${-tip + 5} ${w} -41.5 Z` }} />
                 )
               })}
             </g>

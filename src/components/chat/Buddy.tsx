@@ -9,6 +9,7 @@ import { buzz } from '../../native'
 import type { Faq } from '../../data/faq'
 import { FaqBrowser, BotExtras, faqMsgs } from './ChatBits'
 import { BuddyFace } from './Face'
+import { MoodCheck } from './MoodCheck'
 import { BuddyName } from './BuddyName'
 import { isNightNow, nameFor, useBuddyName } from '../../services/buddyName'
 import { setMood, useMood, flashFace } from '../../services/buddyMood'
@@ -57,8 +58,15 @@ export function ChatBuddy() {
   }
   const ask = (f: Faq) => { setMsgs((m) => [...m, ...faqMsgs(f)]); setFaq(false); if (SAFE_Q.has(f.q)) setCrisis(true); buzz('tick') }
 
+  // after the arrival check-in, "Talk to me" opens the chat with a reply that picks up from what they chose
+  const talkFrom = (said: string) => {
+    setMsgs((m) => [...m, { id: crypto.randomUUID(), from: 'bot', text: `You said you’re feeling ${said}. I’m listening. What’s been going on?` }])
+    setFaq(false); setOpen(true)
+  }
+
   return (
     <>
+      <MoodCheck chatOpen={open} onTalk={talkFrom} />
       <motion.button layout type="button" onClick={() => { setOpen((o) => !o); buzz('tick') }} aria-expanded={open} aria-controls="buddy-panel"
         aria-label={open ? 'Close the chat' : `Chat with ${who.name}, the Serene companion`} onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}
         initial={{ opacity: 0, scale: 0.6, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} whileHover={{ y: -4 }} whileTap={{ scale: 0.92 }}

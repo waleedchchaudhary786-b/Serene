@@ -7,11 +7,11 @@ export type Look = { lid: number; slant: number; eye: number; arc: 0 | 1 | 2; br
 // brow: [left rotate, left y, right rotate, right y]; m: the line mouth's ends and middle
 export const LOOKS: Record<Expression, Look> = {
   happy:     { lid: -9, slant: 0, eye: 1, arc: 2, brow: [6, -1.5, -6, -1.5], mouth: 'line', m: [10, 19], cheek: 0.5, rays: 1, tilt: 0, up: 0 },
-  calm:      { lid: -6.5, slant: 0, eye: 1, arc: 0, brow: [0, 0, 0, 0], mouth: 'line', m: [10, 14], cheek: 0.28, rays: 0.86, tilt: 0, up: 0 },
+  calm:      { lid: -7, slant: 0, eye: 1, arc: 0, brow: [0, 0, 0, 0], mouth: 'line', m: [10, 15], cheek: 0.32, rays: 0.88, tilt: 0, up: 0 },
   sad:       { lid: -3.5, slant: 18, eye: 1, arc: 0, brow: [-16, 1, 16, 1], mouth: 'line', m: [15, 9], cheek: 0.12, rays: 0.55, tilt: 3, up: 1.5 },
   thinking:  { lid: -6.5, slant: 0, eye: 0.95, arc: 0, brow: [0, 0, -10, -3.5], mouth: 'line', m: [12.5, 12.5], cheek: 0.18, rays: 0.9, tilt: -4, up: -3.5 },
   curious:   { lid: -9, slant: 0, eye: 1.12, arc: 0, brow: [0, 0, -12, -4.5], mouth: 'small-o', m: [12, 12], cheek: 0.25, rays: 0.92, tilt: -7, up: -1 },
-  sleepy:    { lid: -0.5, slant: 0, eye: 1, arc: 0, brow: [0, 2, 0, 2], mouth: 'line', m: [12, 13.5], cheek: 0.22, rays: 0.65, tilt: 5, up: 1 },
+  sleepy:    { lid: -1.5, slant: 0, eye: 1, arc: 0, brow: [0, 1, 0, 1], mouth: 'line', m: [11, 16], cheek: 0.34, rays: 0.75, tilt: 5, up: 0.5 },
   caring:    { lid: -3.5, slant: 6, eye: 1, arc: 0, brow: [-9, 0, 9, 0], mouth: 'line', m: [11, 15.5], cheek: 0.42, rays: 0.82, tilt: 7, up: 0.5 },
   joy:       { lid: -9, slant: 0, eye: 1, arc: 2, brow: [8, -3, -8, -3], mouth: 'open', m: [9, 20], cheek: 0.6, rays: 1.1, tilt: 0, up: 0 },
   surprised: { lid: -10, slant: 0, eye: 1.28, arc: 0, brow: [0, -5, 0, -5], mouth: 'o', m: [12, 12], cheek: 0.2, rays: 1.15, tilt: 0, up: -1 },
@@ -61,10 +61,11 @@ export function useFaceState({ thinking = false, happy = false, sad = false, hov
   const arriving = !still && mood.arrived > 0 && now - mood.arrived < ARRIVAL_MS
 
   // heavy feelings always win; then moments; then what you are doing; then the room's greeting; then the resting face
+  // the heaviest answers get a caring face rather than a mirror of the pain
   const heavy = sad || mood.crisis || (lvl !== null && lvl >= 7)
-  let expr: Expression = heavy ? (mood.crisis ? 'caring' : 'sad')
+  let expr: Expression = heavy ? (mood.crisis || (lvl !== null && lvl >= 9) ? 'caring' : 'sad')
     : flash ?? (thinking ? 'thinking' : listening ? 'listening' : hover ? 'wink' : happy ? 'happy'
-      : arriving ? room.e : lvl !== null && lvl <= 3 ? 'happy' : isLate() ? 'sleepy' : 'calm')
+      : arriving ? room.e : lvl === null ? (isLate() ? 'sleepy' : 'happy') : lvl <= 3 ? 'happy' : 'calm')
   if (force && (!heavy || exact)) expr = force
   const L = LOOKS[expr]
   // when breathing with someone: full on the in-breath and the hold, small on the out-breath and the rest

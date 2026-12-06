@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import { Bell, Download, Trash2, Type, Waves, Vibrate, Check } from 'lucide-react'
 import { lastDays, faceFor } from '../services/moodLog'
 import { BuddyFace } from './chat/Face'
+import { InstallApp } from './InstallApp'
 import { Link } from 'react-router-dom'
 import { Sheet } from './Sheet'
 import { setPrefs, usePrefs, touch, type Prefs } from '../services/prefs'
@@ -104,6 +105,7 @@ export function YourSpace({ open, onClose }: { open: boolean; onClose: () => voi
     <Sheet open={open} onClose={onClose} id="space" label="⚙ Your space" title={<>Make it <span className="ital">yours.</span></>}>
       <p className="text-[0.95rem] text-muted">These settings stay on this device. Nothing here is sent anywhere.</p>
       <MoodWeek />
+      <InstallApp />
       <div className="mt-2">
         <Row icon={<Type size={18} />} title="Text size" note="Bigger words, same layout.">
           <div className="flex rounded-full border border-line p-1" role="radiogroup" aria-label="Text size">

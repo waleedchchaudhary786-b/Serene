@@ -2182,7 +2182,20 @@ export const UR: Record<string, string> = {
 "Welcome back. How are you feeling today?": "خوش آمدید۔ آج آپ کیسا محسوس کر رہے ہیں؟",
 "Your week": "آپ کا ہفتہ",
 "answer the companion to begin": "شروع کرنے کے لیے ساتھی کو جواب دیں",
-"No answer": "کوئی جواب نہیں"
+"No answer": "کوئی جواب نہیں",
+"Install the app": "ایپ انسٹال کریں",
+"Serene on your home screen": "سیرین آپ کی ہوم اسکرین پر",
+"Opens like an app, and the helplines work even without signal.": "ایپ کی طرح کھلتا ہے، اور ہیلپ لائنز سگنل کے بغیر بھی چلتی ہیں۔",
+"Install": "انسٹال کریں",
+"How to": "طریقہ",
+"Add to home screen": "ہوم اسکرین پر شامل کریں",
+"Add Serene to your home screen": "سیرین کو اپنی ہوم اسکرین پر شامل کریں",
+"Keep Serene": "سیرین کو رکھیں",
+"one tap away.": "بس ایک ٹیپ کی دوری پر۔",
+"At the bottom of the screen on iPhone, at the top on iPad.": "آئی فون پر اسکرین کے نیچے، آئی پیڈ پر اوپر۔",
+"Scroll the list down a little if you don’t see it.": "اگر نظر نہ آئے تو فہرست تھوڑی نیچے کریں۔",
+"Serene appears with your apps and opens full screen.": "سیرین آپ کی ایپس کے ساتھ آ جائے گا اور پوری اسکرین پر کھلے گا۔",
+"Using Chrome on iPhone? The Share button is in the address bar there.": "آئی فون پر کروم استعمال کر رہے ہیں؟ وہاں شیئر کا بٹن ایڈریس بار میں ہے۔"
 }
 export const PATTERNS: [string, string][] = [
 [

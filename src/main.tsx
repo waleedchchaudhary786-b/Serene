@@ -14,10 +14,12 @@ import { LangProvider } from './i18n/lang'
 import { initPrefs } from './services/prefs'
 import { initRipple } from './utils/ripple'
 import { initTilt } from './utils/tilt'
+import { initInstall } from './services/install'
 
 initPrefs()
 initRipple()
 initTilt()
+initInstall()
 
 // Restore a deep link that came through public/404.html
 try {

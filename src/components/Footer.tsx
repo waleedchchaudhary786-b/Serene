@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { InstallApp } from './InstallApp'
 import { Link } from 'react-router-dom'
 import { useHelp } from './HelpContext'
 import { motion, useScroll, useTransform } from 'motion/react'
@@ -74,6 +75,7 @@ export function Footer() {
             <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/about">About & safety policy</Link></li>
             <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/privacy">Privacy policy</Link></li>
             <li><button type="button" onClick={space} className="tap inline-flex items-center text-ink hover:text-accent">Your space · settings</button></li>
+            <InstallApp look="link" />
           </ul>
         </nav>
         </div>

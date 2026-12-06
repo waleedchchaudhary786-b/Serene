@@ -1,6 +1,9 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { readdirSync, statSync } from 'node:fs'
+import { join, relative } from 'node:path'
+import { createHash } from 'node:crypto'
 
 /** Fetch the two fonts the first screen uses straight away, so headings do not jump when the font arrives on a slow phone connection. */
 function preloadFirstFonts(): Plugin {
@@ -20,10 +23,56 @@ function preloadFirstFonts(): Plugin {
   }
 }
 
+/** Writes sw.js, the small background script that keeps a copy of the site on the phone, so it opens without signal.
+    It lists every file of this build, and its name changes with each build, so phones fetch the new version on their next visit. */
+function offlineCopy(): Plugin {
+  const publicFiles = (dir: string, root = dir): string[] => readdirSync(dir).flatMap((f) => {
+    const p = join(dir, f)
+    return statSync(p).isDirectory() ? publicFiles(p, root) : [relative(root, p).split('\\').join('/')]
+  })
+  return {
+    name: 'offline-copy',
+    apply: 'build',
+    generateBundle(_o, bundle) {
+      // older .woff fonts are only for very old browsers; every phone that can install the app uses .woff2
+      // and the site is only in English and Urdu, so fonts for other alphabets are left out (fetched only if ever needed)
+      const built = Object.keys(bundle).filter((f) => !f.endsWith('.woff') && !f.endsWith('.map') && !/(cyrillic|greek|vietnamese)/.test(f))
+      const files = [...new Set(['./', 'index.html', ...built, ...publicFiles('public').filter((f) => f !== '404.html')])]
+      const version = createHash('sha1').update(files.join('|')).digest('hex').slice(0, 10)
+      const source = `// Serene offline copy, generated at build time. Version ${version}.
+const CACHE = 'serene-${version}'
+const FILES = ${JSON.stringify(files)}
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()))
+})
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('serene-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()))
+})
+self.addEventListener('fetch', (e) => {
+  const req = e.request
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return
+  // pages: try the network for the freshest version, fall back to the saved copy when offline
+  if (req.mode === 'navigate') {
+    e.respondWith(fetch(req).catch(() => caches.match('index.html', { ignoreSearch: true, ignoreVary: true }).then((r) => r || caches.match('./'))))
+    return
+  }
+  // files: the saved copy first, it is instant; anything new is saved as it arrives
+  e.respondWith(caches.match(req, { ignoreSearch: true, ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => {
+    if (res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)) }
+    return res
+  })))
+})
+`
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source })
+    },
+  }
+}
+
 // base can be set to '/<repo>/' for GitHub Pages project sites via VITE_BASE
 export default defineConfig({
   base: process.env.VITE_BASE || '/',
-  plugins: [react(), tailwindcss(), preloadFirstFonts()],
+  plugins: [react(), tailwindcss(), preloadFirstFonts(), offlineCopy()],
   build: {
     rollupOptions: {
       output: {

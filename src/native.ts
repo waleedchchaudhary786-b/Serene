@@ -117,8 +117,31 @@ export function initNative(navigateBack: () => void) {
 }
 
 /** A gentle physical cue, for breathing phases and confirmations. Phones only; respects the haptics setting. */
+/* iPhone Safari has no vibration API, but since iOS 18 toggling its built-in switch control gives a soft system tap.
+   A hidden switch is toggled for each tap. It only works inside a tap or click, which is when we call it. */
+const IOS_WEB = !isNative && typeof navigator !== 'undefined' &&
+  (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
+function iosTap() {
+  // made for the moment and removed straight after, so no stray checkbox is ever left on the page
+  const input = document.createElement('input')
+  input.type = 'checkbox'; input.setAttribute('switch', ''); input.id = 'serene-haptic'; input.tabIndex = -1
+  input.setAttribute('aria-hidden', 'true'); input.dataset.noHaptic = ''
+  input.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px'
+  const label = document.createElement('label')
+  label.htmlFor = input.id; label.setAttribute('aria-hidden', 'true'); label.dataset.noHaptic = ''
+  label.style.cssText = input.style.cssText
+  document.body.append(input, label)
+  try { label.click() } finally { input.remove(); label.remove() }
+}
+
+let lastBuzz = 0
+/** A gentle tap or pattern. 'tick' for taps, 'in'/'out'/'hold' for breathing, 'done' when something completes.
+    Respects the "Gentle vibration" setting in Your space. */
 export function buzz(kind: 'in' | 'out' | 'hold' | 'done' | 'tick' = 'tick') {
   if (!getPrefs().haptics) return
+  const now = performance.now()
+  if (kind === 'tick' && now - lastBuzz < 80) return // one tap per touch, even when a button also buzzes itself
+  lastBuzz = now
   if (isNative) {
     lazy.haptics().then(({ Haptics, ImpactStyle, NotificationType }) => {
       if (kind === 'done') return Haptics.notification({ type: NotificationType.Success })
@@ -127,12 +150,37 @@ export function buzz(kind: 'in' | 'out' | 'hold' | 'done' | 'tick' = 'tick') {
     return
   }
   // Browsers refuse vibration before the first tap, and log an error if asked, so wait for one.
-  const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation
+  const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean; isActive?: boolean } }).userActivation
   if (ua && !ua.hasBeenActive) return
+  if (IOS_WEB) {
+    // the hidden switch would take focus from a text box and close the keyboard, so stay quiet while someone is typing
+    const a = document.activeElement as HTMLElement | null
+    if (a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName)) && a.id !== 'serene-haptic') return
+    // hand focus back to whatever had it, so the hidden switch never moves anyone's place on the page
+    const tap = () => { const prev = document.activeElement as HTMLElement | null; iosTap(); if (prev && prev !== document.body) prev.focus({ preventScroll: true }); else (document.activeElement as HTMLElement | null)?.blur?.() }
+    try { tap(); if (kind === 'done' || kind === 'in') setTimeout(tap, 110) } catch { /* older iOS: no haptics */ }
+    return
+  }
   try {
-    const pattern = kind === 'in' ? [18, 60, 18] : kind === 'out' ? [40] : kind === 'done' ? [20, 80, 20, 80, 40] : [12]
+    const pattern = kind === 'in' ? [18, 60, 18] : kind === 'out' ? [40] : kind === 'done' ? [20, 80, 20, 80, 40] : kind === 'hold' ? [8] : [10]
     navigator.vibrate?.(pattern)
-  } catch { /* unsupported (iOS Safari) */ }
+  } catch { /* unsupported */ }
+}
+
+/** A light tap for every button, toggle, tab and chip across the site, so touches feel answered.
+    Runs after the element's own click handler, so a button that already buzzes (with its own pattern) is not doubled. */
+export function initHaptics() {
+  if (typeof document === 'undefined') return
+  const TAPPABLE = 'button, [role="button"], [role="switch"], [role="tab"], [role="option"], a.btn, a.card, summary, input[type="checkbox"], input[type="radio"], select'
+  document.addEventListener('click', (e) => {
+    const t = e.target as Element | null
+    if (!t || !(e as PointerEvent).isTrusted) return
+    const el = t.closest?.(TAPPABLE) as HTMLElement | null
+    if (!el || el.closest('[data-no-haptic]') || (el as HTMLButtonElement).disabled || el.getAttribute('aria-disabled') === 'true') return
+    buzz('tick')
+  })
+  // sliders tick as they snap from one step to the next
+  document.addEventListener('input', (e) => { if ((e.target as HTMLInputElement)?.type === 'range') buzz('tick') })
 }
 
 /** Keep the screen awake during a guided exercise, so the phone does not dim mid-breath. */

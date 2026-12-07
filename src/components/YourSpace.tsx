@@ -122,7 +122,7 @@ export function YourSpace({ open, onClose }: { open: boolean; onClose: () => voi
           <Toggle on={p.calm} onChange={(v) => setPrefs({ calm: v })} label="Calmer motion" />
         </Row>
         {(touch || isNative) && (
-          <Row icon={<Vibrate size={18} />} title="Gentle vibration" note="Feel the breathing rhythm without looking.">
+          <Row icon={<Vibrate size={18} />} title="Gentle vibration" note="A soft tap on buttons, and the breathing rhythm without looking.">
             <Toggle on={p.haptics} onChange={(v) => { setPrefs({ haptics: v }); if (v) setTimeout(() => buzz('in'), 50) }} label="Gentle vibration" />
           </Row>
         )}

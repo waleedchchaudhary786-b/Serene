@@ -2197,7 +2197,8 @@ export const UR: Record<string, string> = {
 "Serene appears with your apps and opens full screen.": "سیرین آپ کی ایپس کے ساتھ آ جائے گا اور پوری اسکرین پر کھلے گا۔",
 "Using Chrome on iPhone? The Share button is in the address bar there.": "آئی فون پر کروم استعمال کر رہے ہیں؟ وہاں شیئر کا بٹن ایڈریس بار میں ہے۔",
 "What’s new": "نیا کیا ہے",
-"Take a look": "دیکھیں"
+"Take a look": "دیکھیں",
+"A soft tap on buttons, and the breathing rhythm without looking.": "بٹنوں پر ہلکی سی تھپک، اور دیکھے بغیر سانس کی لے۔"
 }
 export const PATTERNS: [string, string][] = [
 [

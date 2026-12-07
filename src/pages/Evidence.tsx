@@ -60,8 +60,8 @@ export default function Evidence() {
             <h2 className="label mb-4">{g}</h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {ids.map((id, i) => { const s = SOURCES[id]; return (
-                <motion.a key={id} href={s.url} target="_blank" rel="noopener noreferrer" initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-                  transition={{ delay: (gi * 0.05) + i * 0.06, duration: 0.7, ease: EXHALE }} whileHover={{ y: -4 }}
+                <motion.a key={id} href={s.url} target="_blank" rel="noopener noreferrer" initial={{ opacity: 0, transform: 'translateY(16px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }}
+                  transition={{ delay: (gi * 0.05) + i * 0.06, duration: 0.7, ease: EXHALE }} whileHover={{ transform: 'translateY(-4px)' }}
                   data-cursor="read ↗" className="tilt card relative flex h-full flex-col gap-2 p-5 no-underline transition-colors duration-500 hover:border-accent">
                   <span className="label">{KIND[s.kind]}</span>
                   <span className="serif text-[1.3rem] leading-snug text-ink">{s.title}</span>

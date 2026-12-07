@@ -37,7 +37,7 @@ export default function About() {
           </Reveal>
           <Reveal delay={0.15} className="grid grid-cols-3 gap-3 self-start">
             {[[studies, 'sources cited'], [HELPLINES.length, 'helplines listed'], [REVIEWED.split(' ')[1], `last review · ${REVIEWED.split(' ')[0].slice(0, 3)}`]].map(([n, l], i) => (
-              <motion.div key={l as string} className="card p-4 text-center" initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 + i * 0.1, duration: 0.7, ease: EXHALE }}>
+              <motion.div key={l as string} className="card p-4 text-center" initial={{ opacity: 0, transform: 'translateY(14px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ delay: 0.2 + i * 0.1, duration: 0.7, ease: EXHALE }}>
                 <p className="serif text-[2.4rem] leading-none text-accent">{n}</p>
                 <p className="mt-1 text-[0.8rem] text-muted">{l}</p>
               </motion.div>
@@ -51,7 +51,7 @@ export default function About() {
             <motion.span aria-hidden="true" className="absolute top-6 left-6 right-6 hidden h-[2px] origin-left bg-accent/40 md:block"
               initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: reduce ? 0 : 1.6, ease: EXHALE }} />
             {CHECKS.map((c, i) => (
-              <motion.li key={c.t} className="relative" initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 + i * 0.2, duration: 0.7, ease: EXHALE }}>
+              <motion.li key={c.t} className="relative" initial={{ opacity: 0, transform: 'translateY(16px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ delay: 0.2 + i * 0.2, duration: 0.7, ease: EXHALE }}>
                 <motion.span className="relative z-10 grid size-12 place-items-center rounded-full bg-accent text-on-accent" whileHover={{ rotate: 8, scale: 1.08 }}><c.g size={20} /></motion.span>
                 <h3 className="mt-4 text-[1.3rem]">{c.t}</h3>
                 <p className="mt-1 text-[0.97rem] text-muted">{c.d}</p>

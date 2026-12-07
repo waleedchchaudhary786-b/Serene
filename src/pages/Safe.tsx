@@ -84,7 +84,7 @@ export default function Safe() {
           {filled.length ? (
             <ol className="mt-4 space-y-3">
               {filled.map(([k, t], i) => (
-                <motion.li key={k} initial={{ opacity: 0, x: reduce ? 0 : -14 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08, duration: 0.6, ease: EXHALE }} className="flex gap-3">
+                <motion.li key={k} initial={{ opacity: 0, transform: reduce ? 'none' : 'translateX(-14px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ delay: i * 0.08, duration: 0.6, ease: EXHALE }} className="flex gap-3">
                   <span className="mt-1 grid size-7 shrink-0 place-items-center rounded-full bg-[#e8955a]/20 font-mono text-[0.8rem] text-[#f6c08f]">{i + 1}</span>
                   <span><span className="block text-[0.85rem] text-[#ece6d2]/60">{t}</span><span className="whitespace-pre-line">{plan[k]}</span></span>
                 </motion.li>

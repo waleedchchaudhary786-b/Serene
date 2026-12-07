@@ -16,7 +16,7 @@ export function Section({ k, n, title, children }: { k: string; n: number; title
     <section id={slug(k)} className="relative grid scroll-mt-40 gap-6 py-14 lg:grid-cols-[13rem_1fr] lg:gap-14 lg:py-20">
       <motion.span aria-hidden className="absolute top-0 left-0 h-px w-full origin-left bg-line" initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1.4, ease: EXHALE }} />
       <div className="lg:sticky lg:top-44 lg:self-start">
-        <motion.p initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EXHALE }}
+        <motion.p initial={{ opacity: 0, transform: 'translateY(20px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EXHALE }}
           className="serif text-[3.6rem] leading-none text-glow-ink/80 lg:text-[5.4rem]">{String(n).padStart(2, '0')}</motion.p>
         <p className="label mt-2">{k}</p>
       </div>
@@ -290,7 +290,7 @@ export function BedtimeBuilder() {
       <ol className="relative p-5 sm:p-8">
         <span className="absolute top-8 bottom-8 left-[2.3rem] w-px bg-line sm:left-[3.05rem]" />
         {steps.map((s, i) => (
-          <motion.li key={s.t} layout initial={{ opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.06, duration: 0.6, ease: EXHALE }}
+          <motion.li key={s.t} layout initial={{ opacity: 0, transform: 'translateX(-10px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ delay: i * 0.06, duration: 0.6, ease: EXHALE }}
             className="relative grid grid-cols-[2.6rem_6.2rem_1fr] items-baseline gap-3 py-2.5">
             <span className="relative z-10 grid h-9 w-9 place-items-center rounded-full border border-line bg-surface text-[0.95rem]">{s.g}</span>
             <motion.span key={s.at} initial={{ opacity: 0.3 }} animate={{ opacity: 1 }} className="font-mono text-[0.9rem] whitespace-nowrap">{fmt(s.at)}</motion.span>

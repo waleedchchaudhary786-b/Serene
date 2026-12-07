@@ -47,7 +47,8 @@ function DrawnFace(props: FaceProps) {
       const reach = Math.min(1, d / 240) * 5
       ex.set((dx / d) * reach); ey.set((dy / d) * reach)
     }
-    const mv = (e: PointerEvent) => { px = e.clientX; py = e.clientY; if (!raf) raf = requestAnimationFrame(look) }
+    // eyes follow a mouse as it moves; on touch they glance at taps only, so a swipe never makes every face re-measure itself each frame
+    const mv = (e: PointerEvent) => { if (e.type === 'pointermove' && e.pointerType !== 'mouse') return; px = e.clientX; py = e.clientY; if (!raf) raf = requestAnimationFrame(look) }
     addEventListener('pointermove', mv, { passive: true }); addEventListener('pointerdown', mv, { passive: true })
     const wander = setInterval(() => { if (document.documentElement.classList.contains('touch')) { px = Math.random() * innerWidth; py = Math.random() * innerHeight * 0.8; look() } }, 3600)
     return () => { removeEventListener('pointermove', mv); removeEventListener('pointerdown', mv); clearInterval(wander); if (raf) cancelAnimationFrame(raf) }

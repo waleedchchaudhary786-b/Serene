@@ -27,24 +27,29 @@ export function Navbar() {
   // Over a dark room (in day theme) or a pale one (in night theme), the see-through navbar swaps its ink so it stays readable.
   const [tone, setTone] = useState<'dark' | 'light' | null>(null)
   useEffect(() => {
-    let raf = 0
-    const check = () => {
-      raf = 0
-      const els = document.elementsFromPoint(innerWidth / 2, 36)
+    /* Watches a one-pixel line at the navbar's middle. The browser reports only when a toned section crosses it,
+       instead of us asking "what is under the navbar?" on every scroll frame, which was costly on phones. */
+    const under = new Set<HTMLElement>()
+    let io: IntersectionObserver | null = null
+    const pick = () => {
       let t: 'dark' | 'light' | null = null
-      for (const el of els) {
-        if (el.closest('header')) continue
-        const host = el.closest('[data-tone]') as HTMLElement | null
-        t = (host?.dataset.tone as 'dark' | 'light' | undefined) ?? null
-        break
-      }
+      // the innermost toned section wins, like the old check did
+      for (const el of under) if (![...under].some((o) => o !== el && el.contains(o))) t = (el.dataset.tone as 'dark' | 'light') ?? null
       setTone(t)
     }
-    const soon = () => { if (!raf) raf = requestAnimationFrame(check) }
-    const timers = [60, 400, 800, 1300, 2000].map((ms) => setTimeout(check, ms)) // the next page arrives under the curtain
-    addEventListener('scroll', soon, { passive: true }); addEventListener('resize', soon)
-    const mo = new MutationObserver(soon); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
-    return () => { timers.forEach(clearTimeout); removeEventListener('scroll', soon); removeEventListener('resize', soon); mo.disconnect(); if (raf) cancelAnimationFrame(raf) }
+    const watch = () => {
+      io?.disconnect(); under.clear()
+      io = new IntersectionObserver((entries) => {
+        for (const e of entries) { const el = e.target as HTMLElement; if (e.isIntersecting) under.add(el); else under.delete(el) }
+        pick()
+      }, { rootMargin: `-36px 0px -${Math.max(0, innerHeight - 37)}px 0px` })
+      document.querySelectorAll<HTMLElement>('[data-tone]').forEach((el) => { if (!el.closest('header')) io!.observe(el) })
+      pick()
+    }
+    const timers = [60, 400, 800, 1300, 2000].map((ms) => setTimeout(watch, ms)) // the next page arrives under the curtain
+    addEventListener('resize', watch)
+    const mo = new MutationObserver(watch); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => { timers.forEach(clearTimeout); removeEventListener('resize', watch); mo.disconnect(); io?.disconnect() }
   }, [loc.pathname])
   useEffect(() => setMenu(false), [loc.pathname])
   useEffect(() => {

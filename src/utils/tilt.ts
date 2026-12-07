@@ -13,6 +13,9 @@ export function initTilt(max = 7) {
     const r = el.getBoundingClientRect()
     const nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5
     const k = Math.min(1, 9000 / (r.width * r.height)) * 0.6 + 0.4 // big cards tilt less
+    // depth comes from the parent; set once, here, instead of a CSS :has() rule that made every card change recheck its parent
+    const parent = el.parentElement
+    if (parent && !parent.style.perspective) parent.style.perspective = '1100px'
     el.classList.add('tilting')
     el.style.rotate = `${-ny} ${nx} 0 ${Math.hypot(nx, ny) * 2 * max * k}deg`
     el.style.setProperty('--mx', `${(nx + 0.5) * 100}%`)

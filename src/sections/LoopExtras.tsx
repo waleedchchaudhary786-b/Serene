@@ -69,7 +69,7 @@ export function LinkQuiz() {
           <h2 className="mt-3 text-[2.4rem] sm:text-[3.2rem]">Which link is <span className="ital text-accent">strongest for you?</span></h2>
           <ol className="mt-8 space-y-4">
             {QS.map((q, i) => (
-              <motion.li key={q.q} initial={{ opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.05, duration: 0.6, ease: EXHALE }}>
+              <motion.li key={q.q} initial={{ opacity: 0, transform: 'translateX(-10px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ delay: i * 0.05, duration: 0.6, ease: EXHALE }}>
                 <p className="text-[1.02rem]"><span className="mr-2 font-mono text-[0.8rem] text-muted">0{i + 1}</span>{q.q}</p>
                 <div className="mt-2 flex gap-1.5">
                   {['Rarely', 'Sometimes', 'Often'].map((l, v) => (

@@ -30,13 +30,13 @@ export function WeekReflect({ log }: { log: Record<string, Entry> }) {
   const sleep = (week.reduce((a, x) => a + x.e!.sleep, 0) / week.length).toFixed(1)
   const days = showedUpDays()
   return (
-    <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, ease: EXHALE }} className="mx-auto mt-10 max-w-[84rem] px-5">
+    <motion.div initial={{ opacity: 0, transform: 'translateY(16px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ duration: 0.8, ease: EXHALE }} className="mx-auto mt-10 max-w-[84rem] px-5">
       <div className="relative overflow-hidden rounded-[2rem] bg-accent p-6 text-on-accent sm:p-8">
         <motion.span aria-hidden="true" className="absolute -right-20 -bottom-24 size-72 rounded-full bg-[radial-gradient(circle,rgba(233,180,140,0.45),transparent_65%)]" animate={{ scale: [1, 1.12, 1] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }} />
         <p className="relative font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-80">your week, gently</p>
         <div className="relative mt-4 grid gap-4 sm:grid-cols-3">
           {[[`${week.length}`, 'days checked in'], [best.d.toLocaleDateString('en', { weekday: 'long' }), `felt ${MOOD[best.e!.mood]}`], [`${sleep} h`, 'average sleep']].map(([a, b], i) => (
-            <motion.div key={b} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 + i * 0.12 }}>
+            <motion.div key={b} initial={{ opacity: 0, transform: 'translateY(10px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ delay: 0.2 + i * 0.12 }}>
               <p className="serif text-[2rem] leading-none">{a}</p><p className="mt-1 text-[0.9rem] opacity-80">{b}</p>
             </motion.div>
           ))}

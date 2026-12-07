@@ -33,8 +33,8 @@ export function Wayfinder() {
           {OPTS.map((x, i) => (
             <motion.button key={x.t} onClick={() => { setSel(i); if (x.crisis) open() }} aria-pressed={sel === i}
               onPointerEnter={() => setPeek(i)} onPointerLeave={() => setPeek(null)} onFocus={() => setPeek(i)} onBlur={() => setPeek(null)}
-              initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.06, duration: 0.6, ease: EXHALE }}
-              whileHover={{ y: -3 }} whileTap={{ scale: 0.97 }}
+              initial={{ opacity: 0, transform: 'translateY(14px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ delay: i * 0.06, duration: 0.6, ease: EXHALE }}
+              whileHover={{ transform: 'translateY(-3px)' }} whileTap={{ transform: 'scale(0.97)' }}
               className={`tap relative overflow-hidden rounded-full border px-5 py-3 text-left text-[1rem] transition-colors duration-500 ${sel === i ? 'border-transparent' : 'border-line bg-surface hover:border-ink/40'}`}
               style={sel === i ? { color: x.fg } : undefined}>
               {sel === i && <motion.span layoutId="way" className="absolute inset-0" style={{ background: x.bg }} transition={{ duration: 0.6, ease: EXHALE }} />}

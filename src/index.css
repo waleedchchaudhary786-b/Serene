@@ -260,7 +260,6 @@ html.calm *, html.calm *::before, html.calm *::after {
 /* Scrollbar in the house colours: a slim sage pebble on a beige (or night) track */
 @keyframes backdrop-in { from { opacity: 0; } }
 /* Tilt cards (utils/tilt.ts): depth from the parent, a quick follow while moving, a slow settle when the mouse leaves. */
-:where(*):has(> .tilt) { perspective: 1100px; }
 .tilt { transition: rotate 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
 .tilt.tilting { transition: rotate 0.12s linear; }
 .tilt::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.5s;

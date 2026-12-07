@@ -19,7 +19,7 @@ export function HelpBand() {
         </div>
         <ul className="mt-12 border-t border-ink/15">
           {rows.map((h, i) => (
-            <motion.li key={h.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08, duration: 0.8, ease: EXHALE }}>
+            <motion.li key={h.id} initial={{ opacity: 0, transform: 'translateY(20px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ delay: i * 0.08, duration: 0.8, ease: EXHALE }}>
               <a href={`tel:${h.tel}`} onPointerMove={glow} data-cursor="call"
                 className="group relative grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 overflow-hidden border-b border-ink/15 py-6 no-underline sm:grid-cols-[minmax(12rem,0.9fr)_1.2fr_auto] sm:py-8">
                 <GlowLight color="var(--accent)" size="22rem" />

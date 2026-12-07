@@ -73,7 +73,7 @@ function DataMap() {
           <p className="flex items-center gap-2 font-mono text-[0.72rem] tracking-[0.16em] text-muted uppercase"><Server size={14} />on our server</p>
           <ul className="mt-4 space-y-2">
             {ON_SERVER.map((x, i) => (
-              <motion.li key={x} initial={{ opacity: 0, x: 14 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: 0.3 + i * 0.1, duration: 0.6, ease: EXHALE }}
+              <motion.li key={x} initial={{ opacity: 0, transform: 'translateX(14px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ delay: 0.3 + i * 0.1, duration: 0.6, ease: EXHALE }}
                 className="flex items-center gap-2.5 text-[0.95rem]"><span className="size-1.5 shrink-0 rounded-full bg-glow" />{x}</motion.li>
             ))}
           </ul>
@@ -150,7 +150,7 @@ export default function Privacy() {
           <div className="space-y-4">
             {SECTIONS.map((s, i) => (
               <motion.section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`} className="card scroll-mt-28 p-5 sm:p-7"
-                initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.7, ease: EXHALE }}>
+                initial={{ opacity: 0, transform: 'translateY(18px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.7, ease: EXHALE }}>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
                   <span className="grid size-11 shrink-0 place-items-center rounded-full border border-line text-accent"><s.g size={18} /></span>
                   <div className="min-w-0 flex-1">

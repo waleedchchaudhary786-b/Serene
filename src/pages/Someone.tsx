@@ -96,7 +96,7 @@ export default function Someone() {
             <p className="mt-1 text-muted">A gentle first message is often easier than a conversation.</p>
             <ul className="mt-4 space-y-2">
               {OPENERS.map((o, k) => (
-                <motion.li key={o} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: k * 0.08, duration: 0.6, ease: EXHALE }}
+                <motion.li key={o} initial={{ opacity: 0, transform: 'translateY(10px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ delay: k * 0.08, duration: 0.6, ease: EXHALE }}
                   className="flex items-start gap-2 rounded-2xl border border-line bg-surface p-3">
                   <span className="flex-1">{o}</span>
                   <a href={waHref(t(o))} target="_blank" rel="noopener noreferrer" aria-label="Send on WhatsApp" className="tap grid size-10 shrink-0 place-items-center rounded-full bg-accent text-on-accent"><MessageCircle size={16} /></a>

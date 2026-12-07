@@ -17,14 +17,17 @@ export function useLive<T extends Element>(margin = '100px') {
 export const DUR = { quick: 0.3, base: 0.45, slow: 0.6 } as const
 
 /** Gentle opacity + 12px rise. Fires once. Children stagger if `stagger` is set. */
+const FINE = typeof matchMedia !== 'undefined' && matchMedia('(pointer: fine)').matches
+
 export function Reveal({ children, delay = 0, stagger, className, as = 'div' }: {
   children: ReactNode; delay?: number; stagger?: number; className?: string; as?: 'div' | 'section' | 'ul' | 'li'
 }) {
   const reduce = useReducedMotion()
   const M = motion[as] as typeof motion.div
+  // a whole transform string with opacity runs on the graphics chip, so reveals stay smooth while the page scrolls
   const item: Variants = {
-    hidden: { opacity: 0, y: reduce ? 0 : 12 },
-    show: { opacity: 1, y: 0, transition: { duration: DUR.slow, ease: EXHALE } },
+    hidden: { opacity: 0, transform: reduce ? 'none' : 'translateY(12px)' },
+    show: { opacity: 1, transform: 'none', transition: { duration: DUR.slow, ease: EXHALE } },
   }
   if (!stagger) {
     return (
@@ -108,8 +111,9 @@ export function SplitText({ words, className = '', delay = 0, step = 0.07, inVie
           <span key={i} className="inline-block overflow-visible whitespace-pre">
             <motion.span className={`inline-block ${c}`}
               variants={{
-                hidden: reduce ? { opacity: 0 } : { opacity: 0, y: '0.45em', filter: 'blur(12px)' },
-                show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 1.1, ease: EXHALE } },
+                // the soft blur is for big screens; on phones the words rise without it, which keeps them on the graphics chip
+                hidden: reduce ? { opacity: 0 } : FINE ? { opacity: 0, transform: 'translateY(0.45em)', filter: 'blur(12px)' } : { opacity: 0, transform: 'translateY(0.45em)' },
+                show: { opacity: 1, transform: 'none', ...(FINE && !reduce ? { filter: 'blur(0px)' } : {}), transition: { duration: 1.1, ease: EXHALE } },
               }}>{t}</motion.span>{i < words.length - 1 ? ' ' : ''}
           </span>
         )

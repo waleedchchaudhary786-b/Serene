@@ -21,12 +21,32 @@ update forum_config set premoderate = false where id = 1;
 
 Crisis holds and banned terms stay on either way.
 
-## Making someone a moderator
+## Staff: the owner and moderators
+
+Staff use the **staff room** at `/staff` on the live site (it is not linked anywhere). They type their email,
+open the sign-in link Serene emails them, and see:
+
+- **Waiting**: new posts and replies. Publish or remove each one.
+- **Held**: posts with crisis language. Never publish. Copy the care reply, answer in the thread the same day.
+- **Reports**: what visitors flagged. Remove the post, or keep it and clear the report.
+- **Wall**: notes on the "What helped" and check-in walls, which appear straight away. Remove any that break the rules.
+- **Settings** (owner only): turn pre-moderation on or off, and add or remove staff.
+
+| Role | Can do |
+|---|---|
+| Owner | Everything: moderation, staff list, forum settings, the helplines table |
+| Moderator | Moderation only: the queue, held posts, reports and the wall |
+
+Who is staff lives only in the `staff_emails` table, never in the code, so no address is published.
+The owner adds people from the staff room, or from the SQL editor:
 
 ```sql
-insert into profiles (id, role) values ('<their auth user id>', 'moderator')
-on conflict (id) do update set role = 'moderator';
+insert into staff_emails (email, role) values ('someone@example.com', 'moderator')
+on conflict (email) do update set role = excluded.role;
 ```
+
+A role applies as soon as the address is on the list, whether that person has signed in yet or not,
+and is taken away the moment the address is removed.
 
 ## Publishing from the Supabase dashboard
 

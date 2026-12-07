@@ -24,6 +24,7 @@ import { usePrefs } from './services/prefs'
 // Every page except Home loads on demand, so a phone has far less to parse before the first screen.
 // Once the app is idle they all load quietly in the background, so moving between rooms (and using them offline) stays instant.
 const pages = {
+  Staff: () => import('./pages/Staff'),
   Helplines: () => import('./pages/Helplines'), About: () => import('./pages/About'), Privacy: () => import('./pages/Privacy'),
   NotFound: () => import('./pages/NotFound'), Understand: () => import('./pages/Understand'), Loop: () => import('./pages/Loop'),
   Toolkit: () => import('./pages/Toolkit'), Lifestyle: () => import('./pages/Lifestyle'), Community: () => import('./pages/Community'),
@@ -40,6 +41,7 @@ const loadSearch = () => import('./components/Search'), loadReset = () => import
 const SearchPalette = lazy(() => loadSearch().then((m) => ({ default: m.SearchPalette })))
 const Reset = lazy(() => loadReset().then((m) => ({ default: m.Reset })))
 const YourSpace = lazy(() => loadSpace().then((m) => ({ default: m.YourSpace })))
+const Staff = lazy(pages.Staff)
 const Safe = lazy(pages.Safe), Someone = lazy(pages.Someone), Check = lazy(pages.Check), Family = lazy(pages.Family)
 
 function prefetchAll() {
@@ -111,6 +113,7 @@ export default function App() {
               <Route path="/someone" element={<PageTransition><Someone /></PageTransition>} />
               <Route path="/check" element={<PageTransition><Check /></PageTransition>} />
               <Route path="/family" element={<PageTransition><Family /></PageTransition>} />
+              <Route path="/staff" element={<PageTransition><Staff /></PageTransition>} />
               {ROOMS.map(([path, Page]) => <Route key={path} path={path} element={<PageTransition><Page /></PageTransition>} />)}
               <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
             </Routes>

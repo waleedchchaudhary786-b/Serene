@@ -39,3 +39,18 @@ After the three owners have signed up, run the last line of `supabase/schema.sql
 ## Keep it safe
 - Re-check helpline numbers every few months in `src/data/helplines.ts`.
 - Every source the site cites is in `src/data/sources.ts`.
+
+
+## Staff sign-in (owner and moderators)
+
+1. Run `supabase/schema.sql` again in the SQL editor (it is safe to re-run). It adds the staff tables and rules.
+2. Add the first owner in the SQL editor (after that, the owner can add everyone else from `/staff`):
+   ```sql
+   insert into staff_emails (email, role) values ('owner@example.com', 'owner');
+   ```
+   Keep real addresses out of git. A `supabase/*.private.sql` file is ignored for exactly this.
+3. In Supabase, **Authentication → URL Configuration**: set **Site URL** to the live site's address and add
+   `https://<your-site>/staff` under **Redirect URLs**, so sign-in links come back to the staff room.
+4. **Authentication → Sign In / Providers → Email** must be on (it is by default).
+   Supabase's built-in email sends only a few messages an hour, which is enough for a small team.
+   For more, add your own SMTP under **Authentication → Emails**.

@@ -93,8 +93,8 @@ do $$ begin
   alter publication supabase_realtime add table community_posts;
 exception when others then null; end $$;
 
--- Owners: replace the emails and run once they have signed up.
--- update profiles set role = 'owner' where id in (select id from auth.users where email in ('owner1@example.com','owner2@example.com','owner3@example.com'));
+-- Owners and moderators: see "Staff" at the end of this file.
+
 
 -- ═══ Forum ═════════════════════════════════════════════════════════════════
 -- Needs: Authentication → Sign In / Providers → "Allow anonymous sign-ins" turned on.
@@ -264,3 +264,61 @@ delete from companion_usage where day < current_date - 7;
 
 do $$ begin alter publication supabase_realtime add table forum_threads; exception when others then null; end $$;
 do $$ begin alter publication supabase_realtime add table forum_replies; exception when others then null; end $$;
+
+-- ═══ Staff: one owner, and moderators ═════════════════════════════════════
+-- Owner: everything, including who is staff, the helplines list and forum settings.
+-- Moderator: reads the queue, publishes or removes posts and replies, clears reports.
+-- Who is staff lives only in the staff_emails table. Add people from the SQL editor or the site's /staff page,
+-- never in this file, so no address is ever published with the code. Staff sign in on /staff with an email link.
+create table if not exists staff_emails (
+  email text primary key check (email = lower(email)),
+  role text not null check (role in ('moderator','owner')),
+  added_at timestamptz default now()
+);
+alter table staff_emails enable row level security;
+
+create or replace function is_owner() returns boolean language sql stable security definer as $$
+  select exists (select 1 from profiles where id = auth.uid() and role = 'owner')
+$$;
+drop policy if exists "owners manage staff" on staff_emails;
+create policy "owners manage staff" on staff_emails for all using (is_owner()) with check (is_owner());
+
+-- An account's role always follows the list: on first sign-in, on an email change, and whenever the list changes.
+create or replace function sync_staff_role(uid uuid, mail text) returns void language plpgsql security definer set search_path = public as $$
+declare r text := coalesce((select role from staff_emails where email = lower(mail)), 'member');
+begin
+  if uid is null then return; end if;
+  insert into profiles (id, role) values (uid, r) on conflict (id) do update set role = excluded.role;
+end $$;
+
+create or replace function staff_on_user() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  begin perform sync_staff_role(new.id, new.email); exception when others then null; end; -- never block a sign-in
+  return new;
+end $$;
+drop trigger if exists staff_on_user on auth.users;
+create trigger staff_on_user after insert or update of email on auth.users for each row execute function staff_on_user();
+
+create or replace function staff_on_list() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  perform sync_staff_role(u.id, u.email) from auth.users u
+   where lower(u.email) in (lower(coalesce(new.email, '')), lower(coalesce(old.email, '')));
+  return null;
+end $$;
+drop trigger if exists staff_on_list on staff_emails;
+create trigger staff_on_list after insert or update or delete on staff_emails for each row execute function staff_on_list();
+
+-- Only the owner changes the helplines list and forum settings
+drop policy if exists "owners edit helplines" on helplines;
+create policy "owners edit helplines" on helplines for all using (is_owner()) with check (is_owner());
+drop policy if exists "staff config" on forum_config;
+drop policy if exists "staff read config" on forum_config;
+create policy "staff read config" on forum_config for select using (is_staff());
+drop policy if exists "owner config" on forum_config;
+create policy "owner config" on forum_config for update using (is_owner()) with check (is_owner());
+
+-- Moderators clear reports once they have dealt with them
+drop policy if exists "staff clear forum reports" on forum_reports;
+create policy "staff clear forum reports" on forum_reports for delete using (is_staff());
+drop policy if exists "staff clear reports" on reports;
+create policy "staff clear reports" on reports for delete using (is_staff());

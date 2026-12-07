@@ -30,3 +30,6 @@ dist-ssr
 *.jks
 *.keystore
 graphify-out/
+
+# Private SQL with real email addresses (never commit)
+supabase/*.private.sql

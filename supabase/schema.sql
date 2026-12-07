@@ -322,3 +322,43 @@ drop policy if exists "staff clear forum reports" on forum_reports;
 create policy "staff clear forum reports" on forum_reports for delete using (is_staff());
 drop policy if exists "staff clear reports" on reports;
 create policy "staff clear reports" on reports for delete using (is_staff());
+
+-- ═══ Main admin ═══════════════════════════════════════════════════════════
+-- Every owner can do everything, but one owner is the main admin: the only one who can add, demote or remove
+-- other owners, and nobody can demote or remove the main admin. Set the main admin from the SQL editor.
+alter table staff_emails add column if not exists main boolean not null default false;
+create unique index if not exists one_main_admin on staff_emails (main) where main;
+
+create or replace function is_main_admin() returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from staff_emails s join auth.users u on lower(u.email) = s.email where u.id = auth.uid() and s.main)
+$$;
+
+create or replace function guard_staff() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then return coalesce(new, old); end if; -- the SQL editor and service role may do anything
+  if tg_op in ('UPDATE','DELETE') and old.main then raise exception 'The main admin can only be changed from the database.'; end if;
+  if tg_op in ('INSERT','UPDATE') and new.main then raise exception 'The main admin can only be set from the database.'; end if;
+  if not is_main_admin() and ((tg_op <> 'INSERT' and old.role = 'owner') or (tg_op <> 'DELETE' and new.role = 'owner')) then
+    raise exception 'Only the main admin can add, change or remove owners.';
+  end if;
+  return coalesce(new, old);
+end $$;
+drop trigger if exists guard_staff on staff_emails;
+create trigger guard_staff before insert or update or delete on staff_emails for each row execute function guard_staff();
+
+-- ═══ Site updates ═════════════════════════════════════════════════════════
+-- Short announcements the owners post from /staff. Everyone can read published ones; only owners write.
+create table if not exists site_updates (
+  id uuid primary key default gen_random_uuid(),
+  title text not null check (char_length(title) between 3 and 90),
+  body text not null default '' check (char_length(body) <= 600),
+  link text check (link is null or link ~ '^/'),
+  published boolean not null default true,
+  author_email text,
+  created_at timestamptz not null default now()
+);
+alter table site_updates enable row level security;
+drop policy if exists "read updates" on site_updates;
+create policy "read updates" on site_updates for select using (published or is_owner());
+drop policy if exists "owners write updates" on site_updates;
+create policy "owners write updates" on site_updates for all using (is_owner()) with check (is_owner());

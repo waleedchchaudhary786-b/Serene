@@ -5,14 +5,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Session } from '@supabase/supabase-js'
-import { Check, Copy, LogOut, Mail, RefreshCw, ShieldCheck, Trash2, X } from 'lucide-react'
+import { Check, Copy, Eye, EyeOff, LogOut, Mail, Megaphone, RefreshCw, ShieldCheck, Trash2, X } from 'lucide-react'
 import { supabase } from '../services/supabase'
 import { SPACES } from '../services/forum'
 
 type Role = 'member' | 'moderator' | 'owner'
 type Item = { kind: 'thread' | 'reply' | 'wall'; id: string; title?: string; body: string; pseudonym: string; space?: string; status: string; created_at: string; thread_title?: string }
 type Report = { id: string; target_id: string; created_at: string; table: 'forum_reports' | 'reports'; item?: Item }
-type Tab = 'waiting' | 'held' | 'reports' | 'wall' | 'settings'
+type Tab = 'waiting' | 'held' | 'reports' | 'wall' | 'updates' | 'settings'
 
 const CARE = `Thank you for trusting us with this. It sounds like you're in a lot of pain right now, and you deserve support from a real person. If you might act on these thoughts, please call 1122 or go to the nearest emergency department. You can also talk to Rozan (0800-22444, weekdays) or Taskeen (0316-8275336, Monday to Saturday). The "I'm not safe" page on Serene has everything in one place. We're glad you're here.`
 
@@ -199,7 +199,7 @@ function Room({ role, email }: { role: Role; email: string }) {
     { k: 'held', t: 'Held', n: held.length },
     { k: 'reports', t: 'Reports', n: reports.length },
     { k: 'wall', t: 'Wall' },
-    ...(role === 'owner' ? [{ k: 'settings' as Tab, t: 'Settings' }] : []),
+    ...(role === 'owner' ? [{ k: 'updates' as Tab, t: 'Updates' }, { k: 'settings' as Tab, t: 'Settings' }] : []),
   ]
 
   return (
@@ -269,6 +269,7 @@ function Room({ role, email }: { role: Role; email: string }) {
             <List empty="The wall is empty." items={wall} render={(it) => <Btn onClick={() => setStatus(it, 'removed')}><Trash2 size={15} aria-hidden /> Remove</Btn>} />
           </>
         )}
+        {tab === 'updates' && role === 'owner' && <Updates me={email} />}
         {tab === 'settings' && role === 'owner' && <Settings me={email} />}
       </div>
     </div>
@@ -322,7 +323,7 @@ function CopyCare() {
 
 function Settings({ me }: { me: string }) {
   const [premod, setPremod] = useState<boolean | null>(null)
-  const [staff, setStaff] = useState<{ email: string; role: string }[]>([])
+  const [staff, setStaff] = useState<{ email: string; role: string; main: boolean }[]>([])
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<'moderator' | 'owner'>('moderator')
   const [err, setErr] = useState('')
@@ -331,7 +332,7 @@ function Settings({ me }: { me: string }) {
     if (!supabase) return
     const [c, s] = await Promise.all([
       supabase.from('forum_config').select('premoderate').eq('id', 1).maybeSingle(),
-      supabase.from('staff_emails').select('email,role').order('role', { ascending: false }).order('email'),
+      supabase.from('staff_emails').select('email,role,main').order('main', { ascending: false }).order('role', { ascending: false }).order('email'),
     ])
     setPremod(c.data?.premoderate ?? true); setStaff(s.data ?? [])
   }, [])
@@ -341,11 +342,15 @@ function Settings({ me }: { me: string }) {
     e.preventDefault(); setErr('')
     if (!supabase || !email.includes('@')) return
     const { error } = await supabase.from('staff_emails').upsert({ email: email.trim().toLowerCase(), role })
-    if (error) setErr('Couldn’t add that address.'); else { setEmail(''); void load() }
+    if (error) setErr(error.message.includes('main admin') ? error.message : 'Couldn’t add that address.'); else { setEmail(''); void load() }
   }
+  // the main admin manages owners; any owner manages moderators; nobody removes the main admin from here
+  const iAmMain = staff.some((x) => x.main && x.email === me.toLowerCase())
+  const canRemove = (x: { email: string; role: string; main: boolean }) => x.email !== me.toLowerCase() && !x.main && (x.role !== 'owner' || iAmMain)
   const remove = async (address: string) => {
     if (!supabase || address === me.toLowerCase()) return
-    await supabase.from('staff_emails').delete().eq('email', address); void load()
+    const { error } = await supabase.from('staff_emails').delete().eq('email', address)
+    setErr(error ? error.message : ''); void load()
   }
   const togglePremod = async () => {
     if (!supabase || premod === null) return
@@ -367,14 +372,14 @@ function Settings({ me }: { me: string }) {
 
       <section className="rounded-2xl border border-line bg-surface p-5">
         <h2 className="serif text-[1.4rem]">Staff</h2>
-        <p className="mt-1 text-[0.92rem] text-muted">People sign in on this page with their email. Moderators review posts. Owners can also change staff and settings.</p>
+        <p className="mt-1 text-[0.92rem] text-muted">People sign in on this page with their email. Moderators review posts. Owners can also post updates and change staff and settings. Only the main admin adds or removes owners.</p>
         <ul className="mt-4 divide-y divide-line">
           {staff.map((s) => (
             <li key={s.email} className="flex items-center justify-between gap-3 py-3">
               <span className="min-w-0 break-all">{s.email}</span>
               <span className="flex shrink-0 items-center gap-2">
-                <span className={`rounded-full px-3 py-1 font-mono text-[0.72rem] uppercase tracking-wider ${s.role === 'owner' ? 'bg-accent text-on-accent' : 'border border-line text-muted'}`}>{s.role}</span>
-                {s.email !== me.toLowerCase() && <button type="button" onClick={() => remove(s.email)} aria-label={`Remove ${s.email}`} className="tap grid size-9 place-items-center rounded-full text-muted hover:text-alert"><Trash2 size={16} /></button>}
+                <span className={`rounded-full px-3 py-1 font-mono text-[0.72rem] uppercase tracking-wider ${s.role === 'owner' ? 'bg-accent text-on-accent' : 'border border-line text-muted'}`}>{s.main ? 'main admin' : s.role}</span>
+                {canRemove(s) && <button type="button" onClick={() => remove(s.email)} aria-label={`Remove ${s.email}`} className="tap grid size-9 place-items-center rounded-full text-muted hover:text-alert"><Trash2 size={16} /></button>}
               </span>
             </li>
           ))}
@@ -385,11 +390,83 @@ function Settings({ me }: { me: string }) {
             className="h-11 min-w-0 rounded-full sm:flex-1 border border-line bg-bg px-4 outline-none focus:border-accent" />
           <select value={role} onChange={(e) => setRole(e.target.value as 'moderator' | 'owner')} aria-label="Role" className="h-11 rounded-full border border-line bg-bg px-4">
             <option value="moderator">Moderator</option>
-            <option value="owner">Owner</option>
+            {iAmMain && <option value="owner">Owner</option>}
           </select>
           <button type="submit" className="btn btn-accent h-11">Add</button>
         </form>
         {err && <p className="mt-2 text-[0.88rem] text-alert">{err}</p>}
+      </section>
+    </div>
+  )
+}
+
+type Update = { id: string; title: string; body: string; link: string | null; published: boolean; author_email: string | null; created_at: string }
+
+/** Owners post short updates here. Published ones show to visitors as a small "What's new" note on the site. */
+function Updates({ me }: { me: string }) {
+  const [list, setList] = useState<Update[]>([])
+  const [title, setTitle] = useState('')
+  const [body, setBody] = useState('')
+  const [link, setLink] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const load = useCallback(async () => {
+    if (!supabase) return
+    const { data } = await supabase.from('site_updates').select('*').order('created_at', { ascending: false }).limit(30)
+    setList((data as Update[]) ?? [])
+  }, [])
+  useEffect(() => { void load() }, [load])
+
+  const post = async (e: React.FormEvent) => {
+    e.preventDefault(); setErr('')
+    if (!supabase || title.trim().length < 3) return
+    const l = link.trim()
+    if (l && !l.startsWith('/')) { setErr('Links go to a page on Serene, like /toolkit or /community.'); return }
+    setBusy(true)
+    const { error } = await supabase.from('site_updates').insert({ title: title.trim(), body: body.trim(), link: l || null, author_email: me.toLowerCase() })
+    setBusy(false)
+    if (error) setErr('Couldn’t post that update.'); else { setTitle(''); setBody(''); setLink(''); void load() }
+  }
+  const toggle = async (u: Update) => { await supabase?.from('site_updates').update({ published: !u.published }).eq('id', u.id); void load() }
+  const del = async (u: Update) => { await supabase?.from('site_updates').delete().eq('id', u.id); void load() }
+
+  return (
+    <div className="space-y-8">
+      <form onSubmit={post} className="rounded-2xl border border-line bg-surface p-5">
+        <h2 className="serif flex items-center gap-2 text-[1.4rem]"><Megaphone size={20} className="text-accent" aria-hidden /> Post an update</h2>
+        <p className="mt-1 text-[0.92rem] text-muted">Visitors see the newest update as a small note on the site until they close it. Keep it short and kind.</p>
+        <label className="mt-4 block text-[0.88rem]" htmlFor="up-title">Title</label>
+        <input id="up-title" required minLength={3} maxLength={90} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="New: a sleep course in six weeks"
+          className="mt-1 h-11 w-full rounded-full border border-line bg-bg px-4 outline-none focus:border-accent" />
+        <label className="mt-3 block text-[0.88rem]" htmlFor="up-body">A line or two <span className="text-muted">(optional)</span></label>
+        <textarea id="up-body" maxLength={600} rows={3} value={body} onChange={(e) => setBody(e.target.value)}
+          className="mt-1 w-full rounded-2xl border border-line bg-bg px-4 py-3 outline-none focus:border-accent" />
+        <label className="mt-3 block text-[0.88rem]" htmlFor="up-link">Link to a page <span className="text-muted">(optional, like /lifestyle)</span></label>
+        <input id="up-link" value={link} onChange={(e) => setLink(e.target.value)} placeholder="/lifestyle"
+          className="mt-1 h-11 w-full rounded-full border border-line bg-bg px-4 outline-none focus:border-accent" />
+        {err && <p className="mt-2 text-[0.88rem] text-alert">{err}</p>}
+        <button type="submit" disabled={busy} className="btn btn-accent mt-4 h-11">{busy ? 'Posting…' : 'Post update'}</button>
+      </form>
+
+      <section>
+        <h2 className="serif text-[1.4rem]">Posted</h2>
+        {list.length === 0 ? <Empty>No updates yet.</Empty> : (
+          <ul className="mt-3 space-y-3">
+            {list.map((u) => (
+              <li key={u.id} className={`rounded-2xl border border-line bg-surface p-4 ${u.published ? '' : 'opacity-60'}`}>
+                <p className="font-mono text-[0.75rem] text-muted">{when(u.created_at)}{u.author_email ? ` · ${u.author_email}` : ''}{u.published ? '' : ' · hidden'}</p>
+                <p className="mt-1 font-medium">{u.title}</p>
+                {u.body && <p className="mt-1 text-[0.92rem] text-muted">{u.body}</p>}
+                {u.link && <p className="mt-1 font-mono text-[0.8rem] text-accent">{u.link}</p>}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Btn onClick={() => toggle(u)}>{u.published ? <><EyeOff size={15} aria-hidden /> Hide</> : <><Eye size={15} aria-hidden /> Show again</>}</Btn>
+                  <Btn onClick={() => del(u)}><Trash2 size={15} aria-hidden /> Delete</Btn>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   )

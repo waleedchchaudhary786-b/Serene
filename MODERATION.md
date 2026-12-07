@@ -30,12 +30,21 @@ open the sign-in link Serene emails them, and see:
 - **Held**: posts with crisis language. Never publish. Copy the care reply, answer in the thread the same day.
 - **Reports**: what visitors flagged. Remove the post, or keep it and clear the report.
 - **Wall**: notes on the "What helped" and check-in walls, which appear straight away. Remove any that break the rules.
-- **Settings** (owner only): turn pre-moderation on or off, and add or remove staff.
+- **Updates** (owners only): post a short "What's new" note. Visitors see the newest one under the navbar until they close it. Hide or delete it any time.
+- **Settings** (owners only): turn pre-moderation on or off, and add or remove staff.
 
 | Role | Can do |
 |---|---|
-| Owner | Everything: moderation, staff list, forum settings, the helplines table |
+| Main admin (one person) | Everything owners can, and is the only one who adds, changes or removes owners. Cannot be removed or demoted from the site. |
+| Owner | Moderation, posting updates, adding and removing moderators, forum settings, the helplines table |
 | Moderator | Moderation only: the queue, held posts, reports and the wall |
+
+The main admin is set from the Supabase SQL editor only:
+
+```sql
+update staff_emails set main = false where main;
+update staff_emails set main = true, role = 'owner' where email = 'someone@example.com';
+```
 
 Who is staff lives only in the `staff_emails` table, never in the code, so no address is published.
 The owner adds people from the staff room, or from the SQL editor:

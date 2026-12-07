@@ -44,9 +44,12 @@ After the three owners have signed up, run the last line of `supabase/schema.sql
 ## Staff sign-in (owner and moderators)
 
 1. Run `supabase/schema.sql` again in the SQL editor (it is safe to re-run). It adds the staff tables and rules.
-2. Add the first owner in the SQL editor (after that, the owner can add everyone else from `/staff`):
+2. Add the staff in the SQL editor: run `supabase/staff.private.sql` (it is on the build computer only,
+   never in git). It makes the main admin and the owners. After that, they add everyone else from `/staff`.
+   The pattern, if the file is missing:
    ```sql
-   insert into staff_emails (email, role) values ('owner@example.com', 'owner');
+   insert into staff_emails (email, role, main) values ('main@example.com', 'owner', true), ('owner@example.com', 'owner', false)
+   on conflict (email) do update set role = excluded.role, main = excluded.main;
    ```
    Keep real addresses out of git. A `supabase/*.private.sql` file is ignored for exactly this.
 3. In Supabase, **Authentication → URL Configuration**: set **Site URL** to the live site's address and add

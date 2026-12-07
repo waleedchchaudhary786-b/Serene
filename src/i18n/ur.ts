@@ -2195,7 +2195,9 @@ export const UR: Record<string, string> = {
 "At the bottom of the screen on iPhone, at the top on iPad.": "آئی فون پر اسکرین کے نیچے، آئی پیڈ پر اوپر۔",
 "Scroll the list down a little if you don’t see it.": "اگر نظر نہ آئے تو فہرست تھوڑی نیچے کریں۔",
 "Serene appears with your apps and opens full screen.": "سیرین آپ کی ایپس کے ساتھ آ جائے گا اور پوری اسکرین پر کھلے گا۔",
-"Using Chrome on iPhone? The Share button is in the address bar there.": "آئی فون پر کروم استعمال کر رہے ہیں؟ وہاں شیئر کا بٹن ایڈریس بار میں ہے۔"
+"Using Chrome on iPhone? The Share button is in the address bar there.": "آئی فون پر کروم استعمال کر رہے ہیں؟ وہاں شیئر کا بٹن ایڈریس بار میں ہے۔",
+"What’s new": "نیا کیا ہے",
+"Take a look": "دیکھیں"
 }
 export const PATTERNS: [string, string][] = [
 [

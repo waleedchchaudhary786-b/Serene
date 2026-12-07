@@ -15,6 +15,7 @@ import { Intro } from './components/Intro'
 import { Dock } from './components/BackToTop'
 import { NightNudge } from './components/NightNudge'
 import { RouteCurtain } from './components/RouteCurtain'
+import { WhatsNew } from './components/WhatsNew'
 import { ReadingProgress } from './components/ReadingProgress'
 import { useSearchShortcut } from './components/SearchButton'
 import Home from './pages/Home'
@@ -124,6 +125,7 @@ export default function App() {
         <MobileSafetyBar />
         <Dock />
         <ReadingProgress />
+        <WhatsNew />
         <NightNudge />
         <RouteCurtain />
         {(seen.search || search) && <Suspense fallback={null}><SearchPalette open={search} onClose={() => setSearch(false)} /></Suspense>}

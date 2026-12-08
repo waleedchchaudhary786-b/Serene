@@ -30,7 +30,7 @@ export function WorryTime() {
     setFlying(t); setText(''); buzz('out')
     setTimeout(() => { save([{ id: crypto.randomUUID?.() ?? String(Date.now()), text: t, at: Date.now() }, ...list]); setFlying(null) }, reduce ? 50 : 900)
   }
-  const letGo = (id: string) => { save(list.filter((w) => w.id !== id)); buzz('done'); markShowedUp() }
+  const letGo = (id: string) => { save(list.filter((w) => w.id !== id)); buzz('done'); markShowedUp('worry') }
   const setReminder = async (on: boolean, at = time) => {
     setRemind(on); local.set('worry-remind', on); local.set('worry-time', at)
     if (!isNative) { setNote(on ? 'Reminders work in the Serene app. On the web, set an alarm on your phone for this time.' : ''); return }

@@ -96,7 +96,7 @@ export default function Lifestyle() {
     const n = done.includes(id) ? done.filter((x) => x !== id) : [...done, id]
     setDone(n); local.set('shifts', { day: today, ids: n })
     const h = { ...hist, [today]: n.length }; setHist(h); local.set('shift-history', h)
-    if (n.length > done.length) markShowedUp()
+    if (n.length > done.length) markShowedUp('habit')
   }
   const week = Array.from({ length: 7 }, (_, k) => { const d = new Date(); d.setDate(d.getDate() - (6 - k)); const key = d.toDateString(); return { key, label: d.toLocaleDateString('en', { weekday: 'short' })[0], n: key === today ? done.length : hist[key] ?? 0 } })
   const shuffle = () => { const pool = list.filter((h) => !done.includes(h.id)); setPick(pool.length ? pool[Math.floor(Math.random() * pool.length)].id : null) }

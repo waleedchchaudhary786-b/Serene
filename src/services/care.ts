@@ -1,4 +1,5 @@
 import { flashFace } from './buddyMood'
+import { practise, type Kind } from './practice'
 /* Small shared pieces of care, all kept on this device: trusted people, days you showed up,
    and the scheduling of gentle reminders in the app. */
 import { useSyncExternalStore } from 'react'
@@ -32,8 +33,11 @@ export const smsHref = (text: string, phone = '') => {
 
 /* ── days you showed up (never resets, never a streak) ─── */
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-export function markShowedUp() {
+/** A day you showed up. With a kind of exercise, it also counts as practice (points and the streak).
+    The crisis page calls it without one: being there is never scored. */
+export function markShowedUp(kind?: Kind) {
   flashFace('joy', 2200)
+  if (kind) practise(kind)
   const s = new Set(local.get<string[]>('showed-up', []))
   if (s.has(dayKey())) return
   s.add(dayKey()); local.set('showed-up', [...s])

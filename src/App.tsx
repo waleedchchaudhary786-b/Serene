@@ -17,6 +17,7 @@ import { NightNudge } from './components/NightNudge'
 import { RouteCurtain } from './components/RouteCurtain'
 import { WhatsNew } from './components/WhatsNew'
 import { ReadingProgress } from './components/ReadingProgress'
+import { Celebrate } from './components/practice/Celebrate'
 import { useSearchShortcut } from './components/SearchButton'
 import Home from './pages/Home'
 import { OfflineNote } from './components/OfflineNote'
@@ -31,7 +32,7 @@ const pages = {
   Toolkit: () => import('./pages/Toolkit'), Lifestyle: () => import('./pages/Lifestyle'), Community: () => import('./pages/Community'),
   Companion: () => import('./pages/Companion'), Evidence: () => import('./pages/Evidence'),
   Safe: () => import('./pages/Safe'), Someone: () => import('./pages/Someone'),
-  Check: () => import('./pages/Check'), Family: () => import('./pages/Family'),
+  Check: () => import('./pages/Check'), Family: () => import('./pages/Family'), Progress: () => import('./pages/Progress'),
 }
 const Helplines = lazy(pages.Helplines), About = lazy(pages.About), Privacy = lazy(pages.Privacy), NotFound = lazy(pages.NotFound)
 const Understand = lazy(pages.Understand), Loop = lazy(pages.Loop), Toolkit = lazy(pages.Toolkit), Lifestyle = lazy(pages.Lifestyle)
@@ -42,7 +43,7 @@ const loadSearch = () => import('./components/Search'), loadReset = () => import
 const SearchPalette = lazy(() => loadSearch().then((m) => ({ default: m.SearchPalette })))
 const Reset = lazy(() => loadReset().then((m) => ({ default: m.Reset })))
 const YourSpace = lazy(() => loadSpace().then((m) => ({ default: m.YourSpace })))
-const Staff = lazy(pages.Staff)
+const Staff = lazy(pages.Staff), Progress = lazy(pages.Progress)
 const Safe = lazy(pages.Safe), Someone = lazy(pages.Someone), Check = lazy(pages.Check), Family = lazy(pages.Family)
 
 function prefetchAll() {
@@ -115,6 +116,7 @@ export default function App() {
               <Route path="/check" element={<PageTransition><Check /></PageTransition>} />
               <Route path="/family" element={<PageTransition><Family /></PageTransition>} />
               <Route path="/staff" element={<PageTransition><Staff /></PageTransition>} />
+              <Route path="/progress" element={<PageTransition><Progress /></PageTransition>} />
               {ROOMS.map(([path, Page]) => <Route key={path} path={path} element={<PageTransition><Page /></PageTransition>} />)}
               <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
             </Routes>
@@ -125,6 +127,7 @@ export default function App() {
         <MobileSafetyBar />
         <Dock />
         <ReadingProgress />
+        <Celebrate />
         <WhatsNew />
         <NightNudge />
         <RouteCurtain />

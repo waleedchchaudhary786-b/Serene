@@ -362,3 +362,67 @@ drop policy if exists "read updates" on site_updates;
 create policy "read updates" on site_updates for select using (published or is_owner());
 drop policy if exists "owners write updates" on site_updates;
 create policy "owners write updates" on site_updates for all using (is_owner()) with check (is_owner());
+
+-- ═══ Practice board: a weekly, opt-in leaderboard ══════════════════════════════
+-- Only people who join appear. A player has a generated nickname (from fixed word lists, never typed, so nothing
+-- offensive can be posted) and one row per day with that day's points. Nothing about what they did is stored.
+-- Days are Pakistan days. The server only accepts today's points, capped at 50, and never lowers them.
+create table if not exists practice_players (
+  id uuid primary key default auth.uid() references auth.users on delete cascade,
+  nickname text not null,
+  joined_at timestamptz default now()
+);
+create table if not exists practice_days (
+  player uuid not null references practice_players(id) on delete cascade,
+  day date not null,
+  points int not null check (points between 0 and 50),
+  primary key (player, day)
+);
+alter table practice_players enable row level security;
+alter table practice_days enable row level security;
+-- No direct reads or writes: everything goes through the functions below.
+revoke all on practice_players, practice_days from anon, authenticated;
+
+create or replace function board_today() returns date language sql stable as $$ select (now() at time zone 'Asia/Karachi')::date $$;
+
+create or replace function join_board(p_nick text) returns void language plpgsql security definer set search_path = public as $$
+declare a text; n text;
+begin
+  if auth.uid() is null then raise exception 'Sign in first.'; end if;
+  a := split_part(p_nick, ' ', 1); n := split_part(p_nick, ' ', 2);
+  if p_nick <> a || ' ' || n
+     or a <> all (array['Quiet','Gentle','Steady','Soft','Brave','Calm','Slow','Warm','Kind','Patient','Bright','Still','Golden','Hopeful','Clear','Easy'])
+     or n <> all (array['River','Lantern','Willow','Harbour','Sparrow','Meadow','Pebble','Cedar','Tide','Ember','Kite','Moon','Orchard','Heron','Comet','Breeze'])
+  then raise exception 'Pick one of the offered nicknames.'; end if;
+  insert into practice_players (id, nickname) values (auth.uid(), p_nick)
+  on conflict (id) do update set nickname = excluded.nickname;
+end $$;
+
+create or replace function record_practice(p_points int) returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from practice_players where id = auth.uid()) then return; end if;
+  insert into practice_days (player, day, points) values (auth.uid(), board_today(), least(greatest(p_points, 0), 50))
+  on conflict (player, day) do update set points = greatest(practice_days.points, excluded.points);
+end $$;
+
+create or replace function leave_board() returns void language sql security definer set search_path = public as $$
+  delete from practice_players where id = auth.uid()
+$$;
+
+-- This week (Monday to Sunday, Pakistan time): the top 20, plus you if you are further down.
+-- Ranked by days practised first, then points, so steady beats a lot at once.
+create or replace function weekly_board() returns table (rank int, nickname text, days int, points int, is_me boolean)
+language sql stable security definer set search_path = public as $$
+  with wk as (select date_trunc('week', board_today())::date as start),
+  tally as (
+    select p.id, p.nickname, count(d.day)::int as days, coalesce(sum(d.points), 0)::int as points
+    from practice_players p join practice_days d on d.player = p.id, wk
+    where d.day >= wk.start and d.day < wk.start + 7 and d.points > 0
+    group by p.id, p.nickname
+  ),
+  ranked as (select rank() over (order by days desc, points desc)::int as rank, id, nickname, days, points from tally)
+  select rank, nickname, days, points, id = auth.uid() from ranked
+  where rank <= 20 or id = auth.uid()
+  order by rank, nickname
+$$;
+grant execute on function join_board(text), record_practice(int), leave_board(), weekly_board() to authenticated;

@@ -8,6 +8,8 @@ import { LangToggle } from './LangToggle'
 import { SearchButton } from './SearchButton'
 import { useHelp } from './HelpContext'
 import { NAV } from './nav'
+import { Flame } from './practice/Flame'
+import { usePractice } from './practice/usePractice'
 import { EXHALE } from '../utils/motion'
 import { HELPLINES } from '../data/helplines'
 import { pauseScroll } from './SmoothScroll'
@@ -18,6 +20,7 @@ const INK = {
 } as unknown as Record<'dark' | 'light', React.CSSProperties>
 
 export function Navbar() {
+  const practice = usePractice()
   const { open, search, space, reset } = useHelp()
   const [menu, setMenu] = useState(false)
   const [solid, setSolid] = useState(false)
@@ -87,6 +90,11 @@ export function Navbar() {
             <span className="hidden sm:inline-flex"><LangToggle /></span>
             {/* on the narrowest phones the theme switch also moves into the menu, so the name always has room */}
             <span className="hidden min-[360px]:inline-flex"><ThemeToggle /></span>
+            {/* the streak, one tap from anywhere */}
+            <Link to="/progress" aria-label={`Your progress: ${practice.streak} day streak`} className="tap hidden items-center gap-1 rounded-full px-1.5 text-ink no-underline md:inline-flex">
+              <Flame size={17} streak={practice.streak} lit={practice.litToday} pending />
+              <span className="font-mono text-[0.85rem] tabular-nums">{practice.streak}</span>
+            </Link>
             <button type="button" onClick={space} aria-label="Your space: settings" aria-haspopup="dialog" className="tap hidden items-center justify-center rounded-full text-ink/75 transition-colors hover:text-ink sm:inline-flex">
               <motion.span whileHover={{ rotate: 90 }} transition={{ duration: 0.6, ease: EXHALE }} className="inline-flex"><Settings2 size={19} /></motion.span>
             </button>
@@ -131,6 +139,13 @@ export function Navbar() {
                 </motion.li>
               ))}
             </ul>
+            <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.62, duration: 0.5 } } }}>
+              <Link to="/progress" onClick={() => setMenu(false)} className="mb-3 flex items-center gap-3 rounded-2xl border border-line px-4 py-3 no-underline">
+                <Flame size={24} streak={practice.streak} lit={practice.litToday} pending />
+                <span className="flex-1"><span className="block text-ink">Your progress</span><span className="block text-[0.8rem] text-muted">{practice.streak ? `${practice.streak} day streak · ${practice.todayPoints} of 50 today` : 'Light your first flame'}</span></span>
+                <span className="text-muted">→</span>
+              </Link>
+            </motion.div>
             <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.7, duration: 0.5 } } }} className="grid grid-cols-3 gap-2">
               {HELPLINES.filter((h) => h.kind === 'emergency').map((h) => (
                 <a key={h.id} href={`tel:${h.tel}`} className="btn btn-alert flex-col gap-0 rounded-2xl py-2 no-underline">

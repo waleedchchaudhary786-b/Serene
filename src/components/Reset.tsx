@@ -9,6 +9,7 @@ import { local } from '../services/store'
 import { SourceTag } from './SourceTag'
 import { BuddyFace } from './chat/Face'
 import type { Expression } from '../services/buddyMood'
+import { practise } from '../services/practice'
 
 /* One minute, three movements: slow the breath, come back to the room, leave with one kind sentence.
    Built for the moment someone opens the app with their heart racing. */
@@ -53,7 +54,7 @@ export function Reset({ open, onClose }: { open: boolean; onClose: () => void })
       // ~12 updates a second is plenty for a breath; it keeps phones cool.
       if (s - shown < 0.08 && s < TOTAL) { id = requestAnimationFrame(tick); return }
       shown = s
-      if (s >= TOTAL) { setT(TOTAL); setRunning(false); setDone(true); buzz('done'); local.set('resets', local.get('resets', 0) + 1); return }
+      if (s >= TOTAL) { setT(TOTAL); setRunning(false); setDone(true); buzz('done'); practise('reset'); local.set('resets', local.get('resets', 0) + 1); return }
       setT(s); id = requestAnimationFrame(tick)
     }
     id = requestAnimationFrame(tick)

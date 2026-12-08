@@ -4,6 +4,7 @@ import { ArrowRight, RotateCcw } from 'lucide-react'
 import { SourceTag } from '../../components/SourceTag'
 import { EXHALE } from '../../utils/motion'
 import { buzz } from '../../native'
+import { practise } from '../../services/practice'
 
 /* Putting a feeling into words can turn its volume down.
    Six feelings float like petals. Tap one and it blooms in the middle, opening into the words that sit inside it. */
@@ -114,7 +115,7 @@ export function FeelingsWheel({ onTool }: { onTool: (t: ToolKey) => void }) {
               <motion.div key={`${C.k}-${w}`} className="absolute top-1/2 left-1/2 z-20 h-0 w-0"
                 initial={{ x: 0, y: 0, opacity: 0 }} animate={{ x: p.x, y: p.y, opacity: 1 }} exit={{ x: 0, y: 0, opacity: 0, transition: { duration: 0.3 } }}
                 transition={{ type: 'spring', stiffness: 200, damping: 18, delay: 0.12 + i * 0.06 }}>
-                <motion.button type="button" onClick={() => { setWord(w); buzz('done') }} aria-pressed={on}
+                <motion.button type="button" onClick={() => { setWord(w); buzz('done'); practise('feelings') }} aria-pressed={on}
                   className="tap absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full border px-4 text-[0.92rem] whitespace-nowrap shadow-[0_14px_30px_-22px_rgba(20,25,22,0.6)]"
                   style={{ borderColor: on ? C.c : 'var(--line)' }}
                   initial={{ scale: 0 }} animate={{ scale: on ? 1.1 : word ? 0.92 : 1, opacity: word && !on ? 0.5 : 1, backgroundColor: on ? C.c : 'var(--surface)', color: on ? C.fg : 'var(--ink)' }}

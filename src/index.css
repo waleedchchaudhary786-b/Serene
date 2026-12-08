@@ -309,3 +309,26 @@ html.urdu .font-urdu { line-height: inherit; }
 /* Urdu words and chip rows can be wider than their English versions; let grid cells shrink instead of pushing the page sideways */
 html.urdu :is(.grid, [class*="grid-cols"]) > * { min-width: 0; }
 html.urdu body { overflow-x: clip; }
+
+/* ── Practice flame ─────────────────────────────────────────
+   Three stacked layers, each its own HTML element swaying at its own pace, so the flicker runs on the
+   graphics chip. Rising embers for the big flame. All still for reduced motion. */
+.flame-l { position: absolute; inset: 0; transform-origin: 50% 96%; }
+.flame-lit .flame-l1 { animation: flame-a 1.9s ease-in-out infinite; }
+.flame-lit .flame-l2 { animation: flame-b 1.35s ease-in-out infinite; }
+.flame-lit .flame-l3 { animation: flame-c 1.05s ease-in-out infinite; }
+.flame-lit .flame-glow { animation: flame-glow 2.4s ease-in-out infinite; }
+@keyframes flame-a { 0%, 100% { transform: scale(1, 1) skewX(0deg); } 35% { transform: scale(0.97, 1.05) skewX(-2.5deg); } 70% { transform: scale(1.02, 0.97) skewX(1.8deg); } }
+@keyframes flame-b { 0%, 100% { transform: scale(1, 1) skewX(0deg); } 40% { transform: scale(1.04, 0.95) skewX(2.5deg); } 75% { transform: scale(0.96, 1.06) skewX(-2deg); } }
+@keyframes flame-c { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(0.92, 1.1); } }
+@keyframes flame-glow { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 0.85; transform: scale(1.08); } }
+.flame-ember { position: absolute; bottom: 30%; width: 4px; height: 4px; border-radius: 999px; background: #ffc26b; opacity: 0;
+  animation: flame-ember 2.6s ease-out infinite; }
+@keyframes flame-ember { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 15% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(var(--dx, 6px), -90px) scale(0.3); } }
+.flame-pending { animation: flame-pending 2.2s ease-in-out infinite; }
+@keyframes flame-pending { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.9; } }
+@media (prefers-reduced-motion: reduce) {
+  .flame-lit .flame-l, .flame-lit .flame-glow, .flame-ember, .flame-pending { animation: none !important; }
+  .flame-ember { display: none; }
+}

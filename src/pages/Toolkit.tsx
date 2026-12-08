@@ -53,7 +53,7 @@ function Breathe() {
       setT((x) => {
         if (x + 1 < P[i].s) return x + 1
         const n = (i + 1) % P.length
-        if (n === 0) setRounds((r) => { if (r + 1 === 3) { markShowedUp(); buzz('done') } return r + 1 })
+        if (n === 0) setRounds((r) => { if (r + 1 === 3) { markShowedUp('breathe'); buzz('done') } return r + 1 })
         setI(n); return 0
       })
     }, 1000)
@@ -120,7 +120,7 @@ function Ground() {
   const [step, setStep] = useState(0)
   const [count, setCount] = useState(0)
   const done = step >= SENSES.length
-  useEffect(() => { if (done) { markShowedUp(); buzz('done') } }, [done])
+  useEffect(() => { if (done) { markShowedUp('ground'); buzz('done') } }, [done])
   const s = SENSES[Math.min(step, 4)]
   const [wink, setWink] = useState(false)
   const tap = () => {
@@ -239,7 +239,7 @@ function Unclench() {
   }, [i, phase])
   const a = AREAS[i]
   const done = i >= AREAS.length
-  useEffect(() => { if (done) { markShowedUp(); buzz('done') } }, [done])
+  useEffect(() => { if (done) { markShowedUp('relax'); buzz('done') } }, [done])
   return (
     <div className="grid items-center gap-10 lg:grid-cols-[0.8fr_1fr]">
       <svg viewBox="0 0 200 340" className="mx-auto w-full max-w-[16rem]">
@@ -297,7 +297,7 @@ export default function Toolkit() {
   const pick = (t: Tool) => { setTool(t); buzz('tick') }
   const show = (t: Tool) => { pick(t); requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }
   const startRoute = (r: RouteKey | null) => { setRoute(r); setStep(0); if (r) show(ROUTES[r].tools[0]) }
-  const goStep = (n: number) => { if (!route) return; const list = ROUTES[route].tools; if (n >= list.length) { setRoute(null); markShowedUp(); buzz('done'); return } setStep(n); show(list[n]) }
+  const goStep = (n: number) => { if (!route) return; const list = ROUTES[route].tools; if (n >= list.length) { setRoute(null); markShowedUp('route'); buzz('done'); return } setStep(n); show(list[n]) }
   const swipe = useSwipe(() => pick(ORDER[Math.min(ORDER.length - 1, ORDER.indexOf(tool) + 1)]), () => pick(ORDER[Math.max(0, ORDER.indexOf(tool) - 1)]))
   return (
     <>

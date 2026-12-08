@@ -7,6 +7,7 @@ import { useHelp } from '../HelpContext'
 import { setMood, flashFace, useMood, type Expression } from '../../services/buddyMood'
 import { buzz } from '../../native'
 import { logMood, lastAnswer } from '../../services/moodLog'
+import { practise } from '../../services/practice'
 
 /* When someone arrives, the companion asks how they are, once per visit, and its face answers to what they pick.
    Light answers get a smile, heavier ones a softer, caring face and an easy next step. Never shown on the crisis page. */
@@ -50,7 +51,7 @@ export function MoodCheck({ chatOpen, onTalk }: { chatOpen: boolean; onTalk: (sa
 
   const done = () => { setShow(false); try { sessionStorage.setItem(KEY, '1') } catch { /* ignore */ } }
   const choose = (p: Pick) => {
-    setPicked(p); setMood({ level: p.level }); logMood(p.level, p.label); flashFace(p.e, 1600); buzz('tick')
+    setPicked(p); setMood({ level: p.level }); logMood(p.level, p.label); practise('mood'); flashFace(p.e, 1600); buzz('tick')
     try { sessionStorage.setItem(KEY, '1') } catch { /* ignore */ }
     // light answers close themselves after a moment; heavier ones wait for the person
     if (!p.next.length) setTimeout(() => setShow(false), 3800)

@@ -40,7 +40,7 @@ export function SleepCourse() {
   const [c, setC] = useState<Course | null>(() => local.get<Course | null>('sleep-course', null))
   const [open, setOpen] = useState(() => Math.min(5, c?.done.length ?? 0))
   const save = (n: Course) => { setC(n); local.set('sleep-course', n) }
-  const markWeek = (i: number) => { if (!c) return; const done = [...new Set([...c.done, i])]; save({ ...c, done }); buzz('done'); markShowedUp(); setOpen(Math.min(5, i + 1)) }
+  const markWeek = (i: number) => { if (!c) return; const done = [...new Set([...c.done, i])]; save({ ...c, done }); buzz('done'); markShowedUp('sleep-week'); setOpen(Math.min(5, i + 1)) }
 
   return (
     <section className="zone py-16" aria-labelledby="course-h">
@@ -105,7 +105,7 @@ function SleepDiary() {
   const [time, setTime] = useState(() => local.get<string>('winddown-time', '22:30'))
   const [remind, setRemind] = useState(() => local.get<boolean>('winddown-on', false))
   const [note, setNote] = useState('')
-  const save = () => { const x = { ...log, [today()]: n }; setLog(x); local.set('sleep-diary', x); setSaved(true); buzz('done'); markShowedUp(); setTimeout(() => setSaved(false), 2200) }
+  const save = () => { const x = { ...log, [today()]: n }; setLog(x); local.set('sleep-diary', x); setSaved(true); buzz('done'); markShowedUp('sleep-log'); setTimeout(() => setSaved(false), 2200) }
   const setReminder = async (on: boolean, at = time) => {
     setRemind(on); local.set('winddown-on', on); local.set('winddown-time', at)
     if (!isNative) { setNote(on ? 'Reminders work in the Serene app. On the web, set a phone alarm for this time.' : ''); return }

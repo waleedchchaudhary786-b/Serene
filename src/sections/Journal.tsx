@@ -30,7 +30,7 @@ export function Journal() {
   const save = () => {
     if (mood === null) return
     const n = { ...log, [today]: { mood, sleep, note: note.trim() || undefined } }
-    setLog(n); local.set('journal', n); setSaved(true); markShowedUp(); buzz('done'); setTimeout(() => setSaved(false), 3200)
+    setLog(n); local.set('journal', n); setSaved(true); markShowedUp('journal'); buzz('done'); setTimeout(() => setSaved(false), 3200)
   }
   const days = useMemo(() => Array.from({ length: 14 }, (_, k) => { const d = new Date(); d.setDate(d.getDate() - (13 - k)); const id = key(d); return { id, d, e: id === today && mood !== null ? { mood, sleep } : log[id] } }), [log, today, mood, sleep])
   const shifts = local.get<Record<string, number>>('shift-history', {})

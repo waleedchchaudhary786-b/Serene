@@ -67,7 +67,7 @@ export function ValuesCompass() {
   const aim = hover ?? v
   const { g, shadow } = useNeedle(aim === null ? null : aim * step, reduce)
   const choose = (i: number) => { setV(i); local.set('value', i); buzz('in') }
-  const complete = (a: string) => { setDone(a); local.set('value-act', { day: key(), act: a }); markShowedUp(); buzz('done') }
+  const complete = (a: string) => { setDone(a); local.set('value-act', { day: key(), act: a }); markShowedUp('values'); buzz('done') }
   const V = v === null ? null : VALUES[v]
   const needle = (fillN: string, fillS: string) => (
     <>

@@ -1,4 +1,5 @@
-import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react'
+import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from 'motion/react'
+import { practise } from '../services/practice'
 import { useLocation } from 'react-router-dom'
 
 /** A thin line under the navbar that fills as you read a page, so long guides feel finite.
@@ -8,6 +9,11 @@ export function ReadingProgress() {
   const reduce = useReducedMotion()
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 26, restDelta: 0.001 })
+  // reaching the end of a long guide counts as practice ("Reading a page"), once a day
+  const READ = ['/understand', '/loop', '/lifestyle', '/family', '/someone', '/evidence', '/toolkit']
+  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+    if (v > 0.92 && READ.includes(pathname) && document.documentElement.scrollHeight > innerHeight * 3) practise('read')
+  })
   // Understand already has its own progress line
   if (pathname === '/' || pathname === '/safe' || pathname === '/understand') return null
   return (

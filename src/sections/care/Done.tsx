@@ -8,7 +8,7 @@ import { EXHALE } from '../../utils/motion'
 /** Finishing a tool: a small lantern of light rises, sparks drift up, and the day counts as one you showed up. */
 export function Done({ title, line, children }: { title: string; line?: string; children?: React.ReactNode }) {
   const reduce = useReducedMotion()
-  useEffect(() => { buzz('done'); markShowedUp() }, [])
+  useEffect(() => { buzz('done'); markShowedUp('tool') }, [])
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EXHALE }} className="relative overflow-hidden rounded-[1.75rem] border border-line bg-surface p-6 text-center sm:p-10">
       <div className="relative mx-auto h-36 w-24" aria-hidden="true">

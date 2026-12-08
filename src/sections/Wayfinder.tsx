@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { useHelp } from '../components/HelpContext'
@@ -22,6 +22,8 @@ export function Wayfinder() {
   const [sel, setSel] = useState<number | null>(null)
   const [peek, setPeek] = useState<number | null>(null)
   const { open } = useHelp()
+  // picking the crisis option: its card arrives first, then the helplines open over it, so the order reads as an answer
+  const pending = useRef(false)
   const who = useBuddyName()
   const o = sel === null ? null : OPTS[sel]
   return (
@@ -31,7 +33,7 @@ export function Wayfinder() {
       <div className="mt-10 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="flex flex-wrap content-start gap-2">
           {OPTS.map((x, i) => (
-            <motion.button key={x.t} onClick={() => { setSel(i); if (x.crisis) open() }} aria-pressed={sel === i}
+            <motion.button key={x.t} onClick={() => { pending.current = false; if (x.crisis) { if (sel === i) open(); else pending.current = true } setSel(i) }} aria-pressed={sel === i}
               onPointerEnter={() => setPeek(i)} onPointerLeave={() => setPeek(null)} onFocus={() => setPeek(i)} onBlur={() => setPeek(null)}
               initial={{ opacity: 0, transform: 'translateY(14px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ delay: i * 0.06, duration: 0.6, ease: EXHALE }}
               whileHover={{ transform: 'translateY(-3px)' }} whileTap={{ transform: 'scale(0.97)' }}
@@ -46,7 +48,9 @@ export function Wayfinder() {
           <AnimatePresence mode="wait">
             {o ? (
               <motion.div key={sel} initial={{ opacity: 0, y: 24, clipPath: 'inset(10% 10% 10% 10% round 2rem)' }} animate={{ opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0% round 2rem)' }} exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.8, ease: EXHALE }} className="relative grid h-full overflow-hidden rounded-[2rem] p-7 sm:grid-cols-[1fr_9rem] sm:p-9" style={{ background: o.bg, color: o.fg, ['--on-room' as string]: o.fg }}>
+                transition={{ duration: 0.8, ease: EXHALE }}
+                onAnimationComplete={(d) => { if (o.crisis && pending.current && (d as { opacity?: number }).opacity === 1) { pending.current = false; setTimeout(open, 150) } }}
+                className="relative grid h-full overflow-hidden rounded-[2rem] p-7 sm:grid-cols-[1fr_9rem] sm:p-9" style={{ background: o.bg, color: o.fg, ['--on-room' as string]: o.fg }}>
                 <div>
                   {/* the companion answers you: its face shifts to meet what you picked, then says the first step */}
                   <div className="mb-4 flex items-center gap-3">

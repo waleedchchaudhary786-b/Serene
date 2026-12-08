@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { AnimatePresence, motion, useInView, useReducedMotion, useSpring, useTransform } from 'motion/react'
-import { CRATERS, DUST, FAR, GRAIN, INK, LIGHT, MARIA, MOONLIGHT, STARS, sparkle, useFaceState, type FaceProps, type Look } from './faceModel'
+import { CRATERS, DUST, FAR, GRAIN, INK, LIGHT, SUN_RAY, SUN_GOLD, MARIA, MOONLIGHT, STARS, sparkle, useFaceState, type FaceProps, type Look } from './faceModel'
 
 /* The companion's face: Kiran, Serene's own sun rising over still water, who becomes Mahtab, the moon, in dark mode.
-   - Its rays, ring, light and water take the colour of the room you are in, and it greets each room with its own face.
+   - By day it is always golden, with straight beams of light standing a little apart from the disc, and it greets each room with its own face.
    - At night (dark mode) it becomes a pale moon with craters, and its rays turn into twinkling stars.
-   - Its disc warms or cools with how heavy things feel (sage when light, amber in the middle, clay and brick when heavy).
+   - Its disc deepens with how heavy things feel (gold when light, amber in the middle, deep orange when heavy).
    - It has eleven faces: happy, calm, sad, thinking, curious, sleepy (late at night), caring, joy (when you finish a tool),
      surprised (when a reply arrives), a wink (when you hover) and listening (while you type).
    - The eyes have lids that lower, slant and blink, and they follow your pointer. Small signs float beside the bigger
@@ -20,7 +20,7 @@ export function BuddyFace(props: FaceProps) {
 function DrawnFace(props: FaceProps) {
   const { size = 56, breath } = props
   const id = useId().replace(/:/g, '')
-  const { mood, night, room, arriving, expr, L, full, bt, reach, disc, mid, rim, glow } = useFaceState(props)
+  const { mood, night, arriving, expr, L, full, bt, reach, disc, mid, rim, glow } = useFaceState(props)
   const reduce = useReducedMotion()
   const ref = useRef<SVGSVGElement>(null)
   // nothing loops while the face is off screen: each face has dozens of small animations, and on a phone
@@ -82,12 +82,10 @@ function DrawnFace(props: FaceProps) {
         <linearGradient id={`${id}m`} gradientUnits="userSpaceOnUse" x1="-22" y1="-8" x2="0" y2="0"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#fff" stopOpacity=".95" /></linearGradient>
         <clipPath id={`${id}c`}><circle r="40" /></clipPath>
         {/* the sun's own textures: a streamer of corona, a hot glowing core, a warm glow for floating motes */}
-        <linearGradient id={`${id}ry`} gradientUnits="userSpaceOnUse" x1="0" y1="-41" x2="0" y2="-52">
-          <motion.stop offset="0" initial={false} animate={{ stopColor: room.c }} transition={{ duration: 0.9 }} />
-          <motion.stop offset=".55" initial={false} animate={{ stopColor: room.c }} stopOpacity=".9" transition={{ duration: 0.9 }} />
-          <stop offset="1" stopColor="#ffd6a6" stopOpacity=".75" />
+        <linearGradient id={`${id}ry`} gradientUnits="userSpaceOnUse" x1="0" y1="-44" x2="0" y2="-57">
+          <stop offset="0" stopColor={SUN_RAY} />
+          <stop offset="1" stopColor={SUN_GOLD} stopOpacity=".8" />
         </linearGradient>
-        <radialGradient id={`${id}cs`} cx="50%" cy="85%" r="75%"><motion.stop offset="0" initial={false} animate={{ stopColor: room.c }} stopOpacity=".55" /><motion.stop offset="1" initial={false} animate={{ stopColor: room.c }} stopOpacity="0" /></radialGradient>
         <radialGradient id={`${id}hc`} cx="42%" cy="40%" r="55%"><stop offset="0" stopColor="#fff6e2" stopOpacity=".75" /><stop offset=".6" stopColor="#ffe2b8" stopOpacity=".18" /><stop offset="1" stopColor="#ffe2b8" stopOpacity="0" /></radialGradient>
         <radialGradient id={`${id}w`}><stop offset="0" stopColor="#fff4dc" stopOpacity=".95" /><stop offset=".35" stopColor="#ffd9a8" stopOpacity=".45" /><stop offset="1" stopColor="#ffd9a8" stopOpacity="0" /></radialGradient>
         <radialGradient id={`${id}u`}><stop offset="0" stopColor="#5a2a12" stopOpacity=".55" /><stop offset=".45" stopColor="#5a2a12" stopOpacity=".38" /><stop offset=".55" stopColor="#7a3a18" stopOpacity=".16" /><stop offset="1" stopColor="#7a3a18" stopOpacity="0" /></radialGradient>
@@ -115,12 +113,12 @@ function DrawnFace(props: FaceProps) {
         {/* the room's ring and its travelling light (moonlight at night) */}
         {detail && (
           <>
-            <motion.circle r="57" fill="none" strokeWidth="1.2" strokeDasharray="1 5" strokeLinecap="round" initial={false} animate={{ stroke: night ? '#c8d6f2' : room.c, opacity: night ? 0.3 : 0.5 }} transition={{ duration: 0.9 }} />
+            <motion.circle r="57" fill="none" strokeWidth="1.2" strokeDasharray="1 5" strokeLinecap="round" initial={false} animate={{ stroke: night ? '#c8d6f2' : SUN_RAY, opacity: night ? 0.3 : 0.45 }} transition={{ duration: 0.9 }} />
             {!calm && (
               <motion.g animate={{ rotate: -360 }} transition={{ duration: expr === 'thinking' ? 4 : 20, repeat: Infinity, ease: 'linear' }}>
                 <circle r="57" fill="none" stroke="none" />
-                <motion.circle cx="0" cy="-57" r={night ? 7.5 : 6.5} initial={false} animate={{ fill: night ? '#dfe9ff' : room.c, opacity: night ? 0.35 : 0.2 }} />
-                <motion.circle cx="0" cy="-57" r={night ? 2.4 : 3} initial={false} animate={{ fill: night ? '#ffffff' : room.c }} />
+                <motion.circle cx="0" cy="-57" r={night ? 7.5 : 6.5} initial={false} animate={{ fill: night ? '#dfe9ff' : SUN_GOLD, opacity: night ? 0.35 : 0.3 }} />
+                <motion.circle cx="0" cy="-57" r={night ? 2.4 : 3} initial={false} animate={{ fill: night ? '#ffffff' : SUN_RAY }} />
               </motion.g>
             )}
           </>
@@ -128,7 +126,7 @@ function DrawnFace(props: FaceProps) {
         {/* arriving in a new room: a ripple in its colour */}
         <AnimatePresence>
           {arriving && !calm && (
-            <motion.circle key={mood.arrived} r="40" fill="none" strokeWidth="2.5" stroke={room.c}
+            <motion.circle key={mood.arrived} r="40" fill="none" strokeWidth="2.5" stroke={night ? '#cfe0ff' : SUN_RAY}
               initial={{ scale: 1, opacity: 0.8 }} animate={{ scale: 1.5, opacity: 0 }} exit={{ opacity: 0 }} transition={{ duration: 1.2, ease: 'easeOut' }} />
           )}
         </AnimatePresence>
@@ -144,16 +142,16 @@ function DrawnFace(props: FaceProps) {
             The whole crown turns slowly and breathes as one, so it costs a single transform instead of one loop per ray. */}
         <motion.g initial={false} animate={{ scale: night ? 0.7 : bt ? (full ? 1.12 : 0.88) : 1, opacity: night ? 0 : expr === 'sad' ? 0.4 : 1 }} transition={{ ...(bt ?? SPRING), opacity: { duration: 0.7 } }} pointerEvents="none">
           <motion.g animate={calm || !detail ? {} : { rotate: 360 }} transition={{ duration: arriving ? 10 : 80, repeat: Infinity, ease: 'linear' }}>
-            {/* the rays stay rooted on the sun's edge and only grow longer or shorter with its mood and the breath */}
+            {/* sixteen straight beams, long and short in turn, standing a little off the disc the way a child draws the sun.
+                They only grow longer or shorter with the mood; the breath is carried by the whole crown scaling with the sun. */}
             <g>
-              {Array.from({ length: 12 }, (_, i) => {
-                // soft rounded petals of light that sit close to the sun, long and short in turn
-                const long = i % 2 === 0, k = detail ? 1 : 1.3, w = (long ? 5.2 : 4.2) * k
-                // the length eases with the mood; the breath itself is carried by the whole crown scaling with the sun
-                const tip = 41.5 + (long ? 10.5 : 6.5) * Math.max(0.4, L.rays)
+              {Array.from({ length: 16 }, (_, i) => {
+                const long = i % 2 === 0, w = (long ? 3.3 : 2.5) * (detail ? 1 : 1.35)
+                const base = 45, tip = base + (long ? (detail ? 11 : 8) : (detail ? 6.5 : 5)) * Math.max(0.4, L.rays)
                 return (
-                  <motion.path key={i} transform={`rotate(${i * 30})`} fill={`url(#${id}ry)`} initial={false} transition={SPRING}
-                    animate={{ d: `M${-w} -41.5 C${-w * 1.05} ${-tip + 5} ${-w * 0.62} ${-tip + 0.4} 0 ${-tip} C${w * 0.62} ${-tip + 0.4} ${w * 1.05} ${-tip + 5} ${w} -41.5 Z` }} />
+                  <motion.path key={i} transform={`rotate(${i * 22.5})`} fill={`url(#${id}ry)`} stroke={`url(#${id}ry)`} strokeWidth="1.4" strokeLinejoin="round"
+                    initial={false} transition={SPRING}
+                    animate={{ d: `M${-w} ${-base} L0 ${-tip} L${w} ${-base} Q0 ${-base + 1.2} ${-w} ${-base} Z` }} />
                 )
               })}
             </g>
@@ -328,7 +326,7 @@ function DrawnFace(props: FaceProps) {
             )}
             {expr === 'joy' && [[-44, -36], [44, -32], [-48, 20], [46, 26]].map(([x, y], k) => (
               <g key={`s${k}`} transform={`translate(${x} ${y})`}>
-                <motion.path d="M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3 Z" fill={room.c}
+                <motion.path d="M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3 Z" fill={night ? '#ffffff' : SUN_RAY}
                   initial={{ scale: 0 }} animate={{ scale: [0, 1.2, 0], rotate: [0, 90] }} exit={{ scale: 0 }} transition={{ duration: 1.1, repeat: Infinity, delay: k * 0.2 }} />
               </g>
             ))}

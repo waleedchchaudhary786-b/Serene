@@ -20,6 +20,8 @@ export const LOOKS: Record<Expression, Look> = {
   inhale:    { lid: -8.5, slant: 0, eye: 1.06, arc: 0, brow: [6, -3.5, -6, -3.5], mouth: 'line', m: [10, 16], cheek: 0.3, rays: 1.08, tilt: 0, up: -2 },
   exhale:    { lid: -6.5, slant: 0, eye: 1, arc: 2, brow: [-3, 1, 3, 1], mouth: 'small-o', m: [12, 12], cheek: 0.4, rays: 0.82, tilt: 0, up: 1.5 },
 }
+// the sun's own colours, from a light day to a heavy one
+export const SUN = ['#f9b52e', '#f6a333', '#f08f35', '#e77a33'], SUN_RAY = '#f8a92c', SUN_GOLD = '#ffd866'
 export const INK = '#1d2320', LIGHT = '#fff4df', PEACH = '#f2c08e', MOON = '#d3d9e2', MOONLIGHT = '#f8fafd'
 // at night: stars that replace the rays (angle, radius, size), specks of stardust, the moon's dark seas and its craters
 export const STARS = [[-80, 50, 1], [-35, 47, 0.6], [5, 53, 0.8], [40, 48, 0.55], [80, 52, 0.9], [125, 47, 0.6], [165, 51, 0.75], [205, 48, 0.5], [245, 53, 0.85], [290, 47, 0.6]]
@@ -72,15 +74,15 @@ export function useFaceState({ thinking = false, happy = false, sad = false, hov
   const full = breath ? breath.phase === 'in' || breath.phase === 'hold' : null
   const bt = breath ? { duration: breath.phase === 'hold' || breath.phase === 'rest' ? 0.6 : breath.s, ease: [0.37, 0, 0.63, 1] as const } : null
   const reach = full === null ? 1 : full ? 1.24 : 0.8
-  // very dark room colours are warmed a little on the disc, so the face stays easy to read
-  const lum = (h: string) => { const n = parseInt(h.slice(1), 16); return 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) }
   const raw = tintFor(lvl) ?? room.c
-  // by day a sun in the room's colour; at night a cool silver moon that keeps only a trace of it
-  const disc = night ? mix(MOON, raw, tintFor(lvl) ? 0.32 : 0.08) : lum(raw) < 90 ? mix(raw, PEACH, 0.3) : raw
-  const mid = night ? mix(MOONLIGHT, disc, 0.5) : mix(PEACH, disc, 0.3)
-  const rim = night ? mix(disc, '#4b5873', 0.35) : mix(disc, INK, 0.15)
-  // the glow around it: warm room light by day, blue-white moonlight at night
-  const glow = night ? '#cfe0ff' : room.c
+  // by day Kiran is always a sun: golden on light days, warming to amber and then deep orange as things feel heavier.
+  // It never takes the room's colour, so it never turns green or brown. At night it is a cool silver moon with a trace of the mood.
+  const sun = lvl === null || lvl <= 3 ? SUN[0] : lvl <= 6 ? SUN[1] : lvl <= 8 ? SUN[2] : SUN[3]
+  const disc = night ? mix(MOON, raw, tintFor(lvl) ? 0.32 : 0.08) : sun
+  const mid = night ? mix(MOONLIGHT, disc, 0.5) : mix('#ffe38a', disc, 0.35)
+  const rim = night ? mix(disc, '#4b5873', 0.35) : mix(disc, '#c4521c', 0.32)
+  // the glow around it: warm sunlight by day, blue-white moonlight at night
+  const glow = night ? '#cfe0ff' : '#ffc451'
 
   return { mood, night, lvl, room, arriving, expr, L, full, bt, reach, disc, mid, rim, glow, raw }
 }

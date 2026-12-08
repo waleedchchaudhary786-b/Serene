@@ -47,10 +47,14 @@ function Dial({ e, set }: { e: Energy; set: (e: Energy) => void }) {
           <path d="M30 140 A 80 80 0 1 1 170 140" fill="none" stroke="var(--line)" strokeWidth="14" strokeLinecap="round" />
           <motion.path d="M30 140 A 80 80 0 1 1 170 140" fill="none" stroke={LEVELS[e].c} strokeWidth="14" strokeLinecap="round"
             animate={{ pathLength: frac }} transition={{ duration: 1, ease: EXHALE }} />
-          <motion.line x1="100" y1="100" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round"
-            initial={false} animate={{ x2: 100 + 58 * Math.sin((ang * Math.PI) / 180), y2: 100 - 58 * Math.cos((ang * Math.PI) / 180) }}
-            transition={{ type: 'spring', stiffness: 60, damping: 12 }} />
+          {/* the needle swings round its pivot like a real gauge: it overshoots a little, wobbles and settles */}
+          <motion.g initial={false} animate={{ rotate: ang }} transition={{ type: 'spring', stiffness: 90, damping: 13 }}
+            style={{ originX: '100px', originY: '100px', transformBox: 'view-box' }}>
+            <path d="M100 38 L104 100 L100 112 L96 100 Z" fill="var(--ink)" />
+            <path d="M100 38 L101.2 70 L98.8 70 Z" fill={LEVELS[e].c} className="transition-[fill] duration-700" />
+          </motion.g>
           <circle cx="100" cy="100" r="9" fill="var(--ink)" />
+          <circle cx="100" cy="100" r="3" fill="var(--surface)" />
         </svg>
         <p className="serif absolute inset-x-0 bottom-3 text-center text-[1.2rem]">{['◌', '◐', '●'][e]}</p>
       </div>
@@ -67,19 +71,68 @@ function Dial({ e, set }: { e: Energy; set: (e: Energy) => void }) {
   )
 }
 
+/* The plant keeps growing with every small thing, all the way to the end of the list:
+   1 to 5   the stem rises and a leaf opens each time
+   6        a bud forms at the top
+   7        the bud opens into a flower
+   8 to 12  a small blossom opens at the tip of each leaf
+   13       a butterfly arrives
+   14 on    fireflies gather, one more for each thing */
+const LEAVES = [[80, 128, -1], [80, 108, 1], [80, 88, -1], [80, 70, 1], [80, 54, -1]] as const
+const FLIES = [[34, 60], [128, 44], [44, 26], [120, 96], [26, 104]] as const
 function Plant({ n }: { n: number }) {
   const g = Math.min(n, 6)
+  const pop = { type: 'spring', stiffness: 110, damping: 11 } as const
   return (
-    <svg viewBox="0 0 160 200" className="h-48 w-40" aria-label={`${n} small things done today`}>
+    <svg viewBox="0 0 160 200" className="h-48 w-40 overflow-visible" aria-label={`${n} small things done today`}>
       <path d="M40 160 h80 l-10 36 h-60z" fill="var(--peach)" />
       <rect x="34" y="150" width="92" height="14" rx="4" fill="#c98b6b" />
-      <motion.path d="M80 150 C 80 120 82 90 80 40" stroke="var(--accent)" strokeWidth="4" fill="none" strokeLinecap="round"
-        animate={{ pathLength: 0.15 + g * 0.14 }} transition={{ duration: 1.2, ease: EXHALE }} />
-      {[[80, 128, -1], [80, 108, 1], [80, 88, -1], [80, 70, 1], [80, 54, -1]].map(([x, y, s], k) => (
-        <motion.path key={k} d={`M${x} ${y} q ${s * 26} -6 ${s * 30} -24 q ${s * -22} 0 ${s * -30} 24z`} fill="var(--accent)"
-          initial={false} animate={{ scale: k < g ? 1 : 0, opacity: k < g ? 1 : 0 }} style={{ originX: s < 0 ? 1 : 0, originY: 1 }} transition={{ type: 'spring', stiffness: 90, damping: 10 }} />
+      {/* the whole plant sways a little once it is in flower */}
+      <motion.g animate={n >= 7 ? { rotate: [-1.5, 1.5, -1.5] } : { rotate: 0 }} transition={{ duration: 6, repeat: n >= 7 ? Infinity : 0, ease: 'easeInOut' }}
+        style={{ originX: '80px', originY: '150px', transformBox: 'view-box' }}>
+        <motion.path d="M80 150 C 80 120 82 90 80 40" stroke="var(--accent)" strokeWidth="4" fill="none" strokeLinecap="round"
+          animate={{ pathLength: 0.15 + g * 0.14 }} transition={{ duration: 1.2, ease: EXHALE }} />
+        {LEAVES.map(([x, y, s], k) => (
+          <g key={k}>
+            <motion.path d={`M${x} ${y} q ${s * 26} -6 ${s * 30} -24 q ${s * -22} 0 ${s * -30} 24z`} fill="var(--accent)"
+              initial={false} animate={{ scale: k < g ? 1 : 0, opacity: k < g ? 1 : 0 }} style={{ originX: s < 0 ? 1 : 0, originY: 1 }} transition={pop} />
+            {/* a small blossom at the leaf's tip */}
+            <motion.g initial={false} animate={{ scale: n >= 8 + k ? 1 : 0, opacity: n >= 8 + k ? 1 : 0 }} transition={pop}
+              style={{ originX: `${x + s * 30}px`, originY: `${y - 24}px`, transformBox: 'view-box' }}>
+              {[0, 72, 144, 216, 288].map((r) => <ellipse key={r} cx={x + s * 30} cy={y - 28} rx="2.6" ry="4" fill="#f2a7a0" transform={`rotate(${r} ${x + s * 30} ${y - 24})`} />)}
+              <circle cx={x + s * 30} cy={y - 24} r="2.2" fill="var(--glow)" />
+            </motion.g>
+          </g>
+        ))}
+        {/* the bud, then the flower opening round it */}
+        <motion.g initial={false} animate={{ rotate: n >= 7 ? 0 : -40, scale: n >= 7 ? 1 : 0 }} transition={{ type: 'spring', stiffness: 70, damping: 10 }}
+          style={{ originX: '80px', originY: '36px', transformBox: 'view-box' }}>
+          {Array.from({ length: 8 }, (_, k) => <ellipse key={k} cx="80" cy="22" rx="5.5" ry="10" fill={k % 2 ? '#f6c56b' : '#f0a94a'} transform={`rotate(${k * 45} 80 36)`} />)}
+        </motion.g>
+        <motion.circle cx="80" cy="36" r="9" fill="var(--glow)" initial={false} animate={{ scale: g >= 6 ? 1 : 0 }} transition={{ type: 'spring', stiffness: 80 }} />
+        <motion.circle cx="80" cy="36" r="4" fill="#c98b6b" initial={false} animate={{ scale: n >= 7 ? 1 : 0 }} transition={pop} />
+      </motion.g>
+      {/* a butterfly comes to visit */}
+      <AnimatePresence>
+        {n >= 13 && (
+          <motion.g key="fly" initial={{ x: 60, y: -40, opacity: 0 }} animate={{ x: 0, y: [0, -4, 0], opacity: 1 }} exit={{ x: 60, y: -40, opacity: 0 }}
+            transition={{ x: { duration: 1.4, ease: EXHALE }, opacity: { duration: 0.6 }, y: { duration: 2.4, repeat: Infinity, ease: 'easeInOut' } }}>
+            {[-1, 1].map((s) => (
+              <motion.g key={s} animate={{ scaleX: [1, 0.35, 1] }} transition={{ duration: 0.5, repeat: Infinity, ease: 'easeInOut' }} style={{ originX: '122px', originY: '62px', transformBox: 'view-box' }}>
+                <ellipse cx={122 + s * 8} cy="56" rx="8" ry="9.5" fill="#e9b48c" />
+                <ellipse cx={122 + s * 6} cy="69" rx="5.5" ry="6" fill="#d49a4a" />
+              </motion.g>
+            ))}
+            <rect x="120.8" y="50" width="2.4" height="24" rx="1.2" fill="var(--ink)" />
+          </motion.g>
+        )}
+      </AnimatePresence>
+      {/* fireflies, one more for each thing after that */}
+      {FLIES.map(([x, y], k) => n >= 14 + k && (
+        <motion.circle key={k} cx={x} cy={y} r="2.6" fill="var(--glow)" initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: [1, 1.5, 1], opacity: [0.5, 1, 0.5], y: [0, -6, 0] }} transition={{ duration: 2.6 + k * 0.4, repeat: Infinity, ease: 'easeInOut', delay: k * 0.3 }}
+          style={{ filter: 'drop-shadow(0 0 4px var(--glow))' }} />
       ))}
-      <motion.circle cx="80" cy="36" r="9" fill="var(--glow)" animate={{ scale: g >= 6 ? 1 : 0 }} transition={{ type: 'spring', stiffness: 80 }} />
     </svg>
   )
 }

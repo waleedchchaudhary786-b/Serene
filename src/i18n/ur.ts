@@ -2276,7 +2276,15 @@ export const UR: Record<string, string> = {
 "Letting a worry go": "ایک فکر کو جانے دینا",
 "Sleep log": "نیند کا ریکارڈ",
 "A daily shift": "روزانہ کی ایک تبدیلی",
-"Day 1 of your streak": "آپ کے سلسلے کا پہلا دن"
+"Day 1 of your streak": "آپ کے سلسلے کا پہلا دن",
+"Grab this window and give it a shake, or fling a number into the water.": "اس ونڈو کو پکڑ کر ہلائیں، یا کوئی ہندسہ اٹھا کر پانی میں پھینکیں۔",
+"Shake your phone, or fling a number into the water.": "اپنا فون ہلائیں، یا کوئی ہندسہ اٹھا کر پانی میں پھینکیں۔",
+"Now let it settle. Breathe out slowly while it does.": "اب اسے ٹھہرنے دیں۔ اتنی دیر آہستہ سے سانس باہر نکالیں۔",
+"Still again. It usually does settle.": "پھر سے ٹھہراؤ۔ اکثر سب ٹھہر ہی جاتا ہے۔",
+"Let it feel the shake": "ہلنا محسوس کرنے دیں",
+"Make a wave": "لہر بنائیں",
+"The link may be old, or a letter slipped. Nothing is broken on your side.": "شاید لنک پرانا ہے، یا کوئی حرف غلط لکھا گیا۔ آپ کی طرف سے کچھ خراب نہیں۔",
+"The numbers 4 0 4 floating in water": "پانی میں تیرتے ہندسے 4 0 4"
 }
 export const PATTERNS: [string, string][] = [
 [

@@ -75,8 +75,6 @@ export function Footer() {
             <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/about">About & safety policy</Link></li>
             <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/privacy">Privacy policy</Link></li>
             <li><Link to="/progress" className="tap inline-flex items-center text-ink no-underline hover:text-accent">Your progress</Link></li>
-            {/* the preview build has no address bar to mistype into, so it offers the missing-page screen here */}
-            {import.meta.env.VITE_ROUTER === 'memory' && <li><Link to="/a-page-that-drifted-off" className="tap inline-flex items-center text-ink no-underline hover:text-accent">See the 404 page</Link></li>}
             <li><button type="button" onClick={space} className="tap inline-flex items-center text-left text-ink hover:text-accent">Your space · settings</button></li>
             <InstallApp look="link" />
           </ul>

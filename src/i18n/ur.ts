@@ -2276,7 +2276,21 @@ export const UR: Record<string, string> = {
 "Letting a worry go": "ایک فکر کو جانے دینا",
 "Sleep log": "نیند کا ریکارڈ",
 "A daily shift": "روزانہ کی ایک تبدیلی",
-"Day 1 of your streak": "آپ کے سلسلے کا پہلا دن"
+"Day 1 of your streak": "آپ کے سلسلے کا پہلا دن",
+"404 · drifted off": "404 · بہہ گیا",
+"This page is": "یہ صفحہ",
+"lost at sea.": "سمندر میں کھو گیا ہے۔",
+"It drifted off somewhere quiet. Give the water a shake and see what floats up, or let the little paper boat carry you home.": "یہ کہیں کسی پُرسکون جگہ بہہ گیا ہے۔ پانی کو ذرا ہلائیں اور دیکھیں کیا اوپر آتا ہے، یا کاغذ کی چھوٹی سی کشتی کو آپ کو گھر لے جانے دیں۔",
+"Grab the window and shake it.": "ونڈو کو پکڑیں اور ہلائیں۔",
+"Shake your phone, or swing the pond.": "اپنا فون ہلائیں، یا تالاب کو جھلائیں۔",
+"Tap here, then shake your phone.": "یہاں ٹیپ کریں، پھر اپنا فون ہلائیں۔",
+"Shake it to break the ice.": "برف توڑنے کے لیے اسے ہلائیں۔",
+"Make a wave": "لہر بنائیں",
+"Knock on the ice": "برف پر دستک دیں",
+"Freeze it over": "اسے جما دیں",
+"Let it thaw": "اسے پگھلنے دیں",
+"Sail the boat home": "کشتی میں گھر چلیں",
+"Sail home": "گھر کی طرف"
 }
 export const PATTERNS: [string, string][] = [
 [

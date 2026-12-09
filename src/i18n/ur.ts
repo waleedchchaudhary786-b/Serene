@@ -2290,7 +2290,8 @@ export const UR: Record<string, string> = {
 "Freeze it over": "اسے جما دیں",
 "Let it thaw": "اسے پگھلنے دیں",
 "Sail the boat home": "کشتی میں گھر چلیں",
-"Sail home": "گھر کی طرف"
+"Sail home": "گھر کی طرف",
+"Preview the 404 page": "404 صفحہ دیکھیں"
 }
 export const PATTERNS: [string, string][] = [
 [

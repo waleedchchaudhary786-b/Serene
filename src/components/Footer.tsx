@@ -75,6 +75,8 @@ export function Footer() {
             <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/about">About & safety policy</Link></li>
             <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/privacy">Privacy policy</Link></li>
             <li><Link to="/progress" className="tap inline-flex items-center text-ink no-underline hover:text-accent">Your progress</Link></li>
+            {/* the preview has no address bar, so it gets a way in to the 404 pond; the real site never shows this */}
+            {import.meta.env.VITE_ROUTER === 'memory' && <li><Link to="/this-page-drifted-off" className="tap inline-flex items-center text-ink no-underline hover:text-accent">Preview the 404 page</Link></li>}
             <li><button type="button" onClick={space} className="tap inline-flex items-center text-left text-ink hover:text-accent">Your space · settings</button></li>
             <InstallApp look="link" />
           </ul>

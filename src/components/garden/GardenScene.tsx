@@ -5,12 +5,15 @@
    - Milestones add butterflies (fireflies after dark), a pond with lilies and fish, a stone path, a great oak with a swing,
      and strings of lanterns that glow at night.
    - Plants can be hovered, focused or tapped, so the card around the scene can say what each one is. */
-import { useMemo } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
+import { useMemo, useRef } from 'react'
+import { motion, useInView, useReducedMotion } from 'motion/react'
+import { useTheme } from '../../theme/ThemeProvider'
 import type { Feature, Garden, Plant } from '../../services/garden'
 
 export type Time = 'dawn' | 'day' | 'dusk' | 'night'
 export const timeNow = (h = new Date().getHours()): Time => (h < 5 || h >= 20 ? 'night' : h < 8 ? 'dawn' : h < 17 ? 'day' : 'dusk')
+/** The sky follows the site's theme: the day theme always has the sun (warmer at dawn and dusk), the night theme has the moon. */
+export const skyFor = (theme: 'day' | 'night', h = new Date().getHours()): Time => (theme === 'night' ? 'night' : h >= 5 && h < 8 ? 'dawn' : h >= 17 && h < 20 ? 'dusk' : 'day')
 
 const W = 900, H = 360, GROUND = 250
 const ROW_Y = [276, 300, 326], ROW_S = [0.8, 0.92, 1.06]
@@ -27,14 +30,21 @@ const r = (n: number) => { const x = Math.sin(n * 91.345 + 47.853) * 43758.5453;
 export function GardenScene({ g, compact = false, time, picked, onPick }: {
   g: Garden; compact?: boolean; time?: Time; picked?: number | null; onPick?: (p: Plant | null) => void
 }) {
-  const reduce = !!useReducedMotion()
-  const t = time ?? timeNow()
+  const reducePref = !!useReducedMotion()
+  const { theme } = useTheme()
+  const ref = useRef<SVGSVGElement>(null)
+  // nothing in the garden moves while it is off screen
+  const inView = useInView(ref, { margin: '80px' })
+  const reduce = reducePref || !inView
+  const touch = typeof document !== 'undefined' && document.documentElement.classList.contains('touch')
+  const t = time ?? skyFor(theme)
+  const blades = touch ? 30 : 48
   const c = SKY[t], dark = t === 'night' || t === 'dusk'
   const has = (f: Feature) => g.features.includes(f)
   const plants = useMemo(() => [...g.plants].sort((a, b) => a.row - b.row || a.x - b.x), [g.plants])
   const id = compact ? 'gc' : 'gs'
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="block w-full select-none" role="group"
+    <svg ref={ref} viewBox={`0 0 ${W} ${H}`} className={`block w-full select-none${inView ? '' : ' g-still'}`} role="group"
       aria-label={g.days ? `Your garden after ${g.days} ${g.days === 1 ? 'day' : 'days'} of care, with ${g.plants.length} ${g.plants.length === 1 ? 'plant' : 'plants'}` : 'An empty bed of soil, waiting for its first seed'}>
       <defs>
         <linearGradient id={`${id}-sky`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={c.top} /><stop offset="1" stopColor={c.bottom} /></linearGradient>
@@ -48,8 +58,8 @@ export function GardenScene({ g, compact = false, time, picked, onPick }: {
 
       {/* sky */}
       <rect width={W} height={GROUND + 20} fill={`url(#${id}-sky)`} />
-      {t === 'night' && Array.from({ length: 46 }, (_, k) => (
-        <circle key={k} cx={r(k) * W} cy={r(k + 99) * (GROUND - 60)} r={r(k + 7) > 0.85 ? 1.6 : 0.9} fill="#fff" className={reduce ? undefined : 'twinkle'}
+      {t === 'night' && Array.from({ length: touch ? 18 : 26 }, (_, k) => (
+        <circle key={k} cx={r(k) * W} cy={r(k + 99) * (GROUND - 60)} r={r(k + 7) > 0.85 ? 1.6 : 0.9} fill="#fff" className={reduce ? undefined : 'g-twinkle'}
           style={{ animationDelay: `${-r(k + 3) * 6}s`, animationDuration: `${3 + r(k + 5) * 4}s` }} opacity={0.4 + r(k + 11) * 0.6} />
       ))}
       <Sky t={t} id={id} reduce={reduce} />
@@ -81,10 +91,10 @@ export function GardenScene({ g, compact = false, time, picked, onPick }: {
       {plants.map((p) => <PlantAt key={p.id} p={p} reduce={reduce} dark={dark} picked={picked === p.id} onPick={onPick} />)}
 
       {/* grass along the front edge */}
-      {Array.from({ length: 64 }, (_, k) => {
-        const x = (k / 63) * W + (r(k + 200) - 0.5) * 8, h = 8 + r(k + 300) * 12
+      {Array.from({ length: blades }, (_, k) => {
+        const x = (k / (blades - 1)) * W + (r(k + 200) - 0.5) * 8, h = 8 + r(k + 300) * 12
         return <path key={k} d={`M${x} ${H} q ${1 + r(k) * 3} ${-h * 0.6} ${(r(k + 9) - 0.5) * 8} ${-h}`} stroke={dark ? '#355a45' : '#6f9a62'} strokeWidth="2" fill="none" strokeLinecap="round"
-          className={reduce ? undefined : 'sway'} style={{ animationDelay: `${-r(k) * 5}s` }} />
+          />
       })}
 
       {has('lanterns') && <Lanterns id={id} reduce={reduce} dark={dark} />}
@@ -106,7 +116,7 @@ function Sky({ t, id, reduce }: { t: Time; id: string; reduce: boolean }) {
         <g transform={`translate(${sun.x} ${sun.y})`}>
           <circle r="80" fill={`url(#${id}-halo)`} />
           {/* Kiran's sun, small and far away: long and short beams that turn very slowly */}
-          <g className={reduce ? undefined : 'spin-slow'}>
+          <g className={reduce ? undefined : 'g-spin'}>
             {Array.from({ length: 16 }, (_, k) => <path key={k} transform={`rotate(${k * 22.5})`} d={`M-2.6 -31 L0 ${k % 2 ? -40 : -47} L2.6 -31 Z`} fill="#f8a92c" opacity=".9" />)}
           </g>
           <circle r="26" fill={`url(#${id}-sun)`} />
@@ -126,7 +136,7 @@ function Sky({ t, id, reduce }: { t: Time; id: string; reduce: boolean }) {
         </motion.g>
       ))}
       {t === 'day' && !reduce && [0, 1].map((k) => (
-        <g key={k} className="bird" style={{ animationDelay: `${k * 9 + 3}s`, animationDuration: `${26 + k * 6}s` }}>
+        <g key={k} className="g-bird" style={{ animationDelay: `${k * 9 + 3}s`, animationDuration: `${26 + k * 6}s` }}>
           <path transform={`translate(0 ${96 + k * 26})`} d="M0 0 q 6 -6 12 0 q 6 -6 12 0" stroke="#4a5650" strokeWidth="1.8" fill="none" strokeLinecap="round" />
         </g>
       ))}
@@ -139,6 +149,7 @@ function Sky({ t, id, reduce }: { t: Time; id: string; reduce: boolean }) {
 const TULIP = ['#e07b6f', '#f2a7a0', '#e9a24a', '#d86a8a', '#c9607e']
 const NAME: Record<Plant['species'], string> = { lavender: 'Lavender', tulip: 'Tulip', bell: 'Moon bells', tree: 'Small tree' }
 function PlantAt({ p, reduce, dark, picked, onPick }: { p: Plant; reduce: boolean; dark: boolean; picked: boolean; onPick?: (p: Plant | null) => void }) {
+  const touch = typeof document !== 'undefined' && document.documentElement.classList.contains('touch')
   const x = 70 + p.x * (W - 140), y = ROW_Y[p.row], s = ROW_S[p.row] * (0.88 + p.seed * 0.26)
   const lean = (p.seed - 0.5) * 8
   return (
@@ -151,7 +162,7 @@ function PlantAt({ p, reduce, dark, picked, onPick }: { p: Plant; reduce: boolea
       <motion.g initial={p.fresh && !reduce ? { scale: 0, opacity: 0 } : false} animate={{ scale: picked ? 1.06 : 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 140, damping: 12, delay: p.fresh ? 0.5 : 0 }} style={{ originX: '0px', originY: '0px' }}>
         <g transform={`scale(${s}) rotate(${lean})`}>
-          <g className={reduce ? undefined : 'sway'} style={{ animationDelay: `${-p.seed * 6}s`, animationDuration: `${5 + p.seed * 3}s` }}>
+          <g className={reduce || touch ? undefined : 'sway'} style={{ animationDelay: `${-p.seed * 6}s`, animationDuration: `${5 + p.seed * 3}s` }}>
             {p.stage === 0 ? <Sprout /> : p.species === 'lavender' ? <Lavender st={p.stage} seed={p.seed} reduce={reduce} />
               : p.species === 'tulip' ? <Tulip st={p.stage} c={TULIP[Math.floor(p.seed * TULIP.length)]} seed={p.seed} />
               : p.species === 'bell' ? <Bells st={p.stage} dark={dark} /> : <Tree st={p.stage} seed={p.seed} />}

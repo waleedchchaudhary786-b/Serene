@@ -337,11 +337,14 @@ html.urdu body { overflow-x: clip; }
 .sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 6s ease-in-out infinite; }
 @keyframes sway { 0%, 100% { transform: rotate(-2.2deg) } 50% { transform: rotate(2.2deg) } }
 @media (prefers-reduced-motion: reduce) { .sway { animation: none } }
-/* the garden's sky: stars twinkle, the little sun turns very slowly, and now and then two birds cross */
-.twinkle { animation: twinkle 4s ease-in-out infinite; }
-@keyframes twinkle { 0%, 100% { opacity: .25 } 50% { opacity: 1 } }
-.spin-slow { animation: spin-slow 80s linear infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes spin-slow { to { transform: rotate(360deg) } }
-.bird { animation: bird 28s linear infinite; }
-@keyframes bird { 0% { transform: translateX(-60px) } 60%, 100% { transform: translateX(980px) } }
-@media (prefers-reduced-motion: reduce) { .twinkle, .spin-slow, .bird { animation: none } }
+/* the garden's sky: stars twinkle, the little sun turns very slowly, and now and then two birds cross.
+   Named g-… so they never override the hero's own twinkle, bird and spin-slow. */
+.g-twinkle { animation: g-twinkle 4s ease-in-out infinite; }
+@keyframes g-twinkle { 0%, 100% { opacity: .25 } 50% { opacity: 1 } }
+.g-spin { animation: g-spin 80s linear infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes g-spin { to { transform: rotate(360deg) } }
+.g-bird { animation: g-bird 28s linear infinite; }
+@keyframes g-bird { 0% { transform: translateX(-60px) } 60%, 100% { transform: translateX(980px) } }
+/* a garden scrolled out of view stops moving: nobody sees it, and it was costing frames everywhere else */
+.g-still .sway, .g-still .g-twinkle, .g-still .g-spin, .g-still .g-bird { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .g-twinkle, .g-spin, .g-bird { animation: none } }

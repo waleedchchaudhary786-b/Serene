@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 
 /* English or Urdu. The choice is kept on this device, set before first paint (index.html),
    and turns the whole page right-to-left with Nastaliq type when Urdu is on. */
@@ -13,7 +13,11 @@ export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(read)
   const [ready, setReady] = useState(lang === 'en')
   const [, bump] = useState(0)
+  const first = useRef(true)
   useEffect(() => {
+    // after a switch (not on start-up), notifications the person turned on follow the new language
+    if (first.current) first.current = false
+    else import('../services/notify').then((m) => m.resyncLanguage()).catch(() => {})
     const root = document.documentElement
     root.lang = lang === 'ur' ? 'ur' : 'en'
     root.dir = lang === 'ur' ? 'rtl' : 'ltr'

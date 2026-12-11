@@ -5,7 +5,7 @@ import { ArrowRight, Lock, Play, Sun, CloudSun, Leaf } from 'lucide-react'
 import { PageHeader } from '../components/PageHeader'
 import { Reveal, EXHALE } from '../utils/motion'
 import { useHelp } from '../components/HelpContext'
-import { MONTHS, MIN_DAYS, days, insights, recap, recapToOffer, type Insight } from '../services/mirror'
+import { MONTHS, MIN_DAYS, days, insights, intentionFor, recap, recapToOffer, setIntention, type Insight } from '../services/mirror'
 import { RecapStory } from '../components/mirror/Recap'
 import { Accented } from '../components/Accented'
 import { buzz } from '../native'
@@ -55,6 +55,8 @@ export default function Mirror() {
             )}
           </section>
         </Reveal>
+
+        <IntentionNote />
 
         {/* patterns */}
         <section aria-labelledby="patterns-h">
@@ -197,5 +199,25 @@ function MonthSoFar({ ds }: { ds: ReturnType<typeof days> }) {
       {best && best.light! >= 6 && <p className="max-w-[34ch] text-muted">{`Your lightest day so far was ${WEEKDAY_NAME[best.date.getDay()]} the ${best.date.getDate()}${ord(best.date.getDate())}. Do you remember what made it so?`}</p>}
       {!checked.length && <p className="max-w-[34ch] text-muted">Nothing logged this month yet. Your first check-in colours in today’s circle.</p>}
     </div>
+  )
+}
+
+/** The one thing chosen at the end of last month's recap, kept in view through this month. */
+function IntentionNote() {
+  const now = new Date()
+  const [text, setText] = useState<string | null>(() => intentionFor(now.getFullYear(), now.getMonth()))
+  if (!text) return null
+  return (
+    <Reveal>
+      <section className="card relative flex flex-wrap items-center gap-5 overflow-hidden p-6 sm:p-7" aria-label="Your intention this month">
+        <span aria-hidden className="pointer-events-none absolute -left-10 -top-10 size-40 rounded-full bg-[#f7c27a]/25 blur-2xl" />
+        <span className="relative grid size-12 place-items-center rounded-2xl bg-[#f7aa50]/18 text-[1.3rem] text-[#b4701f]" aria-hidden>✦</span>
+        <div className="relative flex-1">
+          <p className="label">{`your intention for ${MONTHS[now.getMonth()]}`}</p>
+          <p className="serif mt-1 text-[1.7rem] leading-snug">{text}</p>
+        </div>
+        <button type="button" onClick={() => { setIntention(now.getFullYear(), now.getMonth(), null); setText(null); buzz('tick') }} className="relative text-[0.88rem] text-muted underline underline-offset-4 hover:text-ink">Let it go</button>
+      </section>
+    </Reveal>
   )
 }

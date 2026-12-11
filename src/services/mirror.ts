@@ -141,6 +141,8 @@ export type Recap = {
   topKinds: { kind: Kind; n: number }[]; groupsTried: number
   sleepAvg: number | null; nights: number
   shifts: number; topShift: string | null; notes: number
+  lightest: Day | null
+  programSteps: number
 }
 
 /** The recap for a month (0 to 11). A month still under way is marked not complete. */
@@ -172,6 +174,8 @@ export function recap(year: number, month: number, today = new Date()): Recap {
     sleepAvg: sleeps.length ? Math.round(avg(sleeps) * 10) / 10 : null, nights: sleeps.length,
     shifts: [...shiftCount.values()].reduce((a, b) => a + b, 0), topShift: top ? top[0] : null,
     notes: ds.filter((d) => d.note).length,
+    lightest: lights.length >= 3 ? lights.reduce((b, d) => (d.light! > b.light! || (d.light === b.light && d.kinds.length > b.kinds.length) ? d : b)) : null,
+    programSteps: Object.values(local.get<Record<string, { done: string[] }>>('programs', {})).reduce((n, p) => n + p.done.filter((k) => k >= dayKey(first) && k <= dayKey(last)).length, 0),
   }
 }
 
@@ -191,4 +195,15 @@ export const SHIFT_T: Record<string, string> = {
   text: 'messaging someone you like', notice: 'noticing three things', outside: 'five minutes outside', walk10: 'a brisk walk',
   kind: 'a small kind thing', phone: 'phone away before bed', nap: 'a short nap', walk: 'a longer walk or game',
   friend: 'meeting or calling a friend', learn: 'learning something new', caffeine: 'no late caffeine', worry: 'worry time', wake: 'the same wake-up time',
+}
+
+/* ── one intention to carry into the next month ───────── */
+export const INTENTIONS = ['Be gentler with myself', 'Sleep a little earlier', 'Move a little every day', 'Talk to someone I trust', 'Make room for a quiet minute', 'Keep checking in']
+const ym = (y: number, m: number) => `${y}-${pad(m + 1)}`
+/** The intention chosen at the end of a month's recap, kept for the month after it. */
+export const intentionFor = (y: number, m: number) => local.get<Record<string, string>>('intentions', {})[ym(y, m)] ?? null
+export function setIntention(y: number, m: number, text: string | null) {
+  const all = local.get<Record<string, string>>('intentions', {})
+  if (text) all[ym(y, m)] = text; else delete all[ym(y, m)]
+  local.set('intentions', all)
 }

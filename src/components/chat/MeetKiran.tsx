@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Sheet } from '../Sheet'
+import { Accented } from '../Accented'
 import { BuddyFace } from './Face'
 import { NAMES } from '../../services/buddyName'
 import type { Expression } from '../../services/buddyMood'
@@ -27,7 +28,7 @@ export function MeetKiran({ open, onClose }: { open: boolean; onClose: () => voi
   const [k, setK] = useState(0)
   const f = FACES[k]
   return (
-    <Sheet open={open} onClose={onClose} id="meet-kiran" label="☼ The companion" title={<>Meet <span className="ital">Kiran.</span></>}>
+    <Sheet open={open} onClose={onClose} id="meet-kiran" label="☼ The companion" title={<Accented text="Meet" accent="Kiran." className="ital" />}>
       <div className="grid items-center gap-6 sm:grid-cols-[auto_1fr]">
         <button type="button" onClick={() => { setK((x) => (x + 1) % FACES.length); buzz('tick') }} aria-label="Show another expression"
           className="mx-auto grid size-48 place-items-center rounded-full bg-[radial-gradient(closest-side,rgba(249,181,46,0.25),transparent)]">

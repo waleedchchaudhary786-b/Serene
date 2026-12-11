@@ -12,6 +12,8 @@ export type Program = {
   /** windows when it is offered first, as [month, day] to [month, day] (months 1 to 12) */
   seasons?: [[number, number], [number, number]][]
   safety?: string
+  /** who it is for, how it is built, and roughly how long a step takes */
+  forWho: string[]; based: string; mins: number; bg: string; fg: string
 }
 
 export const PROGRAMS: Program[] = [
@@ -21,6 +23,9 @@ export const PROGRAMS: Program[] = [
     long: 'For Matric, FSc, O and A levels, IB, entry tests and university papers. One small step a day to keep your mind steady while you study, sleep and sit the papers.',
     who: 'Board and Cambridge exam seasons',
     seasons: [[[2, 15], [6, 15]], [[9, 25], [11, 25]]],
+    bg: '#e9b48c', fg: '#1d2320', mins: 5,
+    forWho: ['Students with board, Cambridge, IB or university exams', 'Anyone preparing for an entry test', 'Parents who want to support without adding pressure'],
+    based: 'Built from study techniques with strong evidence (short focused blocks, practice testing, sleep after learning) and simple steps from cognitive behavioural therapy for anxious thoughts.',
     steps: [
       { t: 'Put it all in one place', why: 'Exams feel biggest when they float around in your head. On paper they become a list you can work through.', do: ['Write every paper and its date on one page.', 'Circle only the next one. That is the only one for today.', 'Put the page somewhere you can see it.'], try: { t: 'Park extra worries in the worry jar', tool: 'worry' } },
       { t: 'Study in short blocks', why: 'Focus fades after about half an hour. Short blocks with real breaks get more done than long, foggy hours.', do: ['Set a timer for 25 minutes and study one topic.', 'Take a 5 minute break away from your phone.', 'Do three blocks today. That is enough.'] },
@@ -43,6 +48,9 @@ export const PROGRAMS: Program[] = [
     short: 'Ten gentle steps through the holy month.',
     long: 'Fasting changes your sleep, energy and mood. These steps help you look after your mind through the month, at a pace that fits around sehri, iftar and taraweeh.',
     who: 'The month of Ramadan',
+    bg: '#1d2b45', fg: '#eef2fb', mins: 5,
+    forWho: ['Anyone fasting who wants to look after their mind too', 'People who cannot fast this year and feel left out', 'Anyone for whom this month brings up grief or loneliness'],
+    based: 'Built around what fasting does to sleep, blood sugar and mood, with small steps for rest, connection and gratitude. If you take medicine, your doctor’s advice comes first.',
     steps: [
       { t: 'A gentle intention', why: 'A month of perfect plans often ends in guilt. One small intention is easier to keep.', do: ['Choose one thing you want from this month, for your heart or your home.', 'Write it down in a single line.', 'Let the rest be a bonus.'], try: { t: 'Write it in your journal', to: '/lifestyle' } },
       { t: 'Sleep around sehri', why: 'Broken sleep is the hardest part of Ramadan for many people, and tiredness makes everything feel heavier.', do: ['Keep the same bedtime and sehri alarm each night.', 'If you can, take a short nap of 20 to 30 minutes after zuhr.', 'Dim screens after taraweeh.'], try: { t: 'Log last night’s sleep', to: '/lifestyle' } },
@@ -61,6 +69,9 @@ export const PROGRAMS: Program[] = [
     short: 'Seven steps around results day.',
     long: 'For the days before and after results come out. Whatever the number, you are more than it, and there is always a next step.',
     who: 'Results season',
+    bg: '#2f5d50', fg: '#eef5ef', mins: 5,
+    forWho: ['Students waiting for board, Cambridge, IB or entry test results', 'Anyone whose results were not what they hoped', 'Families who want to respond with care'],
+    based: 'Built from ways of handling uncertainty and disappointment from cognitive behavioural therapy, with practical next steps. A result is one moment, not the whole story.',
     seasons: [[[1, 5], [1, 28]], [[7, 1], [9, 30]]],
     safety: 'If results day brings thoughts of hurting yourself, please reach out now. You do not have to get through this alone.',
     steps: [

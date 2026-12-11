@@ -208,13 +208,14 @@ function Shape({ r }: { r: R }) {
 }
 
 function Lightest({ d }: { d: Day }) {
-  const did = [...new Set(d.kinds.map((k) => KINDS[k].label.toLowerCase()))].slice(0, 3)
+  const did = [...new Set(d.kinds.map((k) => KINDS[k].label))].slice(0, 3)
   return (
     <div>
       <Kicker>your lightest day</Kicker>
       <Rise><p className="serif text-[4.6rem] leading-none" style={{ color: ACC }}>{`${d.date.getDate()}${ord(d.date.getDate())}`}</p></Rise>
       <Rise d={0.15}><p className="serif mt-2 text-[2rem] leading-tight">{WD[d.date.getDay()]}</p></Rise>
-      <Rise d={0.4}><Small>{did.length ? `That day you made time for ${did.length > 1 ? `${did.slice(0, -1).join(', ')} and ${did[did.length - 1]}` : did[0]}.` : 'A day that simply felt lighter. Those count too.'}</Small></Rise>
+      <Rise d={0.4}><Small>{did.length ? 'That day you made time for' : 'A day that simply felt lighter. Those count too.'}</Small></Rise>
+      {did.length > 0 && <Rise d={0.55}><div className="mt-3 flex flex-wrap gap-2">{did.map((k) => <span key={k} className="rounded-full bg-white/12 px-3 py-1.5 text-[0.9rem]">{k}</span>)}</div></Rise>}
       <Rise d={0.7}><p className="mt-5 text-[0.95rem] text-white/65">What was different about it? Small things often matter most.</p></Rise>
     </div>
   )

@@ -1,5 +1,17 @@
 [
 [
+"Program · {0} steps · Board and Cambridge exam seasons",
+"پروگرام · {0} قدم · بورڈ اور کیمبرج امتحانوں کے دن"
+],
+[
+"Program · {0} steps · The month of Ramadan",
+"پروگرام · {0} قدم · رمضان کا مہینہ"
+],
+[
+"Program · {0} steps · Results season",
+"پروگرام · {0} قدم · نتائج کے دن"
+],
+[
 "{0} steps · Board and Cambridge exam seasons",
 "{0} قدم · بورڈ اور کیمبرج امتحانوں کے دن"
 ],
@@ -178,5 +190,93 @@
 [
 "resets in {0} day",
 "{0} دن میں نئے سرے سے"
+],
+[
+"About {0} minutes a day",
+"روزانہ تقریباً {0} منٹ"
+],
+[
+"{0} days in a row",
+"لگاتار {0} دن"
+],
+[
+"{0} day in a row",
+"لگاتار {0} دن"
+],
+[
+"{0} days of care, {1} plants",
+"دیکھ بھال کے {0} دن، {1} پودے"
+],
+[
+"{0} days of care, {1} plant",
+"دیکھ بھال کے {0} دن، {1} پودا"
+],
+[
+"{0} day of care, {1} plant",
+"دیکھ بھال کا {0} دن، {1} پودا"
+],
+[
+"{0} days of care so far, and none of it is ever lost.",
+"اب تک دیکھ بھال کے {0} دن، اور ان میں سے کچھ بھی کبھی ضائع نہیں ہوتا۔"
+],
+[
+"{0} day of care so far, and none of it is ever lost.",
+"اب تک دیکھ بھال کا {0} دن، اور اس میں سے کچھ بھی کبھی ضائع نہیں ہوتا۔"
+],
+[
+"{0} days with you in them",
+"{0} دن جن میں آپ شامل تھے"
+],
+[
+"{0} day with you in them",
+"{0} دن جس میں آپ شامل تھے"
+],
+[
+"You took {0} steps in a program.",
+"آپ نے ایک پروگرام میں {0} قدم اٹھائے۔"
+],
+[
+"You took {0} step in a program.",
+"آپ نے ایک پروگرام میں {0} قدم اٹھایا۔"
+],
+[
+"Pick one thing to carry into {0}. It will wait for you on your mirror.",
+"{0} میں ساتھ لے جانے کے لیے ایک بات چنیں۔ یہ آپ کے آئینے پر آپ کا انتظار کرے گی۔"
+],
+[
+"Serene · {0} {1}",
+"Serene · {0} {1}"
+],
+[
+"at {0} days",
+"{0} دن پر"
+],
+[
+"{0}, planted on {1} after a day of {2}. {3}",
+"{0}، {1} کو {2} کے ایک دن کے بعد لگا۔ {3}"
+],
+[
+"your intention for {0}",
+"{0} کے لیے آپ کی نیت"
+],
+[
+"Your {0} recap is ready. Want to look back on it together?",
+"آپ کے {0} کا خلاصہ تیار ہے۔ مل کر اس پر نظر ڈالیں؟"
+],
+[
+"Step {0} of {1} is ready whenever you are.",
+"{1} کا قدم {0} تیار ہے، جب بھی آپ تیار ہوں۔"
+],
+[
+"{0} days in a row now. Quietly proud of you.",
+"اب لگاتار {0} دن۔ دل ہی دل میں آپ پر فخر ہے۔"
+],
+[
+"{0} · today’s step is ready",
+"{0} · آج کا قدم تیار ہے"
+],
+[
+"{0} · next step tomorrow",
+"{0} · اگلا قدم کل"
 ]
 ]

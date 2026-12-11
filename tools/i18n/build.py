@@ -51,6 +51,9 @@ PATTERNS = [
  ('{0} ({1}) on {2}: {3} out of {4}, {5}.{6} I would like to talk about this.', '{0} ({1})، {2}: {4} میں سے {3}، {5}۔{6} میں اس بارے میں بات کرنا چاہوں گا۔'),
 ]
 UR.update(EXTRA)
+# patterns added per feature, as [["English with {0}", "Urdu with {0}"], ...]
+for pat_path in sorted(glob.glob('tools/i18n/patterns-*.json')):
+    PATTERNS += [tuple(x) for x in json.load(open(pat_path))]
 # extra.json plus any extra-<feature>.json, so features built side by side never edit the same file
 for extra_path in sorted(glob.glob('tools/i18n/extra*.json')):
     UR.update(json.load(open(extra_path)))

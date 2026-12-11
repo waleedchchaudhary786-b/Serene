@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { local } from '../../services/store'
 import { showedUpDays } from '../../services/care'
 import { EXHALE } from '../../utils/motion'
+const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 export { MoodSky } from './MoodSky'
 
@@ -21,8 +22,8 @@ type Entry = { mood: number; sleep: number; note?: string }
 const MOOD = ['very low', 'low', 'okay', 'good', 'calm']
 /** Once you have a few check-ins this week: a short, kind look back, and one line to keep. */
 export function WeekReflect({ log }: { log: Record<string, Entry> }) {
-  const week = useMemo(() => Array.from({ length: 7 }, (_, k) => { const d = new Date(); d.setDate(d.getDate() - (6 - k)); return { d, e: log[d.toISOString().slice(0, 10)] } }).filter((x) => x.e), [log])
-  const wk = (() => { const d = new Date(); d.setDate(d.getDate() - d.getDay()); return d.toISOString().slice(0, 10) })()
+  const week = useMemo(() => Array.from({ length: 7 }, (_, k) => { const d = new Date(); d.setDate(d.getDate() - (6 - k)); return { d, e: log[localDay(d)] } }).filter((x) => x.e), [log])
+  const wk = (() => { const d = new Date(); d.setDate(d.getDate() - d.getDay()); return localDay(d) })()
   const [saved, setSaved] = useState<Record<string, string>>(() => local.get('reflections', {}))
   const [text, setText] = useState(saved[wk] ?? '')
   if (week.length < 3) return null

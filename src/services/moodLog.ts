@@ -10,7 +10,7 @@ const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1
 export function logMood(level: number, label: string) {
   const all = local.get<MoodEntry[]>(KEY, []).filter((e) => e.day !== dayKey())
   all.push({ day: dayKey(), level, label })
-  local.set(KEY, all.slice(-60)) // two months is plenty
+  local.set(KEY, all.slice(-400)) // about a year, so the mirror and monthly recaps have something to look back on
 }
 
 /** The last n days, oldest first, with null for days without an answer. */

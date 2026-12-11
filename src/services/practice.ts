@@ -12,7 +12,7 @@ import { supabase } from './supabase'
 export type Kind =
   | 'breathe' | 'reset' | 'ground' | 'relax' | 'tool' | 'route' | 'values' | 'read'
   | 'journal' | 'mood' | 'feelings' | 'worry'
-  | 'sleep-log' | 'sleep-week' | 'habit'
+  | 'sleep-log' | 'sleep-week' | 'habit' | 'program'
 export type Group = 'calm' | 'mood' | 'rest' | 'learn'
 
 export const KINDS: Record<Kind, { group: Group; label: string }> = {
@@ -24,6 +24,7 @@ export const KINDS: Record<Kind, { group: Group; label: string }> = {
   feelings: { group: 'mood', label: 'Naming a feeling' }, worry: { group: 'mood', label: 'Letting a worry go' },
   'sleep-log': { group: 'rest', label: 'Sleep log' }, 'sleep-week': { group: 'rest', label: 'Sleep course' },
   habit: { group: 'rest', label: 'A daily shift' },
+  program: { group: 'learn', label: 'A program step' },
 }
 export const GROUPS: Record<Group, string> = { calm: 'Breathing and resets', mood: 'Journal and mood', rest: 'Sleep and habits', learn: 'Toolkit and learning' }
 

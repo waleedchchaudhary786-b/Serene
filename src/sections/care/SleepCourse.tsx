@@ -19,7 +19,7 @@ const WEEKS = [
 ]
 type Course = { start: number; done: number[] }
 type Night = { bed: string; wake: string; latency: number; wakes: number; q: number }
-const today = () => new Date().toISOString().slice(0, 10)
+const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const mins = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m }
 
 function Moon({ phase, size = 38 }: { phase: number; size?: number }) {
@@ -112,7 +112,7 @@ function SleepDiary() {
     const r = await scheduleDaily(REMINDER.winddown, on ? at : null, 'Time to start winding down.')
     setNote(r === 'denied' ? 'Notifications are off for Serene in your phone’s settings.' : on ? `We’ll nudge you at ${at}.` : 'Reminder off.')
   }
-  const nights = useMemo(() => Array.from({ length: 14 }, (_, k) => { const d = new Date(); d.setDate(d.getDate() - (13 - k)); const id = d.toISOString().slice(0, 10); return { id, d, n: id === today() ? n : log[id] } }), [log, n])
+  const nights = useMemo(() => Array.from({ length: 14 }, (_, k) => { const d = new Date(); d.setDate(d.getDate() - (13 - k)); const id = today(d); return { id, d, n: id === today() ? n : log[id] } }), [log, n])
   // chart: a window from 8 pm to noon, each night a bar from bedtime to waking
   const START = 20 * 60, SPAN = 16 * 60, H = 220, W = 560, step = W / 14
   const y = (t: string) => { let m = mins(t) - START; if (m < 0) m += 1440; return (Math.min(m, SPAN) / SPAN) * H }

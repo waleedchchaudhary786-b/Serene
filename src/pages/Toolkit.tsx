@@ -298,6 +298,8 @@ export default function Toolkit() {
   const show = (t: Tool) => { pick(t); requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }
   const startRoute = (r: RouteKey | null) => { setRoute(r); setStep(0); if (r) show(ROUTES[r].tools[0]) }
   const goStep = (n: number) => { if (!route) return; const list = ROUTES[route].tools; if (n >= list.length) { setRoute(null); markShowedUp('route'); buzz('done'); return } setStep(n); show(list[n]) }
+  // arriving from a program step with a tool picked: go straight to it
+  useEffect(() => { if (loc.state?.tool) { const t = setTimeout(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 650); return () => clearTimeout(t) } }, [loc.state?.tool])
   const swipe = useSwipe(() => pick(ORDER[Math.min(ORDER.length - 1, ORDER.indexOf(tool) + 1)]), () => pick(ORDER[Math.max(0, ORDER.indexOf(tool) - 1)]))
   return (
     <>

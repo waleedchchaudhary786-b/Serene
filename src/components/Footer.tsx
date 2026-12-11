@@ -75,6 +75,8 @@ export function Footer() {
             <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/about">About & safety policy</Link></li>
             <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/privacy">Privacy policy</Link></li>
             <li><Link to="/progress" className="tap inline-flex items-center text-ink no-underline hover:text-accent">Your progress</Link></li>
+            <li><Link to="/mirror" className="tap inline-flex items-center text-ink no-underline hover:text-accent">Your mirror</Link></li>
+            <li><Link to="/programs" className="tap inline-flex items-center text-ink no-underline hover:text-accent">Programs</Link></li>
             <li><button type="button" onClick={space} className="tap inline-flex items-center text-left text-ink hover:text-accent">Your space · settings</button></li>
             <InstallApp look="link" />
           </ul>

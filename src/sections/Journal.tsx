@@ -15,7 +15,8 @@ const MOODS: { t: string; c: string; e: Expression }[] = [
 ]
 // the same moods on the companion's 0 to 10 scale of how heavy things feel, which also sets each face's colour
 const LEVEL = [8, 6, 4, 2, 1]
-const key = (d: Date) => d.toISOString().slice(0, 10)
+// the local calendar day, so a late-night entry counts for that night (Pakistan is five hours ahead of UTC)
+const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 /** A private daily check-in: mood and sleep, kept on this device, with a 14-day view. */
 export function Journal() {

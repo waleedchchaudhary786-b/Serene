@@ -33,6 +33,7 @@ const pages = {
   Companion: () => import('./pages/Companion'), Evidence: () => import('./pages/Evidence'),
   Safe: () => import('./pages/Safe'), Someone: () => import('./pages/Someone'),
   Check: () => import('./pages/Check'), Family: () => import('./pages/Family'), Progress: () => import('./pages/Progress'),
+  Mirror: () => import('./pages/Mirror'), Programs: () => import('./pages/Programs'),
 }
 const Helplines = lazy(pages.Helplines), About = lazy(pages.About), Privacy = lazy(pages.Privacy), NotFound = lazy(pages.NotFound)
 const Understand = lazy(pages.Understand), Loop = lazy(pages.Loop), Toolkit = lazy(pages.Toolkit), Lifestyle = lazy(pages.Lifestyle)
@@ -43,7 +44,7 @@ const loadSearch = () => import('./components/Search'), loadReset = () => import
 const SearchPalette = lazy(() => loadSearch().then((m) => ({ default: m.SearchPalette })))
 const Reset = lazy(() => loadReset().then((m) => ({ default: m.Reset })))
 const YourSpace = lazy(() => loadSpace().then((m) => ({ default: m.YourSpace })))
-const Staff = lazy(pages.Staff), Progress = lazy(pages.Progress)
+const Staff = lazy(pages.Staff), Progress = lazy(pages.Progress), Mirror = lazy(pages.Mirror), Programs = lazy(pages.Programs)
 const Safe = lazy(pages.Safe), Someone = lazy(pages.Someone), Check = lazy(pages.Check), Family = lazy(pages.Family)
 
 function prefetchAll() {
@@ -117,6 +118,9 @@ export default function App() {
               <Route path="/family" element={<PageTransition><Family /></PageTransition>} />
               <Route path="/staff" element={<PageTransition><Staff /></PageTransition>} />
               <Route path="/progress" element={<PageTransition><Progress /></PageTransition>} />
+              <Route path="/mirror" element={<PageTransition><Mirror /></PageTransition>} />
+              <Route path="/programs" element={<PageTransition><Programs /></PageTransition>} />
+              <Route path="/programs/:id" element={<PageTransition><Programs /></PageTransition>} />
               {ROOMS.map(([path, Page]) => <Route key={path} path={path} element={<PageTransition><Page /></PageTransition>} />)}
               <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
             </Routes>

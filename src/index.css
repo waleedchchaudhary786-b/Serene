@@ -332,3 +332,8 @@ html.urdu body { overflow-x: clip; }
   .flame-lit .flame-l, .flame-lit .flame-glow, .flame-ember, .flame-pending { animation: none !important; }
   .flame-ember { display: none; }
 }
+
+/* the garden's plants lean a little in a slow breeze */
+.sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 6s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: rotate(-2.2deg) } 50% { transform: rotate(2.2deg) } }
+@media (prefers-reduced-motion: reduce) { .sway { animation: none } }

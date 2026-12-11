@@ -12,6 +12,8 @@ import {
   onPracticeChange, type Group, type Row, type Summary,
 } from '../services/practice'
 import { local } from '../services/store'
+import { GardenCard } from '../components/garden/GardenCard'
+import { MoreToExplore } from '../components/mirror/MoreToExplore'
 
 const SOFT = [0.22, 0.9, 0.24, 1] as const
 const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
@@ -38,6 +40,8 @@ export default function Progress() {
         purpose="Every small practice counts. Keep a streak going, collect badges, and see how your week compares, under a nickname, if you like." />
       <div className="mx-auto max-w-[84rem] space-y-6 px-5 pb-24">
         <Hero s={s} />
+        <GardenCard s={s} />
+        <MoreToExplore />
         <div className="grid gap-6 lg:grid-cols-2">
           <Today s={s} />
           <Board s={s} />

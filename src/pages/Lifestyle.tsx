@@ -149,6 +149,10 @@ export default function Lifestyle() {
     const n = done.includes(id) ? done.filter((x) => x !== id) : [...done, id]
     setDone(n); local.set('shifts', { day: today, ids: n })
     const h = { ...hist, [today]: n.length }; setHist(h); local.set('shift-history', h)
+    // which shifts, not just how many, so the mirror can notice what tends to help (kept on this device, about four months)
+    const d = new Date(), dk = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    const log = { ...local.get<Record<string, string[]>>('shift-log', {}), [dk]: n }
+    local.set('shift-log', Object.fromEntries(Object.entries(log).sort().slice(-120)))
     if (n.length > done.length) markShowedUp('habit')
   }
   const week = Array.from({ length: 7 }, (_, k) => { const d = new Date(); d.setDate(d.getDate() - (6 - k)); const key = d.toDateString(); return { key, label: d.toLocaleDateString('en', { weekday: 'short' })[0], n: key === today ? done.length : hist[key] ?? 0 } })

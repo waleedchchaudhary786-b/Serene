@@ -145,6 +145,10 @@ export function Navbar() {
                 <span className="flex-1"><span className="block text-ink">Your progress</span><span className="block text-[0.8rem] text-muted">{practice.streak ? `${practice.streak} day streak · ${practice.todayPoints} of 50 today` : 'Light your first flame'}</span></span>
                 <span className="text-muted">→</span>
               </Link>
+              <div className="mb-3 grid grid-cols-2 gap-2">
+                <Link to="/mirror" onClick={() => setMenu(false)} className="flex items-center gap-2.5 rounded-2xl border border-line px-4 py-3 text-ink no-underline"><span className="text-[1.1rem] text-accent" aria-hidden>◐</span>Your mirror</Link>
+                <Link to="/programs" onClick={() => setMenu(false)} className="flex items-center gap-2.5 rounded-2xl border border-line px-4 py-3 text-ink no-underline"><span className="text-[1.1rem] text-accent" aria-hidden>❖</span>Programs</Link>
+              </div>
             </motion.div>
             <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.7, duration: 0.5 } } }} className="grid grid-cols-3 gap-2">
               {HELPLINES.filter((h) => h.kind === 'emergency').map((h) => (

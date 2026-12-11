@@ -2546,6 +2546,48 @@ export const UR: Record<string, string> = {
 "Your ‹November›": "آپ کا ‹نومبر›",
 "December, ‹day by day›": "دسمبر، ‹دن بہ دن›",
 "Your ‹December›": "آپ کا ‹دسمبر›",
+"day streak · Unlit": "دن کا سلسلہ · بجھا ہوا",
+"day streak · Warm": "دن کا سلسلہ · گرم",
+"day streak · Bright": "دن کا سلسلہ · روشن",
+"day streak · Blazing": "دن کا سلسلہ · دہکتا ہوا",
+"Sunday, practised": "اتوار، مشق کی",
+"Sunday, rest day": "اتوار، آرام کا دن",
+"Sunday, today, not yet": "اتوار، آج، ابھی نہیں",
+"Sunday, missed": "اتوار، رہ گیا",
+"Sunday, not yet": "اتوار، ابھی نہیں",
+"Monday, practised": "پیر، مشق کی",
+"Monday, rest day": "پیر، آرام کا دن",
+"Monday, today, not yet": "پیر، آج، ابھی نہیں",
+"Monday, missed": "پیر، رہ گیا",
+"Monday, not yet": "پیر، ابھی نہیں",
+"Tuesday, practised": "منگل، مشق کی",
+"Tuesday, rest day": "منگل، آرام کا دن",
+"Tuesday, today, not yet": "منگل، آج، ابھی نہیں",
+"Tuesday, missed": "منگل، رہ گیا",
+"Tuesday, not yet": "منگل، ابھی نہیں",
+"Wednesday, practised": "بدھ، مشق کی",
+"Wednesday, rest day": "بدھ، آرام کا دن",
+"Wednesday, today, not yet": "بدھ، آج، ابھی نہیں",
+"Wednesday, missed": "بدھ، رہ گیا",
+"Wednesday, not yet": "بدھ، ابھی نہیں",
+"Thursday, practised": "جمعرات، مشق کی",
+"Thursday, rest day": "جمعرات، آرام کا دن",
+"Thursday, today, not yet": "جمعرات، آج، ابھی نہیں",
+"Thursday, missed": "جمعرات، رہ گیا",
+"Thursday, not yet": "جمعرات، ابھی نہیں",
+"Friday, practised": "جمعہ، مشق کی",
+"Friday, rest day": "جمعہ، آرام کا دن",
+"Friday, today, not yet": "جمعہ، آج، ابھی نہیں",
+"Friday, missed": "جمعہ، رہ گیا",
+"Friday, not yet": "جمعہ، ابھی نہیں",
+"Saturday, practised": "ہفتہ، مشق کی",
+"Saturday, rest day": "ہفتہ، آرام کا دن",
+"Saturday, today, not yet": "ہفتہ، آج، ابھی نہیں",
+"Saturday, missed": "ہفتہ، رہ گیا",
+"Saturday, not yet": "ہفتہ، ابھی نہیں",
+"Missed a day? That is what rest days are for, and if a streak does end, your points and badges stay. This is here to make small steps feel good, never to make you feel behind.": "کوئی دن رہ گیا؟ آرام کے دن اسی لیے ہیں، اور اگر سلسلہ ٹوٹ بھی جائے تو آپ کے پوائنٹس اور بیج باقی رہتے ہیں۔ یہ چھوٹے قدموں کو اچھا محسوس کروانے کے لیے ہے، آپ کو پیچھے محسوس کروانے کے لیے کبھی نہیں۔",
+"Each kind of practice earns 10 points once a day, up to 50.": "ہر قسم کی مشق دن میں ایک بار 10 پوائنٹس دیتی ہے، زیادہ سے زیادہ 50 تک۔",
+"resets tonight": "آج رات نیا ہوگا",
 "Notifications": "نوٹیفکیشنز",
 "Off until you turn them on. They never show what anyone wrote, so they are safe on a lock screen.": "جب تک آپ خود آن نہ کریں، یہ بند رہتے ہیں۔ ان میں کبھی کسی کا لکھا ہوا نظر نہیں آتا، اس لیے لاک اسکرین پر بھی محفوظ ہیں۔",
 "A soft nudge at your time. It only says “A quiet minute for yourself?”": "آپ کے چنے ہوئے وقت پر ہلکی سی یاد دہانی۔ اس میں بس لکھا ہوتا ہے ”اپنے لیے ایک پُرسکون لمحہ؟“",
@@ -2691,7 +2733,6 @@ export const UR: Record<string, string> = {
 "Leave the board": "بورڈ چھوڑیں",
 "Loading the board…": "بورڈ لوڈ ہو رہا ہے…",
 "Nobody has practised yet this week. Be the first.": "اس ہفتے ابھی کسی نے مشق نہیں کی۔ پہلے آپ بنیں۔",
-"resets tonight": "آج رات نیا ہوگا",
 "Light your first flame": "اپنا پہلا شعلہ جلائیں",
 "Flame lit": "شعلہ روشن",
 "Your first flame of the streak": "سلسلے کا پہلا شعلہ",
@@ -3051,5 +3092,25 @@ export const PATTERNS: [string, string][] = [
 [
 "{0} plant in your garden",
 "آپ کے باغ میں {0} پودا"
+],
+[
+"{0} rest days left this week",
+"اس ہفتے آرام کے {0} دن باقی"
+],
+[
+"{0} rest day left this week",
+"اس ہفتے آرام کا {0} دن باقی"
+],
+[
+"Best {0} · {1} points",
+"بہترین {0} · {1} پوائنٹس"
+],
+[
+"resets in {0} days",
+"{0} دن میں نئے سرے سے"
+],
+[
+"resets in {0} day",
+"{0} دن میں نئے سرے سے"
 ]
 ]

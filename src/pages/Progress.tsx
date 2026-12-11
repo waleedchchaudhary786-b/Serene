@@ -17,6 +17,7 @@ import { MoreToExplore } from '../components/mirror/MoreToExplore'
 
 const SOFT = [0.22, 0.9, 0.24, 1] as const
 const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+const WEEKDAY_SR = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
 /** A number that counts up to its value when it first appears. */
 function CountUp({ to, ms = 900 }: { to: number; ms?: number }) {
@@ -76,7 +77,7 @@ function Hero({ s }: { s: Summary }) {
             </motion.div>
             <div>
               <p id="flame-h" className="serif text-[4.5rem] leading-none sm:text-[5.5rem]"><CountUp to={s.streak} /></p>
-              <p className="label mt-1">day streak · {tierName}</p>
+              <p className="label mt-1">{`day streak · ${tierName}`}</p>
             </div>
           </div>
           <div>
@@ -89,9 +90,9 @@ function Hero({ s }: { s: Summary }) {
                     <Moon size={15} aria-hidden />
                   </motion.span>
                 ))}
-                <span className="text-muted">{s.restLeft} rest day{s.restLeft === 1 ? '' : 's'} left this week</span>
+                <span className="text-muted">{`${s.restLeft} rest ${s.restLeft === 1 ? 'day' : 'days'} left this week`}</span>
               </span>
-              <span className="text-muted">Best <b className="text-ink">{s.best}</b> · {s.total.toLocaleString('en')} points</span>
+              <span className="text-muted">{`Best ${s.best} · ${s.total.toLocaleString('en')} points`}</span>
             </div>
           </div>
         </div>
@@ -109,7 +110,7 @@ function Hero({ s }: { s: Summary }) {
                   : <span className={`size-2 rounded-full ${d.state === 'missed' ? 'bg-ink/25' : 'bg-line'}`} />}
               </span>
               <span className={`font-mono text-[0.7rem] ${d.state === 'today' || (d.state === 'lit' && i === (new Date().getDay() + 6) % 7) ? 'text-accent' : 'text-muted'}`}>{DAYS[i]}</span>
-              <span className="sr-only">{d.day.toDateString()}: {d.state === 'lit' ? 'practised' : d.state === 'rest' ? 'rest day' : d.state === 'today' ? 'today, not yet' : d.state === 'missed' ? 'missed' : 'not yet'}</span>
+              <span className="sr-only">{`${WEEKDAY_SR[d.day.getDay()]}, ${d.state === 'lit' ? 'practised' : d.state === 'rest' ? 'rest day' : d.state === 'today' ? 'today, not yet' : d.state === 'missed' ? 'missed' : 'not yet'}`}</span>
             </motion.li>
           ))}
         </ol>
@@ -144,7 +145,7 @@ function Today({ s }: { s: Summary }) {
           </span>
           <div>
             <h2 id="today-h" className="serif text-[1.7rem] leading-tight">Today</h2>
-            <p className="mt-1 text-[0.95rem] text-muted">Each kind of practice earns {10} points once a day, up to {CAP}.</p>
+            <p className="mt-1 text-[0.95rem] text-muted">{`Each kind of practice earns 10 points once a day, up to ${CAP}.`}</p>
           </div>
         </div>
         {s.todayKinds.length > 0 && (

@@ -63,6 +63,30 @@ self.addEventListener('fetch', (e) => {
     return res
   })))
 })
+
+// notifications the person turned on in Your space. The words come from Serene's server and are always neutral.
+self.addEventListener('push', (e) => {
+  let d = {}
+  try { d = e.data ? e.data.json() : {} } catch (_) { d = {} }
+  const kind = ['checkin', 'reply', 'helped'].includes(d.kind) ? d.kind : 'checkin'
+  const body = typeof d.body === 'string' && d.body ? d.body : 'A quiet minute for yourself?'
+  const url = typeof d.url === 'string' ? d.url : (kind === 'checkin' ? 'progress' : 'community')
+  // one tag per kind, so a new alert replaces the last one instead of stacking up
+  e.waitUntil(self.registration.showNotification(d.title || 'Serene', {
+    body, tag: 'serene-' + kind, icon: 'icons/apple-touch-icon.png', badge: 'icons/icon-96.webp', data: { url },
+  }))
+})
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close()
+  // only ever open a page of this site
+  let target = self.registration.scope
+  try { const u = new URL((e.notification.data && e.notification.data.url) || '', self.registration.scope); if (u.href.startsWith(self.registration.scope)) target = u.href } catch (_) { /* keep the home page */ }
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    const open = list.find((c) => c.url.startsWith(self.registration.scope))
+    if (open) return open.focus().then((c) => (c && 'navigate' in c ? c.navigate(target) : c))
+    return self.clients.openWindow(target)
+  }))
+})
 `
       this.emitFile({ type: 'asset', fileName: 'sw.js', source })
     },

@@ -426,3 +426,157 @@ language sql stable security definer set search_path = public as $$
   order by rank, nickname
 $$;
 grant execute on function join_board(text), record_practice(int), leave_board(), weekly_board() to authenticated;
+
+
+-- ═══ Notifications ═════════════════════════════════════════════════════════
+-- Opt-in pushes, sent by the "push" edge function (see SETUP.md, Notifications). What is kept: the browser's push
+-- address and keys, the chosen check-in time, time zone, language and which alerts are on. Never anything anyone wrote.
+-- Lock-screen words are always neutral ("Someone replied to you"). Community pushes wait out quiet hours (23:00 to 08:00
+-- in the person's own time zone), at most one an hour per person, and at most one "helped" per post per day.
+
+create table if not exists push_subscriptions (
+  endpoint text primary key check (endpoint like 'https://%' and char_length(endpoint) < 1000),
+  p256dh text not null check (char_length(p256dh) < 200),
+  auth text not null check (char_length(auth) < 100),
+  user_id uuid not null default auth.uid(),
+  checkin_time time,
+  tz text not null default 'Asia/Karachi',
+  lang text not null default 'en' check (lang in ('en', 'ur')),
+  want_replies boolean not null default false,
+  want_helped boolean not null default false,
+  last_checkin date,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists push_subscriptions_user on push_subscriptions (user_id);
+
+create table if not exists push_queue (
+  id bigserial primary key,
+  user_id uuid not null,
+  kind text not null check (kind in ('reply', 'helped')),
+  target uuid not null,
+  created_at timestamptz not null default now(),
+  sent_at timestamptz
+);
+create index if not exists push_queue_waiting on push_queue (user_id) where sent_at is null;
+
+alter table push_subscriptions enable row level security;
+alter table push_queue enable row level security;
+-- people can see and remove their own subscription; saving goes through save_push(). The queue has no policies:
+-- nobody but the service role can read it.
+drop policy if exists "own push read" on push_subscriptions;
+create policy "own push read" on push_subscriptions for select using (user_id = auth.uid());
+drop policy if exists "own push delete" on push_subscriptions;
+create policy "own push delete" on push_subscriptions for delete using (user_id = auth.uid());
+revoke all on push_queue from anon, authenticated;
+revoke insert, update on push_subscriptions from anon, authenticated;
+
+-- Save (or move to this session) one browser's subscription with its settings.
+create or replace function save_push(p_endpoint text, p_p256dh text, p_auth text, p_checkin time, p_tz text, p_lang text, p_replies boolean, p_helped boolean)
+returns void language plpgsql security definer set search_path = public as $$
+declare tz text := case when exists (select 1 from pg_timezone_names where name = p_tz) then p_tz else 'Asia/Karachi' end;
+begin
+  if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  insert into push_subscriptions (endpoint, p256dh, auth, user_id, checkin_time, tz, lang, want_replies, want_helped)
+  values (p_endpoint, p_p256dh, p_auth, auth.uid(), p_checkin, tz, case when p_lang = 'ur' then 'ur' else 'en' end, coalesce(p_replies, false), coalesce(p_helped, false))
+  on conflict (endpoint) do update set
+    p256dh = excluded.p256dh, auth = excluded.auth, user_id = excluded.user_id, tz = excluded.tz, lang = excluded.lang,
+    want_replies = excluded.want_replies, want_helped = excluded.want_helped, updated_at = now(),
+    -- a new time means today's check-in can still come; the same time keeps today's "already sent"
+    last_checkin = case when push_subscriptions.checkin_time is not distinct from excluded.checkin_time then push_subscriptions.last_checkin end,
+    checkin_time = excluded.checkin_time;
+end $$;
+
+create or replace function drop_push(p_endpoint text) returns void language sql security definer set search_path = public as $$
+  delete from push_subscriptions where endpoint = p_endpoint and user_id = auth.uid()
+$$;
+revoke execute on function save_push(text, text, text, time, text, text, boolean, boolean), drop_push(text) from public, anon;
+grant execute on function save_push(text, text, text, time, text, text, boolean, boolean), drop_push(text) to authenticated;
+
+-- A reply became visible: tell the thread's author and, for a reply to a reply, that reply's author. Never yourself.
+create or replace function queue_reply_push() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.status <> 'published' or (tg_op = 'UPDATE' and old.status = 'published') then return null; end if;
+  insert into push_queue (user_id, kind, target)
+  select distinct who, 'reply', new.thread_id from (
+    select author as who from forum_threads where id = new.thread_id
+    union select author from forum_replies where id = new.parent_id
+  ) w
+  where who is distinct from new.author
+    and exists (select 1 from push_subscriptions s where s.user_id = who and s.want_replies)
+    -- one waiting reply alert per thread is enough
+    and not exists (select 1 from push_queue q where q.user_id = who and q.kind = 'reply' and q.target = new.thread_id and q.sent_at is null);
+  return null;
+end $$;
+drop trigger if exists queue_reply_push on forum_replies;
+create trigger queue_reply_push after insert or update of status on forum_replies for each row execute function queue_reply_push();
+
+-- "This helped" on a thread, or a heart on a reply: at most one helped alert per post per day.
+create or replace function queue_helped_push() returns trigger language plpgsql security definer set search_path = public as $$
+declare who uuid;
+begin
+  if new.kind = 'heart' then select author into who from forum_threads where id = new.target and status = 'published';
+  elsif new.kind = 'reply-heart' then select author into who from forum_replies where id = new.target and status = 'published';
+  else return null; end if;
+  if who is null or who = new.user_id then return null; end if;
+  if not exists (select 1 from push_subscriptions s where s.user_id = who and s.want_helped) then return null; end if;
+  if exists (select 1 from push_queue q where q.user_id = who and q.kind = 'helped' and q.target = new.target and q.created_at > now() - interval '1 day') then return null; end if;
+  insert into push_queue (user_id, kind, target) values (who, 'helped', new.target);
+  return null;
+end $$;
+drop trigger if exists queue_helped_push on forum_reactions;
+create trigger queue_helped_push after insert on forum_reactions for each row execute function queue_helped_push();
+
+-- For the push edge function only (service role). Claims what is due now and returns one row per message to send:
+--  · check-ins whose time passed in the last 10 minutes in the subscriber's time zone, once per day
+--  · waiting community alerts, outside quiet hours and no more than one an hour per person, a reply alert winning over helped
+-- Claiming marks them sent straight away, so two runs at once never send the same message twice.
+create or replace function due_pushes(p_now timestamptz default now())
+returns table (endpoint text, p256dh text, auth text, kind text, lang text)
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is not null then raise exception 'service_role_only'; end if;
+
+  return query
+  with c as (
+    select s.endpoint, (p_now at time zone s.tz) as local_now, s.checkin_time
+    from push_subscriptions s where s.checkin_time is not null
+  ), d as (
+    select c.endpoint, (c.local_now - make_interval(mins => m.mins))::date as occurs
+    from c, lateral (select (mod(((extract(epoch from (c.local_now::time - c.checkin_time)) / 60)::int + 1440), 1440)) as mins) m
+    where m.mins < 10
+  ), upd as (
+    update push_subscriptions s set last_checkin = d.occurs from d
+    where s.endpoint = d.endpoint and s.last_checkin is distinct from d.occurs
+    returning s.endpoint, s.p256dh, s.auth, s.lang
+  )
+  select upd.endpoint, upd.p256dh, upd.auth, 'checkin'::text, upd.lang from upd;
+
+  return query
+  with people as (
+    select q.user_id,
+           bool_or(q.kind = 'reply' and s.want_replies) as reply,
+           bool_or(q.kind = 'helped' and s.want_helped) as helped
+    from push_queue q join push_subscriptions s on s.user_id = q.user_id
+    where q.sent_at is null
+      and extract(hour from (p_now at time zone s.tz)) between 8 and 22
+      and not exists (select 1 from push_queue p where p.user_id = q.user_id and p.sent_at > p_now - interval '1 hour')
+    group by q.user_id
+    having bool_or(q.kind = 'reply' and s.want_replies) or bool_or(q.kind = 'helped' and s.want_helped)
+  ), claimed as (
+    update push_queue q set sent_at = p_now from people
+    where q.user_id = people.user_id and q.sent_at is null
+    returning q.user_id
+  ), go as (
+    select distinct p.user_id, case when p.reply then 'reply' else 'helped' end as kind
+    from people p where exists (select 1 from claimed where claimed.user_id = p.user_id)
+  )
+  select s.endpoint, s.p256dh, s.auth, go.kind, s.lang
+  from go join push_subscriptions s on s.user_id = go.user_id
+  where (go.kind = 'reply' and s.want_replies) or (go.kind = 'helped' and s.want_helped);
+
+  -- old alerts are only needed for the hourly and daily limits; ones nobody wants any more just expire
+  delete from push_queue where coalesce(sent_at, created_at) < p_now - interval '3 days';
+end $$;
+revoke execute on function due_pushes(timestamptz) from public, anon, authenticated;
+grant execute on function due_pushes(timestamptz) to service_role;

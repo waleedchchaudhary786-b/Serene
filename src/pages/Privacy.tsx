@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'motion/react'
-import { UserX, EyeOff, Smartphone, Trash2, Download, Mail, Server, MessageCircle, Lock, Phone, Baby, RefreshCw } from 'lucide-react'
+import { UserX, EyeOff, Smartphone, Trash2, Download, Mail, Server, MessageCircle, Lock, Phone, Baby, RefreshCw, Bell } from 'lucide-react'
 import { PageHeader } from '../components/PageHeader'
 import { useHelp } from '../components/HelpContext'
 import { EXHALE, Reveal } from '../utils/motion'
@@ -17,12 +17,13 @@ const PROMISES = [
   { g: Trash2, t: 'Yours to delete', d: 'Erase it all in one tap, any time.' },
 ]
 const ON_DEVICE = ['Journal', 'Brain dump', 'Safety plan', 'Reasons for living', 'Staying-well plan', 'Thought checks', 'Worry jar', 'Sleep diary', 'Trusted people', 'Hope box', 'Mood and energy', 'Theme']
-const ON_SERVER = ['Forum posts you publish', 'The pseudonym beside them', 'A random anonymous ID', 'Posts you report']
+const ON_SERVER = ['Forum posts you publish', 'The pseudonym beside them', 'A random anonymous ID', 'Posts you report', 'Notification settings, if you turn them on']
 
 const SECTIONS: { id: string; g: typeof Lock; t: string; body: React.ReactNode }[] = [
   { id: 'device', g: Smartphone, t: 'What stays on your device', body: <p>Your journal, brain dump, safety plan, reasons for living, staying-well plan, thought checks, worry jar, sleep diary, trusted people, hope box, energy and mood tracking, and your light or dark theme choice are saved in your browser or app storage on your own phone or computer. They are never sent to us. Clearing the app’s data, uninstalling the app or clearing your browser storage deletes them for good.</p> },
   { id: 'server', g: Server, t: 'What is stored on our server', body: <><p>The forum and community wall are shared with other visitors, so posts you choose to publish there are stored in our database, which is hosted by Supabase. Each post is saved with the pseudonym shown beside it, the text you wrote and the time it was posted.</p><p>To let you edit or delete your own posts, Serene signs your device in anonymously. This creates a random identifier that is not linked to your name, email or phone. If you report a post, we store which post was reported so a moderator can review it. A moderator reads new posts before other visitors see them, and posts that sound like a crisis are kept private between you and the moderators.</p></> },
   { id: 'companion', g: MessageCircle, t: 'The companion', body: <p>When you talk to the companion, your recent messages are sent to Serene’s server function, which passes them to an AI model provided by Anthropic to write a reply. Messages are used only to produce that reply and are not saved in our database. Safety checks for crisis language run on your device before anything is sent. Please do not share your full name, address or other identifying details in the companion.</p> },
+  { id: 'notify', g: Bell, t: 'Notifications', body: <p>Notifications are off until you turn them on in Your space. If you do, we store your browser’s push address, the check-in time you chose, your time zone and language, and which alerts you want. Nothing you have written is stored for this, and the messages never show what anyone wrote. Turning them all off, or erasing everything in Your space, deletes these settings from our server straight away.</p> },
   { id: 'links', g: Phone, t: 'Links and phone numbers', body: <p>Tapping a helpline number opens your phone’s dialler, and tapping an outside website opens it in a browser. Those services have their own privacy policies, and Serene does not see what happens there.</p> },
   { id: 'delete', g: Trash2, t: 'Deleting your data', body: <p>You can delete your own forum threads at any time from the thread itself. For community wall posts or replies, email us. Data on your device is removed when you clear the app’s storage or uninstall it, or straight away from Your space. To ask us to remove anything else, email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> and include the post or pseudonym you mean. We will act on requests within 30 days.</p> },
   { id: 'security', g: Lock, t: 'Security', body: <p>All data sent between your device and our server is encrypted in transit. Database rules only let an author change their own forum threads, and moderators remove posts that break the <Link to="/about">safety policy</Link>.</p> },

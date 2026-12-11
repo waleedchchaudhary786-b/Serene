@@ -1,3 +1,4 @@
+import { MeetKiran } from '../components/chat/MeetKiran'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Link } from 'react-router-dom'
@@ -94,6 +95,7 @@ export default function Companion() {
   const [stream, setStream] = useState<string | null>(null)
   const [checkin, setCheckin] = useState<CheckIn | null>(null)
   const [faqOpen, setFaqOpen] = useState(false)
+  const [meet, setMeet] = useState(false)
   const lastBot = [...msgs].reverse().find((m) => m.from === 'bot')?.id
   const ask = (f: Faq) => { setMsgs((m) => [...m, ...faqMsgs(f)]); setFaqOpen(false); if (FAQ_SAFE.has(f.q)) setCrisis(true) }
   useEffect(() => { aiMode().then(setMode) }, [])
@@ -127,7 +129,7 @@ export default function Companion() {
       </div>
 
       <div className="mt-6 flex items-center justify-between">
-        <div className="flex items-center gap-3"><BuddyFace size={52} thinking={thinking || stream !== null} listening={!!text.trim()} /><div><BuddyName who={who} as="h1" className="text-[1.4rem]" /><p className="label mt-1">serene companion · {thinking ? 'thinking…' : stream !== null ? 'writing…' : mode === 'claude' || mode === 'endpoint' ? 'ai · here and listening' : 'here and listening'}</p></div></div>
+        <div className="flex items-center gap-3"><BuddyFace size={52} thinking={thinking || stream !== null} listening={!!text.trim()} /><div><BuddyName who={who} as="h1" className="text-[1.4rem]" /><p className="label mt-1">serene companion · {thinking ? 'thinking…' : stream !== null ? 'writing…' : mode === 'claude' || mode === 'endpoint' ? 'ai · here and listening' : 'here and listening'}</p><button type="button" onClick={() => setMeet(true)} className="mt-1 text-[0.85rem] text-accent underline underline-offset-4">{`Meet ${who.name}`}</button></div></div>
         <button onClick={() => { setMsgs([openingMessage()]); setMood({ crisis: false, level: null }); setCheckin(null) }} className="tap inline-flex items-center gap-2 rounded-full px-3 text-[0.85rem] text-muted hover:text-ink"><Trash2 size={15} />Clear</button>
       </div>
 
@@ -201,6 +203,7 @@ export default function Companion() {
           <motion.button whileTap={{ scale: 0.92 }} type="submit" disabled={!text.trim() || thinking} aria-label="Send" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-on-accent disabled:opacity-40"><ArrowUp size={19} /></motion.button>
         </div>
       </form>
+      <MeetKiran open={meet} onClose={() => setMeet(false)} />
     </section>
   )
 }

@@ -10,6 +10,8 @@ import type { Faq } from '../../data/faq'
 import { FaqBrowser, BotExtras, faqMsgs } from './ChatBits'
 import { BuddyFace } from './Face'
 import { MoodCheck } from './MoodCheck'
+import { KiranNote } from './KiranNote'
+import { onPractice } from '../../services/practice'
 import { BuddyName } from './BuddyName'
 import { isNightNow, nameFor, useBuddyName } from '../../services/buddyName'
 import { setMood, useMood, flashFace } from '../../services/buddyMood'
@@ -35,6 +37,22 @@ export function ChatBuddy() {
   const [faq, setFaq] = useState(true)
   const lastBot = [...msgs].reverse().find((m) => m.from === 'bot')?.id
   const list = useRef<HTMLDivElement>(null), input = useRef<HTMLTextAreaElement>(null)
+  // Kiran hops when you finish a practice, and dozes off if the page is left alone for a while
+  const [hop, setHop] = useState(false)
+  const [doze, setDoze] = useState(false)
+  useEffect(() => onPractice(() => { setHop(true); flashFace('joy', 2000) }), [])
+  useEffect(() => {
+    let t = 0, dozing = false
+    const sleep = () => { dozing = true; setDoze(true) }
+    const wake = () => {
+      clearTimeout(t); t = window.setTimeout(sleep, 50000)
+      if (dozing) { dozing = false; setDoze(false); flashFace('surprised', 700) }
+    }
+    const evs = ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart'] as const
+    evs.forEach((e) => addEventListener(e, wake, { passive: true }))
+    wake()
+    return () => { clearTimeout(t); evs.forEach((e) => removeEventListener(e, wake)) }
+  }, [])
   useEffect(() => { try { sessionStorage.setItem('sukoon-buddy', JSON.stringify(msgs.slice(-30))) } catch { /* private mode */ } }, [msgs])
   useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight, behavior: 'smooth' }) }, [msgs, thinking, stream, open])
   useEffect(() => { setOpen(false) }, [pathname])
@@ -67,12 +85,15 @@ export function ChatBuddy() {
   return (
     <>
       <MoodCheck chatOpen={open} onTalk={talkFrom} />
-      <motion.button layout type="button" onClick={() => { setOpen((o) => !o); buzz('tick') }} aria-expanded={open} aria-controls="buddy-panel"
+      <span className="relative">
+      <KiranNote chatOpen={open} />
+      <motion.span className="block" animate={hop ? { y: [0, -16, 0, -6, 0] } : { y: 0 }} transition={{ duration: 0.8, ease: 'easeOut' }} onAnimationComplete={() => setHop(false)}>
+      <motion.button layout type="button" onClick={() => { setOpen((o) => !o); setDoze(false); buzz('tick') }} aria-expanded={open} aria-controls="buddy-panel"
         aria-label={open ? 'Close the chat' : `Chat with ${who.name}, the Serene companion`} onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}
         initial={{ opacity: 0, scale: 0.6, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} whileHover={{ y: -4 }} whileTap={{ scale: 0.92 }}
         transition={{ layout: { duration: 0.5, ease: EXHALE }, default: { duration: 0.6, ease: EXHALE, delay: 0.8 } }}
         className="relative grid h-14 w-14 place-items-center rounded-full border border-line bg-surface/85 shadow-[0_14px_40px_-16px_rgba(20,25,22,0.45)] backdrop-blur-md">
-        <BuddyFace size={44} hover={hover && !open} happy={open} thinking={thinking} />
+        <BuddyFace size={44} hover={hover && !open} happy={open} thinking={thinking} force={doze && !open && !hover ? 'sleepy' : undefined} />
         <AnimatePresence>
           {!open && msgs.length === 1 && (
             <motion.span initial={{ opacity: 0, scale: 0 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0 }} transition={{ delay: 2.5, type: 'spring', stiffness: 300, damping: 18 }}
@@ -80,6 +101,8 @@ export function ChatBuddy() {
           )}
         </AnimatePresence>
       </motion.button>
+      </motion.span>
+      </span>
 
       <AnimatePresence>
         {open && (

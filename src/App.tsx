@@ -22,6 +22,7 @@ import { useSearchShortcut } from './components/SearchButton'
 import Home from './pages/Home'
 import { OfflineNote } from './components/OfflineNote'
 import { usePrefs } from './services/prefs'
+import { countView } from './services/traffic'
 
 // Every page except Home loads on demand, so a phone has far less to parse before the first screen.
 // Once the app is idle they all load quietly in the background, so moving between rooms (and using them offline) stays instant.
@@ -92,6 +93,7 @@ export default function App() {
   useEffect(prefetchAll, [])
   useSearchShortcut(() => setSearch(true))
   const loc = useLocation()
+  useEffect(() => { countView(loc.pathname) }, [loc.pathname])
   useQuickExitShortcut()
   const nav = useNavigate()
   useEffect(() => { initNative(() => nav(-1)) }, []) // eslint-disable-line react-hooks/exhaustive-deps

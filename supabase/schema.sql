@@ -580,3 +580,255 @@ begin
 end $$;
 revoke execute on function due_pushes(timestamptz) from public, anon, authenticated;
 grant execute on function due_pushes(timestamptz) to service_role;
+
+
+-- ═══ Main admin: full control ═════════════════════════════════════════════
+-- The main admin can lock the owner tools: while locked, only she changes staff, settings, updates and helplines.
+-- Other owners keep moderating like moderators do. Only the main admin can turn the lock on or off.
+alter table forum_config add column if not exists owners_locked boolean not null default false;
+
+create or replace function can_run_site() returns boolean language sql stable security definer set search_path = public as $$
+  select is_main_admin() or (is_owner() and not coalesce((select owners_locked from forum_config where id = 1), false))
+$$;
+
+create or replace function guard_config() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is not null and new.owners_locked is distinct from old.owners_locked and not is_main_admin() then
+    raise exception 'Only the main admin can lock or unlock the owner tools.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists guard_config on forum_config;
+create trigger guard_config before update on forum_config for each row execute function guard_config();
+
+drop policy if exists "owner config" on forum_config;
+create policy "owner config" on forum_config for update using (can_run_site()) with check (can_run_site());
+drop policy if exists "owners edit helplines" on helplines;
+create policy "owners edit helplines" on helplines for all using (can_run_site()) with check (can_run_site());
+drop policy if exists "owners write updates" on site_updates;
+create policy "owners write updates" on site_updates for all using (can_run_site()) with check (can_run_site());
+drop policy if exists "owners manage staff" on staff_emails;
+drop policy if exists "owners see staff" on staff_emails;
+create policy "owners see staff" on staff_emails for select using (is_owner());
+drop policy if exists "owners add staff" on staff_emails;
+create policy "owners add staff" on staff_emails for insert with check (can_run_site());
+drop policy if exists "owners change staff" on staff_emails;
+create policy "owners change staff" on staff_emails for update using (can_run_site()) with check (can_run_site());
+drop policy if exists "owners remove staff" on staff_emails;
+create policy "owners remove staff" on staff_emails for delete using (can_run_site());
+
+-- ═══ Staff activity ═══════════════════════════════════════════════════════
+-- What staff did, for the main admin's eyes only: staff changes, settings, updates, helplines, and every publish,
+-- remove or cleared report. Rows are written by the database itself; nobody can add, change or delete them.
+-- Kept for 180 days.
+create table if not exists staff_log (
+  id bigserial primary key,
+  at timestamptz not null default now(),
+  actor text not null,
+  action text not null,
+  detail text not null default ''
+);
+create index if not exists staff_log_at on staff_log (at desc);
+alter table staff_log enable row level security;
+revoke all on staff_log from anon, authenticated;
+grant select on staff_log to authenticated;
+drop policy if exists "main admin reads log" on staff_log;
+create policy "main admin reads log" on staff_log for select using (is_main_admin());
+
+create or replace function log_staff(p_action text, p_detail text) returns void language plpgsql security definer set search_path = public as $$
+begin
+  insert into staff_log (actor, action, detail)
+  values (coalesce((select lower(email) from auth.users where id = auth.uid()), 'the database'), p_action, left(coalesce(p_detail, ''), 120));
+  if random() < 0.02 then delete from staff_log where at < now() - interval '180 days'; end if;
+end $$;
+revoke execute on function log_staff(text, text) from public, anon, authenticated;
+
+create or replace function log_staff_list() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then perform log_staff('added ' || new.role, new.email);
+  elsif tg_op = 'DELETE' then perform log_staff('removed ' || old.role, old.email);
+  elsif new.role is distinct from old.role then perform log_staff('made ' || new.role, new.email);
+  end if;
+  return null;
+end $$;
+drop trigger if exists log_staff_list on staff_emails;
+create trigger log_staff_list after insert or update or delete on staff_emails for each row execute function log_staff_list();
+
+create or replace function log_config() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.premoderate is distinct from old.premoderate then
+    perform log_staff(case when new.premoderate then 'turned on review before posting' else 'turned off review before posting' end, '');
+  end if;
+  if new.owners_locked is distinct from old.owners_locked then
+    perform log_staff(case when new.owners_locked then 'locked the owner tools' else 'unlocked the owner tools' end, '');
+  end if;
+  return null;
+end $$;
+drop trigger if exists log_config on forum_config;
+create trigger log_config after update on forum_config for each row execute function log_config();
+
+create or replace function log_updates() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then perform log_staff('posted an update', new.title);
+  elsif tg_op = 'DELETE' then perform log_staff('deleted an update', old.title);
+  elsif new.published is distinct from old.published then
+    perform log_staff(case when new.published then 'showed an update' else 'hid an update' end, new.title);
+  elsif new.title is distinct from old.title or new.body is distinct from old.body then perform log_staff('edited an update', new.title);
+  end if;
+  return null;
+end $$;
+drop trigger if exists log_updates on site_updates;
+create trigger log_updates after insert or update or delete on site_updates for each row execute function log_updates();
+
+create or replace function log_helplines() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  perform log_staff(case tg_op when 'INSERT' then 'added a helpline' when 'DELETE' then 'removed a helpline' else 'edited a helpline' end,
+                    case when tg_op = 'DELETE' then old.name else new.name end);
+  return null;
+end $$;
+drop trigger if exists log_helplines on helplines;
+create trigger log_helplines after insert or update or delete on helplines for each row execute function log_helplines();
+
+-- publishing or removing a post, reply or wall note (only when staff do it, never an author's own edits)
+create or replace function log_status() returns trigger language plpgsql security definer set search_path = public as $$
+declare what text := case tg_table_name when 'forum_threads' then 'post' when 'forum_replies' then 'reply' else 'wall note' end;
+begin
+  if new.status is not distinct from old.status or auth.uid() is null or not is_staff() then return null; end if;
+  if new.status not in ('published', 'removed') then return null; end if;
+  perform log_staff(case when new.status = 'published' then 'published a ' else 'removed a ' end || what,
+                    coalesce(to_jsonb(new)->>'title', left(new.body, 80)));
+  return null;
+end $$;
+drop trigger if exists log_status_t on forum_threads;
+create trigger log_status_t after update of status on forum_threads for each row execute function log_status();
+drop trigger if exists log_status_r on forum_replies;
+create trigger log_status_r after update of status on forum_replies for each row execute function log_status();
+drop trigger if exists log_status_w on community_posts;
+create trigger log_status_w after update of status on community_posts for each row execute function log_status();
+
+create or replace function log_report() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is not null and is_staff() then perform log_staff('cleared a report', ''); end if;
+  return null;
+end $$;
+drop trigger if exists log_report_f on forum_reports;
+create trigger log_report_f after delete on forum_reports for each row execute function log_report();
+drop trigger if exists log_report_w on reports;
+create trigger log_report_w after delete on reports for each row execute function log_report();
+
+-- ═══ Traffic ══════════════════════════════════════════════════════════════
+-- Anonymous counts for the main admin. What is kept is only a tally per Pakistan day: how many page views each page
+-- had, how many visits came from a phone, tablet or computer, in English or Urdu, from search, social media, a link
+-- or typed in, at what hour, and how many people came back on a later day. No IP address, no cookie, no account,
+-- no ID: one person's visits can never be picked out or followed. Browsers that ask not to be tracked send nothing.
+-- The staff room is never counted. Kept for two years.
+create table if not exists site_traffic (
+  day date not null,
+  hour smallint not null default -1 check (hour between -1 and 23),
+  kind text not null check (kind in ('view', 'visit', 'visitor')),
+  path text not null default '',
+  device text not null default '' check (device in ('', 'phone', 'tablet', 'computer')),
+  lang text not null default '' check (lang in ('', 'en', 'ur')),
+  source text not null default '' check (source in ('', 'direct', 'search', 'social', 'link')),
+  who text not null default '' check (who in ('', 'new', 'back')),
+  app boolean not null default false,
+  n int not null default 0,
+  primary key (day, kind, hour, path, device, lang, source, who, app)
+);
+alter table site_traffic enable row level security;
+revoke all on site_traffic from anon, authenticated;
+
+-- kinds: 'view' a page was opened (path), 'visit' a new browsing session began, 'visitor' the first visit of the
+-- day on this device (who: new or back). Anything unexpected is quietly ignored.
+create or replace function log_traffic(p_kind text, p_path text default '', p_device text default '', p_lang text default '',
+  p_source text default '', p_who text default '', p_app boolean default false)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  k text := p_kind;
+  pth text := lower(left(coalesce(p_path, ''), 80));
+  d text := case when p_device in ('phone', 'tablet', 'computer') then p_device else '' end;
+  lg text := case when p_lang in ('en', 'ur') then p_lang else '' end;
+  src text := case when p_source in ('direct', 'search', 'social', 'link') then p_source else '' end;
+  w text := case when p_who in ('new', 'back') then p_who else '' end;
+  h smallint := -1;
+begin
+  if k not in ('view', 'visit', 'visitor') then return; end if;
+  if k = 'view' then
+    if pth like '/staff%' then return; end if;
+    if pth !~ '^/[a-z0-9/_:-]{0,60}$' then pth := '/other'; end if;
+    d := ''; lg := ''; src := ''; w := '';
+  else
+    pth := '';
+    if k = 'visit' then h := extract(hour from now() at time zone 'Asia/Karachi')::smallint; w := '';
+    else lg := ''; src := ''; end if;
+  end if;
+  insert into site_traffic as t (day, hour, kind, path, device, lang, source, who, app, n)
+  values (board_today(), h, k, pth, d, lg, src, w, coalesce(p_app, false) and k <> 'view', 1)
+  on conflict (day, kind, hour, path, device, lang, source, who, app) do update set n = t.n + 1;
+end $$;
+revoke execute on function log_traffic(text, text, text, text, text, text, boolean) from public;
+grant execute on function log_traffic(text, text, text, text, text, text, boolean) to anon, authenticated;
+
+-- The main admin's overview for the last p_days days (7 to 365), with the same length before it to compare against.
+create or replace function traffic_overview(p_days int default 30) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  nd int := least(greatest(coalesce(p_days, 30), 7), 365);
+  t date := board_today();
+  a date := t - nd + 1;   -- this period: a .. t
+  pa date := a - nd;      -- the one before: pa .. a - 1
+  since timestamptz := (a::timestamp at time zone 'Asia/Karachi');
+  out jsonb;
+begin
+  if not is_main_admin() then raise exception 'main_admin_only'; end if;
+  delete from site_traffic where day < t - 730;
+
+  select jsonb_build_object(
+    'days', nd, 'from', a, 'to', t,
+    'now', jsonb_build_object(
+      'visitors', coalesce(sum(s.n) filter (where kind = 'visitor' and day >= a), 0),
+      'visits',   coalesce(sum(s.n) filter (where kind = 'visit' and day >= a), 0),
+      'views',    coalesce(sum(s.n) filter (where kind = 'view' and day >= a), 0),
+      'new',      coalesce(sum(s.n) filter (where kind = 'visitor' and who = 'new' and day >= a), 0),
+      'back',     coalesce(sum(s.n) filter (where kind = 'visitor' and who = 'back' and day >= a), 0),
+      'app',      coalesce(sum(s.n) filter (where kind = 'visit' and app and day >= a), 0)),
+    'before', jsonb_build_object(
+      'visitors', coalesce(sum(s.n) filter (where kind = 'visitor' and day < a), 0),
+      'visits',   coalesce(sum(s.n) filter (where kind = 'visit' and day < a), 0),
+      'views',    coalesce(sum(s.n) filter (where kind = 'view' and day < a), 0)),
+    'today', jsonb_build_object(
+      'visitors', coalesce(sum(s.n) filter (where kind = 'visitor' and day = t), 0),
+      'visits',   coalesce(sum(s.n) filter (where kind = 'visit' and day = t), 0),
+      'views',    coalesce(sum(s.n) filter (where kind = 'view' and day = t), 0)))
+  into out from site_traffic s where day >= pa and day <= t;
+
+  out := out || jsonb_build_object(
+    'daily', (select coalesce(jsonb_agg(jsonb_build_object('day', g.d, 'visitors', coalesce(x.v, 0), 'visits', coalesce(x.s, 0), 'views', coalesce(x.p, 0)) order by g.d), '[]')
+              from generate_series(a, t, interval '1 day') g(d)
+              left join (select day, sum(n) filter (where kind = 'visitor') v, sum(n) filter (where kind = 'visit') s, sum(n) filter (where kind = 'view') p
+                         from site_traffic where day >= a group by day) x on x.day = g.d::date),
+    'pages', (select coalesce(jsonb_agg(jsonb_build_object('k', path, 'n', v) order by v desc, path), '[]') from
+              (select path, sum(n) v from site_traffic where kind = 'view' and day >= a group by path order by v desc, path limit 12) p),
+    'devices', (select coalesce(jsonb_agg(jsonb_build_object('k', device, 'n', v) order by v desc), '[]') from
+              (select device, sum(n) v from site_traffic where kind = 'visit' and day >= a and device <> '' group by device) p),
+    'langs', (select coalesce(jsonb_agg(jsonb_build_object('k', lang, 'n', v) order by v desc), '[]') from
+              (select lang, sum(n) v from site_traffic where kind = 'visit' and day >= a and lang <> '' group by lang) p),
+    'sources', (select coalesce(jsonb_agg(jsonb_build_object('k', source, 'n', v) order by v desc), '[]') from
+              (select source, sum(n) v from site_traffic where kind = 'visit' and day >= a and source <> '' group by source) p),
+    'hours', (select jsonb_agg(coalesce(x.v, 0) order by g.h) from generate_series(0, 23) g(h)
+              left join (select hour, sum(n) v from site_traffic where kind = 'visit' and day >= a group by hour) x on x.hour = g.h),
+    'community', jsonb_build_object(
+      'posts',   (select count(*) from forum_threads where created_at >= since),
+      'replies', (select count(*) from forum_replies where created_at >= since),
+      'wall',    (select count(*) from community_posts where created_at >= since),
+      'held',    (select count(*) from forum_threads where created_at >= since and status = 'held')
+                 + (select count(*) from forum_replies where created_at >= since and status = 'held')
+                 + (select count(*) from community_posts where created_at >= since and status = 'held'),
+      'reports', (select count(*) from forum_reports where created_at >= since) + (select count(*) from reports where created_at >= since),
+      'pushes',  (select count(*) from push_subscriptions),
+      'board',   (select count(*) from practice_players)));
+  return out;
+end $$;
+revoke execute on function traffic_overview(int) from public, anon;
+grant execute on function traffic_overview(int) to authenticated;
+grant execute on function is_main_admin() to authenticated;

@@ -2,17 +2,19 @@
    Staff sign in with a link sent to their email. What they can do comes from the database (staff_emails → profiles.role):
    moderators review the forum queue, held posts, reports and the wall; the owner also manages staff and settings.
    Row-level security enforces all of this on the server; this page only shows what the database allows. */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Session } from '@supabase/supabase-js'
-import { Check, Copy, Eye, EyeOff, LogOut, Mail, Megaphone, RefreshCw, ShieldCheck, Trash2, X } from 'lucide-react'
+import { Check, Copy, Eye, EyeOff, Lock, LogOut, Mail, Megaphone, RefreshCw, ShieldCheck, Trash2, X } from 'lucide-react'
 import { supabase } from '../services/supabase'
 import { SPACES } from '../services/forum'
+import { Traffic } from '../components/staff/Traffic'
+import { Activity } from '../components/staff/Activity'
 
 type Role = 'member' | 'moderator' | 'owner'
 type Item = { kind: 'thread' | 'reply' | 'wall'; id: string; title?: string; body: string; pseudonym: string; space?: string; status: string; created_at: string; thread_title?: string }
 type Report = { id: string; target_id: string; created_at: string; table: 'forum_reports' | 'reports'; item?: Item }
-type Tab = 'waiting' | 'held' | 'reports' | 'wall' | 'updates' | 'settings'
+type Tab = 'traffic' | 'waiting' | 'held' | 'reports' | 'wall' | 'updates' | 'settings' | 'activity'
 
 const CARE = `Thank you for trusting us with this. It sounds like you're in a lot of pain right now, and you deserve support from a real person. If you might act on these thoughts, please call 1122 or go to the nearest emergency department. You can also talk to Rozan (0800-22444, weekdays) or Taskeen (0316-8275336, Monday to Saturday). The "I'm not safe" page on Serene has everything in one place. We're glad you're here.`
 
@@ -130,6 +132,20 @@ function Room({ role, email }: { role: Role; email: string }) {
   const [wall, setWall] = useState<Item[]>([])
   const [reports, setReports] = useState<Report[]>([])
   const [busy, setBusy] = useState(false)
+  // the main admin gets traffic and the staff activity log, and can lock the owner tools for everyone else
+  const [main, setMain] = useState(false)
+  const [locked, setLocked] = useState(false)
+  const picked = useRef(false)
+  const pick = (t: Tab) => { picked.current = true; setTab(t) }
+  useEffect(() => {
+    if (!supabase || role !== 'owner') return
+    void supabase.rpc('is_main_admin').then(({ data }) => {
+      setMain(data === true)
+      if (data === true && !picked.current) setTab('traffic')
+    })
+    void supabase.from('forum_config').select('owners_locked').eq('id', 1).maybeSingle().then(({ data }) => setLocked(!!data?.owners_locked))
+  }, [role])
+  const canRun = main || !locked
 
   const load = useCallback(async () => {
     if (!supabase) return
@@ -195,18 +211,20 @@ function Room({ role, email }: { role: Role; email: string }) {
   }
 
   const TABS: { k: Tab; t: string; n?: number }[] = [
+    ...(main ? [{ k: 'traffic' as Tab, t: 'Traffic' }] : []),
     { k: 'waiting', t: 'Waiting', n: waiting.length },
     { k: 'held', t: 'Held', n: held.length },
     { k: 'reports', t: 'Reports', n: reports.length },
     { k: 'wall', t: 'Wall' },
     ...(role === 'owner' ? [{ k: 'updates' as Tab, t: 'Updates' }, { k: 'settings' as Tab, t: 'Settings' }] : []),
+    ...(main ? [{ k: 'activity' as Tab, t: 'Activity' }] : []),
   ]
 
   return (
     <div className="mt-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="serif text-[clamp(2rem,6vw,2.8rem)] leading-tight">{role === 'owner' ? 'Owner' : 'Moderator'} <span className="ital text-accent">room.</span></h1>
+          <h1 className="serif text-[clamp(2rem,6vw,2.8rem)] leading-tight">{main ? 'Main admin' : role === 'owner' ? 'Owner' : 'Moderator'} <span className="ital text-accent">room.</span></h1>
           <p className="mt-1 text-[0.9rem] text-muted">Signed in as {email}</p>
         </div>
         <div className="flex gap-2">
@@ -217,7 +235,7 @@ function Room({ role, email }: { role: Role; email: string }) {
 
       <div role="tablist" className="mt-6 flex gap-1 overflow-x-auto rounded-full border border-line bg-surface p-1">
         {TABS.map((x) => (
-          <button key={x.k} role="tab" aria-selected={tab === x.k} onClick={() => setTab(x.k)}
+          <button key={x.k} role="tab" aria-selected={tab === x.k} onClick={() => pick(x.k)}
             className={`relative shrink-0 rounded-full px-4 py-2 text-[0.9rem] ${tab === x.k ? 'text-on-accent' : 'text-muted hover:text-ink'}`}>
             {tab === x.k && <motion.span layoutId="staff-tab" className="absolute inset-0 rounded-full bg-accent" transition={{ duration: 0.4, ease: [0.22, 0.9, 0.24, 1] }} />}
             <span className="relative">{x.t}{x.n ? ` · ${x.n}` : ''}</span>
@@ -269,8 +287,10 @@ function Room({ role, email }: { role: Role; email: string }) {
             <List empty="The wall is empty." items={wall} render={(it) => <Btn onClick={() => setStatus(it, 'removed')}><Trash2 size={15} aria-hidden /> Remove</Btn>} />
           </>
         )}
-        {tab === 'updates' && role === 'owner' && <Updates me={email} />}
-        {tab === 'settings' && role === 'owner' && <Settings me={email} />}
+        {tab === 'traffic' && main && <Traffic />}
+        {tab === 'updates' && role === 'owner' && <Updates me={email} canRun={canRun} />}
+        {tab === 'settings' && role === 'owner' && <Settings me={email} main={main} locked={locked} setLocked={setLocked} />}
+        {tab === 'activity' && main && <Activity me={email} />}
       </div>
     </div>
   )
@@ -321,7 +341,7 @@ function CopyCare() {
   )
 }
 
-function Settings({ me }: { me: string }) {
+function Settings({ me, main, locked, setLocked }: { me: string; main: boolean; locked: boolean; setLocked: (v: boolean) => void }) {
   const [premod, setPremod] = useState<boolean | null>(null)
   const [staff, setStaff] = useState<{ email: string; role: string; main: boolean }[]>([])
   const [email, setEmail] = useState('')
@@ -344,27 +364,52 @@ function Settings({ me }: { me: string }) {
     const { error } = await supabase.from('staff_emails').upsert({ email: email.trim().toLowerCase(), role })
     if (error) setErr(error.message.includes('main admin') ? error.message : 'Couldn’t add that address.'); else { setEmail(''); void load() }
   }
-  // the main admin manages owners; any owner manages moderators; nobody removes the main admin from here
-  const iAmMain = staff.some((x) => x.main && x.email === me.toLowerCase())
-  const canRemove = (x: { email: string; role: string; main: boolean }) => x.email !== me.toLowerCase() && !x.main && (x.role !== 'owner' || iAmMain)
+  // the main admin manages owners; other owners manage moderators unless she has locked the owner tools;
+  // nobody removes the main admin from here
+  const iAmMain = main || staff.some((x) => x.main && x.email === me.toLowerCase())
+  const canRun = iAmMain || !locked
+  const canRemove = (x: { email: string; role: string; main: boolean }) => canRun && x.email !== me.toLowerCase() && !x.main && (x.role !== 'owner' || iAmMain)
   const remove = async (address: string) => {
     if (!supabase || address === me.toLowerCase()) return
     const { error } = await supabase.from('staff_emails').delete().eq('email', address)
     setErr(error ? error.message : ''); void load()
   }
+  const toggleLock = async () => {
+    if (!supabase || !iAmMain) return
+    const next = !locked; setLocked(next)
+    const { error } = await supabase.from('forum_config').update({ owners_locked: next }).eq('id', 1)
+    if (error) { setLocked(!next); setErr('Couldn’t change the lock. Run the latest schema.sql in Supabase, then try again.') }
+  }
   const togglePremod = async () => {
-    if (!supabase || premod === null) return
+    if (!supabase || premod === null || !canRun) return
     const next = !premod; setPremod(next)
     await supabase.from('forum_config').update({ premoderate: next }).eq('id', 1)
   }
 
   return (
     <div className="space-y-8">
+      {iAmMain ? (
+        <section className="rounded-2xl border border-accent/40 bg-surface p-5">
+          <h2 className="serif flex items-center gap-2 text-[1.4rem]"><Lock size={18} className="text-accent" aria-hidden /> Only me</h2>
+          <p className="mt-1 text-[0.92rem] text-muted">When on, only you can change staff, settings, updates and helplines. Other owners can still moderate posts, like moderators do. Turn it off to share the owner tools again.</p>
+          <button type="button" role="switch" aria-checked={locked} aria-label="Only me" onClick={toggleLock}
+            className={`mt-4 inline-flex h-8 w-14 items-center rounded-full p-1 transition-colors ${locked ? 'bg-accent' : 'bg-line'}`}>
+            <motion.span className="size-6 rounded-full bg-white shadow" animate={{ x: locked ? 24 : 0 }} transition={{ duration: 0.3, ease: [0.22, 0.9, 0.24, 1] }} />
+          </button>
+          <span className="ml-3 align-middle text-[0.92rem]">{locked ? 'On' : 'Off'}</span>
+        </section>
+      ) : locked && (
+        <p className="flex items-start gap-3 rounded-2xl border border-line bg-surface p-4 text-[0.92rem]">
+          <Lock size={16} className="mt-0.5 shrink-0 text-accent" aria-hidden />
+          <span>The main admin has locked the owner tools, so for now only she can change staff, settings and updates. You can still moderate posts.</span>
+        </p>
+      )}
+
       <section className="rounded-2xl border border-line bg-surface p-5">
         <h2 className="serif text-[1.4rem]">Review before posting</h2>
         <p className="mt-1 text-[0.92rem] text-muted">When on, new posts and replies wait here until a moderator publishes them. Crisis language is always held, either way.</p>
-        <button type="button" role="switch" aria-checked={!!premod} onClick={togglePremod} disabled={premod === null}
-          className={`mt-4 inline-flex h-8 w-14 items-center rounded-full p-1 transition-colors ${premod ? 'bg-accent' : 'bg-line'}`}>
+        <button type="button" role="switch" aria-checked={!!premod} onClick={togglePremod} disabled={premod === null || !canRun}
+          className={`mt-4 inline-flex h-8 w-14 items-center rounded-full p-1 transition-colors disabled:opacity-50 ${premod ? 'bg-accent' : 'bg-line'}`}>
           <motion.span className="size-6 rounded-full bg-white shadow" animate={{ x: premod ? 24 : 0 }} transition={{ duration: 0.3, ease: [0.22, 0.9, 0.24, 1] }} />
         </button>
         <span className="ml-3 align-middle text-[0.92rem]">{premod === null ? '' : premod ? 'On' : 'Off'}</span>
@@ -372,7 +417,7 @@ function Settings({ me }: { me: string }) {
 
       <section className="rounded-2xl border border-line bg-surface p-5">
         <h2 className="serif text-[1.4rem]">Staff</h2>
-        <p className="mt-1 text-[0.92rem] text-muted">People sign in on this page with their email. Moderators review posts. Owners can also post updates and change staff and settings. Only the main admin adds or removes owners.</p>
+        <p className="mt-1 text-[0.92rem] text-muted">People sign in on this page with their email. Moderators review posts. Owners can also post updates and change staff and settings. Only the main admin adds or removes owners, and nobody can remove the main admin. There is no limit on how many moderators there can be.</p>
         <ul className="mt-4 divide-y divide-line">
           {staff.map((s) => (
             <li key={s.email} className="flex items-center justify-between gap-3 py-3">
@@ -384,7 +429,7 @@ function Settings({ me }: { me: string }) {
             </li>
           ))}
         </ul>
-        <form onSubmit={add} className="mt-4 flex flex-col gap-2 sm:flex-row">
+        {canRun && <form onSubmit={add} className="mt-4 flex flex-col gap-2 sm:flex-row">
           <label className="sr-only" htmlFor="new-staff">Email to add</label>
           <input id="new-staff" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="their@email.com"
             className="h-11 min-w-0 rounded-full sm:flex-1 border border-line bg-bg px-4 outline-none focus:border-accent" />
@@ -393,7 +438,7 @@ function Settings({ me }: { me: string }) {
             {iAmMain && <option value="owner">Owner</option>}
           </select>
           <button type="submit" className="btn btn-accent h-11">Add</button>
-        </form>
+        </form>}
         {err && <p className="mt-2 text-[0.88rem] text-alert">{err}</p>}
       </section>
     </div>
@@ -403,7 +448,7 @@ function Settings({ me }: { me: string }) {
 type Update = { id: string; title: string; body: string; link: string | null; published: boolean; author_email: string | null; created_at: string }
 
 /** Owners post short updates here. Published ones show to visitors as a small "What's new" note on the site. */
-function Updates({ me }: { me: string }) {
+function Updates({ me, canRun }: { me: string; canRun: boolean }) {
   const [list, setList] = useState<Update[]>([])
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
@@ -433,7 +478,12 @@ function Updates({ me }: { me: string }) {
 
   return (
     <div className="space-y-8">
-      <form onSubmit={post} className="rounded-2xl border border-line bg-surface p-5">
+      {!canRun ? (
+        <p className="flex items-start gap-3 rounded-2xl border border-line bg-surface p-4 text-[0.92rem]">
+          <Lock size={16} className="mt-0.5 shrink-0 text-accent" aria-hidden />
+          <span>The main admin has locked the owner tools, so only she can post, hide or delete updates for now.</span>
+        </p>
+      ) : <form onSubmit={post} className="rounded-2xl border border-line bg-surface p-5">
         <h2 className="serif flex items-center gap-2 text-[1.4rem]"><Megaphone size={20} className="text-accent" aria-hidden /> Post an update</h2>
         <p className="mt-1 text-[0.92rem] text-muted">Visitors see the newest update as a small note on the site until they close it. Keep it short and kind.</p>
         <label className="mt-4 block text-[0.88rem]" htmlFor="up-title">Title</label>
@@ -447,7 +497,7 @@ function Updates({ me }: { me: string }) {
           className="mt-1 h-11 w-full rounded-full border border-line bg-bg px-4 outline-none focus:border-accent" />
         {err && <p className="mt-2 text-[0.88rem] text-alert">{err}</p>}
         <button type="submit" disabled={busy} className="btn btn-accent mt-4 h-11">{busy ? 'Posting…' : 'Post update'}</button>
-      </form>
+      </form>}
 
       <section>
         <h2 className="serif text-[1.4rem]">Posted</h2>
@@ -459,10 +509,10 @@ function Updates({ me }: { me: string }) {
                 <p className="mt-1 font-medium">{u.title}</p>
                 {u.body && <p className="mt-1 text-[0.92rem] text-muted">{u.body}</p>}
                 {u.link && <p className="mt-1 font-mono text-[0.8rem] text-accent">{u.link}</p>}
-                <div className="mt-3 flex flex-wrap gap-2">
+                {canRun && <div className="mt-3 flex flex-wrap gap-2">
                   <Btn onClick={() => toggle(u)}>{u.published ? <><EyeOff size={15} aria-hidden /> Hide</> : <><Eye size={15} aria-hidden /> Show again</>}</Btn>
                   <Btn onClick={() => del(u)}><Trash2 size={15} aria-hidden /> Delete</Btn>
-                </div>
+                </div>}
               </li>
             ))}
           </ul>

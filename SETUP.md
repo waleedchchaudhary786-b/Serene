@@ -58,6 +58,15 @@ After the three owners have signed up, run the last line of `supabase/schema.sql
    Supabase's built-in email sends only a few messages an hour, which is enough for a small team.
    For more, add your own SMTP under **Authentication → Emails**.
 
+What each role sees in `/staff`:
+
+- **Moderators** (no limit on how many): Waiting, Held, Reports and Wall.
+- **Owners**: those, plus Updates and Settings (staff list, review before posting).
+- **The main admin**: everything, plus **Traffic** (anonymous visit counts with a short plain-words reading),
+  **Activity** (a log of every staff action that nobody can edit), and an **Only me** switch in Settings that
+  locks the owner tools so only she can change staff, settings, updates and helplines. Only she adds or removes owners,
+  and nobody can demote or remove her. Traffic starts counting once the latest `schema.sql` has been run.
+
 
 ## Notifications (daily check-in, replies, "your post helped")
 

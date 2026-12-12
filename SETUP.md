@@ -39,3 +39,71 @@ After the three owners have signed up, run the last line of `supabase/schema.sql
 ## Keep it safe
 - Re-check helpline numbers every few months in `src/data/helplines.ts`.
 - Every source the site cites is in `src/data/sources.ts`.
+
+
+## Staff sign-in (owner and moderators)
+
+1. Run `supabase/schema.sql` again in the SQL editor (it is safe to re-run). It adds the staff tables and rules.
+2. Add the staff in the SQL editor: run `supabase/staff.private.sql` (it is on the build computer only,
+   never in git). It makes the main admin and the owners. After that, they add everyone else from `/staff`.
+   The pattern, if the file is missing:
+   ```sql
+   insert into staff_emails (email, role, main) values ('main@example.com', 'owner', true), ('owner@example.com', 'owner', false)
+   on conflict (email) do update set role = excluded.role, main = excluded.main;
+   ```
+   Keep real addresses out of git. A `supabase/*.private.sql` file is ignored for exactly this.
+3. In Supabase, **Authentication → URL Configuration**: set **Site URL** to the live site's address and add
+   `https://<your-site>/staff` under **Redirect URLs**, so sign-in links come back to the staff room.
+4. **Authentication → Sign In / Providers → Email** must be on (it is by default).
+   Supabase's built-in email sends only a few messages an hour, which is enough for a small team.
+   For more, add your own SMTP under **Authentication → Emails**.
+
+What each role sees in `/staff`:
+
+- **Moderators** (no limit on how many): Waiting, Held, Reports and Wall.
+- **Owners**: those, plus Updates and Settings (staff list, review before posting).
+- **The main admin**: everything, plus **Traffic** (anonymous visit counts with a short plain-words reading),
+  **Activity** (a log of every staff action that nobody can edit), and an **Only me** switch in Settings that
+  locks the owner tools so only she can change staff, settings, updates and helplines. Only she adds or removes owners,
+  and nobody can demote or remove her. Traffic starts counting once the latest `schema.sql` has been run.
+
+
+## Notifications (daily check-in, replies, "your post helped")
+
+Everything is off until each person turns it on in **Your space**. Do step 2 (the database) first.
+On iPhone, websites can only send notifications once Serene is added to the Home Screen and opened from there
+(iOS 16.4 or newer). Android and computers work in the browser too. The store app keeps its own on-phone
+check-in reminder and does not need any of this.
+
+1. **Make a key pair** (once). On your computer, in this folder:
+   `npx web-push generate-vapid-keys`
+   It prints a public key and a private key. Keep the private key secret.
+2. **Tell the site the public key.** Add to `.env.local` and to your host's environment settings, then rebuild:
+   `VITE_VAPID_PUBLIC_KEY=the-public-key`
+3. **Run `supabase/schema.sql` again** in the SQL editor (it is safe to re-run). It adds the notification tables and rules.
+4. **Give the sender its secrets and deploy it:**
+   - `supabase secrets set VAPID_PUBLIC_KEY=the-public-key VAPID_PRIVATE_KEY=the-private-key VAPID_SUBJECT=mailto:your-email`
+   - `supabase functions deploy push --no-verify-jwt`
+   (Calling it only sends what is already due, so it is harmless if someone else calls it.)
+5. **Run it every five minutes.** In Supabase, **Database → Extensions**, turn on `pg_cron` and `pg_net`.
+   Then in the SQL editor run this, with your project's address and service role key
+   (Project settings → API) in place of the capitals:
+   ```sql
+   select cron.schedule('serene-push', '*/5 * * * *', $$
+     select net.http_post(
+       url := 'https://YOUR-PROJECT.supabase.co/functions/v1/push',
+       headers := jsonb_build_object('Content-Type', 'application/json', 'Authorization', 'Bearer YOUR-SERVICE-ROLE-KEY'),
+       body := '{}'::jsonb
+     );
+   $$);
+   ```
+   To stop it later: `select cron.unschedule('serene-push');`
+
+How it behaves:
+- The check-in comes within five minutes of the time the person picked, in their own time zone, once a day.
+- "Someone replied to you" is sent when a reply to their post is published (after moderation), never for their own replies.
+  "Something you shared helped someone" is sent when someone taps "This helped" on their post or hearts their reply,
+  at most once a day for each post.
+- Community alerts wait until 8 in the morning if they arrive between 11 at night and 8, and come at most once an hour.
+  Several at once become one.
+- The words on the lock screen never include what anyone wrote.

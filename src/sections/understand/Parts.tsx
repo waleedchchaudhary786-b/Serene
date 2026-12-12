@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Copy, Check } from 'lucide-react'
+import { Copy, Check, Share2 } from 'lucide-react'
+import { isNative, shareText } from '../../native'
 import { Reveal, EXHALE } from '../../utils/motion'
 import { local } from '../../services/store'
 import { SourceTag } from '../../components/SourceTag'
@@ -15,7 +16,7 @@ export function Section({ k, n, title, children }: { k: string; n: number; title
     <section id={slug(k)} className="relative grid scroll-mt-40 gap-6 py-14 lg:grid-cols-[13rem_1fr] lg:gap-14 lg:py-20">
       <motion.span aria-hidden className="absolute top-0 left-0 h-px w-full origin-left bg-line" initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1.4, ease: EXHALE }} />
       <div className="lg:sticky lg:top-44 lg:self-start">
-        <motion.p initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EXHALE }}
+        <motion.p initial={{ opacity: 0, transform: 'translateY(20px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EXHALE }}
           className="serif text-[3.6rem] leading-none text-glow-ink/80 lg:text-[5.4rem]">{String(n).padStart(2, '0')}</motion.p>
         <p className="label mt-2">{k}</p>
       </div>
@@ -144,7 +145,7 @@ export function Tunnel() {
   )
 }
 
-const PLAN = [
+export const PLAN = [
   ['signs', 'My warning signs', 'Thoughts, moods or situations that tell me a crisis may be starting'],
   ['calm', 'Things that calm me', 'Without needing anyone else: music, a walk, a shower, a prayer, a place'],
   ['people', 'People I can reach', 'Names and numbers of people I can call or sit with'],
@@ -154,13 +155,23 @@ const PLAN = [
 ] as const
 
 function CopyPlan({ plan }: { plan: Record<string, string> }) {
-  const [ok, setOk] = useState(false)
-  const text = PLAN.map(([k, t]) => `${t}:\n${plan[k] || '-'}`).join('\n\n')
+  const [ok, setOk] = useState<'' | 'copied' | 'shared'>('')
+  const text = `My safety plan\n\n${PLAN.map(([k, t]) => `${t}:\n${plan[k] || '-'}`).join('\n\n')}`
+  const canShare = isNative || typeof navigator.share === 'function'
+  const flash = (v: 'copied' | 'shared') => { setOk(v); setTimeout(() => setOk(''), 1800) }
   return (
-    <button onClick={async () => { try { await navigator.clipboard.writeText(`My safety plan\n\n${text}`); setOk(true); setTimeout(() => setOk(false), 1600) } catch { /* clipboard blocked */ } }}
-      className="tap inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-[0.85rem] hover:border-accent">
-      {ok ? <><Check size={14} />Copied</> : <><Copy size={14} />Copy plan</>}
-    </button>
+    <span className="flex shrink-0 gap-1.5">
+      {canShare && (
+        <button onClick={async () => { const r = await shareText('My safety plan', text); if (r !== 'failed') flash(r) }}
+          className="tap inline-flex items-center gap-1.5 rounded-full border border-line px-3 text-[0.85rem] hover:border-accent" title="Send it to yourself or someone you trust">
+          {ok === 'shared' ? <><Check size={14} />Sent</> : <><Share2 size={14} />Share</>}
+        </button>
+      )}
+      <button onClick={async () => { try { await navigator.clipboard.writeText(text); flash('copied') } catch { /* clipboard blocked */ } }}
+        className="tap inline-flex items-center gap-1.5 rounded-full border border-line px-3 text-[0.85rem] hover:border-accent">
+        {ok === 'copied' ? <><Check size={14} />Copied</> : <><Copy size={14} />Copy</>}
+      </button>
+    </span>
   )
 }
 
@@ -279,7 +290,7 @@ export function BedtimeBuilder() {
       <ol className="relative p-5 sm:p-8">
         <span className="absolute top-8 bottom-8 left-[2.3rem] w-px bg-line sm:left-[3.05rem]" />
         {steps.map((s, i) => (
-          <motion.li key={s.t} layout initial={{ opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.06, duration: 0.6, ease: EXHALE }}
+          <motion.li key={s.t} layout initial={{ opacity: 0, transform: 'translateX(-10px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ delay: i * 0.06, duration: 0.6, ease: EXHALE }}
             className="relative grid grid-cols-[2.6rem_6.2rem_1fr] items-baseline gap-3 py-2.5">
             <span className="relative z-10 grid h-9 w-9 place-items-center rounded-full border border-line bg-surface text-[0.95rem]">{s.g}</span>
             <motion.span key={s.at} initial={{ opacity: 0.3 }} animate={{ opacity: 1 }} className="font-mono text-[0.9rem] whitespace-nowrap">{fmt(s.at)}</motion.span>

@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
-import { Search, PenLine, MessageCircle } from 'lucide-react'
+import { Search, PenLine, MessageCircle, EyeOff, Eye } from 'lucide-react'
 import { RoomHero } from '../components/RoomHero'
 import { NextRoom } from '../components/NextRoom'
 import { EXHALE } from '../utils/motion'
 import { local } from '../services/store'
 import { randomName, weekPrompt } from '../services/community'
-import { SPACES, deleteThread, isLive, listThreads, me, reported, subscribe, type Space, type Thread } from '../services/forum'
+import { SPACES, deleteThread, isLive, listThreads, me, reported, subscribe, hiddenSpaces, setHiddenSpaces, type Space, type Thread } from '../services/forum'
+import { StatusBadge } from '../sections/forum/care'
 import { LanternRise } from '../sections/LanternRise'
 import { ThreadView } from '../sections/forum/ThreadView'
 import { NewThread } from '../sections/forum/NewThread'
@@ -14,14 +15,17 @@ import { Avatar, Pill, Toast, since } from '../sections/forum/bits'
 
 type Sort = 'latest' | 'support' | 'unanswered'
 
-function ThreadCard({ t, i, fresh, onOpen }: { t: Thread; i: number; fresh: boolean; onOpen: () => void }) {
+function ThreadCard({ t, i, fresh, mine, onOpen }: { t: Thread; i: number; fresh: boolean; mine: boolean; onOpen: () => void }) {
   const s = SPACES.find((x) => x.key === t.space)!
   const total = t.counts.heart + t.counts.alone + t.counts.calm
   return (
     <motion.li layout initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, height: 0, marginBottom: 0 }} transition={{ duration: 0.6, ease: EXHALE, delay: Math.min(i, 8) * 0.04 }}>
-      <motion.button layoutId={`thread-${t.id}`} onClick={onOpen} whileHover={{ y: -3 }} transition={{ duration: 0.5, ease: EXHALE }}
-        className="group relative block w-full overflow-hidden rounded-[1.6rem] border border-line bg-surface p-5 text-left hover:border-ink/25 sm:p-6">
-        <span aria-hidden className="absolute inset-y-0 left-0 w-1 origin-top scale-y-0 transition-transform duration-700 ease-[var(--ease-exhale)] group-hover:scale-y-100" style={{ background: s.c }} />
+      <motion.button onClick={onOpen} whileHover={{ y: -3 }} whileTap={{ scale: 0.985 }} transition={{ duration: 0.5, ease: EXHALE }}
+        data-cursor="read" className="tilt group relative isolate block w-full rounded-[1.6rem] p-5 text-left sm:p-6">
+        {/* the card's background is its own shape, so it alone can grow into the open thread */}
+        <motion.span aria-hidden layoutId={`thread-${t.id}`} transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
+          className="absolute inset-0 -z-10 border border-line bg-surface transition-colors duration-500 group-hover:border-ink/25" style={{ borderRadius: 25.6 }} />
+        <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[1.6rem]"><span className="absolute inset-y-0 left-0 w-1 origin-top scale-y-0 transition-transform duration-700 ease-[var(--ease-exhale)] group-hover:scale-y-100" style={{ background: s.c }} /></span>
         {fresh && <motion.span aria-hidden className="pointer-events-none absolute inset-0 rounded-[1.6rem] border-2 border-glow" initial={{ opacity: 1 }} animate={{ opacity: [1, 0.3, 1, 0] }} transition={{ duration: 3 }} />}
         <div className="flex flex-wrap items-center gap-2.5">
           <Avatar name={t.pseudonym} size={30} />
@@ -30,7 +34,9 @@ function ThreadCard({ t, i, fresh, onOpen }: { t: Thread; i: number; fresh: bool
           <span className="ml-auto"><Pill c={s.c}>{s.g} {s.t}</Pill></span>
         </div>
         <h3 className="mt-3 text-[1.45rem] leading-snug transition-colors duration-500 group-hover:text-accent sm:text-[1.65rem]">{t.title}</h3>
-        <p className="mt-1.5 line-clamp-2 text-[0.98rem] text-muted">{t.body}</p>
+        {mine && t.status && t.status !== 'published' && <div className="mt-2"><StatusBadge status={t.status} /></div>}
+        {t.cw && !mine ? <p className="mt-1.5 inline-flex items-center gap-1.5 text-[0.92rem] text-muted"><EyeOff size={14} />Content warning · open to read</p>
+          : <p className="mt-1.5 line-clamp-2 text-[0.98rem] text-muted">{t.body}</p>}
         <div className="mt-4 flex items-center gap-4 font-mono text-[0.78rem] text-muted">
           <span className="inline-flex items-center gap-1.5"><MessageCircle size={14} />{t.reply_count} {t.reply_count === 1 ? 'reply' : 'replies'}</span>
           <span>♡ ✦ ◌ {total}</span>
@@ -55,6 +61,9 @@ export default function Community() {
   const [launch, setLaunch] = useState<{ x: number; y: number; k: number; then: string } | null>(null)
   const [fresh, setFresh] = useState<string | null>(null)
   const [hidden, setHidden] = useState<Set<string>>(new Set())
+  const [hideSp, setHideSp] = useState<Set<Space>>(() => hiddenSpaces())
+  const [hideOpen, setHideOpen] = useState(false)
+  const toggleSp = (k: Space) => setHideSp((h) => { const n = new Set(h); if (n.has(k)) n.delete(k); else n.add(k); setHiddenSpaces(n); return n })
   const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(null)
   const wp = weekPrompt()
 
@@ -66,11 +75,12 @@ export default function Community() {
   const visible = useMemo(() => {
     let l = threads.filter((t) => !hidden.has(t.id) && !rep.has(t.id))
     if (space !== 'all') l = l.filter((t) => t.space === space)
+    else l = l.filter((t) => !hideSp.has(t.space))
     if (q.trim()) { const n = q.toLowerCase(); l = l.filter((t) => (t.title + ' ' + t.body + ' ' + t.pseudonym).toLowerCase().includes(n)) }
     if (sort === 'support') l = [...l].sort((a, b) => (b.counts.heart + b.counts.alone + b.counts.calm) - (a.counts.heart + a.counts.alone + a.counts.calm))
     if (sort === 'unanswered') l = [...l].sort((a, b) => a.reply_count - b.reply_count)
     return l
-  }, [threads, hidden, space, q, sort, rep])
+  }, [threads, hidden, space, q, sort, rep, hideSp])
   const count = (s: Space) => threads.filter((t) => t.space === s && !hidden.has(t.id)).length
   const current = threads.find((t) => t.id === open) ?? null
 
@@ -103,6 +113,29 @@ export default function Community() {
               ))}
             </nav>
           </LayoutGroup>
+          <div>
+            <button type="button" onClick={() => setHideOpen((o) => !o)} aria-expanded={hideOpen} className="tap inline-flex items-center gap-2 text-[0.88rem] text-muted hover:text-ink">
+              <EyeOff size={15} />Hide topics{hideSp.size ? ` · ${hideSp.size} hidden` : ''}
+            </button>
+            <AnimatePresence>
+              {hideOpen && (
+                <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.4, ease: EXHALE }} className="overflow-hidden">
+                  <p className="mt-1 text-[0.82rem] text-muted">Hidden spaces won’t show in “All spaces”. Saved on this device.</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {SPACES.map((sp) => {
+                      const off = hideSp.has(sp.key)
+                      return (
+                        <motion.button key={sp.key} type="button" whileTap={{ scale: 0.95 }} aria-pressed={off} onClick={() => toggleSp(sp.key)}
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[0.82rem] transition-colors duration-300 ${off ? 'border-line text-muted line-through' : 'border-line bg-surface'}`}>
+                          {off ? <EyeOff size={13} /> : <Eye size={13} />}{sp.t}
+                        </motion.button>
+                      )
+                    })}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
           <div className="hidden space-y-3 text-[0.85rem] text-muted lg:block">
             <p className="label flex items-center gap-2"><motion.span className={`inline-block h-2 w-2 rounded-full ${isLive() ? 'bg-accent' : 'bg-glow'}`} animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 2, repeat: Infinity }} />{isLive() ? 'live · shared with everyone' : 'preview · stays on this device'}</p>
             <p>Posting as <strong className="text-ink">{pseudonym}</strong>. Change it when you post.</p>
@@ -140,7 +173,7 @@ export default function Community() {
           <ul className="mt-6 space-y-3">
             {!loaded && [0, 1, 2].map((k) => <li key={k} className="h-36 animate-pulse rounded-[1.6rem] bg-surface" />)}
             <AnimatePresence mode="popLayout">
-              {visible.map((t, i) => <ThreadCard key={t.id} t={t} i={i} fresh={t.id === fresh} onOpen={() => setOpen(t.id)} />)}
+              {visible.map((t, i) => <ThreadCard mine={t.author === myId} key={t.id} t={t} i={i} fresh={t.id === fresh} onOpen={() => setOpen(t.id)} />)}
             </AnimatePresence>
           </ul>
           {loaded && visible.length === 0 && (

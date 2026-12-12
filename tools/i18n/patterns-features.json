@@ -1,0 +1,282 @@
+[
+[
+"Program · {0} steps · Board and Cambridge exam seasons",
+"پروگرام · {0} قدم · بورڈ اور کیمبرج امتحانوں کے دن"
+],
+[
+"Program · {0} steps · The month of Ramadan",
+"پروگرام · {0} قدم · رمضان کا مہینہ"
+],
+[
+"Program · {0} steps · Results season",
+"پروگرام · {0} قدم · نتائج کے دن"
+],
+[
+"{0} steps · Board and Cambridge exam seasons",
+"{0} قدم · بورڈ اور کیمبرج امتحانوں کے دن"
+],
+[
+"{0} steps · The month of Ramadan",
+"{0} قدم · رمضان کا مہینہ"
+],
+[
+"{0} steps · Results season",
+"{0} قدم · نتائج کے دن"
+],
+[
+"{0} steps · one each day you come back",
+"{0} قدم · ہر اُس دن ایک جب آپ واپس آئیں"
+],
+[
+"step {0} of {1}",
+"قدم {0} از {1}"
+],
+[
+"all {0} steps done",
+"تمام {0} قدم مکمل"
+],
+[
+"step {0} · done",
+"قدم {0} · مکمل"
+],
+[
+"{0} more days of care until the next plant.",
+"اگلے پودے تک دیکھ بھال کے {0} دن اور۔"
+],
+[
+"{0} more days until butterflies",
+"تتلیوں تک {0} دن اور"
+],
+[
+"{0} more day until butterflies",
+"تتلیوں تک {0} دن اور"
+],
+[
+"{0} more days until a small pond",
+"ایک چھوٹے تالاب تک {0} دن اور"
+],
+[
+"{0} more day until a small pond",
+"ایک چھوٹے تالاب تک {0} دن اور"
+],
+[
+"{0} more days until a stone path",
+"پتھروں کی پگڈنڈی تک {0} دن اور"
+],
+[
+"{0} more day until a stone path",
+"پتھروں کی پگڈنڈی تک {0} دن اور"
+],
+[
+"{0} more days until a great shade tree",
+"ایک بڑے سایہ دار درخت تک {0} دن اور"
+],
+[
+"{0} more day until a great shade tree",
+"ایک بڑے سایہ دار درخت تک {0} دن اور"
+],
+[
+"{0} more days until evening lanterns",
+"شام کی لالٹینوں تک {0} دن اور"
+],
+[
+"{0} more day until evening lanterns",
+"شام کی لالٹینوں تک {0} دن اور"
+],
+[
+"From your last 60 days · {0} days with a check-in",
+"پچھلے 60 دنوں سے · {0} دن چیک اِن کے ساتھ"
+],
+[
+"From your last 60 days · {0} day with a check-in",
+"پچھلے 60 دنوں سے · {0} دن چیک اِن کے ساتھ"
+],
+[
+"Check in on {0} more days to see your first pattern",
+"اپنا پہلا انداز دیکھنے کے لیے {0} دن اور چیک اِن کریں"
+],
+[
+"Check in on {0} more day to see your first pattern",
+"اپنا پہلا انداز دیکھنے کے لیے {0} دن اور چیک اِن کریں"
+],
+[
+"how light the day felt, out of 10 · {0} and {1} days",
+"دن کتنا ہلکا لگا، 10 میں سے · {0} اور {1} دن"
+],
+[
+"{0} patterns in your days",
+"آپ کے دنوں میں {0} انداز"
+],
+[
+"{0} pattern in your days",
+"آپ کے دنوں میں {0} انداز"
+],
+[
+"Your lightest day so far was {0} the {1}. Do you remember what made it so?",
+"اب تک آپ کا سب سے ہلکا دن {1} تاریخ کا {0} تھا۔ کیا آپ کو یاد ہے کہ کس چیز نے اسے ایسا بنایا؟"
+],
+[
+"You showed up on {0} days. Let’s look back at them together.",
+"آپ {0} دن آئے۔ آئیں، مل کر ان پر نظر ڈالیں۔"
+],
+[
+"You showed up on {0} day. Let’s look back at them together.",
+"آپ {0} دن آئے۔ آئیں، مل کر اس پر نظر ڈالیں۔"
+],
+[
+"Week {0} was your lightest.",
+"ہفتہ {0} آپ کا سب سے ہلکا تھا۔"
+],
+[
+"From {0} check-ins.",
+"{0} چیک اِن سے۔"
+],
+[
+"Your longest run was {0} days in a row.",
+"آپ کا سب سے لمبا سلسلہ لگاتار {0} دن کا تھا۔"
+],
+[
+"average sleep across {0} nights you logged",
+"آپ کی لکھی {0} راتوں کی اوسط نیند"
+],
+[
+"You made {0} small shifts.",
+"آپ نے {0} چھوٹی تبدیلیاں کیں۔"
+],
+[
+"It grew {0} new plants",
+"اس میں {0} نئے پودے اگے"
+],
+[
+"It grew {0} new plant",
+"اس میں {0} نیا پودا اگا"
+],
+[
+"{0} days of ‹care›",
+"‹دیکھ بھال› کے {0} دن"
+],
+[
+"{0} day of ‹care›",
+"‹دیکھ بھال› کا {0} دن"
+],
+[
+"days 1 to {0}",
+"1 سے {0} تاریخ تک"
+],
+[
+"{0} plants in your garden",
+"آپ کے باغ میں {0} پودے"
+],
+[
+"{0} plant in your garden",
+"آپ کے باغ میں {0} پودا"
+],
+[
+"{0} rest days left this week",
+"اس ہفتے آرام کے {0} دن باقی"
+],
+[
+"{0} rest day left this week",
+"اس ہفتے آرام کا {0} دن باقی"
+],
+[
+"Best {0} · {1} points",
+"بہترین {0} · {1} پوائنٹس"
+],
+[
+"resets in {0} days",
+"{0} دن میں نئے سرے سے"
+],
+[
+"resets in {0} day",
+"{0} دن میں نئے سرے سے"
+],
+[
+"About {0} minutes a day",
+"روزانہ تقریباً {0} منٹ"
+],
+[
+"{0} days in a row",
+"لگاتار {0} دن"
+],
+[
+"{0} day in a row",
+"لگاتار {0} دن"
+],
+[
+"{0} days of care, {1} plants",
+"دیکھ بھال کے {0} دن، {1} پودے"
+],
+[
+"{0} days of care, {1} plant",
+"دیکھ بھال کے {0} دن، {1} پودا"
+],
+[
+"{0} day of care, {1} plant",
+"دیکھ بھال کا {0} دن، {1} پودا"
+],
+[
+"{0} days of care so far, and none of it is ever lost.",
+"اب تک دیکھ بھال کے {0} دن، اور ان میں سے کچھ بھی کبھی ضائع نہیں ہوتا۔"
+],
+[
+"{0} day of care so far, and none of it is ever lost.",
+"اب تک دیکھ بھال کا {0} دن، اور اس میں سے کچھ بھی کبھی ضائع نہیں ہوتا۔"
+],
+[
+"{0} days with you in them",
+"{0} دن جن میں آپ شامل تھے"
+],
+[
+"{0} day with you in them",
+"{0} دن جس میں آپ شامل تھے"
+],
+[
+"You took {0} steps in a program.",
+"آپ نے ایک پروگرام میں {0} قدم اٹھائے۔"
+],
+[
+"You took {0} step in a program.",
+"آپ نے ایک پروگرام میں {0} قدم اٹھایا۔"
+],
+[
+"Pick one thing to carry into {0}. It will wait for you on your mirror.",
+"{0} میں ساتھ لے جانے کے لیے ایک بات چنیں۔ یہ آپ کے آئینے پر آپ کا انتظار کرے گی۔"
+],
+[
+"Serene · {0} {1}",
+"Serene · {0} {1}"
+],
+[
+"at {0} days",
+"{0} دن پر"
+],
+[
+"{0}, planted on {1} after a day of {2}. {3}",
+"{0}، {1} کو {2} کے ایک دن کے بعد لگا۔ {3}"
+],
+[
+"your intention for {0}",
+"{0} کے لیے آپ کی نیت"
+],
+[
+"Your {0} recap is ready. Want to look back on it together?",
+"آپ کے {0} کا خلاصہ تیار ہے۔ مل کر اس پر نظر ڈالیں؟"
+],
+[
+"Step {0} of {1} is ready whenever you are.",
+"{1} کا قدم {0} تیار ہے، جب بھی آپ تیار ہوں۔"
+],
+[
+"{0} days in a row now. Quietly proud of you.",
+"اب لگاتار {0} دن۔ دل ہی دل میں آپ پر فخر ہے۔"
+],
+[
+"{0} · today’s step is ready",
+"{0} · آج کا قدم تیار ہے"
+],
+[
+"{0} · next step tomorrow",
+"{0} · اگلا قدم کل"
+]
+]

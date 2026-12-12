@@ -10,6 +10,18 @@ import '@fontsource/caveat/700.css'
 import './index.css'
 import App from './App'
 import { ThemeProvider } from './theme/ThemeProvider'
+import { LangProvider } from './i18n/lang'
+import { initPrefs } from './services/prefs'
+import { initRipple } from './utils/ripple'
+import { initTilt } from './utils/tilt'
+import { initInstall } from './services/install'
+import { initHaptics } from './native'
+
+initPrefs()
+initRipple()
+initTilt()
+initInstall()
+initHaptics()
 
 // Restore a deep link that came through public/404.html
 try {
@@ -21,9 +33,13 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {import.meta.env.VITE_ROUTER === 'memory' ? (
       // Preview hosts that cannot serve deep links keep navigation in memory.
-      <MemoryRouter><ThemeProvider><App /></ThemeProvider></MemoryRouter>
+      <MemoryRouter><ThemeProvider><LangProvider><App /></LangProvider></ThemeProvider></MemoryRouter>
     ) : (
-      <BrowserRouter basename={import.meta.env.BASE_URL}><ThemeProvider><App /></ThemeProvider></BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}><ThemeProvider><LangProvider><App /></LangProvider></ThemeProvider></BrowserRouter>
     )}
   </StrictMode>,
 )
+
+// Remember how the person is moving around: keyboard shows focus rings, pointer and touch hide them.
+addEventListener('keydown', (e) => { if ((e.target as HTMLElement)?.closest?.('input, textarea, [contenteditable]') && e.key !== 'Tab') return; if (e.key === 'Tab' || e.key.startsWith('Arrow') || e.key === 'Enter' || e.key === ' ') document.documentElement.classList.add('kbd') }, true)
+addEventListener('pointerdown', () => document.documentElement.classList.remove('kbd'), true)

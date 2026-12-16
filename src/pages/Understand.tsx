@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Link, useLocation } from 'react-router-dom'
+import { noteSpot, GUIDES } from '../services/resume'
 import { RoomHero } from '../components/RoomHero'
 import { Tabs } from '../components/Tabs'
 import { CrisisCard } from '../components/CrisisCard'
@@ -180,6 +181,8 @@ function Sleep() {
 export default function Understand() {
   const loc = useLocation() as { state?: { guide?: Guide } }
   const [g, setG] = useState<Guide>(loc.state?.guide ?? 'thoughts')
+  // a guide you were sent to (or came back to) is the one to offer next time
+  useEffect(() => { const k = loc.state?.guide; if (k) noteSpot('/understand', 'Understand', GUIDES[k], { guide: k }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <ReadProgress />
@@ -187,7 +190,7 @@ export default function Understand() {
         purpose="Short, hands-on guides to suicidal thoughts, anxiety and sleepless nights. Tap, flip and explore. Every claim links to its source." />
       <div className="sticky top-[4.5rem] z-30 mx-auto max-w-[84rem] px-5 py-3 sm:top-[5.2rem]">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-3 -bottom-5 bg-[linear-gradient(to_bottom,var(--bg)_0%,var(--bg)_72%,transparent)]" />
-        <Tabs id="guide" value={g} onChange={(k) => { setG(k); document.getElementById('guide-top')?.scrollIntoView({ behavior: 'smooth' }) }}
+        <Tabs id="guide" value={g} onChange={(k) => { setG(k); noteSpot('/understand', 'Understand', GUIDES[k], { guide: k }); document.getElementById('guide-top')?.scrollIntoView({ behavior: 'smooth' }) }}
           tabs={[{ key: 'thoughts', label: 'Suicidal thoughts' }, { key: 'anxiety', label: 'Anxiety' }, { key: 'sleep', label: 'Insomnia' }]} />
       </div>
       <div id="guide-top" className="mx-auto max-w-[84rem] scroll-mt-28 px-5 pb-16">

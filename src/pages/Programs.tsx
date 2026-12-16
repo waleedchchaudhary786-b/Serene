@@ -11,6 +11,7 @@ import { PROGRAMS, inSeason, programById, type Program, type Try } from '../data
 import { finishStep, leave, start, stateOf, usePrograms } from '../services/programs'
 import { local } from '../services/store'
 import { buzz } from '../native'
+import { noteSpot } from '../services/resume'
 
 export default function Programs() {
   const { id } = useParams()
@@ -113,6 +114,7 @@ function Dots({ p, done, current }: { p: Program; done: number; current?: number
 /* ── one program ──────────────────────────────────────── */
 type Notes = Record<string, Record<number, string>>
 function One({ p }: { p: Program }) {
+  useEffect(() => { noteSpot(`/programs/${p.id}`, 'Programs', `${p.title} ${p.accent}`) }, [p])
   const all = usePrograms()
   const s = stateOf(p.id, all)
   const reduce = useReducedMotion()

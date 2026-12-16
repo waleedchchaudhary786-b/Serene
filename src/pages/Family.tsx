@@ -9,7 +9,7 @@ import { FlipCards } from '../components/FlipCards'
 import { BuddyFace } from '../components/chat/Face'
 import { waHref } from '../services/care'
 import { useLang } from '../i18n/lang'
-import { EXHALE } from '../utils/motion'
+import { EXHALE, Reveal } from '../utils/motion'
 import { buzz } from '../native'
 
 /* Talking with family: why it can feel so hard here, the beliefs you may meet and what is true,
@@ -83,7 +83,7 @@ export default function Family() {
       <div className="mx-auto max-w-[84rem] space-y-16 px-5 pb-20">
 
         {/* the message builder */}
-        <section className="card overflow-hidden">
+        <Reveal><section className="card overflow-hidden">
           <div className="grid gap-8 p-5 sm:p-8 lg:grid-cols-[1fr_1.1fr]">
             <div className="space-y-6">
               <div>
@@ -141,19 +141,19 @@ export default function Family() {
               )}
             </div>
           </div>
-        </section>
+        </section></Reveal>
 
         {/* what people may say */}
         <section>
-          <p className="label">◌ what you might hear</p>
-          <h2 className="mt-3 max-w-[22ch] text-[2.2rem] sm:text-[3rem]">Things people say, and <span className="ital text-accent">what is true.</span></h2>
+          <Reveal><p className="label">◌ what you might hear</p></Reveal>
+          <Reveal delay={0.08}><h2 className="mt-3 max-w-[22ch] text-[2.2rem] sm:text-[3rem]">Things people say, and <span className="ital text-accent">what is true.</span></h2></Reveal>
           <p className="mt-4 max-w-[60ch] text-muted">In Pakistan, stigma is often tied to the family’s name and to beliefs about what causes mental illness. Knowing this can help you not take every reaction to heart. <SourceTag ids={['pkStigma', 'pkAttrib']} /></p>
           <div className="mt-6"><FlipCards items={MYTHS} labels={['what you might hear', 'what is true']} /></div>
         </section>
 
         {/* if it goes badly / for parents */}
-        <section className="grid gap-6 lg:grid-cols-2">
-          <div className="card p-6 sm:p-8">
+        <Reveal as="section" stagger={0.12} className="grid gap-6 lg:grid-cols-2">
+          <div className="card h-full p-6 sm:p-8">
             <p className="label">if it doesn’t go well</p>
             <h3 className="mt-3 text-[1.8rem]">One hard conversation is not the end of it.</h3>
             <ol className="mt-5 space-y-4">{IF_BAD.map(([t, s], k) => (
@@ -161,7 +161,7 @@ export default function Family() {
             ))}</ol>
             <Link to="/helplines" className="mt-5 inline-block font-semibold text-accent">Free helplines, including one for young people →</Link>
           </div>
-          <div className="card bg-accent/5 p-6 sm:p-8">
+          <div className="card h-full bg-accent/5 p-6 sm:p-8">
             <p className="label">for parents and elders</p>
             <h3 className="mt-3 text-[1.8rem]">If your child tells you they are struggling.</h3>
             <ol className="mt-5 space-y-4">{PARENTS.map(([t, s], k) => (
@@ -169,7 +169,7 @@ export default function Family() {
             ))}</ol>
             <Link to="/someone" className="mt-5 inline-block font-semibold text-accent">Five steps to help someone, with words to use →</Link>
           </div>
-        </section>
+        </Reveal>
       </div>
       <NextRoom from="/someone" />
     </div>

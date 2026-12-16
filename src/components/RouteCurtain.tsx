@@ -37,6 +37,12 @@ const whenReady = (path: string, max: number) => new Promise<void>((res) => {
   waiters.add(check)
 })
 const frames = () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())))
+/* the new page's own setup (effects, images, fonts) runs just after it mounts; lifting during that work dropped frames,
+   so the sheet waits for the first quiet moment, never more than a third of a second */
+const quiet = (max: number) => new Promise<void>((r) => {
+  const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o: { timeout: number }) => number }).requestIdleCallback
+  if (ric) ric(() => r(), { timeout: max }); else setTimeout(r, 60)
+})
 
 /** A soft sweep in the next room's colour whenever you move between pages, or a morph out of the card you tapped.
     Two steps: the sheet covers the old page, the new page mounts underneath and settles, then the sheet lifts.
@@ -69,7 +75,7 @@ export function RouteCurtain() {
       ? run(el.animate([{ clipPath: inset(m.r, 32), transform: 'none' }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', transform: 'none' }], { duration: 520, easing: EASE, fill: 'forwards' }))
       : run(el.animate([{ transform: 'translate3d(0,100%,0)' }, { transform: 'translate3d(0,0,0)' }], { duration: touch ? 380 : 440, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' }))
     run(d.animate([{ transform: 'scale(.5)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, delay: 120, easing: 'ease-out', fill: 'forwards' }))
-    cover.finished.then(() => Promise.all([whenReady(pathname, 1500), new Promise((r) => setTimeout(r, 120))])).then(frames).then(() => {
+    cover.finished.then(() => Promise.all([whenReady(pathname, 1500), new Promise((r) => setTimeout(r, 120))])).then(() => quiet(320)).then(frames).then(() => {
       if (!live) return
       run(d.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.7)', opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' }))
       if (lb) run(lb.animate([{ opacity: 0.9, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-8px)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' }))

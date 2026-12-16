@@ -173,7 +173,8 @@ export function Navbar() {
               <button type="button" onClick={() => { setMenu(false); reset() }} className="btn btn-ghost">◌ One-minute reset</button>
               <button type="button" onClick={() => { setMenu(false); space() }} className="btn btn-ghost"><Settings2 size={16} aria-hidden="true" />Your space</button>
             </motion.div>
-            <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.9, duration: 0.5 } } }}><Link to="/about" className="label mt-4 inline-block no-underline">About & safety policy →</Link></motion.div>
+            <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.9, duration: 0.5 } } }}><div className="mt-4 flex flex-wrap items-center justify-between gap-3"><Link to="/about" onClick={() => setMenu(false)} className="label inline-block no-underline">About & safety policy →</Link>
+              <Link to="/staff" onClick={() => setMenu(false)} className="label inline-flex items-center gap-1.5 no-underline"><ShieldCheck size={13} aria-hidden="true" />{staff ? 'Staff room' : 'Staff sign in'} →</Link></div></motion.div>
           </motion.div>
         )}
       </AnimatePresence>

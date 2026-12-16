@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
-import { LifeBuoy, Settings2 } from 'lucide-react'
+import { LifeBuoy, Settings2, ShieldCheck } from 'lucide-react'
+import { useStaffRole } from '../services/staffSession'
 import { Wordmark } from './Wordmark'
 import { ThemeToggle } from './ThemeToggle'
 import { LangToggle } from './LangToggle'
@@ -21,6 +22,7 @@ const INK = {
 
 export function Navbar() {
   const practice = usePractice()
+  const staff = useStaffRole()
   const { open, search, space, reset } = useHelp()
   const [menu, setMenu] = useState(false)
   const [solid, setSolid] = useState(false)
@@ -90,6 +92,12 @@ export function Navbar() {
             <span className="hidden sm:inline-flex"><LangToggle /></span>
             {/* on the narrowest phones the theme switch also moves into the menu, so the name always has room */}
             <span className="hidden min-[360px]:inline-flex"><ThemeToggle /></span>
+            {/* staff who are signed in get a way back to their room from anywhere */}
+            {staff && (
+              <Link to="/staff" aria-label="Staff room" title="Staff room" className="tap inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-2.5 text-[0.8rem] font-semibold text-ink no-underline transition-colors hover:border-accent hover:text-accent">
+                <ShieldCheck size={15} aria-hidden /><span className="hidden md:inline">Staff</span>
+              </Link>
+            )}
             {/* the streak, one tap from anywhere */}
             <Link to="/progress" aria-label={`Your progress: ${practice.streak} day streak`} className="tap hidden items-center gap-1 rounded-full px-1.5 text-ink no-underline md:inline-flex">
               <Flame size={17} streak={practice.streak} lit={practice.litToday} pending />

@@ -54,7 +54,12 @@ After the three owners have signed up, run the last line of `supabase/schema.sql
    Keep real addresses out of git. A `supabase/*.private.sql` file is ignored for exactly this.
 3. In Supabase, **Authentication → URL Configuration**: set **Site URL** to the live site's address and add
    `https://<your-site>/staff` under **Redirect URLs**, so sign-in links come back to the staff room.
-4. **Authentication → Sign In / Providers → Email** must be on (it is by default).
+   With the domain serenepk.com that is `https://serenepk.com` and `https://serenepk.com/staff`
+   (add `https://www.serenepk.com/staff` too if the www address is used).
+4. So staff can also sign in with a code (handy on phones, where the link may open in another browser), open
+   **Authentication → Emails → Magic Link** and add this line to the message:
+   `Or type this code on the sign-in page: {{ .Token }}`
+5. **Authentication → Sign In / Providers → Email** must be on (it is by default).
    Supabase's built-in email sends only a few messages an hour, which is enough for a small team.
    For more, add your own SMTP under **Authentication → Emails**.
 

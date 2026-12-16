@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Link } from 'react-router-dom'
-import { useHelp } from '../components/HelpContext'
+import { HELPLINES } from '../data/helplines'
 import { RoomArt } from './RoomArt'
 import { SplitText, EXHALE } from '../utils/motion'
 import { BuddyFace } from '../components/chat/Face'
@@ -18,12 +18,11 @@ const OPTS: Opt[] = [
   { t: 'Everything feels too much', head: 'See how it all connects.', body: 'Stress, worry and bad sleep feed each other. Find the link that is strongest for you and the smallest place to step out.', art: 'loop', bg: '#d49a4a', fg: '#1d2320', links: [{ l: 'Explore the loop', to: '/loop' }, { l: 'Breathe first', to: '/toolkit', state: { tool: 'breathe' } }], e: 'thinking' },
 ]
 
+const CRISIS = ['pk-1122', 'pk-taskeen', 'pk-rozan'].map((id) => HELPLINES.find((h) => h.id === id)!).filter(Boolean)
+
 export function Wayfinder() {
   const [sel, setSel] = useState<number | null>(null)
   const [peek, setPeek] = useState<number | null>(null)
-  const { open } = useHelp()
-  // picking the crisis option: its card arrives first, then the helplines open over it, so the order reads as an answer
-  const pending = useRef(false)
   const who = useBuddyName()
   const o = sel === null ? null : OPTS[sel]
   return (
@@ -33,7 +32,7 @@ export function Wayfinder() {
       <div className="mt-10 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="flex flex-wrap content-start gap-2">
           {OPTS.map((x, i) => (
-            <motion.button key={x.t} onClick={() => { pending.current = false; if (x.crisis) { if (sel === i) open(); else pending.current = true } setSel(i) }} aria-pressed={sel === i}
+            <motion.button key={x.t} onClick={() => setSel(i)} aria-pressed={sel === i}
               onPointerEnter={() => setPeek(i)} onPointerLeave={() => setPeek(null)} onFocus={() => setPeek(i)} onBlur={() => setPeek(null)}
               initial={{ opacity: 0, transform: 'translateY(14px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ delay: i * 0.06, duration: 0.6, ease: EXHALE }}
               whileHover={{ transform: 'translateY(-3px)' }} whileTap={{ transform: 'scale(0.97)' }}
@@ -49,7 +48,6 @@ export function Wayfinder() {
             {o ? (
               <motion.div key={sel} initial={{ opacity: 0, y: 24, clipPath: 'inset(10% 10% 10% 10% round 2rem)' }} animate={{ opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0% round 2rem)' }} exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.8, ease: EXHALE }}
-                onAnimationComplete={(d) => { if (o.crisis && pending.current && (d as { opacity?: number }).opacity === 1) { pending.current = false; setTimeout(open, 150) } }}
                 className="relative grid h-full overflow-hidden rounded-[2rem] p-7 sm:grid-cols-[1fr_9rem] sm:p-9" style={{ background: o.bg, color: o.fg, ['--on-room' as string]: o.fg }}>
                 <div>
                   {/* the companion answers you: its face shifts to meet what you picked, then says the first step */}
@@ -59,8 +57,21 @@ export function Wayfinder() {
                   </div>
                   <p className="serif text-[2.2rem] leading-tight sm:text-[2.6rem]">{o.head}</p>
                   <p className="mt-4 max-w-[44ch] text-[1.05rem] opacity-90">{o.body}</p>
+                  {/* no popup: the numbers sit right here in the card, one tap to call */}
+                  {o.crisis && (
+                    <ul className="mt-5 grid max-w-[30rem] gap-2" aria-label="Helplines">
+                      {CRISIS.map((h, k) => (
+                        <motion.li key={h.id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.35 + k * 0.08, duration: 0.5, ease: EXHALE }}>
+                          <a href={`tel:${h.tel}`} className="tap flex items-center justify-between gap-3 rounded-2xl bg-[#fff6ec] px-4 py-3 text-[#b04a2e] no-underline transition-transform hover:-translate-y-0.5">
+                            <span><span className="block font-semibold">{h.name}</span><span className="block text-[0.82rem] opacity-80">{h.hours}</span></span>
+                            <span className="font-mono text-[1.05rem] font-semibold" data-no-tr>{h.phone}</span>
+                          </a>
+                        </motion.li>
+                      ))}
+                    </ul>
+                  )}
                   <div className="mt-6 flex flex-wrap gap-2">
-                    {o.crisis && <button onClick={open} className="btn bg-[#fff6ec] text-[#b04a2e]">Show helplines</button>}
+                    {o.crisis && <Link to="/safe" className="btn no-underline bg-[#fff6ec] text-[#b04a2e]">All numbers and your safety plan →</Link>}
                     {o.links.map((l, k) => (
                       <Link key={l.l} to={l.to} state={l.state} className={`btn no-underline ${k === 0 && !o.crisis ? '' : 'border'}`}
                         style={k === 0 && !o.crisis ? { background: o.fg, color: o.bg } : { borderColor: o.fg }}>{l.l} →</Link>

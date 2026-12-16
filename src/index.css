@@ -176,6 +176,15 @@
   .btn:active { transform: scale(0.97); }
   .btn-accent { background: var(--accent); color: var(--on-accent); }
   .btn-accent:hover { background: var(--accent-strong); }
+  /* on a mouse, the main buttons catch a slow band of light as you reach them (transform only, so it costs nothing) */
+  @media (hover: hover) and (pointer: fine) {
+    .btn-accent::after, .btn-alert::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.22) 50%, transparent 65%);
+      transform: translateX(-110%); transition: transform 0s;
+    }
+    .btn-accent:hover::after, .btn-alert:hover::after { transform: translateX(110%); transition: transform 900ms var(--ease-exhale); }
+  }
   .btn-ghost { border: 1px solid color-mix(in oklab, var(--ink) 22%, transparent); color: var(--ink); }
   .btn-ghost:hover { border-color: var(--ink); }
   .btn-alert { background: var(--alert); color: var(--on-alert); }
@@ -348,3 +357,12 @@ html.urdu body { overflow-x: clip; }
 /* a garden scrolled out of view stops moving: nobody sees it, and it was costing frames everywhere else */
 .g-still .sway, .g-still .g-twinkle, .g-still .g-spin, .g-still .g-bird { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .g-twinkle, .g-spin, .g-bird { animation: none } }
+
+/* Section labels drift in as they scroll into view. The browser's own scroll timeline runs it, with no script at all;
+   browsers without it simply show the label, and calm or reduced motion turns it off. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.calm) .label { animation: label-in linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+  }
+}
+@keyframes label-in { from { opacity: 0; transform: translateX(-12px); } }

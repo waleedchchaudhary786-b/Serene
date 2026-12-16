@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { InstallApp } from './InstallApp'
 import { Link } from 'react-router-dom'
+import { ShareSerene } from './ShareSerene'
 import { useHelp } from './HelpContext'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { NAV } from './nav'
@@ -54,6 +55,7 @@ export function Footer() {
           <div className="flex flex-wrap gap-2">
             <Link to="/companion" className="btn btn-accent no-underline">Talk to the companion →</Link>
             <button type="button" onClick={reset} className="btn btn-ghost">◌ One-minute reset</button>
+            <ShareSerene />
           </div>
         </div>
         {/* on phones the two link lists sit side by side, so the footer is half as long */}
@@ -86,7 +88,8 @@ export function Footer() {
       <div className="border-t border-line"><Lockup /></div>
       <div className="border-t border-line">
         <p className="mx-auto flex max-w-[84rem] flex-wrap justify-between gap-2 px-5 py-4 font-mono text-[0.7rem] text-muted">
-          <span>Serene · for anyone, anywhere in Pakistan</span><span>not a substitute for professional care</span>
+          <span>Serene · for anyone, anywhere in Pakistan</span>
+          <span className="flex flex-wrap gap-x-4 gap-y-1"><span>not a substitute for professional care</span><Link to="/staff" className="text-muted underline-offset-2 hover:text-accent hover:underline">Staff sign in</Link></span>
         </p>
       </div>
     </footer>

@@ -94,6 +94,11 @@ export function YourSpace({ open, onClose }: { open: boolean; onClose: () => voi
         </motion.button>
       </div>
       {note && <motion.p initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="mt-4 rounded-2xl bg-surface p-3 text-[0.9rem] text-ink" role="status">{note}</motion.p>}
+
+      <Link to="/staff" onClick={onClose} className="mt-6 flex items-center justify-between gap-3 rounded-2xl border border-line p-4 text-ink no-underline transition-colors hover:border-accent">
+        <span><span className="block font-semibold">Staff sign in</span><span className="block text-[0.88rem] text-muted">For the people who run and moderate Serene</span></span>
+        <span aria-hidden>→</span>
+      </Link>
     </Sheet>
   )
 }

@@ -1,5 +1,5 @@
-/* Serene staff room, at /staff. Not linked from the site.
-   Staff sign in with a link sent to their email. What they can do comes from the database (staff_emails → profiles.role):
+/* Serene staff room, at /staff, linked from the footer and Your space.
+   Staff sign in with a link or a 6-digit code sent to their email. What they can do comes from the database (staff_emails → profiles.role):
    moderators review the forum queue, held posts, reports and the wall; the owner also manages staff and settings.
    Row-level security enforces all of this on the server; this page only shows what the database allows. */
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -82,27 +82,49 @@ function Note({ title, children }: { title: string; children: React.ReactNode })
 
 function SignIn() {
   const [email, setEmail] = useState('')
+  const [code, setCode] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  const [check, setCheck] = useState<'idle' | 'checking' | 'wrong'>('idle')
+  const mail = email.trim().toLowerCase()
   const send = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!supabase || !email.includes('@')) return
+    if (!supabase || !mail.includes('@')) return
     setState('sending')
     const { error } = await supabase.auth.signInWithOtp({
-      email: email.trim().toLowerCase(),
+      email: mail,
       options: { emailRedirectTo: `${location.origin}${import.meta.env.BASE_URL}staff` },
     })
     setState(error ? 'error' : 'sent')
   }
+  // the same email carries a code, for phones where the link opens in another browser or in the app
+  const verify = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const token = code.replace(/\D/g, '')
+    if (!supabase || token.length < 6) return
+    setCheck('checking')
+    const { error } = await supabase.auth.verifyOtp({ email: mail, token, type: 'email' })
+    setCheck(error ? 'wrong' : 'idle')
+  }
   return (
     <div className="mt-6 max-w-[34rem]">
-      <h1 className="serif text-[clamp(2rem,6vw,2.8rem)] leading-tight">Sign in to <span className="ital text-accent">moderate.</span></h1>
-      <p className="mt-3 text-muted">We’ll email you a sign-in link. No password needed. Only addresses on the staff list get access.</p>
+      <h1 className="serif text-[clamp(2rem,6vw,2.8rem)] leading-tight">Staff <span className="ital text-accent">sign in.</span></h1>
+      <p className="mt-3 text-muted">For the people who run and moderate Serene. We’ll email you a sign-in link and a code. No password needed. Only addresses on the staff list get access.</p>
       <AnimatePresence mode="wait" initial={false}>
         {state === 'sent' ? (
-          <motion.p key="sent" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-6 flex items-start gap-3 rounded-2xl border border-line bg-surface p-4">
-            <Mail size={18} className="mt-0.5 shrink-0 text-accent" aria-hidden />
-            <span>Check <b>{email}</b> for a link from Serene and open it on this device. It can take a minute.</span>
-          </motion.p>
+          <motion.div key="sent" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-6 grid gap-4">
+            <p className="flex items-start gap-3 rounded-2xl border border-line bg-surface p-4">
+              <Mail size={18} className="mt-0.5 shrink-0 text-accent" aria-hidden />
+              <span>Check <b>{mail}</b> for an email from Serene. Open the link on this device, or type the code from it below. It can take a minute.</span>
+            </p>
+            <form onSubmit={verify} className="flex flex-col gap-3 sm:flex-row">
+              <label className="sr-only" htmlFor="staff-code">Code from the email</label>
+              <input id="staff-code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => { setCode(e.target.value); setCheck('idle') }} placeholder="6-digit code"
+                className="h-12 min-w-0 rounded-full border border-line bg-surface px-5 font-mono tracking-[0.3em] outline-none focus:border-accent sm:flex-1" />
+              <button type="submit" disabled={check === 'checking' || code.replace(/\D/g, '').length < 6} className="btn btn-accent h-12">{check === 'checking' ? 'Checking…' : 'Sign in'}</button>
+            </form>
+            {check === 'wrong' && <p className="text-[0.9rem] text-alert">That code didn’t work. Check it, or ask for a new email.</p>}
+            <button type="button" onClick={() => { setState('idle'); setCode(''); setCheck('idle') }} className="justify-self-start text-[0.9rem] text-muted underline underline-offset-2 hover:text-accent">Use a different email or send again</button>
+          </motion.div>
         ) : (
           <motion.form key="form" onSubmit={send} className="mt-6 flex flex-col gap-3 sm:flex-row">
             <label className="sr-only" htmlFor="staff-email">Email</label>

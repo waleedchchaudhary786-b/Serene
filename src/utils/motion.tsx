@@ -1,7 +1,10 @@
 /* One motion kit for the whole site. Slow, organic, exhale-shaped. */
 import { motion, useInView, useReducedMotion, type HTMLMotionProps, type Variants } from 'motion/react'
 import { useLang } from '../i18n/lang'
-import { Children, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Children, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
+import { scrollToTop } from '../components/SmoothScroll'
+import { pageReady } from '../components/RouteCurtain'
 import { useMotionValue, useSpring } from 'motion/react'
 
 export const EXHALE = [0.22, 1, 0.36, 1] as const
@@ -63,11 +66,14 @@ export function BreathingPulse({ phase, seconds, className, children }: {
 /** Soft cross-fade between routes. */
 export function PageTransition({ children }: { children: ReactNode }) {
   const reduce = useReducedMotion()
+  const { pathname } = useLocation()
+  // the old page holds still under the curtain; the new one starts at the top and tells the curtain it is ready
+  useLayoutEffect(() => { scrollToTop(); pageReady(pathname) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <motion.div
-      initial={{ opacity: 0, y: reduce ? 0 : 8 }}
-      animate={{ opacity: 1, y: 0, transition: { duration: DUR.slow, ease: EXHALE } }}
-      exit={{ opacity: 0, transition: { duration: DUR.quick, ease: EXHALE } }}>
+      initial={{ opacity: 0, transform: reduce ? 'none' : 'translateY(10px)' }}
+      animate={{ opacity: 1, transform: 'translateY(0px)', transition: { duration: DUR.slow, ease: EXHALE, delay: reduce ? 0 : 0.18 } }}
+      exit={{ opacity: reduce ? 0 : 0.99, transition: { duration: reduce ? DUR.quick : 0.45, ease: 'linear' } }}>
       {children}
     </motion.div>
   )

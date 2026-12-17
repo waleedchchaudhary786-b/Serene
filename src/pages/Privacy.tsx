@@ -6,8 +6,9 @@ import { PageHeader } from '../components/PageHeader'
 import { useHelp } from '../components/HelpContext'
 import { EXHALE, Reveal } from '../utils/motion'
 
-// TODO before the Play Store upload: put the inbox people should write to about their data.
-const CONTACT_EMAIL = 'serene.privacy@example.com'
+// The inbox people write to about their data. Set VITE_CONTACT_EMAIL in the host's settings to change it;
+// hello@serenepk.com works once the domain forwards it to a real inbox (SETUP.md, Publish).
+const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || 'hello@serenepk.com'
 const UPDATED = '12 December 2026'
 
 const PROMISES = [

@@ -33,8 +33,26 @@ Crisis detection always runs in the browser first.
 ## 4. Owners
 After the three owners have signed up, run the last line of `supabase/schema.sql` with their emails filled in.
 
-## 5. Publish
-`npm run build` makes a `dist` folder. Upload it to Vercel, Netlify or GitHub Pages and add the same three `VITE_` values in the host's environment settings.
+## 5. Publish (serenepk.com)
+The site is ready for **Vercel** or **Cloudflare Pages** (both free). The files that make direct links such as
+`serenepk.com/toolkit` work are already included (`vercel.json`, `public/_redirects`), and so are `robots.txt`,
+`sitemap.xml` and the share picture `og.jpg`.
+
+1. **Merge** the `mobile-polish` branch into `main` on GitHub.
+2. **Create the project.** On vercel.com (or Cloudflare → Workers & Pages → Pages), sign in with GitHub and import
+   the Serene repository. Framework: Vite. Build command `npm run build`, output folder `dist`.
+3. **Environment variables** (Settings → Environment Variables), the same values as `.env.local`:
+   `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and if they are set up, `VITE_COMPANION_ENDPOINT`,
+   `VITE_VAPID_PUBLIC_KEY`, `VITE_CONTACT_EMAIL`. Then redeploy.
+4. **Domain.** In the project's Domains settings add `serenepk.com` and `www.serenepk.com`, and copy the DNS records it
+   shows into the registrar where the domain was bought. It can take up to a day to go live.
+5. **Privacy inbox.** The Privacy page lists `hello@serenepk.com` for data requests. Turn on free email forwarding at the
+   registrar (or Cloudflare Email Routing) so that address forwards to a real inbox, or set `VITE_CONTACT_EMAIL`
+   to an address you already read. Test it by sending yourself an email.
+6. **Supabase** → Authentication → URL Configuration: Site URL `https://serenepk.com`, Redirect URLs
+   `https://serenepk.com/staff` and `https://www.serenepk.com/staff` (see Staff sign-in below).
+7. **Check on a phone:** open the site, tap a call button (it should open the dialler), post in Community,
+   sign in at `/staff` as the main admin, and share the link on WhatsApp to see the preview card.
 
 ## Keep it safe
 - Re-check helpline numbers every few months in `src/data/helplines.ts`.

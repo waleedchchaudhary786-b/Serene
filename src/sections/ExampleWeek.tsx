@@ -150,7 +150,7 @@ export function ExampleWeek() {
               <motion.path d={line} fill="none" stroke="var(--alert)" strokeWidth="3.5" strokeLinecap="round" initial={false} animate={{ d: line }} transition={{ duration: 1, ease: EXHALE }} />
               {D.map((x, i) => (
                 <g key={`s${i}`} onClick={() => pick(i)} className="cursor-pointer">
-                  <motion.circle r={day === i ? 11 : 0} fill="var(--alert)" fillOpacity=".18" initial={false} animate={{ cx: cx(i), cy: ty(x.stress), r: day === i ? 12 : 0 }} transition={{ type: 'spring', stiffness: 260, damping: 20 }} />
+                  <motion.circle r={day === i ? 11 : 0} fill="var(--alert)" fillOpacity=".18" initial={false} animate={{ cx: cx(i), cy: ty(x.stress), r: day === i ? 12 : 0 }} transition={{ type: 'spring', stiffness: 260, damping: 20, r: { duration: 0.45, ease: EXHALE } }} />
                   <motion.circle r="6" fill="var(--surface)" stroke="var(--alert)" strokeWidth="3" initial={false} animate={{ cx: cx(i), cy: ty(x.stress) }} transition={{ duration: 1, ease: EXHALE }} />
                 </g>
               ))}

@@ -25,6 +25,16 @@ import { OfflineNote } from './components/OfflineNote'
 import { usePrefs } from './services/prefs'
 import { countView } from './services/traffic'
 import { noteVisit } from './services/resume'
+import { useLang } from './i18n/lang'
+import { t as tr } from './i18n/translate'
+
+/* each page names itself in the browser tab and in search results */
+const TITLES: Record<string, string> = {
+  '/understand': 'Understand', '/loop': 'The Loop', '/toolkit': 'Calm Toolkit', '/lifestyle': 'Daily Shifts', '/community': 'Community',
+  '/companion': 'Support companion', '/helplines': 'Helplines & care', '/about': 'About', '/privacy': 'Privacy', '/evidence': 'Our sources',
+  '/safe': 'You’re not alone', '/someone': 'Worried about someone', '/family': 'Talking with family', '/check': 'Mood and worry check',
+  '/progress': 'Your progress', '/mirror': 'Your mirror', '/programs': 'Programs', '/staff': 'Staff room',
+}
 
 // Every page except Home loads on demand, so a phone has far less to parse before the first screen.
 // Once the app is idle they all load quietly in the background, so moving between rooms (and using them offline) stays instant.
@@ -96,6 +106,11 @@ export default function App() {
   useSearchShortcut(() => setSearch(true))
   const loc = useLocation()
   useEffect(() => { countView(loc.pathname); noteVisit(loc.pathname) }, [loc.pathname])
+  const { lang, ready } = useLang()
+  useEffect(() => {
+    const n = TITLES[loc.pathname] ?? (loc.pathname.startsWith('/programs/') ? 'Programs' : '')
+    document.title = n ? `${(lang === 'ur' && tr(n)) || n} · Serene` : (lang === 'ur' && tr('Serene · a quieter place to land')) || 'Serene · a quieter place to land'
+  }, [loc.pathname, lang, ready]) // ready: again once the Urdu words have loaded
   useQuickExitShortcut()
   const nav = useNavigate()
   useEffect(() => { initNative(() => nav(-1)) }, []) // eslint-disable-line react-hooks/exhaustive-deps

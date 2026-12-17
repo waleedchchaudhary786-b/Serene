@@ -31,7 +31,8 @@ When a limit is reached the companion quietly switches to its scripted replies. 
 Crisis detection always runs in the browser first.
 
 ## 4. Owners
-After the three owners have signed up, run the last line of `supabase/schema.sql` with their emails filled in.
+Staff (the main admin, owners and moderators) are set up by email, before or after they first sign in.
+Follow **Staff sign-in** below: run `supabase/staff.private.sql` once, and the main admin adds everyone else from `/staff`.
 
 ## 5. Publish (serenepk.com)
 The site is ready for **Vercel** or **Cloudflare Pages** (both free). The files that make direct links such as

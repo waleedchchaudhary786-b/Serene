@@ -71,7 +71,7 @@ export function Celebrate() {
             </span>
             <span className="flex flex-col leading-tight">
               <motion.span key={headline} initial={{ opacity: 0, transform: 'translateY(6px)' }} animate={{ opacity: 1, transform: 'none' }} transition={{ delay: 0.15, duration: 0.4 }}
-                className="serif text-[1.15rem]">{headline}{pill.streakUp && pill.gained > 0 && <span className="ml-2 font-mono text-[0.8rem] text-accent">+{pill.gained}</span>}</motion.span>
+                className="serif text-[1.15rem]">{headline.startsWith('Day ') ? <><span>Day</span> <span>{s!.streak}</span></> : headline}{pill.streakUp && pill.gained > 0 && <span className="ml-2 font-mono text-[0.8rem] text-accent">+{pill.gained}</span>}</motion.span>
               <span className="text-[0.8rem] text-muted">{sub}</span>
             </span>
           </motion.button>

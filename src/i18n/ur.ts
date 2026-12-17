@@ -3099,6 +3099,10 @@ export const UR: Record<string, string> = {
 "If your phone didn’t open the dialler, this preview can’t start calls. The published site calls straight away.": "اگر آپ کے فون پر ڈائلر نہیں کھلا تو یہ پیش نظارہ کال شروع نہیں کر سکتا۔ شائع شدہ سائٹ سے کال فوراً ملتی ہے۔",
 "Copy number": "نمبر کاپی کریں",
 "Serene · a quieter place to land": "Serene · سکون سے ٹھہرنے کی جگہ",
+"Peer-reviewed study": "ماہرین کی جانچی ہوئی تحقیق",
+"Peer-reviewed study (PMC)": "ماہرین کی جانچی ہوئی تحقیق (PMC)",
+"Not connected yet": "ابھی منسلک نہیں",
+"This copy of Serene has no database, so there is nothing to moderate. Staff tools work on the live site once Supabase is set up (see SETUP.md).": "Serene کی اس نقل میں کوئی ڈیٹا بیس نہیں، اس لیے یہاں دیکھنے کو کچھ نہیں۔ Supabase سیٹ اپ ہونے کے بعد عملے کے اوزار اصل سائٹ پر کام کرتے ہیں (SETUP.md دیکھیں)۔",
 "Notifications": "نوٹیفکیشنز",
 "Off until you turn them on. They never show what anyone wrote, so they are safe on a lock screen.": "جب تک آپ خود آن نہ کریں، یہ بند رہتے ہیں۔ ان میں کبھی کسی کا لکھا ہوا نظر نہیں آتا، اس لیے لاک اسکرین پر بھی محفوظ ہیں۔",
 "A soft nudge at your time. It only says “A quiet minute for yourself?”": "آپ کے چنے ہوئے وقت پر ہلکی سی یاد دہانی۔ اس میں بس لکھا ہوتا ہے ”اپنے لیے ایک پُرسکون لمحہ؟“",
@@ -3441,6 +3445,10 @@ export const PATTERNS: [string, string][] = [
 [
 "{0} ({1}) on {2}: {3} out of {4}, {5}.{6} I would like to talk about this.",
 "{0} ({1})، {2}: {4} میں سے {3}، {5}۔{6} میں اس بارے میں بات کرنا چاہوں گا۔"
+],
+[
+"woke up {0} time in the night",
+"رات میں {0} بار آنکھ کھلی"
 ],
 [
 "Program · {0} steps · Board and Cambridge exam seasons",

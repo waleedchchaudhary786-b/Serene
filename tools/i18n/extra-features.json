@@ -999,5 +999,9 @@
  "If your phone didn’t open the dialler, this preview can’t start calls. The published site calls straight away.": "اگر آپ کے فون پر ڈائلر نہیں کھلا تو یہ پیش نظارہ کال شروع نہیں کر سکتا۔ شائع شدہ سائٹ سے کال فوراً ملتی ہے۔",
  "Copy number": "نمبر کاپی کریں",
  "Copied": "کاپی ہو گیا",
- "Serene · a quieter place to land": "Serene · سکون سے ٹھہرنے کی جگہ"
+ "Serene · a quieter place to land": "Serene · سکون سے ٹھہرنے کی جگہ",
+ "Peer-reviewed study": "ماہرین کی جانچی ہوئی تحقیق",
+ "Peer-reviewed study (PMC)": "ماہرین کی جانچی ہوئی تحقیق (PMC)",
+ "Not connected yet": "ابھی منسلک نہیں",
+ "This copy of Serene has no database, so there is nothing to moderate. Staff tools work on the live site once Supabase is set up (see SETUP.md).": "Serene کی اس نقل میں کوئی ڈیٹا بیس نہیں، اس لیے یہاں دیکھنے کو کچھ نہیں۔ Supabase سیٹ اپ ہونے کے بعد عملے کے اوزار اصل سائٹ پر کام کرتے ہیں (SETUP.md دیکھیں)۔"
 }

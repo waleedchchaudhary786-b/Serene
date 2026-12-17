@@ -206,14 +206,17 @@ drop trigger if exists moderate_forum_r on forum_replies;
 create trigger moderate_forum_r before insert or update on forum_replies for each row execute function moderate_forum();
 
 create or replace function bump_reply_count() returns trigger language plpgsql security definer as $$
+declare t uuid := coalesce(new.thread_id, old.thread_id);
 begin
+  -- counts only replies everyone can read, so a reply waiting for review never shows as "1 reply" to others
   perform set_config('sukoon.rpc', '1', true);
-  if tg_op = 'INSERT' then update forum_threads set reply_count = reply_count + 1 where id = new.thread_id;
-  else update forum_threads set reply_count = greatest(0, reply_count - 1) where id = old.thread_id; end if;
+  update forum_threads set reply_count = (select count(*) from forum_replies where thread_id = t and status = 'published') where id = t;
   return null;
 end $$;
 drop trigger if exists reply_count on forum_replies;
-create trigger reply_count after insert or delete on forum_replies for each row execute function bump_reply_count();
+create trigger reply_count after insert or delete or update of status on forum_replies for each row execute function bump_reply_count();
+-- bring existing counts in line once
+update forum_threads t set reply_count = (select count(*) from forum_replies r where r.thread_id = t.id and r.status = 'published');
 
 create or replace function forum_react(target uuid, kind text) returns void language plpgsql security definer as $$
 begin

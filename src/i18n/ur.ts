@@ -3096,6 +3096,8 @@ export const UR: Record<string, string> = {
 "Staff room →": "عملے کا کمرہ ←",
 "Staff sign in →": "عملے کا سائن اِن ←",
 "Continue": "جاری رکھیں",
+"If your phone didn’t open the dialler, this preview can’t start calls. The published site calls straight away.": "اگر آپ کے فون پر ڈائلر نہیں کھلا تو یہ پیش نظارہ کال شروع نہیں کر سکتا۔ شائع شدہ سائٹ سے کال فوراً ملتی ہے۔",
+"Copy number": "نمبر کاپی کریں",
 "Notifications": "نوٹیفکیشنز",
 "Off until you turn them on. They never show what anyone wrote, so they are safe on a lock screen.": "جب تک آپ خود آن نہ کریں، یہ بند رہتے ہیں۔ ان میں کبھی کسی کا لکھا ہوا نظر نہیں آتا، اس لیے لاک اسکرین پر بھی محفوظ ہیں۔",
 "A soft nudge at your time. It only says “A quiet minute for yourself?”": "آپ کے چنے ہوئے وقت پر ہلکی سی یاد دہانی۔ اس میں بس لکھا ہوتا ہے ”اپنے لیے ایک پُرسکون لمحہ؟“",

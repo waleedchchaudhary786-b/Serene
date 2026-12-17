@@ -5,6 +5,7 @@ import { AnimatePresence, MotionConfig } from 'motion/react'
 import { Navbar } from './components/Navbar'
 import { Footer } from './components/Footer'
 import { MobileSafetyBar } from './components/MobileSafetyBar'
+import { PreviewCallNote } from './components/PreviewCallNote'
 import { HelpSheet } from './components/HelpSheet'
 import { HelpCtx } from './components/HelpContext'
 import { useQuickExitShortcut } from './components/QuickExit'
@@ -132,6 +133,7 @@ export default function App() {
         </main>
         <Footer />
         <MobileSafetyBar />
+        {import.meta.env.VITE_ROUTER === 'memory' && <PreviewCallNote />}
         <Dock />
         <ReadingProgress />
         <Celebrate />

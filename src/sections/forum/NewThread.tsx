@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { X, RefreshCw, ArrowLeft } from 'lucide-react'
 import { EXHALE } from '../../utils/motion'
@@ -13,6 +13,7 @@ export function NewThread({ initialSpace, pseudonym, setPseudonym, onClose, onPo
 }) {
   const [space, setSpace] = useState<Space | null>(initialSpace)
   const [title, setTitle] = useState('')
+  useEffect(() => { const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose(); addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [onClose])
   const [body, setBody] = useState('')
   const [state, setState] = useState<'idle' | 'crisis' | 'blocked' | 'error' | 'sending'>('idle')
   const [cw, setCw] = useState<boolean | null>(null)

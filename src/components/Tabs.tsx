@@ -13,7 +13,7 @@ export function Tabs<T extends string>({ id, tabs, value, onChange }: { id: stri
   }, [value])
   return (
     <div ref={strip} role="tablist" aria-label={id} className="-mx-5 flex gap-1 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
-      <div className="relative flex gap-1 rounded-full border border-line bg-surface/70 p-1 backdrop-blur">
+      <div className="relative flex gap-1 rounded-full border border-line bg-surface/95 p-1 backdrop-blur-md">
         {tabs.map((t) => (
           <button key={t.key} role="tab" aria-selected={value === t.key} onClick={() => onChange(t.key)}
             className={`relative tap whitespace-nowrap rounded-full px-4 text-[0.92rem] font-semibold transition-colors duration-500 sm:px-5 ${value === t.key ? 'text-on-accent' : 'text-ink/70 hover:text-ink'}`}>

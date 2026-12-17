@@ -69,11 +69,15 @@ export function PageTransition({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   // the old page holds still under the curtain; the new one starts at the top and tells the curtain it is ready
   useLayoutEffect(() => { scrollToTop(); pageReady(pathname) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const ref = useRef<HTMLDivElement>(null)
   return (
     <motion.div
       initial={{ opacity: 0, transform: reduce ? 'none' : 'translateY(10px)' }}
       animate={{ opacity: 1, transform: 'translateY(0px)', transition: { duration: DUR.slow, ease: EXHALE, delay: reduce ? 0 : 0.18 } }}
-      exit={{ opacity: reduce ? 0 : 0.99, transition: { duration: reduce ? DUR.quick : 0.45, ease: 'linear' } }}>
+      exit={{ opacity: reduce ? 0 : 0.99, transition: { duration: reduce ? DUR.quick : 0.45, ease: 'linear' } }}
+      // a transform left on the page (even translateY(0px)) makes every fixed popup inside it line up with the whole
+      // page instead of the screen, so it is cleared once the page has settled
+      onAnimationComplete={() => { if (ref.current) ref.current.style.transform = 'none' }} ref={ref}>
       {children}
     </motion.div>
   )

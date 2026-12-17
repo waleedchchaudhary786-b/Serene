@@ -33,19 +33,20 @@ export function ThreadView({ thread, myId, pseudonym, onClose, onChanged, onDele
   /* The card grows into the panel, as before. Only an empty background shape (the "shell") carries the shared layoutId,
      so each frame moves one plain box instead of stretching every line of text. The post itself fades in on top
      once the shell has nearly arrived, and fades out first when closing, so text is never squashed. */
-  const grow = { duration: reduce ? 0 : 0.6, ease: [0.22, 0.9, 0.24, 1] as const }
+  const grow = { duration: reduce ? 0 : 0.5, ease: [0.22, 0.9, 0.24, 1] as const }
   const content = {
     shut: { opacity: 0 },
     gone: { opacity: 0, transition: { duration: 0.16, ease: 'easeIn' as const } },
-    open: { opacity: 1, transition: { delay: reduce ? 0 : 0.28, duration: 0.4, ease: 'easeOut' as const } },
+    open: { opacity: 1, transition: { delay: reduce ? 0 : 0.16, duration: 0.32, ease: 'easeOut' as const } },
   }
 
-  // replies are fetched once the panel has nearly opened, so drawing them never competes with the growth
+  // replies start loading at once; they are drawn once the panel has nearly opened, so drawing never competes with the growth
   useEffect(() => {
     let live = true
-    const t = setTimeout(() => listReplies(thread.id).then((r) => { if (live) { setReplies(r); setLoading(false) } }), 480)
-    return () => { live = false; clearTimeout(t) }
-  }, [thread.id])
+    const settle = new Promise((r) => setTimeout(r, reduce ? 0 : 380))
+    Promise.all([listReplies(thread.id), settle]).then(([r]) => { if (live) { setReplies(r); setLoading(false) } })
+    return () => { live = false }
+  }, [thread.id]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose(); addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [onClose])
 
   const tree = useMemo(() => {
@@ -87,7 +88,7 @@ export function ThreadView({ thread, myId, pseudonym, onClose, onChanged, onDele
           </div>
         </div>
 
-        <motion.article className="px-5 pt-6 pb-6 sm:px-7" variants={{ shut: { opacity: 0, transform: 'translateY(14px)' }, open: { opacity: 1, transform: 'translateY(0px)', transition: { delay: 0.3, duration: 0.6, ease: EXHALE } } }}>
+        <motion.article className="px-5 pt-6 pb-6 sm:px-7" variants={{ shut: { opacity: 0, transform: 'translateY(14px)' }, open: { opacity: 1, transform: 'translateY(0px)', transition: { delay: 0.18, duration: 0.5, ease: EXHALE } } }}>
           <div className="flex items-center gap-3">
             <Avatar name={thread.pseudonym} size={42} />
             <div><p className="font-semibold">{thread.pseudonym}{mine && <span className="ml-2 font-mono text-[0.72rem] text-accent">you</span>}</p>
@@ -112,7 +113,7 @@ export function ThreadView({ thread, myId, pseudonym, onClose, onChanged, onDele
           <p className="label mb-4">{tree.length ? `${replies.filter((r) => !hidden.has(r.id)).length} replies` : loading ? 'loading replies…' : 'no replies yet'}</p>
           {loading && [0, 1].map((k) => <div key={k} className="mb-4 h-20 animate-pulse rounded-2xl bg-surface" />)}
           {!loading && tree.length === 0 && <p className="serif ital text-[1.3rem] text-muted">Be the first to reply. A few kind words can mean a lot.</p>}
-          <motion.ul className="space-y-5" initial="h" animate="s" variants={{ h: {}, s: { transition: { delayChildren: 0.32, staggerChildren: 0.08 } } }}>
+          <motion.ul className="space-y-5" initial="h" animate="s" variants={{ h: {}, s: { transition: { delayChildren: 0.05, staggerChildren: 0.06 } } }}>
             <AnimatePresence>
               {tree.map(({ r, kids }) => (
                 <motion.li key={r.id} layout variants={{ h: { opacity: 0, y: 14 }, s: { opacity: 1, y: 0 } }} exit={{ opacity: 0, x: -20, height: 0 }} transition={{ duration: 0.5, ease: EXHALE }}>

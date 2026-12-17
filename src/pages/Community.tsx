@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { Search, PenLine, MessageCircle, EyeOff, Eye } from 'lucide-react'
 import { RoomHero } from '../components/RoomHero'
@@ -185,6 +186,8 @@ export default function Community() {
         </div>
       </section>
 
+      {/* the post panel, the composer and the toast live on the page body, so they are placed against the screen and sit above the top bar */}
+      {createPortal(<>
       <AnimatePresence>
         {current && myId && <ThreadView key={current.id} thread={current} myId={myId} pseudonym={pseudonym} onClose={() => setOpen(null)}
           onChanged={(t) => setThreads((x) => x.map((y) => (y.id === t.id ? t : y)))} onDelete={removeThread} />}
@@ -194,6 +197,7 @@ export default function Community() {
           onPosted={(t, at) => { setComposing(false); setThreads((x) => [t, ...x]); setFresh(t.id); setLaunch({ ...at, k: Date.now(), then: t.id }) }} />}
       </AnimatePresence>
       <AnimatePresence>{toast && <Toast key={toast.msg} msg={toast.msg} onUndo={toast.undo} onClose={() => setToast(null)} />}</AnimatePresence>
+      </>, document.body)}
       <NextRoom from="/community" />
     </>
   )

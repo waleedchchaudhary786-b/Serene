@@ -9,16 +9,6 @@ const COLOR: Record<string, string> = {
   '/safe': '#0f1514', '/someone': '#e4d5bd',
 }
 
-/* the room's name rides the curtain, so the pause between pages says where you are going */
-const NAME: Record<string, string> = {
-  '/': 'Home', '/understand': 'Understand', '/loop': 'The Loop', '/toolkit': 'Calm Toolkit', '/lifestyle': 'Daily Shifts',
-  '/community': 'Community', '/companion': 'Support companion', '/helplines': 'Helplines', '/about': 'About', '/privacy': 'Privacy',
-  '/evidence': 'Our sources', '/safe': 'You’re not alone', '/someone': 'Worried about someone', '/family': 'Talking with family',
-  '/check': 'Mood and worry check', '/progress': 'Your progress', '/mirror': 'Your mirror', '/programs': 'Programs', '/staff': 'Staff room',
-}
-const nameFor = (p: string) => NAME[p] ?? (p.startsWith('/programs/') ? 'Programs' : '')
-const dark = (hex: string) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) < 140 }
-
 /* A card that leads to a page can hand over its shape: the curtain then grows out of the card itself. */
 let from: { r: DOMRect; c: string; t: number } | null = null
 export function morphFrom(el: Element, color: string) { from = { r: el.getBoundingClientRect(), c: color, t: performance.now() } }
@@ -44,52 +34,55 @@ const quiet = (max: number) => new Promise<void>((r) => {
   if (ric) ric(() => r(), { timeout: max }); else setTimeout(r, 60)
 })
 
-/** A soft sweep in the next room's colour whenever you move between pages, or a morph out of the card you tapped.
-    Two steps: the sheet covers the old page, the new page mounts underneath and settles, then the sheet lifts.
-    The sweep moves by transform alone, so the GPU carries it even while the new page is being built. */
+/** A soft sweep in the next room's colour whenever you move between pages, or a morph out of the card you tapped on
+    a larger screen. The look is the original one: the colour rises from the bottom with a glowing disc held still in the
+    middle, then clears upward. It runs in two steps so it stays smooth: the sweep covers the old page, the new page is
+    built underneath, and the sweep only clears once the page is ready and the browser has a quiet moment. Both steps move
+    by transform alone (the disc is counter-moved so it stays put), which the GPU carries without the page's help. */
 export function RouteCurtain() {
   const { pathname } = useLocation()
   const reduce = useReducedMotion()
   const first = useRef(true)
-  const sheet = useRef<HTMLDivElement>(null), disc = useRef<HTMLSpanElement>(null), label = useRef<HTMLSpanElement>(null)
+  const sheet = useRef<HTMLDivElement>(null), inner = useRef<HTMLSpanElement>(null), disc = useRef<HTMLSpanElement>(null)
 
   // the companion's face takes on each room's colour as you arrive
   useEffect(() => { const t = setTimeout(() => arriveAt(pathname), first.current ? 600 : 450); return () => clearTimeout(t) }, [pathname])
   useEffect(() => {
     if (first.current) { first.current = false; return }
-    const el = sheet.current, d = disc.current
-    if (!el || !d || reduce) { from = null; return }
+    const el = sheet.current, w = inner.current, d = disc.current
+    if (!el || !w || !d || reduce) { from = null; return }
     const touch = document.documentElement.classList.contains('touch')
     const m = from && performance.now() - from.t < 900 && !touch ? from : null
     from = null
     let live = true
     const anims: Animation[] = []
     const run = (a: Animation) => { anims.push(a); return a }
-    const bg = m?.c ?? COLOR[pathname] ?? '#2f5d50'
-    el.style.background = bg
+    el.style.background = m?.c ?? COLOR[pathname] ?? '#2f5d50'
     el.style.visibility = 'visible'
-    const lb = label.current
-    if (lb) { lb.textContent = nameFor(pathname); lb.style.color = dark(bg) ? '#f4ecdf' : '#1d2320'
-      run(lb.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 0.9, transform: 'translateY(0)' }], { duration: 420, delay: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' })) }
+    const IN = touch ? 380 : 440, HOLD = touch ? 140 : 190, OUT = touch ? 440 : 540
+    const at = (y: number) => `translate3d(0,${y}%,0)`
     const cover = m
-      ? run(el.animate([{ clipPath: inset(m.r, 32), transform: 'none' }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', transform: 'none' }], { duration: 520, easing: EASE, fill: 'forwards' }))
-      : run(el.animate([{ transform: 'translate3d(0,100%,0)' }, { transform: 'translate3d(0,0,0)' }], { duration: touch ? 380 : 440, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' }))
-    run(d.animate([{ transform: 'scale(.5)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, delay: 120, easing: 'ease-out', fill: 'forwards' }))
-    cover.finished.then(() => Promise.all([whenReady(pathname, 1500), new Promise((r) => setTimeout(r, 120))])).then(() => quiet(320)).then(frames).then(() => {
-      if (!live) return
-      run(d.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.7)', opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' }))
-      if (lb) run(lb.animate([{ opacity: 0.9, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-8px)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' }))
-      const lift = run(el.animate([{ clipPath: 'none', transform: 'translate3d(0,0,0)' }, { clipPath: 'none', transform: 'translate3d(0,-100%,0)' }], { duration: touch ? 520 : 620, easing: 'cubic-bezier(0.7, 0, 0.3, 1)', fill: 'forwards' }))
-      return lift.finished
-    }).then(() => { if (live) { el.style.visibility = 'hidden'; anims.forEach((a) => a.cancel()) } }, () => {})
+      ? run(el.animate([{ clipPath: inset(m.r, 32), transform: at(0) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', transform: at(0) }], { duration: 520, easing: EASE, fill: 'forwards' }))
+      : run(el.animate([{ clipPath: 'none', transform: at(100) }, { clipPath: 'none', transform: at(0) }], { duration: IN, easing: EASE, fill: 'forwards' }))
+    if (!m) run(w.animate([{ transform: at(-100) }, { transform: at(0) }], { duration: IN, easing: EASE, fill: 'forwards' }))
+    run(d.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: m ? 520 : IN, easing: 'ease-out', fill: 'forwards' }))
+    cover.finished
+      .then(() => Promise.all([whenReady(pathname, 1500), new Promise((r) => setTimeout(r, HOLD))]))
+      .then(() => quiet(320)).then(frames).then(() => {
+        if (!live) return
+        el.style.clipPath = 'none'
+        run(d.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.6)', opacity: 0 }], { duration: OUT * 0.6, easing: 'ease-in', fill: 'forwards' }))
+        run(w.animate([{ transform: at(0) }, { transform: at(100) }], { duration: OUT, easing: EASE, fill: 'forwards' }))
+        return run(el.animate([{ clipPath: 'none', transform: at(0) }, { clipPath: 'none', transform: at(-100) }], { duration: OUT, easing: EASE, fill: 'forwards' })).finished
+      })
+      .then(() => { if (live) { el.style.visibility = 'hidden'; anims.forEach((a) => a.cancel()) } }, () => {})
     return () => { live = false; anims.forEach((a) => a.cancel()); el.style.visibility = 'hidden' }
   }, [pathname, reduce])
 
   return (
-    <div ref={sheet} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[70] grid place-items-center will-change-transform" style={{ visibility: 'hidden', transform: 'translate3d(0,100%,0)' }}>
-      <span className="flex flex-col items-center gap-5">
+    <div ref={sheet} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[70] overflow-hidden will-change-transform" style={{ visibility: 'hidden', transform: 'translate3d(0,100%,0)' }}>
+      <span ref={inner} className="absolute inset-0 grid place-items-center will-change-transform">
         <span ref={disc} className="h-14 w-14 rounded-full bg-[var(--disc)] [html:not(.touch)_&]:shadow-[0_0_60px_10px_var(--disc-halo)]" style={{ opacity: 0 }} />
-        <span ref={label} className="serif ital text-[1.6rem] leading-none sm:text-[2rem]" style={{ opacity: 0 }} />
       </span>
     </div>
   )

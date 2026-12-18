@@ -6,7 +6,7 @@
 // function more often than needed sends nothing extra. Subscriptions the push service says are gone are deleted.
 //
 // Deploy:   supabase functions deploy push --no-verify-jwt
-// Secrets:  supabase secrets set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=mailto:you@example.com
+// Secrets:  supabase secrets set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=mailto:hello@serenepk.com
 // Schedule: see SETUP.md, Notifications (pg_cron + pg_net, every 5 minutes).
 import webpush from 'npm:web-push@3.6.7'
 import { createClient } from 'npm:@supabase/supabase-js@2'
@@ -14,7 +14,7 @@ import { isGone, plan, type Due } from './plan.ts'
 
 const PUBLIC = Deno.env.get('VAPID_PUBLIC_KEY') ?? ''
 const PRIVATE = Deno.env.get('VAPID_PRIVATE_KEY') ?? ''
-const SUBJECT = Deno.env.get('VAPID_SUBJECT') ?? 'mailto:serene@example.com'
+const SUBJECT = Deno.env.get('VAPID_SUBJECT') ?? 'mailto:hello@serenepk.com'
 
 Deno.serve(async () => {
   if (!PUBLIC || !PRIVATE) return Response.json({ error: 'VAPID keys are not set' }, { status: 500 })

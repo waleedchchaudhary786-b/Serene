@@ -16,7 +16,7 @@ type Item = { kind: 'thread' | 'reply' | 'wall'; id: string; title?: string; bod
 type Report = { id: string; target_id: string; created_at: string; table: 'forum_reports' | 'reports'; item?: Item }
 type Tab = 'traffic' | 'waiting' | 'held' | 'reports' | 'wall' | 'updates' | 'settings' | 'activity'
 
-const CARE = `Thank you for trusting us with this. It sounds like you're in a lot of pain right now, and you deserve support from a real person. If you might act on these thoughts, please call 1122 or go to the nearest emergency department. You can also talk to Rozan (0800-22444, weekdays) or Taskeen (0316-8275336, Monday to Saturday). The "I'm not safe" page on Serene has everything in one place. We're glad you're here.`
+const CARE = `Thank you for trusting us with this. It sounds like you're in a lot of pain right now, and you deserve support from a real person. If you might act on these thoughts, please call 1122 or go to the nearest emergency department. You can also talk to Rozan (0304-111-1741, weekdays) or Taskeen (0316-8275336, Monday to Saturday). The "I'm not safe" page on Serene has everything in one place. We're glad you're here.`
 
 const when = (iso: string) => {
   const h = (Date.now() - new Date(iso).getTime()) / 36e5

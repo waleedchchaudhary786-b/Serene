@@ -3103,6 +3103,7 @@ export const UR: Record<string, string> = {
 "Peer-reviewed study (PMC)": "ماہرین کی جانچی ہوئی تحقیق (PMC)",
 "Not connected yet": "ابھی منسلک نہیں",
 "This copy of Serene has no database, so there is nothing to moderate. Staff tools work on the live site once Supabase is set up (see SETUP.md).": "Serene کی اس نقل میں کوئی ڈیٹا بیس نہیں، اس لیے یہاں دیکھنے کو کچھ نہیں۔ Supabase سیٹ اپ ہونے کے بعد عملے کے اوزار اصل سائٹ پر کام کرتے ہیں (SETUP.md دیکھیں)۔",
+"Normal call charges apply. The older toll-free line 0800-22444 may also answer.": "عام کال چارجز لاگو ہوتے ہیں۔ پرانی مفت لائن 0800-22444 پر بھی جواب مل سکتا ہے۔",
 "Notifications": "نوٹیفکیشنز",
 "Off until you turn them on. They never show what anyone wrote, so they are safe on a lock screen.": "جب تک آپ خود آن نہ کریں، یہ بند رہتے ہیں۔ ان میں کبھی کسی کا لکھا ہوا نظر نہیں آتا، اس لیے لاک اسکرین پر بھی محفوظ ہیں۔",
 "A soft nudge at your time. It only says “A quiet minute for yourself?”": "آپ کے چنے ہوئے وقت پر ہلکی سی یاد دہانی۔ اس میں بس لکھا ہوتا ہے ”اپنے لیے ایک پُرسکون لمحہ؟“",

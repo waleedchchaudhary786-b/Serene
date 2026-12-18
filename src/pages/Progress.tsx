@@ -199,7 +199,7 @@ function Badges({ s }: { s: Summary }) {
                 <span className="serif text-[1.05rem] leading-tight">{b.name}</span>
                 <span className="text-[0.78rem] leading-snug text-muted">{b.line}</span>
                 {goal && (
-                  <span className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-line" aria-label={`${goal[0]} of ${goal[1]}`}>
+                  <span className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-line" role="img" aria-label={`${goal[0]} of ${goal[1]}`}>
                     <motion.span className="block h-full origin-left rounded-full bg-[#f0a04b]" initial={{ transform: 'scaleX(0)' }} whileInView={{ transform: `scaleX(${goal[0] / goal[1]})` }}
                       viewport={{ once: true }} transition={{ duration: 1, ease: EXHALE, delay: 0.2 }} />
                   </span>

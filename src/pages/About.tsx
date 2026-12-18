@@ -59,7 +59,7 @@ export default function About() {
             ))}
           </ol>
           <p className="mt-8 flex flex-wrap items-center gap-3 text-[0.95rem]">
-            <span className="rounded-full bg-accent/12 px-3 py-1.5 font-mono text-[0.78rem] text-accent">content last reviewed · {REVIEWED}</span>
+            <span className="rounded-full bg-accent/12 px-3 py-1.5 font-mono text-[0.78rem] text-[color-mix(in_oklab,var(--accent)_80%,var(--ink))]">content last reviewed · {REVIEWED}</span>
             <Link to="/evidence" className="font-semibold">See every source →</Link>
           </p>
         </section>

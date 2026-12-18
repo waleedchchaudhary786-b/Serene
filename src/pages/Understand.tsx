@@ -25,7 +25,7 @@ function Sources({ ids }: { ids: string[] }) {
             <span className="label">{s.org}</span><span className="mt-1 text-[0.95rem] text-exit-ink">{s.title} ↗</span></a></li>
         ) })}
       </ul>
-      <p className="mt-4 text-[0.85rem] text-muted">General information, not a diagnosis. <Link to="/evidence" className="text-exit-ink">See all of our sources →</Link></p>
+      <p className="mt-4 text-[0.85rem] text-muted">General information, not a diagnosis. <Link to="/evidence" className="text-exit-ink underline underline-offset-4">See all of our sources →</Link></p>
     </div>
   )
 }

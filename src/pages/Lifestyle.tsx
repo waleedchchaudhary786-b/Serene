@@ -14,7 +14,7 @@ import { showedUpDays, markShowedUp } from '../services/care'
 type Energy = 0 | 1 | 2
 const LEVELS = [
   { t: 'Zero energy', s: 'Still in bed. That’s okay.', c: '#4e7565' },
-  { t: 'Low energy', s: 'I have about five minutes.', c: '#d49a4a' },
+  { t: 'Low energy', s: 'I have about five minutes.', c: '#d49a4a', ink: '#24170a' },
   { t: 'Steady energy', s: 'I can do a bit more today.', c: '#2f5d50' },
 ]
 const HABITS: { id: string; e: Energy; cat: string; t: string; why: string; src: string[] }[] = [
@@ -61,7 +61,7 @@ function Dial({ e, set }: { e: Energy; set: (e: Energy) => void }) {
       <div className="grid w-full gap-2">
         {LEVELS.map((l, k) => (
           <button key={l.t} onClick={() => set(k as Energy)} aria-pressed={e === k}
-            className={`tap relative overflow-hidden rounded-2xl border px-5 py-3 text-left transition-colors duration-500 ${e === k ? 'border-transparent text-white' : 'border-line bg-surface'}`}>
+            className={`tap relative overflow-hidden rounded-2xl border px-5 py-3 text-left transition-colors duration-500 ${e === k ? 'border-transparent' : 'border-line bg-surface'}`} style={e === k ? { color: (l as { ink?: string }).ink ?? '#fff' } : undefined}>
             {e === k && <motion.span layoutId="lvl" className="absolute inset-0" style={{ background: l.c }} transition={{ duration: 0.6, ease: EXHALE }} />}
             <span className="relative block font-semibold">{l.t}</span><span className="relative block text-[0.9rem] opacity-80">{l.s}</span>
           </button>
@@ -208,14 +208,17 @@ export default function Lifestyle() {
                 const d = done.includes(h.id)
                 return (
                   <motion.li key={h.id} layout initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.5, ease: EXHALE }}>
-                    <button onClick={() => toggle(h.id)} aria-pressed={d} data-cursor={d ? "undo" : "done"} className={`tilt card group relative h-full w-full overflow-hidden p-5 text-left transition-colors duration-500 ${d ? 'border-accent' : 'hover:border-ink/30'}`}>
-                      <motion.span className="absolute inset-0 origin-bottom bg-accent/12" animate={{ scaleY: d ? 1 : 0 }} transition={{ duration: 0.7, ease: EXHALE }} />
-                      <span className="relative flex items-center justify-between"><span className="label">{h.cat} · {LEVELS[h.e].t.split(' ')[0].toLowerCase()}</span>
-                        <motion.span animate={{ scale: d ? 1 : 0.7, rotate: d ? 0 : -90 }} className={`grid h-8 w-8 place-items-center rounded-full border ${d ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}>{d ? '✓' : ''}</motion.span></span>
-                      <span className={`serif relative mt-3 block text-[1.45rem] leading-tight ${d ? 'line-through decoration-accent/60' : ''}`}>{h.t}</span>
-                      <span className="relative mt-2 block text-[0.92rem] text-muted">{h.why}</span>
-                      <SourceTag ids={h.src} className="relative mt-3" />
-                    </button>
+                    <div data-cursor={d ? "undo" : "done"} className={`tilt card group relative flex h-full w-full flex-col overflow-hidden transition-colors duration-500 ${d ? 'border-accent' : 'hover:border-ink/30'}`}>
+                      <motion.span className="pointer-events-none absolute inset-0 origin-bottom bg-accent/12" animate={{ scaleY: d ? 1 : 0 }} transition={{ duration: 0.7, ease: EXHALE }} />
+                      {/* the card's own button; the source links sit beside it, since a link inside a button is not allowed */}
+                      <button onClick={() => toggle(h.id)} aria-pressed={d} className="relative block w-full flex-1 p-5 pb-2 text-left">
+                        <span className="relative flex items-center justify-between"><span className="label">{h.cat} · {LEVELS[h.e].t.split(' ')[0].toLowerCase()}</span>
+                          <motion.span animate={{ scale: d ? 1 : 0.7, rotate: d ? 0 : -90 }} className={`grid h-8 w-8 place-items-center rounded-full border ${d ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}>{d ? '✓' : ''}</motion.span></span>
+                        <span className={`serif relative mt-3 block text-[1.45rem] leading-tight ${d ? 'line-through decoration-accent/60' : ''}`}>{h.t}</span>
+                        <span className="relative mt-2 block text-[0.92rem] text-muted">{h.why}</span>
+                      </button>
+                      <SourceTag ids={h.src} className="relative mx-5 mb-5 mt-1" />
+                    </div>
                   </motion.li>
                 )
               })}

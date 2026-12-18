@@ -95,7 +95,7 @@ export default function Loop() {
             <AnimatePresence mode="wait">
               <motion.div key={sel} initial={{ opacity: 0, y: 16, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.6, ease: EXHALE }}>
                 {node && (<>
-                  <p className="label" style={{ color: node.c }}>● part of the loop</p>
+                  <p className="label" style={{ color: `color-mix(in oklab, ${node.c} 72%, var(--ink))` }}>● part of the loop</p>
                   <h2 className="mt-3 text-[3rem]">{node.t}</h2>
                   <p className="mt-4 text-[1.1rem]">{node.does}</p>
                   <ul className="mt-5 flex flex-wrap gap-2">{node.feels.map((f) => <li key={f} className="rounded-full border border-line bg-surface px-4 py-2 text-[0.95rem]">{f}</li>)}</ul>

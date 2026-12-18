@@ -90,7 +90,7 @@ function List() {
 function ProgressRing({ done, total, colour }: { done: number; total: number; colour: string }) {
   const R = 18, C = 2 * Math.PI * R
   return (
-    <span className="absolute right-4 top-4 grid size-12 place-items-center rounded-full bg-black/10 backdrop-blur" aria-label={`${done} of ${total} steps done`}>
+    <span className="absolute right-4 top-4 grid size-12 place-items-center rounded-full bg-black/10 backdrop-blur" role="img" aria-label={`${done} of ${total} steps done`}>
       <svg viewBox="0 0 44 44" className="absolute inset-0 -rotate-90" aria-hidden>
         <circle cx="22" cy="22" r={R} fill="none" stroke={colour} strokeOpacity=".25" strokeWidth="4" />
         <motion.circle cx="22" cy="22" r={R} fill="none" stroke={colour} strokeWidth="4" strokeLinecap="round" strokeDasharray={C}
@@ -183,7 +183,7 @@ function One({ p }: { p: Program }) {
             <section className="card p-6 sm:p-8">
               <p className="label">{`${p.steps.length} steps · one each day you come back`}</p>
               <ol className="mt-5 grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
-                {p.steps.map((x, k) => <li key={k} className="flex gap-3 text-[0.98rem]"><span className="w-6 shrink-0 font-mono text-[0.8rem] leading-7" style={{ color: p.colour }}>{String(k + 1).padStart(2, '0')}</span><span className="leading-7">{x.t}</span></li>)}
+                {p.steps.map((x, k) => <li key={k} className="flex gap-3 text-[0.98rem]"><span className="w-6 shrink-0 font-mono text-[0.8rem] leading-7" style={{ color: `color-mix(in oklab, ${p.colour} 65%, var(--ink))` }}>{String(k + 1).padStart(2, '0')}</span><span className="leading-7">{x.t}</span></li>)}
               </ol>
               <button type="button" onClick={() => { start(p.id); buzz('tick') }} className="btn btn-accent mt-7 h-14 px-7">Start step one</button>
             </section>
@@ -272,7 +272,7 @@ function Journey({ p, done, current, view, onView }: { p: Program; done: number;
   const reach = Math.min(done + (current !== null ? 1 : 0), n)
   return (
     <Reveal>
-      <section aria-label="Your path through the program" className="overflow-x-auto [scrollbar-width:none]">
+      <section aria-label="Your path through the program" tabIndex={0} className="overflow-x-auto rounded-xl [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-accent">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full min-w-[38rem]">
           <path d={line(n)} fill="none" stroke="var(--line)" strokeWidth="3" strokeDasharray="2 9" strokeLinecap="round" />
           {reach > 1 && <motion.path d={line(reach)} fill="none" stroke={p.colour} strokeWidth="3.5" strokeLinecap="round"

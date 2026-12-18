@@ -77,7 +77,7 @@ export function Navbar() {
           <ul className="mx-auto hidden items-center lg:flex">
             {NAV.map((n) => (
               <li key={n.to}>
-                <NavLink to={n.to} className={({ isActive }) => `relative tap inline-flex items-center rounded-full px-4 text-[0.93rem] no-underline transition-colors duration-500 ${isActive ? 'text-on-accent' : 'text-ink/75 hover:text-ink'}`}>
+                <NavLink to={n.to} className={({ isActive }) => `relative tap inline-flex items-center rounded-full px-4 text-[0.93rem] no-underline transition-colors duration-500 ${isActive ? 'text-on-accent' : 'nav-idle text-ink/[0.88] hover:text-ink'}`}>
                   {({ isActive }) => (<>
                     {isActive && <motion.span layoutId="nav-pill" className="absolute inset-y-1 inset-x-0 rounded-full bg-accent" transition={{ duration: 0.7, ease: EXHALE }} />}
                     <span className="relative">{n.label}</span>

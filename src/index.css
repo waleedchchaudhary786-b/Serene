@@ -366,3 +366,6 @@ html.urdu body { overflow-x: clip; }
   }
 }
 @keyframes label-in { from { opacity: 0; transform: translateX(-12px); } }
+
+/* over a room's coloured header the idle menu links use the full ink, so they stay readable on every room colour */
+[data-tone-over] .nav-idle { color: var(--ink); }

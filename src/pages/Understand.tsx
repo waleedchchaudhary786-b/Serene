@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Link, useLocation } from 'react-router-dom'
+import { noteSpot, GUIDES } from '../services/resume'
 import { RoomHero } from '../components/RoomHero'
 import { Tabs } from '../components/Tabs'
 import { CrisisCard } from '../components/CrisisCard'
@@ -10,6 +11,7 @@ import { ReadProgress } from '../components/ReadProgress'
 import { SourceTag } from '../components/SourceTag'
 import { SOURCES } from '../data/sources'
 import { EXHALE } from '../utils/motion'
+import { Reasons } from '../sections/care/Plans'
 import { Section, GuideCover, Tunnel, SafetyPlan, BodyMap, BedtimeBuilder, SleepCheck, type Guide } from '../sections/understand/Parts'
 import { Expand, ChipReveal, SignsExplorer, NextHour, Stepper, PanicWave, VolumeDown } from '../sections/understand/Interactive'
 
@@ -19,11 +21,11 @@ function Sources({ ids }: { ids: string[] }) {
       <p className="label mb-3">§ sources for this guide</p>
       <ul className="grid gap-2 sm:grid-cols-2">
         {ids.map((id) => { const s = SOURCES[id]; return (
-          <li key={id}><a href={s.url} target="_blank" rel="noopener noreferrer" className="card flex h-full flex-col p-4 no-underline transition-colors duration-300 hover:border-accent">
+          <li key={id}><a href={s.url} target="_blank" rel="noopener noreferrer" data-cursor="read ↗" className="tilt card relative flex h-full flex-col p-4 no-underline transition-colors duration-300 hover:border-accent">
             <span className="label">{s.org}</span><span className="mt-1 text-[0.95rem] text-exit-ink">{s.title} ↗</span></a></li>
         ) })}
       </ul>
-      <p className="mt-4 text-[0.85rem] text-muted">General information, not a diagnosis. <Link to="/evidence" className="text-exit-ink">See all of our sources →</Link></p>
+      <p className="mt-4 text-[0.85rem] text-muted">General information, not a diagnosis. <Link to="/evidence" className="text-exit-ink underline underline-offset-4">See all of our sources →</Link></p>
     </div>
   )
 }
@@ -62,6 +64,7 @@ function Thoughts() {
       <Section n={6} k="♡ plan ahead" title="A safety plan, ready for a hard day">
         <p className="text-muted">In a large study, making a safety plan with follow-up calls halved suicidal behaviour over six months. <SourceTag ids={['safetyPlan']} /></p>
         <SafetyPlan />
+        <Reasons />
       </Section>
       <Section n={7} k="♡ for friends" title="If you’re worried about someone">
         <Stepper steps={[
@@ -72,6 +75,7 @@ function Thoughts() {
           ['Follow up.', 'A message the next day matters more than you think.'],
         ]} />
         <SourceTag ids={['askReview', 'nimhFaq']} />
+        <Link to="/someone" className="btn btn-ghost no-underline">The full step-by-step guide, with words to use →</Link>
       </Section>
       <Section n={8} k="↻ myth or fact" title="Things people get wrong">
         <FlipCards items={[
@@ -177,14 +181,15 @@ function Sleep() {
 export default function Understand() {
   const loc = useLocation() as { state?: { guide?: Guide } }
   const [g, setG] = useState<Guide>(loc.state?.guide ?? 'thoughts')
+  // a guide you were sent to (or came back to) is the one to offer next time
+  useEffect(() => { const k = loc.state?.guide; if (k) noteSpot('/understand', 'Understand', GUIDES[k], { guide: k }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <ReadProgress />
       <RoomHero n="01" label="Understand" art="understand" bg="#2f5d50" fg="#f3ecdf" title="Make sense of what you feel"
         purpose="Short, hands-on guides to suicidal thoughts, anxiety and sleepless nights. Tap, flip and explore. Every claim links to its source." />
       <div className="sticky top-[4.5rem] z-30 mx-auto max-w-[84rem] px-5 py-3 sm:top-[5.2rem]">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-2 -bottom-2 bg-gradient-to-b from-bg via-bg/80 to-transparent" />
-        <Tabs id="guide" value={g} onChange={(k) => { setG(k); document.getElementById('guide-top')?.scrollIntoView({ behavior: 'smooth' }) }}
+        <Tabs id="guide" value={g} onChange={(k) => { setG(k); noteSpot('/understand', 'Understand', GUIDES[k], { guide: k }); document.getElementById('guide-top')?.scrollIntoView({ behavior: 'smooth' }) }}
           tabs={[{ key: 'thoughts', label: 'Suicidal thoughts' }, { key: 'anxiety', label: 'Anxiety' }, { key: 'sleep', label: 'Insomnia' }]} />
       </div>
       <div id="guide-top" className="mx-auto max-w-[84rem] scroll-mt-28 px-5 pb-16">

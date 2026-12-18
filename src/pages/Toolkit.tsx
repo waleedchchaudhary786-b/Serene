@@ -1,4 +1,16 @@
+import { BuddyFace } from '../components/chat/Face'
+import type { Expression } from '../services/buddyMood'
+import { useLang } from '../i18n/lang'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { buzz, holdAwake } from '../native'
+import { markShowedUp } from '../services/care'
+import { UrgeWave } from '../sections/care/UrgeWave'
+import { ThoughtCheck } from '../sections/care/ThoughtCheck'
+import { FeelingsWheel, type ToolKey } from '../sections/care/FeelingsWheel'
+import { WorryTime } from '../sections/care/WorryTime'
+import { BodyScan } from '../sections/care/BodyScan'
+import { Routes, ROUTES, type RouteKey } from '../sections/care/Routes'
+import { useSwipe } from '../utils/swipe'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Play, Pause, RotateCcw } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
@@ -10,7 +22,7 @@ import { HopeBox } from '../sections/HopeBox'
 import { SourceTag } from '../components/SourceTag'
 import { NextRoom } from '../components/NextRoom'
 
-type Tool = 'breathe' | 'ground' | 'release' | 'unclench' | 'sound' | 'hope'
+type Tool = ToolKey
 
 /* ── Breathe ─────────────────────────────────────────────── */
 type Phase = { k: 'in' | 'hold' | 'out' | 'rest'; s: number; label: string }
@@ -32,13 +44,16 @@ function Breathe() {
   const ph = P[i]
 
   useEffect(() => { setRun(false); setI(0); setT(0); setRounds(0) }, [pat])
+  // A physical cue at each change, so eyes can close; and the screen stays awake while breathing.
+  useEffect(() => { if (run) buzz(P[i].k === 'in' ? 'in' : P[i].k === 'out' ? 'out' : 'hold') }, [run, i, P])
+  useEffect(() => { holdAwake(run); return () => { holdAwake(false) } }, [run])
   useEffect(() => {
     if (!run) return
     const id = setInterval(() => {
       setT((x) => {
         if (x + 1 < P[i].s) return x + 1
         const n = (i + 1) % P.length
-        if (n === 0) setRounds((r) => r + 1)
+        if (n === 0) setRounds((r) => { if (r + 1 === 3) { markShowedUp('breathe'); buzz('done') } return r + 1 })
         setI(n); return 0
       })
     }, 1000)
@@ -69,15 +84,14 @@ function Breathe() {
           <motion.circle cx="100" cy="100" r="96" fill="none" stroke="var(--glow)" strokeWidth="2.5" strokeLinecap="round"
             animate={{ pathLength: run ? progress : 0 }} transition={{ duration: 1, ease: 'linear' }} />
         </svg>
-        {[0, 1, 2].map((k) => (
-          <motion.div key={k} className="absolute rounded-full border border-accent/30" style={{ inset: `${12 + k * 6}%` }}
-            animate={reduce ? {} : { scale: big ? 1 + k * 0.03 : 0.62 - k * 0.04, opacity: big ? 0.8 - k * 0.2 : 0.3 }} transition={{ duration: ph.k === 'hold' || ph.k === 'rest' ? 0.6 : ph.s, ease: [0.37, 0, 0.63, 1] }} />
-        ))}
-        <motion.div className="absolute inset-[18%] rounded-full bg-[radial-gradient(circle_at_35%_30%,var(--peach),var(--glow)_50%,var(--accent)_125%)] shadow-[0_30px_80px_-20px_var(--glow)]"
-          animate={reduce ? { opacity: big ? 1 : 0.6 } : { scale: big ? 1 : 0.6 }} transition={{ duration: ph.k === 'hold' || ph.k === 'rest' ? 0.6 : ph.s, ease: [0.37, 0, 0.63, 1] }} />
-        <div className="relative text-center text-[#1d2320]">
+        {/* no orb: Kiran (or Mahtab at night) is the guide, swelling on the in-breath and blowing out slowly on the out-breath */}
+        <div className="relative flex flex-col items-center text-center">
+          <motion.div animate={reduce ? {} : { y: big ? -6 : 4 }} transition={{ duration: ph.k === 'hold' || ph.k === 'rest' ? 0.6 : ph.s, ease: [0.37, 0, 0.63, 1] }}>
+            <BuddyFace size={230} still force={!run ? (rounds >= 3 ? 'joy' : 'calm') : ph.k === 'in' ? 'inhale' : ph.k === 'out' ? 'exhale' : 'calm'}
+              breath={run && !reduce ? { phase: ph.k, s: ph.s } : undefined} />
+          </motion.div>
           <AnimatePresence mode="wait">
-            <motion.p key={run ? `${i}-${ph.label}` : 'idle'} initial={{ opacity: 0, filter: 'blur(8px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }} className="serif text-[1.9rem]">
+            <motion.p key={run ? `${i}-${ph.label}` : 'idle'} initial={{ opacity: 0, filter: 'blur(8px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }} className="serif mt-2 text-[1.9rem]">
               {run ? ph.label : 'Press begin'}
             </motion.p>
           </AnimatePresence>
@@ -97,12 +111,22 @@ const SENSES = [
   { n: 1, verb: 'taste', hint: 'Toothpaste, water, or just notice your mouth…', c: '#b04a2e' },
 ]
 
+// what the companion's face does for each sense: wide eyes to see, a tilt to listen, a deep breath in to smell
+const SENSE_FACE: Record<string, Expression> = { see: 'curious', feel: 'calm', hear: 'listening', smell: 'inhale', taste: 'happy' }
+const URDU_VERB: Record<string, string> = { see: 'دیکھ', feel: 'چھو کر محسوس کر', hear: 'سن', smell: 'سونگھ', taste: 'چکھ' }
+
 function Ground() {
+  const { lang } = useLang()
   const [step, setStep] = useState(0)
   const [count, setCount] = useState(0)
   const done = step >= SENSES.length
+  useEffect(() => { if (done) { markShowedUp('ground'); buzz('done') } }, [done])
   const s = SENSES[Math.min(step, 4)]
-  const tap = () => { if (count + 1 >= s.n) { setStep((x) => x + 1); setCount(0) } else setCount((c) => c + 1) }
+  const [wink, setWink] = useState(false)
+  const tap = () => {
+    setWink(true); setTimeout(() => setWink(false), 650); buzz('tick')
+    if (count + 1 >= s.n) { setStep((x) => x + 1); setCount(0) } else setCount((c) => c + 1)
+  }
   return (
     <div className="grid items-center gap-10 lg:grid-cols-2">
       <div className="relative mx-auto aspect-square w-full max-w-[26rem]">
@@ -114,28 +138,31 @@ function Ground() {
               animate={{ scale: lit ? [1, 1.6, 1] : 1 }} transition={{ duration: 0.6 }} />
           }))}
         </svg>
-        <div className="absolute inset-0 grid place-items-center text-center">
-          <AnimatePresence mode="wait">
-            <motion.div key={done ? 'done' : step} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.05 }} transition={{ duration: 0.6, ease: EXHALE }}>
-              {done ? <p className="serif ital text-[2rem] text-accent">You’re here.</p> : <><p className="serif text-[4.5rem] leading-none" style={{ color: s.c }}>{s.n - count}</p><p className="label">left to {s.verb}</p></>}
-            </motion.div>
-          </AnimatePresence>
+        {/* no counter in the middle: the companion notices with you, winking each time you find one, and lights up at the end */}
+        <div className="absolute inset-0 grid place-items-center">
+          <div className="w-[40%] [&>svg]:h-auto [&>svg]:w-full">
+            <BuddyFace size={170} still force={done ? 'joy' : wink ? 'wink' : SENSE_FACE[s.verb]} />
+          </div>
         </div>
       </div>
       <div>
         {done ? (
           <div>
             <h3 className="text-[2.4rem]">You’re back in the room.</h3>
-            <p className="mt-3 text-[1.05rem]">Noticing your senses pulls attention out of the spiral and into the present moment. Paying attention to the present is one of the NHS’s five steps to wellbeing. <SourceTag ids={['nhs5steps']} /></p>
+            <p className="mt-3 text-[1.05rem]">Noticing your senses pulls attention out of the spiral and into the present moment. The NHS recommends this 5-4-3-2-1 method when anxiety feels overwhelming, and paying attention to the present is one of its five steps to wellbeing. <SourceTag ids={['grounding', 'nhs5steps']} /></p>
             <button onClick={() => { setStep(0); setCount(0) }} className="btn btn-ghost mt-6">Go again</button>
           </div>
         ) : (
           <AnimatePresence mode="wait">
             <motion.div key={step} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.5, ease: EXHALE }}>
               <p className="label">step {step + 1} of 5</p>
-              <h3 className="mt-3 text-[2.6rem]">Name {s.n} thing{s.n > 1 ? 's' : ''} you can <span className="ital" style={{ color: s.c }}>{s.verb}.</span></h3>
+              {lang === 'ur'
+                ? <h3 className="mt-3 text-[2.6rem]" data-no-tr>{s.n} {s.n > 1 ? 'چیزیں' : 'چیز'} بتائیں جو آپ <span className="ital" style={{ color: s.c }}>{URDU_VERB[s.verb]} سکتے ہیں۔</span></h3>
+                : <h3 className="mt-3 text-[2.6rem]">Name {s.n} thing{s.n > 1 ? 's' : ''} you can <span className="ital" style={{ color: s.c }}>{s.verb}.</span></h3>}
               <p className="mt-3 text-muted">{s.hint}</p>
-              <motion.button whileTap={{ scale: 0.95 }} onClick={tap} className="btn mt-6 h-14 px-8 text-base text-white" style={{ background: s.c }}>I noticed one</motion.button>
+              <p className="mt-5 flex items-baseline gap-2"><AnimatePresence mode="popLayout"><motion.span key={count} initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -10, opacity: 0 }} className="serif text-[2.6rem] leading-none" style={{ color: s.c }}>{s.n - count}</motion.span></AnimatePresence><span className="label">left to {s.verb}</span></p>
+              <motion.button whileTap={{ scale: 0.95 }} onClick={tap} className="btn mt-4 h-14 px-8 text-base text-white" style={{ background: s.c }}>I noticed one</motion.button>
+              {step === 0 && <p className="mt-5 text-[0.88rem] text-muted">The NHS suggests this 5-4-3-2-1 method when anxiety feels overwhelming. <SourceTag ids={['grounding']} /></p>}
             </motion.div>
           </AnimatePresence>
         )}
@@ -212,6 +239,7 @@ function Unclench() {
   }, [i, phase])
   const a = AREAS[i]
   const done = i >= AREAS.length
+  useEffect(() => { if (done) { markShowedUp('relax'); buzz('done') } }, [done])
   return (
     <div className="grid items-center gap-10 lg:grid-cols-[0.8fr_1fr]">
       <svg viewBox="0 0 200 340" className="mx-auto w-full max-w-[16rem]">
@@ -253,20 +281,40 @@ function Unclench() {
   )
 }
 
+const TABS: { key: Tool; label: string }[] = [
+  { key: 'breathe', label: '◌ Breathe' }, { key: 'ground', label: '✦ Ground' }, { key: 'feel', label: '◎ Name it' }, { key: 'wave', label: '∿ Ride the wave' },
+  { key: 'thought', label: '◇ Thought check' }, { key: 'worry', label: '⚱ Worry jar' }, { key: 'scan', label: '☉ Body scan' }, { key: 'release', label: '≈ Release' },
+  { key: 'unclench', label: '○ Unclench' }, { key: 'sound', label: '♪ Sounds' }, { key: 'hope', label: '♡ Hope box' },
+]
+const ORDER: Tool[] = TABS.map((t) => t.key)
+
 export default function Toolkit() {
-  const loc = useLocation() as { state?: { tool?: Tool } }
-  const [tool, setTool] = useState<Tool>(loc.state?.tool ?? 'breathe')
+  const loc = useLocation() as { state?: { tool?: Tool; route?: RouteKey } }
+  const [route, setRoute] = useState<RouteKey | null>(loc.state?.route ?? null)
+  const [step, setStep] = useState(0)
+  const [tool, setTool] = useState<Tool>(loc.state?.tool ?? (loc.state?.route ? ROUTES[loc.state.route].tools[0] : 'breathe'))
+  const top = useRef<HTMLDivElement>(null)
+  const pick = (t: Tool) => { setTool(t); buzz('tick') }
+  const show = (t: Tool) => { pick(t); requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }
+  const startRoute = (r: RouteKey | null) => { setRoute(r); setStep(0); if (r) show(ROUTES[r].tools[0]) }
+  const goStep = (n: number) => { if (!route) return; const list = ROUTES[route].tools; if (n >= list.length) { setRoute(null); markShowedUp('route'); buzz('done'); return } setStep(n); show(list[n]) }
+  // arriving from a program step with a tool picked: go straight to it
+  useEffect(() => { if (loc.state?.tool) { const t = setTimeout(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 650); return () => clearTimeout(t) } }, [loc.state?.tool])
+  const swipe = useSwipe(() => pick(ORDER[Math.min(ORDER.length - 1, ORDER.indexOf(tool) + 1)]), () => pick(ORDER[Math.max(0, ORDER.indexOf(tool) - 1)]))
   return (
     <>
       <RoomHero n="03" label="Calm Toolkit" art="toolkit" bg="#e9b48c" fg="#1d2320" title="Settle your nervous system"
-        purpose="Six tools that work in minutes. No login, nothing saved. Pick whichever matches how you feel right now." />
-      <div className="mx-auto max-w-[84rem] px-5">
-        <Tabs id="tool" value={tool} onChange={setTool} tabs={[{ key: 'breathe', label: '◌ Breathe' }, { key: 'ground', label: '✦ Ground' }, { key: 'release', label: '≈ Release' }, { key: 'unclench', label: '○ Unclench' }, { key: 'sound', label: '♪ Sounds' }, { key: 'hope', label: '♡ Hope box' }]} />
+        purpose="Eleven tools that work in minutes. No login; anything you write stays on this device. Pick a feeling below, or whichever tool matches how you feel right now." />
+      <div className="mx-auto max-w-[84rem] space-y-5 px-5">
+        <Routes active={route} step={step} onStart={startRoute} onStep={goStep} />
+        <div ref={top} className="scroll-mt-24"><Tabs id="tool" value={tool} onChange={pick} tabs={TABS} /></div>
       </div>
-      <section className="mx-auto max-w-[84rem] px-5 py-12 sm:py-16">
+      <section className="mx-auto max-w-[84rem] px-5 py-12 sm:py-16" {...swipe}>
         <AnimatePresence mode="wait">
           <motion.div key={tool} initial={{ opacity: 0, y: 20, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.6, ease: EXHALE }}>
-            {tool === 'breathe' ? <Breathe /> : tool === 'ground' ? <Ground /> : tool === 'release' ? <Release /> : tool === 'unclench' ? <Unclench /> : tool === 'sound' ? <Soundscape /> : <HopeBox />}
+            {tool === 'breathe' ? <Breathe /> : tool === 'ground' ? <Ground /> : tool === 'release' ? <Release /> : tool === 'unclench' ? <Unclench />
+              : tool === 'sound' ? <Soundscape /> : tool === 'wave' ? <UrgeWave /> : tool === 'thought' ? <ThoughtCheck /> : tool === 'feel' ? <FeelingsWheel onTool={show} />
+              : tool === 'worry' ? <WorryTime /> : tool === 'scan' ? <BodyScan /> : <HopeBox />}
           </motion.div>
         </AnimatePresence>
       </section>

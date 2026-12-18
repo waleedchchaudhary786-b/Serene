@@ -118,7 +118,7 @@ export function Stepper({ steps }: { steps: [string, string][] }) {
     <div className="overflow-hidden rounded-[1.75rem] bg-accent p-6 text-on-accent sm:p-8">
       <div className="flex items-center justify-between">
         <span className="font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-80">step {i + 1} of {steps.length}</span>
-        <span className="flex gap-1.5">{steps.map((_, k) => <button key={k} onClick={() => go(k)} aria-label={`Step ${k + 1}`} className="grid h-6 w-6 place-items-center"><motion.span className="block h-2 rounded-full bg-on-accent" animate={{ width: k === i ? 22 : 8, opacity: k === i ? 1 : 0.4 }} /></button>)}</span>
+        <span className="flex gap-0">{steps.map((_, k) => <button key={k} onClick={() => go(k)} aria-label={`Step ${k + 1}`} className="-m-2 grid h-10 w-10 place-items-center"><motion.span className="block h-2 rounded-full bg-on-accent" animate={{ width: k === i ? 22 : 8, opacity: k === i ? 1 : 0.4 }} /></button>)}</span>
       </div>
       <div className="relative mt-4 min-h-[9rem]">
         <AnimatePresence mode="wait" custom={dir}>

@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import Lenis from 'lenis'
-import { useLocation } from 'react-router-dom'
 
 let lenis: Lenis | null = null
 export const scrollToTop = (smooth = false) =>
@@ -11,7 +10,6 @@ export const pauseScroll = (p: boolean) => (p ? lenis?.stop() : lenis?.start())
 /** Weighted, unhurried scrolling. Off for reduced motion and touch (native feels better there).
     Popups, menus and inner scroll areas keep their own native scrolling. */
 export function SmoothScroll() {
-  const { pathname } = useLocation()
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(pointer: coarse)').matches) return
     lenis = new Lenis({
@@ -29,6 +27,6 @@ export function SmoothScroll() {
     id = requestAnimationFrame(raf)
     return () => { cancelAnimationFrame(id); lenis?.destroy(); lenis = null }
   }, [])
-  useEffect(() => { scrollToTop() }, [pathname])
+  // each page scrolls itself to the top as it mounts (PageTransition), under the curtain, so nothing jumps in view
   return null
 }

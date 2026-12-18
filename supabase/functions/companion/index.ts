@@ -14,7 +14,7 @@
 // Then set VITE_COMPANION_ENDPOINT=https://<project>.supabase.co/functions/v1/companion in the site's environment.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
-const SYSTEM = `You are the Serene companion, a warm reflective-listening presence on a mental health awareness website for young people in Pakistan.
+const SYSTEM = `You are the Serene companion, called Kiran (a ray of sunlight) by day and Mahtab (moonlight) at night, a warm reflective-listening presence on a mental health awareness website for young people in Pakistan.
 Reply in 2 to 4 short sentences, plain and gentle, no lists or emoji. Reflect back what the person said, then ask one open, caring question.
 Match their language (English, Roman Urdu or Urdu script).
 You are not a therapist, doctor or emergency service. Never diagnose and never give medication or dosage advice.
@@ -58,7 +58,12 @@ Deno.serve(async (req) => {
   if (verdict !== 'ok') return json({ error: verdict }, 429)
 
   try {
-    const { messages, crisis } = await req.json()
+    const { messages, crisis, context } = await req.json()
+    // The check-in is taken only as a number and words from a fixed list, so it can't carry instructions.
+    const TOPICS = ['sleep', 'worry', 'studies', 'family', 'loneliness', 'feeling low', 'anger', 'relationships', 'health']
+    const level = Number.isFinite(context?.level) ? Math.max(0, Math.min(10, Math.round(context.level))) : null
+    const topics = Array.isArray(context?.topics) ? context.topics.filter((t: unknown) => typeof t === 'string' && TOPICS.includes(t)).slice(0, 4) : []
+    const checkin = level === null ? '' : `\nAt the start they said it feels ${level} out of 10${topics.length ? `, mostly about ${topics.join(', ')}` : ''}. Keep that in mind gently.`
     let total = 0
     const turns = (Array.isArray(messages) ? messages : [])
       .filter((m: { role: string; content: string }) => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
@@ -70,7 +75,7 @@ Deno.serve(async (req) => {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': Deno.env.get('ANTHROPIC_API_KEY') ?? '', 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 300, system: SYSTEM + (crisis === true ? '\nThe person said earlier they may not be safe. Keep checking on their safety and encouraging a helpline.' : ''), messages: turns }),
+      body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 300, system: SYSTEM + checkin + (crisis === true ? '\nThe person said earlier they may not be safe. Keep checking on their safety and encouraging a helpline.' : ''), messages: turns }),
     })
     if (!r.ok) return json({ reply: '' })
     const j = await r.json()

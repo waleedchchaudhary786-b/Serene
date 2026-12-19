@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from 'motion/react'
 import { ArrowUp } from 'lucide-react'
 import { scrollToTop } from './SmoothScroll'
-import { EXHALE } from '../utils/motion'
+import { EXHALE, useMedia } from '../utils/motion'
 import { ChatBuddy } from './chat/Buddy'
 
 /** Bottom-right button back to the top. Its ring fills as you scroll down the page. */
@@ -19,7 +19,18 @@ export function Dock() {
 export function BackToTop() {
   const { scrollY, scrollYProgress } = useScroll()
   const [show, setShow] = useState(false)
-  useMotionValueEvent(scrollY, 'change', (v) => setShow(v > 700))
+  // On phones the arrow sits over the text, so it only comes out when you start scrolling back up (the way people
+  // reach for "top"), and tucks away again as you read on down. Computers keep it out past the first screen.
+  const touch = useMedia('(pointer: coarse)')
+  const last = useRef(0)
+  useMotionValueEvent(scrollY, 'change', (v) => {
+    const d = v - last.current
+    if (!touch) setShow(v > 700)
+    else if (v < 700) setShow(false)
+    else if (d < -6) setShow(true)
+    else if (d > 6) setShow(false)
+    if (Math.abs(d) > 6) last.current = v
+  })
   const ring = useSpring(scrollYProgress, { stiffness: 120, damping: 30 })
   return (
     <AnimatePresence>

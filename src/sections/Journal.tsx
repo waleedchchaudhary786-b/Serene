@@ -15,6 +15,16 @@ const MOODS: { t: string; c: string; e: Expression }[] = [
 ]
 // the same moods on the companion's 0 to 10 scale of how heavy things feel, which also sets each face's colour
 const LEVEL = [8, 6, 4, 2, 1]
+// a gentle question for the one-line note, a different one each day; any one can be swapped for another
+const QUESTIONS = [
+  'What gave you a small break today?', 'What did your body need today?', 'Who or what made today a little lighter?',
+  'What is one thing you handled, even if it was hard?', 'What would you like to leave behind in today?',
+  'What did you notice that you usually miss?', 'What is something kind you could say to yourself tonight?',
+  'What took more energy than it should have?', 'What is one small thing you are looking forward to?',
+  'When did you feel most like yourself today?', 'What helped, even a little?', 'What are you carrying that is not yours?',
+  'What would make tomorrow five percent easier?', 'What did you learn about yourself today?',
+]
+const dayNumber = () => { const d = new Date(); return Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 864e5) }
 // the local calendar day, so a late-night entry counts for that night (Pakistan is five hours ahead of UTC)
 const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
@@ -26,6 +36,7 @@ export function Journal() {
   const [sleep, setSleep] = useState<number>(log[today]?.sleep ?? 7)
   const [note, setNote] = useState(log[today]?.note ?? '')
   const [saved, setSaved] = useState(false)
+  const [q, setQ] = useState(() => dayNumber() % QUESTIONS.length)
   // the check-in also tells the companion how today is, so its face and the chat start from there
   const pick = (i: number) => { setMood(i); tellCompanion({ level: LEVEL[i] }); if (i >= 3) flashFace('joy', 1200); buzz('tick') }
   const save = () => {
@@ -63,8 +74,18 @@ export function Journal() {
           </div>
           <label className="mt-6 block"><span className="label">hours slept last night · <span className="text-ink">{sleep}</span></span>
             <input type="range" min={0} max={12} step={0.5} value={sleep} onChange={(e) => setSleep(+e.target.value)} className="mt-2 w-full accent-[var(--accent)]" /></label>
-          <input value={note} onChange={(e) => setNote(e.target.value.slice(0, 120))} placeholder="One line about today (optional)"
-            className="mt-4 w-full rounded-full border border-line bg-surface px-4 py-2.5 placeholder:text-muted/70 focus:border-accent focus:outline-none" />
+          <div className="mt-5 flex items-baseline justify-between gap-3">
+            <span className="label">a question for today · optional</span>
+            <button type="button" onClick={() => setQ((q + 1) % QUESTIONS.length)} className="tap group -my-2 inline-flex shrink-0 items-center gap-1.5 py-2 text-[0.85rem] whitespace-nowrap text-muted hover:text-ink">
+              <motion.span key={q} initial={{ rotate: -180 }} animate={{ rotate: 0 }} transition={{ duration: 0.6, ease: EXHALE }} aria-hidden="true">↻</motion.span>Another question
+            </button>
+          </div>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.p key={q} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.35, ease: EXHALE }}
+              className="serif ital mt-1.5 text-[1.25rem] leading-snug text-ink">{QUESTIONS[q]}</motion.p>
+          </AnimatePresence>
+          <input value={note} onChange={(e) => setNote(e.target.value.slice(0, 120))} placeholder="A line is plenty" aria-label={QUESTIONS[q]}
+            className="mt-3 w-full rounded-full border border-line bg-surface px-4 py-2.5 placeholder:text-muted/70 focus:border-accent focus:outline-none" />
           <div className="mt-4 flex items-center gap-3">
             <button onClick={save} disabled={mood === null} className="btn btn-accent disabled:opacity-40">Save today</button>
             <AnimatePresence>{saved && <motion.span initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} className="serif ital flex items-center gap-2 text-accent"><Sprout />Saved. Well done for checking in.</motion.span>}</AnimatePresence>

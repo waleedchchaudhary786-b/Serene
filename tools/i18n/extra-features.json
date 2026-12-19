@@ -1005,5 +1005,22 @@
  "Not connected yet": "ابھی منسلک نہیں",
  "This copy of Serene has no database, so there is nothing to moderate. Staff tools work on the live site once Supabase is set up (see SETUP.md).": "Serene کی اس نقل میں کوئی ڈیٹا بیس نہیں، اس لیے یہاں دیکھنے کو کچھ نہیں۔ Supabase سیٹ اپ ہونے کے بعد عملے کے اوزار اصل سائٹ پر کام کرتے ہیں (SETUP.md دیکھیں)۔",
  "Mon–Fri · 9:30 am – 5 pm": "پیر تا جمعہ · صبح 9:30 تا شام 5",
- "Normal call charges apply. The older toll-free line 0800-22444 may also answer.": "عام کال چارجز لاگو ہوتے ہیں۔ پرانی مفت لائن 0800-22444 پر بھی جواب مل سکتا ہے۔"
+ "Normal call charges apply. The older toll-free line 0800-22444 may also answer.": "عام کال چارجز لاگو ہوتے ہیں۔ پرانی مفت لائن 0800-22444 پر بھی جواب مل سکتا ہے۔",
+ "a question for today · optional": "آج کا ایک سوال · اختیاری",
+ "Another question": "کوئی اور سوال",
+ "A line is plenty": "ایک سطر کافی ہے",
+ "What gave you a small break today?": "آج کس چیز نے آپ کو تھوڑا سا سکون دیا؟",
+ "What did your body need today?": "آج آپ کے جسم کو کس چیز کی ضرورت تھی؟",
+ "Who or what made today a little lighter?": "کس نے یا کس چیز نے آج کا دن تھوڑا ہلکا کیا؟",
+ "What is one thing you handled, even if it was hard?": "ایک ایسی بات جو آپ نے سنبھال لی، چاہے وہ مشکل تھی؟",
+ "What would you like to leave behind in today?": "آپ آج کے دن میں کیا پیچھے چھوڑ دینا چاہیں گے؟",
+ "What did you notice that you usually miss?": "آج آپ نے کیا دیکھا جو عام طور پر نظر سے رہ جاتا ہے؟",
+ "What is something kind you could say to yourself tonight?": "آج رات آپ اپنے آپ سے کون سی مہربان بات کہہ سکتے ہیں؟",
+ "What took more energy than it should have?": "کس چیز میں توقع سے زیادہ توانائی لگی؟",
+ "What is one small thing you are looking forward to?": "کوئی ایک چھوٹی سی چیز جس کا آپ کو انتظار ہے؟",
+ "When did you feel most like yourself today?": "آج آپ کب سب سے زیادہ خود جیسے محسوس ہوئے؟",
+ "What helped, even a little?": "کس چیز سے مدد ملی، چاہے تھوڑی سی؟",
+ "What are you carrying that is not yours?": "آپ کون سا بوجھ اٹھا رہے ہیں جو آپ کا نہیں ہے؟",
+ "What would make tomorrow five percent easier?": "کل کا دن پانچ فیصد آسان کس چیز سے ہو سکتا ہے؟",
+ "What did you learn about yourself today?": "آج آپ نے اپنے بارے میں کیا سیکھا؟"
 }

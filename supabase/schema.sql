@@ -38,6 +38,9 @@ insert into banned_terms(term) values ('how to kill'),('how to die'),('dosage'),
 create table if not exists crisis_terms (term text primary key);
 insert into crisis_terms(term) values ('kill myself'),('end my life'),('suicide'),('suicidal'),('want to die'),('self harm'),
   ('hurt myself'),('khudkushi'),('khud kushi'),('marna chahta'),('marna chahti'),('خودکشی') on conflict do nothing;
+-- the word lists are read only by the moderation functions below (which run as the owner), never by visitors
+alter table banned_terms enable row level security;
+alter table crisis_terms enable row level security;
 
 create table if not exists community_posts (
   id uuid primary key default gen_random_uuid(),
@@ -60,7 +63,7 @@ drop policy if exists "staff moderate" on community_posts;
 create policy "staff moderate" on community_posts for update using (is_staff());
 
 -- Second line of moderation: crisis notes are held (never published), banned terms are rejected.
-create or replace function moderate_post() returns trigger language plpgsql as $$
+create or replace function moderate_post() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if exists (select 1 from banned_terms where lower(new.body) like '%' || term || '%') then
     raise exception 'post_blocked';

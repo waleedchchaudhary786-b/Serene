@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLang } from '../i18n/lang'
 import { AnimatePresence, motion } from 'motion/react'
 import { useNavigate } from 'react-router-dom'
 import { Search as Icon, CornerDownLeft } from 'lucide-react'
@@ -7,17 +8,35 @@ import { SERVICES } from '../data/services'
 import { SPACES } from '../services/forum'
 import { EXHALE } from '../utils/motion'
 import { pauseScroll } from './SmoothScroll'
+import { useHelp } from './HelpContext'
+import { detectCrisis } from '../utils/safety'
 
-type Entry = { t: string; sub: string; g: string; to?: string; state?: object; href?: string; kw?: string }
-const INDEX: Entry[] = [
+export type Entry = { t: string; sub: string; g: string; to?: string; state?: object; href?: string; kw?: string; act?: 'reset' | 'space' }
+export const INDEX: Entry[] = [
   { t: 'Understand', sub: 'Guides to suicidal thoughts, anxiety and insomnia', g: '01', to: '/understand' },
   { t: 'Suicidal thoughts guide', sub: 'Understand · warning signs, the next hour, safety plan', g: '◌', to: '/understand', state: { guide: 'thoughts' }, kw: 'suicide die hopeless warning signs friend safety plan' },
   { t: 'Anxiety guide', sub: 'Understand · body map, panic, what helps', g: '◌', to: '/understand', state: { guide: 'anxiety' }, kw: 'panic attack worry nervous heart chest' },
   { t: 'Insomnia guide', sub: 'Understand · bedtime builder, sleep resets', g: '◌', to: '/understand', state: { guide: 'sleep' }, kw: 'sleep cant sleep night awake bedtime' },
   { t: 'The Loop', sub: 'How stress, worry and poor sleep feed each other', g: '02', to: '/loop', kw: 'cycle quiz week' },
+  { t: 'One-minute reset', sub: 'Breathe, ground, one kind line. Sixty seconds.', g: '◌', act: 'reset', kw: 'calm now panic quick fast minute anxious heart racing' },
+  { t: 'Your space', sub: 'Text size, calmer motion, vibration, reminders, your data', g: '⚙', act: 'space', kw: 'settings text size font bigger motion animation vibration haptics reminder notification delete erase export data privacy' },
   { t: 'Calm Toolkit', sub: 'Breathing, grounding, brain dump, sounds, hope box', g: '03', to: '/toolkit' },
-  { t: 'Breathing exercise', sub: 'Toolkit · cyclic sigh, 4-7-8, box, long exhale', g: '◌', to: '/toolkit', state: { tool: 'breathe' }, kw: 'breathe calm' },
+  { t: 'Breathing exercise', sub: 'Toolkit · cyclic sigh, box, long exhale, slow breathing', g: '◌', to: '/toolkit', state: { tool: 'breathe' }, kw: 'breathe calm' },
   { t: '5-4-3-2-1 grounding', sub: 'Toolkit · come back to the room', g: '✦', to: '/toolkit', state: { tool: 'ground' }, kw: 'panic senses present' },
+  { t: 'I’m not safe right now', sub: 'One calm page: emergency numbers, your people, your plan', g: '!', to: '/safe', kw: 'suicide suicidal kill myself end my life hurt myself self harm danger emergency crisis unsafe die' },
+  { t: 'Mood and worry check', sub: 'Private two-minute check-in · PHQ-9 and GAD-7', g: '◎', to: '/check', kw: 'test quiz check am i depressed anxiety depression screening phq gad self assessment' },
+  { t: 'Talking with family', sub: 'Words for Ammi and Abbu, myths and what is true', g: '⌂', to: '/family', kw: 'parents family ammi abbu tell mum dad nazar jadoo stigma log kya kahenge message' },
+  { t: 'Worried about someone', sub: 'Five steps to help a friend or family member', g: '✦', to: '/someone', kw: 'friend family brother sister child parent help someone suicidal what to say ask' },
+  { t: 'Ride the wave', sub: 'Toolkit · surf an urge for 5 or 15 minutes', g: '∿', to: '/toolkit', state: { tool: 'wave' }, kw: 'urge self harm craving impulse drink cut wave surf' },
+  { t: 'Thought check', sub: 'Toolkit · catch it, check it, change it', g: '◇', to: '/toolkit', state: { tool: 'thought' }, kw: 'negative thoughts reframe cbt thinking traps overthinking' },
+  { t: 'Name it (feelings wheel)', sub: 'Toolkit · find the word for what you feel', g: '◎', to: '/toolkit', state: { tool: 'feel' }, kw: 'emotion feeling wheel sad angry numb ashamed label' },
+  { t: 'Worry jar', sub: 'Toolkit · park worries for a set worry time', g: '⚱', to: '/toolkit', state: { tool: 'worry' }, kw: 'worry anxious overthinking later postpone' },
+  { t: 'Body scan', sub: 'Toolkit · five minutes, feet to head', g: '☉', to: '/toolkit', state: { tool: 'scan' }, kw: 'mindfulness relax body sleep meditation' },
+  { t: 'Can’t sleep', sub: 'Toolkit route · breathe, body scan, sounds', g: '☾', to: '/toolkit', state: { route: 'sleep' }, kw: 'insomnia awake night' },
+  { t: 'Panicking', sub: 'Toolkit route · breathe, then ground', g: '✺', to: '/toolkit', state: { route: 'panic' }, kw: 'panic attack heart racing cant breathe' },
+  { t: 'Angry', sub: 'Toolkit route · unclench, ride it out, release', g: '⚡', to: '/toolkit', state: { route: 'angry' }, kw: 'anger rage furious' },
+  { t: 'Numb', sub: 'Toolkit route · ground, name it, hope box', g: '◌', to: '/toolkit', state: { route: 'numb' }, kw: 'empty flat nothing disconnected' },
+  { t: 'Spiralling', sub: 'Toolkit route · brain dump, thought check, worry jar', g: '∞', to: '/toolkit', state: { route: 'spiral' }, kw: 'overthinking racing thoughts spiral' },
   { t: 'Brain dump', sub: 'Toolkit · write it out and let it go', g: '≈', to: '/toolkit', state: { tool: 'release' }, kw: 'racing thoughts write' },
   { t: 'Muscle relaxation', sub: 'Toolkit · tense, then let go', g: '○', to: '/toolkit', state: { tool: 'unclench' }, kw: 'tension body pmr' },
   { t: 'Calming sounds', sub: 'Toolkit · rain, waves, deep hum, sleep timer', g: '♪', to: '/toolkit', state: { tool: 'sound' }, kw: 'noise music sleep' },
@@ -32,32 +51,31 @@ const INDEX: Entry[] = [
   ...SERVICES.map((v) => ({ t: v.name, sub: `${v.city} · ${v.phone ?? v.address ?? 'website'}`, g: '⌖', to: '/helplines', kw: `${v.city} hospital psychiatrist psychologist therapist clinic near me care` })),
   { t: 'Our sources', sub: 'Where our advice comes from', g: '§', to: '/evidence', kw: 'research evidence' },
   { t: 'About & safety policy', sub: 'What Serene is and isn’t', g: '§', to: '/about' },
+  { t: 'Privacy policy', sub: 'What Serene stores and where', g: '§', to: '/privacy' },
 ]
 
-export function SearchButton({ onOpen }: { onOpen: () => void }) {
-  return (
-    <button type="button" onClick={onOpen} aria-label="Search the site (Ctrl+K)" title="Search (Ctrl+K)"
-      className="tap inline-flex items-center justify-center rounded-full border border-line text-ink hover:border-accent hover:text-accent"><Icon size={17} /></button>
-  )
-}
-
 export function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { lang, t } = useLang()
   const [q, setQ] = useState('')
   const [i, setI] = useState(0)
   const nav = useNavigate()
+  const help = useHelp()
   const input = useRef<HTMLInputElement>(null)
   const res = useMemo(() => {
     const n = q.trim().toLowerCase()
     if (!n) return INDEX.slice(0, 8)
+    // Words that sound like a crisis always bring the safe page and the helplines to the top.
+    if (detectCrisis(n)) return [...INDEX.filter((e) => e.to === '/safe' || e.to === '/helplines' || e.to === '/someone')]
     return INDEX.map((e) => {
-      const hay = `${e.t} ${e.sub} ${e.kw ?? ''}`.toLowerCase()
-      const score = e.t.toLowerCase().startsWith(n) ? 3 : e.t.toLowerCase().includes(n) ? 2 : n.split(/\s+/).every((w) => hay.includes(w)) ? 1 : 0
+      const hay = `${e.t} ${e.sub} ${e.kw ?? ''} ${lang === 'ur' ? `${t(e.t)} ${t(e.sub)} ${e.kw ? t(e.kw) : ''}` : ''}`.toLowerCase()
+      const title = `${e.t} ${lang === 'ur' ? t(e.t) : ''}`.toLowerCase()
+      const score = title.startsWith(n) ? 3 : title.includes(n) ? 2 : n.split(/\s+/).every((w) => hay.includes(w)) ? 1 : 0
       return { e, score }
     }).filter((x) => x.score).sort((a, b) => b.score - a.score).map((x) => x.e).slice(0, 10)
   }, [q])
   useEffect(() => { setI(0) }, [q])
   useEffect(() => { if (open) { setQ(''); setTimeout(() => input.current?.focus(), 50) } pauseScroll(open) }, [open])
-  const go = (e: Entry) => { onClose(); if (e.href) { location.href = e.href; return } nav(e.to!, { state: e.state }) }
+  const go = (e: Entry) => { onClose(); if (e.act) { setTimeout(e.act === 'reset' ? help.reset : help.space, 250); return } if (e.href) { location.href = e.href; return } nav(e.to!, { state: e.state }) }
   return (
     <AnimatePresence>
       {open && (
@@ -98,12 +116,5 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
 }
 
 /** Ctrl/Cmd+K or "/" opens search from anywhere. */
-export function useSearchShortcut(open: () => void) {
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => {
-      const typing = (e.target as HTMLElement)?.closest?.('input, textarea, [contenteditable]')
-      if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) { e.preventDefault(); open() }
-    }
-    addEventListener('keydown', k); return () => removeEventListener('keydown', k)
-  }, [open])
-}
+// the button and the keyboard shortcut live in SearchButton.tsx so the search index loads only when it is first opened
+export { SearchButton, useSearchShortcut } from './SearchButton'

@@ -3,6 +3,13 @@ import { motion } from 'motion/react'
 import { SplitText, EXHALE } from '../utils/motion'
 import { RoomArt } from '../sections/RoomArt'
 
+/** True when the text colour is pale, which means the field behind it is dark (the navbar reads this to stay legible). */
+function lightInk(hex: string) {
+  const n = parseInt(hex.replace('#', ''), 16)
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 150
+}
+
 /** Shared opening for every room: a full-bleed colour field in the room's own colour, living art on the right. */
 export function RoomHero({ n, label, title, purpose, bg, fg, art, children }: {
   n: string; label: string; title: string; purpose: string; bg: string; fg: string
@@ -10,7 +17,7 @@ export function RoomHero({ n, label, title, purpose, bg, fg, art, children }: {
 }) {
   const words = title.split(' ')
   return (
-    <section className="relative overflow-hidden" style={{ background: bg, color: fg, ['--on-room' as string]: fg }}>
+    <section data-tone={lightInk(fg) ? 'dark' : 'light'} className="relative overflow-hidden" style={{ background: bg, color: fg, ['--on-room' as string]: fg }}>
       <div className="mx-auto grid max-w-[84rem] items-end gap-8 px-5 pt-32 pb-14 sm:pt-40 lg:grid-cols-[1.3fr_0.7fr] lg:pb-20">
         <div>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 0.8 }} transition={{ duration: 1 }} className="font-mono text-[0.72rem] tracking-[0.16em] uppercase">

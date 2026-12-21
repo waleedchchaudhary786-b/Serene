@@ -1,7 +1,7 @@
-import { useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion, useAnimationFrame, useReducedMotion } from 'motion/react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { AnimatePresence, motion, useAnimationFrame } from 'motion/react'
 import { Link } from 'react-router-dom'
-import { Reveal, SplitText, EXHALE } from '../utils/motion'
+import { Reveal, SplitText, EXHALE, useLive } from '../utils/motion'
 import { SourceTag } from '../components/SourceTag'
 
 /* ── 1. What happens in the body ─────────────────────────── */
@@ -18,14 +18,14 @@ export function InTheBody() {
       <Reveal stagger={0.12} className="mt-10 grid gap-4 md:grid-cols-3">
         {items.map((it) => (
           <div key={it.t} className="card h-full overflow-hidden p-6">
-            <svg viewBox="0 0 200 80" className="h-20 w-full">
+            <LiveArt>{(live) => <svg key={String(live)} /* remounting makes sure a loop really stops */ viewBox="0 0 200 80" className="h-20 w-full">
               {it.art === 'pulse' && <motion.path d="M0 40 H60 L72 14 L86 66 L98 30 L108 40 H200" fill="none" stroke={it.c} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
-                initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: false }} transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 0.6, ease: 'easeInOut' }} />}
+                initial={{ pathLength: 0 }} animate={live ? { pathLength: 1 } : { pathLength: 1 }} transition={live ? { duration: 1.6, repeat: Infinity, repeatDelay: 0.6, ease: 'easeInOut' } : { duration: 0 }} />}
               {it.art === 'waves' && [0, 1, 2].map((k) => <motion.path key={k} d="M0 40 Q25 10 50 40 T100 40 T150 40 T200 40" fill="none" stroke={it.c} strokeWidth="2.5" opacity={1 - k * 0.3}
-                animate={{ x: [0, -50] }} transition={{ duration: 2 + k, repeat: Infinity, ease: 'linear' }} style={{ translateY: k * 8 - 8 }} />)}
+                animate={live ? { x: [0, -50] } : {}} transition={{ duration: 2 + k, repeat: Infinity, ease: 'linear' }} style={{ translateY: k * 8 - 8 }} />)}
               {it.art === 'volume' && [0, 1, 2, 3, 4, 5, 6].map((k) => <motion.rect key={k} x={20 + k * 24} width="12" rx="6" fill={it.c}
-                animate={{ height: [10, 20 + k * 7, 14], y: [35, 40 - (20 + k * 7) / 2, 33] }} transition={{ duration: 1.4, repeat: Infinity, delay: k * 0.1, ease: 'easeInOut' }} />)}
-            </svg>
+                animate={live ? { height: [10, 20 + k * 7, 14], y: [35, 40 - (20 + k * 7) / 2, 33] } : { height: 20 + k * 4, y: 40 - (20 + k * 4) / 2 }} transition={live ? { duration: 1.4, repeat: Infinity, delay: k * 0.1, ease: 'easeInOut' } : { duration: 0 }} />)}
+            </svg>}</LiveArt>
             <h3 className="mt-4 text-[1.7rem]" style={{ color: it.c }}>{it.t}</h3>
             <p className="mt-2 text-[0.98rem] text-muted">{it.d}</p>
             <SourceTag ids={[...it.src]} className="mt-3" />
@@ -37,61 +37,8 @@ export function InTheBody() {
 }
 
 /* ── 2. An example week ──────────────────────────────────── */
-const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-const LOOP = { sleep: [6.5, 5.5, 5, 4.5, 4, 6, 4.5], stress: [5, 6, 7, 8, 8.5, 7, 8] }
-const BROKE = { sleep: [6.5, 6, 6.5, 7, 7, 7.5, 7], stress: [5, 5.5, 5, 4.5, 4, 3.5, 4] }
+export { ExampleWeek } from './ExampleWeek'
 
-export function ExampleWeek() {
-  const [broken, setBroken] = useState(false)
-  const d = broken ? BROKE : LOOP
-  const W = 700, H = 280, bw = 52, gap = (W - bw * 7) / 7
-  const line = d.stress.map((v, i) => `${i ? 'L' : 'M'} ${gap / 2 + i * (bw + gap) + bw / 2} ${H - 20 - v * 24}`).join(' ')
-  return (
-    <section className="zone py-20">
-      <div className="mx-auto max-w-[84rem] px-5">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <p className="label">◌ an example week</p>
-            <h2 className="mt-3 max-w-[20ch] text-[2.4rem] sm:text-[3.2rem]">Watch one week <span className="ital text-accent">tighten, or loosen.</span></h2>
-          </div>
-          <div className="flex gap-1 rounded-full border border-line bg-surface p-1">
-            {[false, true].map((b) => (
-              <button key={String(b)} onClick={() => setBroken(b)} className={`relative tap rounded-full px-4 text-[0.92rem] font-semibold ${broken === b ? 'text-on-accent' : 'text-muted'}`}>
-                {broken === b && <motion.span layoutId="wk" className={`absolute inset-0 rounded-full ${b ? 'bg-accent' : 'bg-alert'}`} transition={{ duration: 0.6, ease: EXHALE }} />}
-                <span className="relative">{b ? 'With break points' : 'Inside the loop'}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="card mt-8 p-4 sm:p-8">
-          <svg viewBox={`0 0 ${W} ${H + 30}`} className="w-full">
-            {[2, 4, 6, 8].map((v) => <line key={v} x1="0" x2={W} y1={H - 20 - v * 24} y2={H - 20 - v * 24} stroke="var(--line)" strokeDasharray="3 6" />)}
-            {d.sleep.map((v, i) => (
-              <motion.rect key={i} x={gap / 2 + i * (bw + gap)} width={bw} rx="10" fill="var(--accent)" fillOpacity=".75"
-                initial={false} animate={{ height: v * 24, y: H - 20 - v * 24 }} transition={{ duration: 1, delay: i * 0.06, ease: EXHALE }} />
-            ))}
-            <motion.path d={line} fill="none" stroke="var(--alert)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" initial={false} animate={{ d: line }} transition={{ duration: 1, ease: EXHALE }} />
-            {d.stress.map((v, i) => <motion.circle key={i} r="6" fill="var(--alert)" initial={false} animate={{ cx: gap / 2 + i * (bw + gap) + bw / 2, cy: H - 20 - v * 24 }} transition={{ duration: 1, ease: EXHALE }} />)}
-            {DAYS.map((dd, i) => <text key={dd} x={gap / 2 + i * (bw + gap) + bw / 2} y={H + 16} textAnchor="middle" fontSize="15" fill="var(--muted)" fontFamily="JetBrains Mono Variable, monospace">{dd}</text>)}
-          </svg>
-          <div className="mt-4 flex flex-wrap items-center gap-5 text-[0.9rem]">
-            <span className="flex items-center gap-2"><span className="h-3 w-5 rounded bg-accent/75" />hours of sleep</span>
-            <span className="flex items-center gap-2"><span className="h-1 w-5 rounded bg-alert" />how stressed it felt (0 to 10)</span>
-            <span className="ml-auto font-mono text-[0.75rem] text-muted">illustrative example, not real data</span>
-          </div>
-        </div>
-        <AnimatePresence mode="wait">
-          <motion.p key={String(broken)} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-6 max-w-[64ch] text-[1.05rem]">
-            {broken ? 'Same exams, same family, same pressure. But a fixed wake time, an evening worry slot and one small next step each day let sleep recover, and stress drifts down instead of up.'
-              : 'Monday’s deadline costs a little sleep. Tuesday feels harder because of it, so worry grows, so Wednesday’s sleep is worse. By Friday nothing has changed except that everything feels bigger.'}
-          </motion.p>
-        </AnimatePresence>
-      </div>
-    </section>
-  )
-}
-
-/* ── 3. Which link is strongest for you? ─────────────────── */
 const QS: { q: string; e: 'sa' | 'ai' | 'is' }[] = [
   { q: 'Pressure from school, work or home is on my mind most of the day', e: 'sa' },
   { q: 'When something goes wrong, I keep imagining the worst outcome', e: 'sa' },
@@ -122,7 +69,7 @@ export function LinkQuiz() {
           <h2 className="mt-3 text-[2.4rem] sm:text-[3.2rem]">Which link is <span className="ital text-accent">strongest for you?</span></h2>
           <ol className="mt-8 space-y-4">
             {QS.map((q, i) => (
-              <motion.li key={q.q} initial={{ opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.05, duration: 0.6, ease: EXHALE }}>
+              <motion.li key={q.q} initial={{ opacity: 0, transform: 'translateX(-10px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ delay: i * 0.05, duration: 0.6, ease: EXHALE }}>
                 <p className="text-[1.02rem]"><span className="mr-2 font-mono text-[0.8rem] text-muted">0{i + 1}</span>{q.q}</p>
                 <div className="mt-2 flex gap-1.5">
                   {['Rarely', 'Sometimes', 'Often'].map((l, v) => (
@@ -182,19 +129,31 @@ const FEEDERS: [string, string, string[]][] = [
   ['Alcohol', 'It can make you drowsy at first, but it causes lighter, broken sleep later in the night.', ['alcohol']],
 ]
 
+/* On phones the words get set places around a smaller centre, longer words on top and bottom, shorter ones at the sides,
+   so nothing covers the centre or runs off the screen. They sway a little instead of orbiting. */
+const PHONE_SLOT: Record<number, [number, number]> = { 3: [0, -39], 1: [0, 39], 5: [25, -21], 0: [25, 21], 2: [-25, 21], 4: [-25, -21] }
+const isPhone = () => typeof window !== 'undefined' && innerWidth < 640
 const placeChip = (i: number, turn: number) => {
+  if (isPhone()) {
+    const [x, y] = PHONE_SLOT[i], k = turn * 40 + i * 1.7
+    return `translate(-50%, -50%) translate(${(x + Math.sin(k) * 1.2).toFixed(2)}cqw, ${(y + Math.cos(k * 0.8) * 1.4).toFixed(2)}cqw)`
+  }
   const a = (i / FEEDERS.length) * Math.PI * 2 + turn
-  const rx = typeof window !== 'undefined' && innerWidth < 640 ? 24 : 40 // an oval on phones so words stay on screen
-  return `translate(-50%, -50%) translate(${Math.cos(a) * rx}cqw, ${Math.sin(a) * 42}cqw)`
+  return `translate(-50%, -50%) translate(${Math.cos(a) * 40}cqw, ${Math.sin(a) * 42}cqw)`
+}
+
+function LiveArt({ children }: { children: (live: boolean) => ReactNode }) {
+  const [ref, live] = useLive<HTMLDivElement>()
+  return <div ref={ref}>{children(live)}</div>
 }
 
 export function Feeders() {
   const [hover, setHover] = useState<number | null>(null)
   const chips = useRef<(HTMLButtonElement | null)[]>([])
   const turn = useRef(0)
-  const reduce = useReducedMotion()
+  const [ring, live] = useLive<HTMLDivElement>()
   useAnimationFrame((_, dt) => {
-    if (hover !== null || reduce) return
+    if (hover !== null || !live) return
     turn.current += dt * 0.00009
     chips.current.forEach((el, i) => { if (el) el.style.transform = placeChip(i, turn.current) })
   })
@@ -210,16 +169,16 @@ export function Feeders() {
             </motion.p>
           </AnimatePresence>
         </div>
-        <div className="relative mx-auto aspect-square w-full max-w-[32rem] [container-type:inline-size]">
+        <div ref={ring} className="relative mx-auto aspect-square w-full max-w-[32rem] [container-type:inline-size]">
           <div className="absolute inset-[10%] rounded-full border border-dashed border-[#eae5d8]/15" />
           {FEEDERS.map(([t], i) => (
             <button key={t} ref={(el) => { chips.current[i] = el }} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onClick={() => setHover(i)}
-              className={`absolute top-1/2 left-1/2 rounded-full border px-3 py-1.5 text-[0.78rem] whitespace-nowrap sm:px-4 sm:py-2 sm:text-[0.9rem] transition-colors duration-500 ${hover === i ? 'border-glow bg-glow text-[#1d2320]' : 'border-[#eae5d8]/25 bg-[#1d2a27] text-[#eae5d8]'}`}
+              className={`absolute top-1/2 left-1/2 rounded-full border px-3 py-1.5 text-[0.8rem] before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] whitespace-nowrap sm:px-4 sm:py-2 sm:text-[0.9rem] transition-colors duration-500 ${hover === i ? 'border-glow bg-glow text-[#1d2320]' : 'border-[#eae5d8]/25 bg-[#1d2a27] text-[#eae5d8]'}`}
               style={{ transform: placeChip(i, 0) }}>{t}</button>
           ))}
-          <div className="absolute inset-[30%] grid place-items-center rounded-full border border-[#eae5d8]/20">
-            <motion.div className="h-full w-full rounded-full bg-[radial-gradient(circle,rgba(176,74,46,0.6),transparent_70%)]" animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 3, repeat: Infinity }} />
-            <span className="serif ital absolute text-[1.4rem]">the loop</span>
+          <div className="absolute inset-[35%] grid place-items-center rounded-full border border-[#eae5d8]/20 sm:inset-[30%]">
+            <motion.div className="h-full w-full rounded-full bg-[radial-gradient(circle,rgba(176,74,46,0.6),transparent_70%)]" animate={live ? { scale: [1, 1.08, 1] } : {}} transition={{ duration: 3, repeat: Infinity }} />
+            <span className="serif ital absolute text-[1.15rem] sm:text-[1.4rem]">the loop</span>
           </div>
         </div>
       </div>

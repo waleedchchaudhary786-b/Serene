@@ -14,9 +14,13 @@ export function CrisisCard({ compact = false }: { compact?: boolean }) {
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         {lines.map((h) => (
           <a key={h.id} href={h.tel ? `tel:${h.tel}` : h.url} {...(h.url ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            className={`flex min-h-[52px] items-center gap-3 rounded-2xl px-4 no-underline ${h.kind === 'emergency' ? 'bg-alert text-on-alert' : 'bg-exit text-on-exit'}`}>
-            {h.tel ? <Phone size={16} aria-hidden /> : <ExternalLink size={16} aria-hidden />}
-            <span className="flex flex-col leading-tight"><span className="text-[0.95rem] font-semibold">{h.phone ?? 'findahelpline.com'}</span><span className="text-[0.75rem] opacity-90">{h.name} · {h.hours}</span></span>
+            className={`flex min-h-[56px] items-center gap-3.5 rounded-2xl px-4 py-3 no-underline ${h.kind === 'emergency' ? 'bg-alert text-on-alert' : 'bg-exit text-on-exit'}`}>
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white/15">{h.tel ? <Phone size={15} aria-hidden /> : <ExternalLink size={15} aria-hidden />}</span>
+            <span className="flex min-w-0 flex-col gap-0.5 leading-snug">
+              <span className="text-[1rem] font-semibold tracking-[0.01em]">{h.phone ?? 'findahelpline.com'}</span>
+              <span className="text-[0.82rem] opacity-95">{h.name}</span>
+              <span className="text-[0.78rem] opacity-75">{h.hours}</span>
+            </span>
           </a>
         ))}
       </div>

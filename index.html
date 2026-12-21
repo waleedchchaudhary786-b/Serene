@@ -7,8 +7,21 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <meta name="theme-color" content="#F1E9DA" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232D5A4C'/%3E%3Ccircle cx='16' cy='17' r='6' fill='%23F2EBDF'/%3E%3Cpath d='M6 22h20' stroke='%23F2EBDF' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <title>Serene · a quieter place to land</title>
+    <meta name="claude:search" content="Serene is a bilingual English and Urdu mental health support website for Pakistan. People learn about anxiety, sleep and suicidal thoughts, use calming tools, talk to a companion, join a moderated community and find helplines. Warm sunrise colours, rolling green hills and a sun character called Kiran." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Serene" />
+    <meta property="og:title" content="Serene · a quieter place to land" />
+    <meta property="og:description" content="A calm, free space for anxiety, sleepless nights and heavy thoughts, in English and Urdu, with helplines in Pakistan one tap away." />
+    <meta property="og:url" content="https://serenepk.com/" />
+    <meta property="og:image" content="https://serenepk.com/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="You don’t have to carry this alone. A sun over soft green hills." />
+    <meta property="og:locale" content="en_PK" />
+    <meta property="og:locale:alternate" content="ur_PK" />
+    <meta name="twitter:card" content="summary_large_image" />
     <script>
       // Apply saved theme before paint so night users never get a bright flash at 3 AM.
       try {
@@ -16,6 +29,8 @@
         if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
         document.documentElement.dataset.theme = t;
       } catch (e) {}
+      // and the language, so Urdu readers never see the page flip from left to right
+      try { if (localStorage.getItem('sukoon-lang') === 'ur') { var h = document.documentElement; h.lang = 'ur'; h.dir = 'rtl'; h.classList.add('urdu') } } catch (e) {}
     </script>
   </head>
   <body>

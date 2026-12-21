@@ -1,10 +1,17 @@
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
+import { useLive } from '../utils/motion'
 
 const loop = (d: number) => ({ duration: d, repeat: Infinity, ease: 'easeInOut' as const })
 
 /** Small living illustrations, one per room. Each moves slowly and differently. */
-export function RoomArt({ kind }: { kind: 'understand' | 'loop' | 'toolkit' | 'lifestyle' | 'community' }) {
-  const r = useReducedMotion()
+type Kind = 'understand' | 'loop' | 'toolkit' | 'lifestyle' | 'community'
+export function RoomArt({ kind }: { kind: Kind }) {
+  // the drawings only move while you can see them
+  const [ref, live] = useLive<HTMLDivElement>()
+  return <div ref={ref} className="h-full w-full"><Art key={String(live)} kind={kind} r={!live} /></div>
+}
+
+function Art({ kind, r }: { kind: Kind; r: boolean }) {
   const c = 'var(--on-room)'
   if (kind === 'understand') return (
     <svg viewBox="0 0 200 200" className="h-full w-full">
@@ -32,7 +39,7 @@ export function RoomArt({ kind }: { kind: 'understand' | 'loop' | 'toolkit' | 'l
       {[0, 1, 2, 3].map((i) => (
         <motion.circle key={i} cx="100" cy="100" r="20" fill="none" stroke={c}
           animate={r ? { r: 30 + i * 18, opacity: 0.5 } : { r: [16, 92], opacity: [0.8, 0] }}
-          transition={{ duration: 6, repeat: Infinity, delay: i * 1.5, ease: 'easeOut' }} />
+          transition={r ? { duration: 0 } : { duration: 6, repeat: Infinity, delay: i * 1.5, ease: 'easeOut' }} />
       ))}
       <circle cx="100" cy="100" r="12" fill={c} />
     </svg>
@@ -43,7 +50,7 @@ export function RoomArt({ kind }: { kind: 'understand' | 'loop' | 'toolkit' | 'l
       <path d="M20 140 H180" stroke={c} strokeOpacity=".7" />
       {[0, 1, 2].map((i) => <path key={i} d={`M${50 + i * 12} ${154 + i * 8} H${150 - i * 12}`} stroke={c} strokeOpacity={0.5 - i * 0.12} />)}
       <motion.circle r="13" fill={c} style={{ offsetPath: "path('M30 140 A 72 72 0 0 1 170 140')" } as React.CSSProperties}
-        animate={r ? { offsetDistance: '50%' } : { offsetDistance: ['0%', '100%'] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut', repeatType: 'mirror' }} />
+        animate={r ? { offsetDistance: '50%' } : { offsetDistance: ['0%', '100%'] }} transition={r ? { duration: 0 } : { duration: 10, repeat: Infinity, ease: 'easeInOut', repeatType: 'mirror' }} />
     </svg>
   )
   const pts = [[40, 60], [90, 40], [150, 70], [120, 120], [60, 140], [160, 150], [100, 90]]

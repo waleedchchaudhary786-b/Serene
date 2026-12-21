@@ -22,21 +22,49 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const toggle = useCallback((origin?: { x: number; y: number }) => {
     const next: Theme = read() === 'night' ? 'day' : 'night'
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } }
-    if (!doc.startViewTransition || reduce || !origin) {
-      setTheme(next)
+    const root = document.documentElement
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || root.classList.contains('calm')
+    const touch = root.classList.contains('touch')
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> } }
+    // the reveal grows from the toggle (top right if there is no toggle to grow from) until it covers the whole screen
+    const o = origin ?? { x: innerWidth - 48, y: 40 }
+    const r = Math.hypot(Math.max(o.x, innerWidth - o.x), Math.max(o.y, innerHeight - o.y))
+    const circle = [`circle(0px at ${o.x}px ${o.y}px)`, `circle(${r}px at ${o.x}px ${o.y}px)`]
+    const ease = 'cubic-bezier(0.22, 1, 0.36, 1)'
+    // Hundreds of elements would otherwise each fade their own colours at once, which is what made the switch stutter.
+    // The whole page changes in a single step instead, and only the reveal moves.
+    root.classList.add('theming')
+    const done = () => requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theming')))
+    const swap = () => flushSync(() => setTheme(next))
+
+    if (!doc.startViewTransition) {
+      // No view transitions (older iPhones and Android WebViews): a veil in the new colour spreads from the toggle
+      // (or simply fades in, with reduced motion), the theme swaps underneath it, then the veil melts away.
+      const veil = document.createElement('div')
+      veil.style.cssText = `position:fixed;inset:0;z-index:2147483646;pointer-events:none;background:${next === 'night' ? '#121514' : '#F1E9DA'};will-change:clip-path,opacity`
+      document.body.appendChild(veil)
+      const grow = reduce
+        ? veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out', fill: 'forwards' })
+        : veil.animate([{ clipPath: circle[0] }, { clipPath: circle[1] }], { duration: touch ? 560 : 700, easing: ease, fill: 'forwards' })
+      grow.finished.then(() => {
+        swap()
+        veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, easing: 'ease-in', fill: 'forwards' }).finished.then(() => { veil.remove(); done() })
+      }, () => { swap(); veil.remove(); done() })
       return
     }
-    // Dusk: the new theme spreads outward from the toggle, slowly, like light changing in a room.
-    const r = Math.hypot(Math.max(origin.x, innerWidth - origin.x), Math.max(origin.y, innerHeight - origin.y))
-    const vt = doc.startViewTransition(() => flushSync(() => setTheme(next)))
+
+    const vt = doc.startViewTransition(swap)
     vt.ready.then(() => {
-      document.documentElement.animate(
-        { clipPath: [`circle(0px at ${origin.x}px ${origin.y}px)`, `circle(${r}px at ${origin.x}px ${origin.y}px)`] },
-        { duration: 900, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' },
-      )
+      if (reduce) {
+        // reduced motion: nothing travels, the new colours simply fade in
+        root.animate({ opacity: [0, 1] }, { duration: 360, easing: 'linear', pseudoElement: '::view-transition-new(root)' })
+        return
+      }
+      // Dusk on every screen: the new theme spreads outward from the toggle like light changing in a room.
+      // The page underneath is a frozen snapshot while this runs, so it stays smooth on phones as well.
+      root.animate({ clipPath: circle }, { duration: touch ? 760 : 900, easing: ease, pseudoElement: '::view-transition-new(root)' })
     }).catch(() => {})
+    vt.finished.then(done, done)
   }, [])
 
   return <ThemeCtx.Provider value={{ theme, toggle }}>{children}</ThemeCtx.Provider>

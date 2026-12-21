@@ -1,32 +1,17 @@
-import { useEffect } from 'react'
-import Lenis from 'lenis'
+/* Scrolling is the browser's own everywhere. Native scrolling runs on the compositor, apart from the page's scripts,
+   so it stays smooth even while a page is busy building or animating; the earlier JavaScript smooth scrolling on
+   computers moved the page from a script every frame and stuttered whenever that script was held up.
+   These helpers keep the same names the rest of the site already uses. */
 
-let lenis: Lenis | null = null
-export const scrollToTop = (smooth = false) =>
-  lenis ? lenis.scrollTo(0, smooth ? { duration: 1.6 } : { immediate: true }) : window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' })
-export const scrollToY = (y: number) => (lenis ? lenis.scrollTo(y, { duration: 1.2 }) : window.scrollTo({ top: y, behavior: 'smooth' }))
-export const pauseScroll = (p: boolean) => (p ? lenis?.stop() : lenis?.start())
+export const scrollToTop = (smooth = false) => window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'instant' as ScrollBehavior })
+export const scrollToY = (y: number) => window.scrollTo({ top: y, behavior: 'smooth' })
 
-/** Weighted, unhurried scrolling. Off for reduced motion and touch (native feels better there).
-    Popups, menus and inner scroll areas keep their own native scrolling. */
-export function SmoothScroll() {
-  useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(pointer: coarse)').matches) return
-    lenis = new Lenis({
-      lerp: 0.085, wheelMultiplier: 0.9,
-      // Popups and marked areas keep native scrolling. A text box only does when it actually has more text than fits;
-      // otherwise wheeling over a form (like the safety plan) would keep switching scroll modes and jitter.
-      prevent: (node: HTMLElement) => {
-        if (node.closest?.('dialog, [data-lenis-prevent]')) return true
-        const ta = node.closest?.('textarea') as HTMLTextAreaElement | null
-        return !!ta && ta.scrollHeight > ta.clientHeight + 2
-      },
-    })
-    let id = 0
-    const raf = (t: number) => { lenis?.raf(t); id = requestAnimationFrame(raf) }
-    id = requestAnimationFrame(raf)
-    return () => { cancelAnimationFrame(id); lenis?.destroy(); lenis = null }
-  }, [])
-  // each page scrolls itself to the top as it mounts (PageTransition), under the curtain, so nothing jumps in view
-  return null
+/** Holds the page still behind a popup. Several popups can ask at once; the page moves again when the last one lets go.
+    The scrollbar keeps its space (scrollbar-gutter in index.css), so nothing shifts sideways. */
+let holds = 0
+export const pauseScroll = (p: boolean) => {
+  holds = Math.max(0, holds + (p ? 1 : -1))
+  document.documentElement.classList.toggle('scroll-held', holds > 0)
 }
+
+export function SmoothScroll() { return null }

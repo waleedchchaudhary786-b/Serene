@@ -63,7 +63,7 @@ export function Navbar() {
     addEventListener('keydown', k)
     return () => removeEventListener('keydown', k)
   }, [menu])
-  useEffect(() => { document.documentElement.style.overflow = menu ? 'hidden' : ''; pauseScroll(menu) }, [menu])
+  useEffect(() => { if (!menu) return; pauseScroll(true); return () => pauseScroll(false) }, [menu])
 
   return (
     <>

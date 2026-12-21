@@ -26,9 +26,8 @@ export function ThreadView({ thread, myId, pseudonym, onClose, onChanged, onDele
   const reduce = useReducedMotion()
   // the page behind stays still while a thread is open
   useEffect(() => {
-    const html = document.documentElement, was = html.style.overflow
-    html.style.overflow = 'hidden'; pauseScroll(true)
-    return () => { html.style.overflow = was; pauseScroll(false) }
+    pauseScroll(true)
+    return () => pauseScroll(false)
   }, [])
   /* The card grows into the panel, as before. Only an empty background shape (the "shell") carries the shared layoutId,
      so each frame moves one plain box instead of stretching every line of text. The post itself fades in on top

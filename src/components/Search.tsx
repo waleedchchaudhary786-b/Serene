@@ -74,7 +74,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
     }).filter((x) => x.score).sort((a, b) => b.score - a.score).map((x) => x.e).slice(0, 10)
   }, [q])
   useEffect(() => { setI(0) }, [q])
-  useEffect(() => { if (open) { setQ(''); setTimeout(() => input.current?.focus(), 50) } pauseScroll(open) }, [open])
+  useEffect(() => { if (!open) return; setQ(''); setTimeout(() => input.current?.focus(), 50); pauseScroll(true); return () => pauseScroll(false) }, [open])
   const go = (e: Entry) => { onClose(); if (e.act) { setTimeout(e.act === 'reset' ? help.reset : help.space, 250); return } if (e.href) { location.href = e.href; return } nav(e.to!, { state: e.state }) }
   return (
     <AnimatePresence>

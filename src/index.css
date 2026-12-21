@@ -117,8 +117,6 @@
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
   }
-  html.lenis, html.lenis body { height: auto; }
-  .lenis.lenis-smooth { scroll-behavior: auto !important; }
   body {
     @apply font-sans;
     min-height: 100dvh;
@@ -205,12 +203,12 @@
   /* The dialog box itself never scrolls: only the panel inside it does, so there is one scrollbar, not two. */
   dialog { overflow: hidden; }
 
-  .marquee-track { animation: marquee 70s linear infinite; }
+  .marquee-track { animation: marquee 70s linear infinite; will-change: transform; }
   .marquee:hover .marquee-track { animation-play-state: paused; }
   .mist-drift { animation: mist 48s ease-in-out infinite alternate; }
   .bird { animation: bird 46s linear infinite; }
   .twinkle { animation: twinkle 5s ease-in-out infinite; }
-  .spin-slow { animation: spin 80s linear infinite; }
+  .spin-slow { animation: spin 80s linear infinite; will-change: transform; }
 }
 
 @keyframes grain {
@@ -285,6 +283,8 @@ button:not(:disabled), [role='button'], [role='tab'], [role='switch'], [role='ra
 }
 /* Locking the page behind a popup must not make the layout jump sideways when its scrollbar disappears. */
 html { scrollbar-gutter: stable; }
+/* a popup holds the page still behind it (pauseScroll) */
+html.scroll-held { overflow: hidden; }
 html.locked { overflow: hidden; }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }

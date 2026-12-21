@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
 import { useTheme } from '../theme/ThemeProvider'
 import { EXHALE, useMedia } from '../utils/motion'
@@ -28,44 +28,9 @@ function MovingLayer({ d, i, mx, my, scrollY }: { d: string; i: number; mx: Moti
 const STARS = Array.from({ length: 46 }, (_, i) => ({ x: (i * 197) % 1600, y: (i * 89) % 380 + 20, r: i % 5 === 0 ? 1.8 : 1, d: (i % 7) * 0.7 }))
 const FLIES = Array.from({ length: 14 }, (_, i) => ({ x: 180 + ((i * 113) % 1200), y: 560 + ((i * 47) % 220), d: i * 0.6 }))
 
-/* By day the sky follows the hour in Pakistan: rose at dawn, the usual morning-to-afternoon light, gold late in the
-   afternoon, a dusky mauve in the evening and a soft lavender after dark. Midday is the site's own sky, unchanged.
-   The night theme keeps its own sky. */
-type Sky = [string, string, string] | null
-const SKIES: { from: number; sky: Sky }[] = [
-  { from: 5, sky: ['#efc4b7', '#f3d9c9', '#eee4d3'] },     // dawn
-  { from: 7.5, sky: null },                                 // the usual day
-  { from: 16, sky: ['#f1be8c', '#f3d5b3', '#eee2cf'] },    // golden hour
-  { from: 18, sky: ['#dcadb0', '#efcab5', '#ede1d2'] },    // dusk
-  { from: 20, sky: ['#cdc3d3', '#e9dacd', '#eee4d3'] },    // after dark, light theme
-]
-function pkHour(d = new Date()) {
-  try {
-    const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Karachi', hour: '2-digit', minute: '2-digit', hour12: false }).format(d).split(':').map(Number)
-    return (h % 24) + m / 60
-  } catch { return d.getHours() + d.getMinutes() / 60 }
-}
-function skyNow(): Sky {
-  const h = pkHour()
-  let pick: Sky = SKIES[SKIES.length - 1].sky // before 5 am it is still after dark
-  for (const s of SKIES) if (h >= s.from) pick = s.sky
-  return pick
-}
-function useDaySky(on: boolean) {
-  const [sky, setSky] = useState<Sky>(() => (on ? skyNow() : null))
-  useEffect(() => {
-    if (!on) { setSky(null); return }
-    setSky(skyNow())
-    const t = setInterval(() => setSky(skyNow()), 5 * 60e3)
-    return () => clearInterval(t)
-  }, [on])
-  return sky
-}
-
 export function HeroScene() {
   const { theme } = useTheme()
   const night = theme === 'night'
-  const sky = useDaySky(!night)
   const reduce = useReducedMotion()
   const ref = useRef<HTMLDivElement>(null)
   const mx = useSpring(useMotionValue(0), { stiffness: 40, damping: 18 })
@@ -101,15 +66,14 @@ export function HeroScene() {
   )
 
   return (
-    <div ref={ref} className="absolute inset-0 overflow-hidden" aria-hidden="true"
-      style={sky ? { ['--sky-1' as string]: sky[0], ['--sky-2' as string]: sky[1], ['--sky-3' as string]: sky[2] } : undefined}>
+    <div ref={ref} className="absolute inset-0 overflow-hidden" aria-hidden="true">
       <motion.div className="h-full w-full" style={touch && !reduce ? { y: sceneY, willChange: 'transform' } : undefined}>
       <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" className="h-full w-full">
         <defs>
           <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
             <stop offset="0" style={{ stopColor: 'var(--sky-1)' }} className="transition-all duration-1000" />
-            <stop offset=".55" style={{ stopColor: 'var(--sky-2)' }} className="transition-all duration-1000" />
-            <stop offset="1" style={{ stopColor: 'var(--sky-3)' }} className="transition-all duration-1000" />
+            <stop offset=".55" style={{ stopColor: 'var(--sky-2)' }} />
+            <stop offset="1" style={{ stopColor: 'var(--sky-3)' }} />
           </linearGradient>
           <radialGradient id="mistg"><stop offset="0" style={{ stopColor: 'var(--surface)', stopOpacity: 0.7 }} /><stop offset="1" style={{ stopColor: 'var(--surface)', stopOpacity: 0 }} /></radialGradient>
           <radialGradient id="halo">

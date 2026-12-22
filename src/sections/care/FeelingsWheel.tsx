@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion, useInView } from 'motion/react'
+import { AnimatePresence, useReducedMotion, useInView } from 'motion/react'
+import { motion } from '../../utils/loop'
 import { ArrowRight, RotateCcw } from 'lucide-react'
 import { SourceTag } from '../../components/SourceTag'
 import { EXHALE } from '../../utils/motion'

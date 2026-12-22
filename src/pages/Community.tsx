@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
+import { AnimatePresence, LayoutGroup } from 'motion/react'
+import { motion } from '../utils/loop'
 import { Search, PenLine, MessageCircle, EyeOff, Eye } from 'lucide-react'
 import { RoomHero } from '../components/RoomHero'
 import { NextRoom } from '../components/NextRoom'

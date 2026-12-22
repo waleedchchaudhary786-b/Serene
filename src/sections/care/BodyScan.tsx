@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, useReducedMotion } from 'motion/react'
+import { motion } from '../../utils/loop'
 import { Play, Pause, RotateCcw } from 'lucide-react'
 import { buzz, holdAwake } from '../../native'
 import { SourceTag } from '../../components/SourceTag'

@@ -1,5 +1,5 @@
-import { motion } from 'motion/react'
-import { useLive } from '../utils/motion'
+import { motion } from '../utils/loop'
+import { useTurns } from '../utils/motion'
 
 const loop = (d: number) => ({ duration: d, repeat: Infinity, ease: 'easeInOut' as const })
 
@@ -7,8 +7,8 @@ const loop = (d: number) => ({ duration: d, repeat: Infinity, ease: 'easeInOut' 
 type Kind = 'understand' | 'loop' | 'toolkit' | 'lifestyle' | 'community'
 export function RoomArt({ kind }: { kind: Kind }) {
   // the drawings only move while you can see them
-  const [ref, live] = useLive<HTMLDivElement>()
-  return <div ref={ref} className="h-full w-full"><Art key={String(live)} kind={kind} r={!live} /></div>
+  const [ref, live, turn] = useTurns<HTMLDivElement>()
+  return <div ref={ref} className="h-full w-full"><Art key={turn} kind={kind} r={!live} /></div>
 }
 
 function Art({ kind, r }: { kind: Kind; r: boolean }) {

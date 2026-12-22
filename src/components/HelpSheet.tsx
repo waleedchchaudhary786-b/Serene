@@ -1,4 +1,5 @@
-import { motion, useReducedMotion, type Variants } from 'motion/react'
+import { useReducedMotion, type Variants } from 'motion/react'
+import { motion } from '../utils/loop'
 import { X, Phone, ArrowRight, HeartHandshake } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { EMERGENCY, TALK } from '../data/helplines'

@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react'
-import { AnimatePresence, motion, useInView, useReducedMotion, useSpring, useTransform } from 'motion/react'
+import { memo, useEffect, useId, useRef, useState, type RefObject } from 'react'
+import { AnimatePresence, cubicBezier, useReducedMotion, useSpring, useTransform } from 'motion/react'
+import { motion, watch } from '../../utils/loop'
 import { CRATERS, DUST, FAR, GRAIN, INK, LIGHT, SUN_RAY, SUN_GOLD, MARIA, MOONLIGHT, STARS, sparkle, useFaceState, type FaceProps, type Look } from './faceModel'
 
 /* The companion's face: Kiran, Serene's own sun rising over still water, who becomes Mahtab, the moon, in dark mode.
@@ -13,20 +14,54 @@ import { CRATERS, DUST, FAR, GRAIN, INK, LIGHT, SUN_RAY, SUN_GOLD, MARIA, MOONLI
 
 const SPRING = { type: 'spring', stiffness: 230, damping: 20 } as const
 
+type FaceState = ReturnType<typeof useFaceState>
+type Drawn = { size: number; breath: FaceProps['breath']; state: FaceState }
+/** Two states that draw the same picture. The mood store changes often; most faces on a page do not change with it. */
+const samePicture = (a: Drawn, b: Drawn) => a.size === b.size && a.breath?.phase === b.breath?.phase && a.breath?.s === b.breath?.s
+  && (['night', 'arriving', 'expr', 'full', 'reach', 'disc', 'mid', 'rim', 'glow'] as const).every((k) => a.state[k] === b.state[k])
+  && (!b.state.arriving || a.state.mood.arrived === b.state.mood.arrived)
+
 export function BuddyFace(props: FaceProps) {
-  return <DrawnFace {...props} />
+  const state = useFaceState(props)
+  return <DrawnFace size={props.size ?? 56} breath={props.breath} state={state} />
 }
 
-function DrawnFace(props: FaceProps) {
-  const { size = 56, breath } = props
+/** Runs `start` while the element is on (or near) the screen and its clean-up when it leaves, without re-rendering anything. */
+function useWhileSeen(ref: RefObject<Element | null>, off: boolean, start: () => () => void) {
+  const go = useRef(start)
+  useEffect(() => {
+    const el = ref.current; if (off || !el) return
+    let stop: (() => void) | undefined
+    const un = watch(el, (on) => { if (on === !!stop) return; if (on) stop = go.current(); else { stop?.(); stop = undefined } })
+    return () => { un(); stop?.() }
+  }, [ref, off])
+}
+
+/** A faint swirl of plasma whose line slowly grows and shrinks. It moves about three pixels a second, so it is redrawn
+    twenty times a second: every step is a fraction of a pixel, and the rest of the page keeps the frames in between. */
+const easeInOut = cubicBezier(0.42, 0, 0.58, 1)
+function Swirl({ d, o, w, from, to, s, still }: { d: string; o: number; w: number; from: number; to: number; s: number; still: boolean }) {
+  const ref = useRef<SVGPathElement>(null)
+  useWhileSeen(ref, still, () => {
+    const t0 = performance.now()
+    const id = setInterval(() => {
+      if (document.hidden) return
+      const p = ((performance.now() - t0) / 1000 / s) % 1, k = p < 0.5 ? easeInOut(p * 2) : 1 - easeInOut(p * 2 - 1)
+      ref.current?.setAttribute('stroke-dasharray', `${(from + (to - from) * k).toFixed(4)} 1`)
+    }, 50)
+    return () => clearInterval(id)
+  })
+  return <path ref={ref} d={d} pathLength={1} strokeDasharray={still ? undefined : `${from} 1`} fill="none" stroke="#fff1da" strokeOpacity={o} strokeWidth={w} strokeLinecap="round" />
+}
+
+const DrawnFace = memo(function DrawnFace({ size, breath, state }: Drawn) {
   const id = useId().replace(/:/g, '')
-  const { mood, night, arriving, expr, L, full, bt, reach, disc, mid, rim, glow } = useFaceState(props)
+  const { mood, night, arriving, expr, L, full, bt, reach, disc, mid, rim, glow } = state
   const reduce = useReducedMotion()
   const ref = useRef<SVGSVGElement>(null)
-  // nothing loops while the face is off screen: each face has dozens of small animations, and on a phone
-  // the ones nobody can see were still costing frames during scrolling
-  const inView = useInView(ref, { margin: '120px' })
-  const calm = !!reduce || !inView
+  // off screen, the loops inside pause by themselves (utils/loop) and the timers below stop. Neither re-renders the face:
+  // it used to be rebuilt every time it scrolled in or out, and a row of seven faces made the scroll catch
+  const calm = !!reduce
   const detail = size >= 48
   // the finest grain (granulation, crater pits, far stars) only where it can be seen; it is hundreds of nodes otherwise
   const rich = size >= 100
@@ -37,8 +72,7 @@ function DrawnFace(props: FaceProps) {
   const turnY = useTransform(ex, (v) => v * 3.2), turnX = useTransform(ey, (v) => -v * 3.2)
   const faceX = useTransform(ex, (v) => v * 0.45), faceY = useTransform(ey, (v) => v * 0.45)
   const [blink, setBlink] = useState(false)
-  useEffect(() => {
-    if (calm) return
+  useWhileSeen(ref, calm, () => {
     let raf = 0, px = innerWidth / 2, py = innerHeight / 2
     const look = () => {
       raf = 0
@@ -52,13 +86,12 @@ function DrawnFace(props: FaceProps) {
     addEventListener('pointermove', mv, { passive: true }); addEventListener('pointerdown', mv, { passive: true })
     const wander = setInterval(() => { if (document.documentElement.classList.contains('touch')) { px = Math.random() * innerWidth; py = Math.random() * innerHeight * 0.8; look() } }, 3600)
     return () => { removeEventListener('pointermove', mv); removeEventListener('pointerdown', mv); clearInterval(wander); if (raf) cancelAnimationFrame(raf) }
-  }, [ex, ey, calm])
-  useEffect(() => {
-    if (calm) return
+  })
+  useWhileSeen(ref, calm, () => {
     let t: ReturnType<typeof setTimeout>, u: ReturnType<typeof setTimeout>
     const next = () => { t = setTimeout(() => { setBlink(true); u = setTimeout(() => setBlink(false), 130); next() }, 2400 + Math.random() * 4000) }
-    next(); return () => { clearTimeout(t); clearTimeout(u) }
-  }, [calm])
+    next(); return () => { clearTimeout(t); clearTimeout(u); setBlink(false) }
+  })
 
   const shown = (m: Look['mouth']) => (L.mouth === m ? 1 : 0)
   return (
@@ -108,8 +141,7 @@ function DrawnFace(props: FaceProps) {
         ))}
       </defs>
 
-      {/* remounted when the face leaves or enters the screen, so its endless loops really stop */}
-      <motion.g key={calm ? 'still' : 'live'} initial={false} animate={{ rotate: L.tilt }} transition={SPRING}>
+      <motion.g initial={false} animate={{ rotate: L.tilt }} transition={SPRING}>
         {/* the room's ring and its travelling light (moonlight at night) */}
         {detail && (
           <>
@@ -213,10 +245,8 @@ function DrawnFace(props: FaceProps) {
                     <motion.path key={`fa${k}`} d={d as string} fill="none" stroke={LIGHT} strokeWidth="1.4" strokeLinecap="round"
                       animate={calm ? { opacity: o as number } : { opacity: [(o as number) * 0.5, o as number, (o as number) * 0.5] }} transition={calm ? { duration: 0 } : { duration: 4 + k, repeat: Infinity, ease: 'easeInOut' }} />
                   ))}
-                  <motion.path d="M-30 -6 C-20 -16 -6 -14 2 -24" fill="none" stroke="#fff1da" strokeOpacity=".2" strokeWidth="2.2" strokeLinecap="round"
-                    animate={calm ? {} : { pathLength: [0.6, 1, 0.6] }} transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }} />
-                  <motion.path d="M10 30 C18 24 30 22 34 10" fill="none" stroke="#fff1da" strokeOpacity=".16" strokeWidth="2" strokeLinecap="round"
-                    animate={calm ? {} : { pathLength: [1, 0.6, 1] }} transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }} />
+                  <Swirl d="M-30 -6 C-20 -16 -6 -14 2 -24" o={0.2} w={2.2} from={0.6} to={1} s={9} still={calm} />
+                  <Swirl d="M10 30 C18 24 30 22 34 10" o={0.16} w={2} from={1} to={0.6} s={11} still={calm} />
                 </>
               )}
               {/* a little limb darkening, the edge of a ball of fire */}
@@ -353,4 +383,4 @@ function DrawnFace(props: FaceProps) {
       </motion.g>
     </motion.svg>
   )
-}
+}, samePicture)

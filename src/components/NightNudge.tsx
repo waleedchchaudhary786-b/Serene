@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence } from 'motion/react'
+import { motion } from '../utils/loop'
 import { Moon, X } from 'lucide-react'
 import { useTheme } from '../theme/ThemeProvider'
 import { EXHALE } from '../utils/motion'

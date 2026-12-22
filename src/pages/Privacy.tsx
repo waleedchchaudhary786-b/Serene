@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useReducedMotion } from 'motion/react'
+import { useReducedMotion } from 'motion/react'
+import { motion } from '../utils/loop'
 import { UserX, EyeOff, Smartphone, Trash2, Download, Mail, Server, MessageCircle, Lock, Phone, Baby, RefreshCw, Bell, BarChart3 } from 'lucide-react'
 import { PageHeader } from '../components/PageHeader'
 import { useHelp } from '../components/HelpContext'

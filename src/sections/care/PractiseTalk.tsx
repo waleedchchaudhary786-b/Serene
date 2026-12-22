@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, useReducedMotion } from 'motion/react'
+import { motion } from '../../utils/loop'
 import { RotateCcw } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { SourceTag } from '../../components/SourceTag'

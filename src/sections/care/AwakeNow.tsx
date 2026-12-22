@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { motion } from 'motion/react'
+import { motion } from '../../utils/loop'
 import { Phone } from 'lucide-react'
 import type { Helpline } from '../../data/helplines'
 import { openStatus } from '../../services/care'

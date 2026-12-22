@@ -60,7 +60,7 @@ export function GardenCard({ s }: { s: Summary }) {
           <AnimatePresence>
             {g.grewToday && (
               <motion.span initial={{ opacity: 0, transform: 'translateY(6px)' }} animate={{ opacity: 1, transform: 'translateY(0px)' }} exit={{ opacity: 0 }} transition={{ delay: 1.2 }}
-                className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-surface/90 px-3 py-1.5 text-[0.8rem] shadow-sm backdrop-blur"><Sparkles size={13} className="text-[#e7a23a]" aria-hidden />grew today</motion.span>
+                className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-surface/95 px-3 py-1.5 text-[0.8rem] shadow-sm"><Sparkles size={13} className="text-[#e7a23a]" aria-hidden />grew today</motion.span>
             )}
           </AnimatePresence>
         </div>

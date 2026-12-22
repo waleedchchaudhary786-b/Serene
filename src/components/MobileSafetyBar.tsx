@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useMotionValueEvent, useScroll } from 'motion/react'
+import { useMotionValueEvent, useScroll } from 'motion/react'
+import { motion } from '../utils/loop'
 import { BookUser, MessageCircleHeart } from 'lucide-react'
 import { useHelp } from './HelpContext'
 import { EXHALE } from '../utils/motion'
@@ -19,7 +20,7 @@ export function MobileSafetyBar() {
   })
   return (
     <motion.div animate={{ y: hidden ? '110%' : '0%' }} transition={{ duration: 0.45, ease: EXHALE }}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/92 backdrop-blur-md lg:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/98 lg:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
       <div className="mx-auto flex max-w-xl items-center gap-2 px-3 py-2">
         <Link to="/helplines" className="btn btn-ghost flex-1 px-3 no-underline"><BookUser size={17} aria-hidden="true" />Helplines</Link>
         <button type="button" onClick={reset} aria-label="One-minute reset" aria-haspopup="dialog"

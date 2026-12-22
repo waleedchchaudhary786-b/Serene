@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence } from 'motion/react'
+import { motion } from '../../utils/loop'
 import { ArrowUp, X, Maximize2, HelpCircle } from 'lucide-react'
 import { CrisisCard } from '../CrisisCard'
 import { EXHALE } from '../../utils/motion'

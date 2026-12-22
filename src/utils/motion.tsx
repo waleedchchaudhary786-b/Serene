@@ -17,6 +17,16 @@ export function useLive<T extends Element>(margin = '100px') {
   const reduce = useReducedMotion()
   return [ref, inView && !reduce] as const
 }
+/** For drawings that start afresh each time they come into view: `turn` goes up on every arrival (use it as the key).
+    Leaving does nothing, because nobody can see it and the loops inside pause on their own (utils/loop). */
+export function useTurns<T extends Element>(margin = '100px') {
+  const ref = useRef<T>(null)
+  const inView = useInView(ref, { margin: margin as `${number}px` })
+  const reduce = useReducedMotion()
+  const was = useRef(false), [turn, setTurn] = useState(0)
+  useEffect(() => { if (inView && !was.current) setTurn((n) => n + 1); was.current = inView }, [inView])
+  return [ref, turn > 0 && !reduce, turn] as const
+}
 export const DUR = { quick: 0.3, base: 0.45, slow: 0.6 } as const
 
 /** Gentle opacity + 12px rise. Fires once. Children stagger if `stagger` is set. */

@@ -1,7 +1,8 @@
 /* Living art for each program, in the spirit of the rooms' art: simple shapes in the program's colours that move slowly.
    Exam calm: a desk lamp over a stack of books and a pencil. Ramadan: a crescent, stars and a swaying lantern.
    Results week: a path winding toward a rising sun, with an opened envelope. */
-import { motion, useReducedMotion } from 'motion/react'
+import { useReducedMotion } from 'motion/react'
+import { motion } from '../../utils/loop'
 import type { ProgramId } from '../../data/programs'
 
 export function ProgramArt({ id, className = '' }: { id: ProgramId; className?: string }) {

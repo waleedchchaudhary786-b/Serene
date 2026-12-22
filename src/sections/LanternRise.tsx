@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
+import { useReducedMotion } from 'motion/react'
+import { motion } from '../utils/loop'
 
 const DUR = 6.5
 

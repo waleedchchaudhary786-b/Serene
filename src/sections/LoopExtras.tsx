@@ -1,7 +1,8 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react'
-import { AnimatePresence, motion, useAnimationFrame } from 'motion/react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { AnimatePresence } from 'motion/react'
+import { motion } from '../utils/loop'
 import { Link } from 'react-router-dom'
-import { Reveal, SplitText, EXHALE, useLive } from '../utils/motion'
+import { Reveal, SplitText, EXHALE, useLive, useTurns } from '../utils/motion'
 import { SourceTag } from '../components/SourceTag'
 
 /* ── 1. What happens in the body ─────────────────────────── */
@@ -18,7 +19,7 @@ export function InTheBody() {
       <Reveal stagger={0.12} className="mt-10 grid gap-4 md:grid-cols-3">
         {items.map((it) => (
           <div key={it.t} className="card h-full overflow-hidden p-6">
-            <LiveArt>{(live) => <svg key={String(live)} /* remounting makes sure a loop really stops */ viewBox="0 0 200 80" className="h-20 w-full">
+            <LiveArt>{(live, turn) => <svg key={turn} viewBox="0 0 200 80" className="h-20 w-full">
               {it.art === 'pulse' && <motion.path d="M0 40 H60 L72 14 L86 66 L98 30 L108 40 H200" fill="none" stroke={it.c} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
                 initial={{ pathLength: 0 }} animate={live ? { pathLength: 1 } : { pathLength: 1 }} transition={live ? { duration: 1.6, repeat: Infinity, repeatDelay: 0.6, ease: 'easeInOut' } : { duration: 0 }} />}
               {it.art === 'waves' && [0, 1, 2].map((k) => <motion.path key={k} d="M0 40 Q25 10 50 40 T100 40 T150 40 T200 40" fill="none" stroke={it.c} strokeWidth="2.5" opacity={1 - k * 0.3}
@@ -132,7 +133,10 @@ const FEEDERS: [string, string, string[]][] = [
 /* On phones the words get set places around a smaller centre, longer words on top and bottom, shorter ones at the sides,
    so nothing covers the centre or runs off the screen. They sway a little instead of orbiting. */
 const PHONE_SLOT: Record<number, [number, number]> = { 3: [0, -39], 1: [0, 39], 5: [25, -21], 0: [25, 21], 2: [-25, 21], 4: [-25, -21] }
-const isPhone = () => typeof window !== 'undefined' && innerWidth < 640
+// asked for every chip on every frame, and reading the window's width makes the browser finish its layout first, so it is remembered
+let narrow = typeof window !== 'undefined' && innerWidth < 640
+if (typeof window !== 'undefined') addEventListener('resize', () => { narrow = innerWidth < 640 }, { passive: true })
+const isPhone = () => narrow
 const placeChip = (i: number, turn: number) => {
   if (isPhone()) {
     const [x, y] = PHONE_SLOT[i], k = turn * 40 + i * 1.7
@@ -142,9 +146,9 @@ const placeChip = (i: number, turn: number) => {
   return `translate(-50%, -50%) translate(${Math.cos(a) * 40}cqw, ${Math.sin(a) * 42}cqw)`
 }
 
-function LiveArt({ children }: { children: (live: boolean) => ReactNode }) {
-  const [ref, live] = useLive<HTMLDivElement>()
-  return <div ref={ref}>{children(live)}</div>
+function LiveArt({ children }: { children: (live: boolean, turn: number) => ReactNode }) {
+  const [ref, live, turn] = useTurns<HTMLDivElement>()
+  return <div ref={ref}>{children(live, turn)}</div>
 }
 
 export function Feeders() {
@@ -152,11 +156,18 @@ export function Feeders() {
   const chips = useRef<(HTMLButtonElement | null)[]>([])
   const turn = useRef(0)
   const [ring, live] = useLive<HTMLDivElement>()
-  useAnimationFrame((_, dt) => {
-    if (hover !== null || !live) return
-    turn.current += dt * 0.00009
-    chips.current.forEach((el, i) => { if (el) el.style.transform = placeChip(i, turn.current) })
-  })
+  const turning = hover === null && live
+  useEffect(() => {
+    if (!turning) return
+    let raf = 0, last = performance.now()
+    const step = (now: number) => {
+      turn.current += Math.min(40, Math.max(0, now - last)) * 0.00009; last = now // a long pause does not make it jump
+      chips.current.forEach((el, i) => { if (el) el.style.transform = placeChip(i, turn.current) })
+      raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [turning])
   return (
     <section className="overflow-hidden bg-[#121a18] py-24 text-[#eae5d8]">
       <div className="mx-auto grid max-w-[84rem] items-center gap-12 px-5 lg:grid-cols-[0.9fr_1.1fr]">

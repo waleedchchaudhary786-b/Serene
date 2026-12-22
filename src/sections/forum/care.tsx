@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence } from 'motion/react'
+import { motion } from '../../utils/loop'
 import { EyeOff, Lock, LifeBuoy, PenLine } from 'lucide-react'
 import { SourceTag } from '../../components/SourceTag'
 import { useHelp } from '../../components/HelpContext'

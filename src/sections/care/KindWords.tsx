@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, useReducedMotion } from 'motion/react'
+import { motion } from '../../utils/loop'
 import { Heart, RotateCcw, Shuffle } from 'lucide-react'
 import { SourceTag } from '../../components/SourceTag'
 import { EXHALE } from '../../utils/motion'

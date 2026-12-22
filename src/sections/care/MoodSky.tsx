@@ -1,5 +1,6 @@
-import { AnimatePresence, motion } from 'motion/react'
-import { useLive } from '../../utils/motion'
+import { AnimatePresence } from 'motion/react'
+import { motion } from '../../utils/loop'
+import { useTurns } from '../../utils/motion'
 
 /* Mood as weather. Each of the five moods is its own little sky, with layers that move at their own pace:
    a storm with lightning for very low, drizzle for low, clouds clearing for okay, sunshine and birds for good,
@@ -140,7 +141,7 @@ function Scene({ m, reduce }: { m: number; reduce: boolean | null }) {
 
 export function MoodSky({ mood }: { mood: number | null }) {
   // the weather only moves while the little sky is on screen
-  const [box, live] = useLive<HTMLDivElement>()
+  const [box, live, turn] = useTurns<HTMLDivElement>()
   const reduce = !live
   const m = mood ?? 2
   const S = SCENES[m]
@@ -157,7 +158,7 @@ export function MoodSky({ mood }: { mood: number | null }) {
         <rect width={W} height={H} fill="url(#ms-sky)" />
         <AnimatePresence initial={false}>
           <motion.g key={m} initial={{ opacity: 0 }} animate={{ opacity: mood === null ? 0.6 : 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.9 }}>
-            <Scene key={String(live)} m={m} reduce={reduce} />
+            <Scene key={turn} m={m} reduce={reduce} />
           </motion.g>
         </AnimatePresence>
       </svg>

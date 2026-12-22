@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, useReducedMotion } from 'motion/react'
+import { motion, watch } from '../../utils/loop'
 import { BuddyFace } from '../../components/chat/Face'
 import type { Expression } from '../../services/buddyMood'
 import { useTheme } from '../../theme/ThemeProvider'
@@ -74,8 +75,9 @@ export function WaveScene({ p, amp, run, started, done, elapsed, mm, ss }: { p: 
       if (!document.hidden) draw((now - t0) / 1000, dt)
       raf = requestAnimationFrame(tick)
     }
-    raf = requestAnimationFrame(tick)
-    return () => { cancelAnimationFrame(raf); ro.disconnect() }
+    // only while the sea can be seen
+    const stop = box.current ? watch(box.current, (on) => { cancelAnimationFrame(raf); if (on) { last = performance.now(); raf = requestAnimationFrame(tick) } }) : undefined
+    return () => { stop?.(); cancelAnimationFrame(raf); ro.disconnect() }
   }, [reduce])
 
   // how the sky feels: stormier toward the peak, dawn as the wave passes

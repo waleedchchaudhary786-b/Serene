@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence } from 'motion/react'
+import { motion } from '../../utils/loop'
 import { Copy, Check, Share2 } from 'lucide-react'
 import { isNative, shareText } from '../../native'
 import { Reveal, EXHALE } from '../../utils/motion'

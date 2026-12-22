@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
+import { AnimatePresence, LayoutGroup } from 'motion/react'
+import { motion } from '../utils/loop'
 import { Shuffle } from 'lucide-react'
 import { RoomHero } from '../components/RoomHero'
 import { IfThen } from '../sections/care/IfThen'
@@ -138,6 +139,9 @@ function Plant({ n }: { n: number }) {
   )
 }
 
+/* made once: these sections take nothing from the page, so a tap or a scroll further up need not redraw them */
+const REST = <><IfThen /><ValuesCompass /><Journal /><WellnessPlan /></>
+
 export default function Lifestyle() {
   const today = new Date().toDateString()
   const [e, setE] = useState<Energy>(() => local.get('energy', 1))
@@ -230,10 +234,7 @@ export default function Lifestyle() {
           Ticks reset each day and stay on this device. These are gentle supports, not a cure. If you’ve been struggling for weeks, talking to a doctor or counsellor is a strong next step.
         </Reveal>
       </section>
-      <IfThen />
-      <ValuesCompass />
-      <Journal />
-      <WellnessPlan />
+      {REST}
       <NextRoom from="/lifestyle" />
     </>
   )

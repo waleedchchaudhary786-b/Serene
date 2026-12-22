@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { motion, useReducedMotion } from 'motion/react'
+import { useReducedMotion } from 'motion/react'
+import { motion } from '../utils/loop'
 import { ArrowRight, Home, Search, LifeBuoy } from 'lucide-react'
 import { BuddyFace } from '../components/chat/Face'
 import { useHelp } from '../components/HelpContext'
@@ -73,7 +74,7 @@ export default function NotFound() {
               initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.6, ease }} />
             <g clipPath="url(#nf-sky)">
               {/* the sun has slipped under the horizon, and keeps trying to rise */}
-              <motion.circle cx="16" r="5.6" fill="var(--disc)" initial={{ cy: 27 }}
+              <motion.circle cx="16" cy={27} r="5.6" fill="var(--disc)" initial={{ cy: 27 }}
                 animate={reduce ? { cy: 21.5 } : { cy: [27, 20, 23, 21.5, 24, 21.5] }} transition={{ duration: 6, delay: 0.4, ease: 'easeInOut', repeat: Infinity, repeatType: 'mirror' }} />
             </g>
             <path d="M3.2 21h25.6" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" />

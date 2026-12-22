@@ -211,6 +211,8 @@
   /* The dialog box itself never scrolls: only the panel inside it does, so there is one scrollbar, not two. */
   dialog { overflow: hidden; }
 
+  /* a scene that is well off screen holds its place until it comes back (useRest) */
+  .asleep, .asleep * { animation-play-state: paused !important; }
   .marquee-track { animation: marquee 70s linear infinite; will-change: transform; }
   .marquee:hover .marquee-track { animation-play-state: paused; }
   .edge-fade { mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }

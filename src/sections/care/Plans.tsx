@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, useReducedMotion } from 'motion/react'
+import { motion } from '../../utils/loop'
 import { Plus, X, Share2, Check } from 'lucide-react'
 import { local } from '../../services/store'
 import { buzz, shareText } from '../../native'

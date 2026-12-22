@@ -2,7 +2,8 @@
    and a picture to share. The picture shows only which days you showed up and a few counts, never moods or words. */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, useReducedMotion } from 'motion/react'
+import { motion } from '../../utils/loop'
 import { ChevronLeft, ChevronRight, Download, Moon, Share2, X } from 'lucide-react'
 import { KINDS } from '../../services/practice'
 import { INTENTIONS, MONTHS, SHIFT_T, intentionFor, lightWord, recap, setIntention, type Recap as R, type Day } from '../../services/mirror'

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
+import { AnimatePresence, useMotionValueEvent, useScroll } from 'motion/react'
+import { motion } from '../utils/loop'
 import { LifeBuoy, Settings2, ShieldCheck } from 'lucide-react'
 import { useStaffRole } from '../services/staffSession'
 import { Wordmark } from './Wordmark'

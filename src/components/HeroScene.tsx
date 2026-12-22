@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
+import { useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
+import { motion, useRest } from '../utils/loop'
 import { useTheme } from '../theme/ThemeProvider'
 import { EXHALE, useMedia } from '../utils/motion'
 
@@ -33,6 +34,7 @@ export function HeroScene() {
   const night = theme === 'night'
   const reduce = useReducedMotion()
   const ref = useRef<HTMLDivElement>(null)
+  useRest(ref)
   const mx = useSpring(useMotionValue(0), { stiffness: 40, damping: 18 })
   const my = useSpring(useMotionValue(0), { stiffness: 40, damping: 18 })
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })

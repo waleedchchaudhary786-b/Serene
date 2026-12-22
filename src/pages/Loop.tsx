@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence } from 'motion/react'
+import { motion } from '../utils/loop'
 import { Link } from 'react-router-dom'
 import { RoomHero } from '../components/RoomHero'
 import { SourceTag } from '../components/SourceTag'
@@ -33,6 +34,9 @@ function Flow({ d, broken, color, i }: { d: string; broken: boolean; color: stri
     </>
   )
 }
+
+/* made once: these sections take nothing from the page, so a tap or a scroll further up need not redraw them */
+const REST = <><InTheBody /><ExampleWeek /><LinkQuiz /><Feeders /><SleepCourse /></>
 
 export default function Loop() {
   const [sel, setSel] = useState<NodeId | EdgeId>('stress')
@@ -142,11 +146,7 @@ export default function Loop() {
             <div className="mt-5 flex flex-wrap gap-2"><Link to="/lifestyle" className="btn bg-on-accent text-accent no-underline">Find a small daily shift →</Link><Link to="/toolkit" className="btn border border-on-accent/40 no-underline">Calm toolkit</Link></div>
           </motion.div>)}</AnimatePresence>
       </section>
-      <InTheBody />
-      <ExampleWeek />
-      <LinkQuiz />
-      <Feeders />
-      <SleepCourse />
+      {REST}
       <NextRoom from="/loop" />
     </>
   )

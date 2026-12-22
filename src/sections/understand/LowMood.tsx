@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, useReducedMotion } from 'motion/react'
+import { motion } from '../../utils/loop'
 import { EXHALE } from '../../utils/motion'
 import { SourceTag } from '../../components/SourceTag'
 import { buzz } from '../../native'

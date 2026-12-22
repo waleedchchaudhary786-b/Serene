@@ -6,7 +6,8 @@
      and strings of lanterns that glow at night.
    - Plants can be hovered, focused or tapped, so the card around the scene can say what each one is. */
 import { useMemo, useRef } from 'react'
-import { motion, useInView, useReducedMotion } from 'motion/react'
+import { useInView, useReducedMotion } from 'motion/react'
+import { motion } from '../../utils/loop'
 import { useTheme } from '../../theme/ThemeProvider'
 import type { Feature, Garden, Plant } from '../../services/garden'
 

@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useReducedMotion, type Variants } from 'motion/react'
+import { useReducedMotion, type Variants } from 'motion/react'
+import { motion } from '../utils/loop'
 import { Phone, ArrowRight } from 'lucide-react'
 import { EMERGENCY, TALK } from '../data/helplines'
 import { MyPeople, SayIt } from '../components/People'

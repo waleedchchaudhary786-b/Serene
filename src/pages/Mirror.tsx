@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence } from 'motion/react'
+import { motion } from '../utils/loop'
 import { ArrowRight, Lock, Play, Sun, CloudSun, Leaf } from 'lucide-react'
 import { PageHeader } from '../components/PageHeader'
 import { Reveal, EXHALE } from '../utils/motion'

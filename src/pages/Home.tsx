@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { motion } from '../utils/loop'
 import { useRef, useState } from 'react'
 import { ArrowDown, ArrowRight, MessageCircleHeart, Phone, X } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence } from 'motion/react'
+import { motion } from '../../utils/loop'
 import { local } from '../../services/store'
 import { showedUpDays } from '../../services/care'
 import { EXHALE } from '../../utils/motion'

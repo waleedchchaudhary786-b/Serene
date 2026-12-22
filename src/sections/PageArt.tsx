@@ -1,5 +1,5 @@
-import { motion } from 'motion/react'
-import { EXHALE, useLive } from '../utils/motion'
+import { motion } from '../utils/loop'
+import { EXHALE, useTurns } from '../utils/motion'
 
 /* A small living drawing for each of the quieter pages, the same family as the room drawings: one idea per page,
    slow movement, still when it is off screen or when motion is turned down. */
@@ -11,10 +11,10 @@ const loop = (d: number, delay = 0) => ({ duration: d, repeat: Infinity, ease, d
 const box = { transformBox: 'fill-box' as const }
 
 export function PageArt({ kind }: { kind: PageArtKind }) {
-  const [ref, live] = useLive<HTMLDivElement>()
+  const [ref, live, turn] = useTurns<HTMLDivElement>()
   return (
     <div ref={ref} className="h-full w-full" aria-hidden="true">
-      <svg key={String(live)} viewBox="0 0 220 220" className="h-full w-full overflow-visible">{ART[kind](live)}</svg>
+      <svg key={turn} viewBox="0 0 220 220" className="h-full w-full overflow-visible">{ART[kind](live)}</svg>
     </div>
   )
 }

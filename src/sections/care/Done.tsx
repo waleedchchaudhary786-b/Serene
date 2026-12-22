@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
+import { useReducedMotion } from 'motion/react'
+import { motion } from '../../utils/loop'
 import { buzz } from '../../native'
 import { BuddyFace } from '../../components/chat/Face'
 import { markShowedUp } from '../../services/care'

@@ -1,6 +1,7 @@
 import { MeetKiran } from '../components/chat/MeetKiran'
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence } from 'motion/react'
+import { motion } from '../utils/loop'
 import { Link } from 'react-router-dom'
 import { ArrowUp, ShieldCheck, Trash2, Heart, Phone } from 'lucide-react'
 import { local } from '../services/store'

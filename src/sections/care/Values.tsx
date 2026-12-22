@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion, useSpring } from 'motion/react'
+import { AnimatePresence, useReducedMotion, useSpring } from 'motion/react'
+import { motion, watch } from '../../utils/loop'
 import { Check } from 'lucide-react'
 import { SourceTag } from '../../components/SourceTag'
 import { local } from '../../services/store'
@@ -25,7 +26,7 @@ const key = () => new Date().toDateString()
 function useNeedle(target: number | null, reduce: boolean | null) {
   const g = useRef<SVGGElement>(null), shadow = useRef<SVGGElement>(null)
   const spring = useSpring(0, { stiffness: 42, damping: 5.5, mass: 1.4 })
-  const current = useRef(0)
+  const current = useRef(0), near = useRef(false)
   // always turn the short way round
   useEffect(() => {
     if (target === null) return
@@ -36,7 +37,7 @@ function useNeedle(target: number | null, reduce: boolean | null) {
   // wander while nothing is chosen
   useEffect(() => {
     if (target !== null || reduce) return
-    const id = setInterval(() => { const n = current.current + (Math.random() - 0.5) * 70; spring.set(n); current.current = n }, 2200)
+    const id = setInterval(() => { if (!near.current) return; const n = current.current + (Math.random() - 0.5) * 70; spring.set(n); current.current = n }, 2200)
     return () => clearInterval(id)
   }, [target, reduce, spring])
   // draw: spring position plus a faint magnetic tremble
@@ -50,8 +51,9 @@ function useNeedle(target: number | null, reduce: boolean | null) {
       shadow.current?.setAttribute('transform', `translate(2 3) rotate(${a.toFixed(2)} 120 120)`)
       raf = requestAnimationFrame(draw)
     }
-    raf = requestAnimationFrame(draw)
-    return () => cancelAnimationFrame(raf)
+    // only while the compass can be seen
+    const stop = g.current?.ownerSVGElement ? watch(g.current.ownerSVGElement, (on) => { near.current = on; cancelAnimationFrame(raf); if (on) raf = requestAnimationFrame(draw) }) : undefined
+    return () => { stop?.(); cancelAnimationFrame(raf) }
   }, [spring, reduce])
   return { g, shadow }
 }

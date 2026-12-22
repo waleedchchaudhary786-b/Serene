@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { Shuffle } from 'lucide-react'
 import { RoomHero } from '../components/RoomHero'
+import { IfThen } from '../sections/care/IfThen'
 import { NextRoom } from '../components/NextRoom'
 import { EXHALE, Reveal } from '../utils/motion'
 import { local } from '../services/store'
@@ -28,11 +29,11 @@ const HABITS: { id: string; e: Energy; cat: string; t: string; why: string; src:
   { id: 'walk10', e: 1, cat: 'Move', t: 'A brisk 10-minute walk', why: 'The NHS says even a brisk 10-minute walk can clear your mind.', src: ['nhsActive'] },
   { id: 'kind', e: 1, cat: 'Connect', t: 'Do one small kind thing', why: 'Giving to others, even a thank-you, is one of the five steps to wellbeing.', src: ['nhs5steps'] },
   { id: 'phone', e: 1, cat: 'Wind-down', t: 'Phone in another room an hour before bed', why: 'Bright light late in the evening pushes your body clock later.', src: ['light'] },
-  { id: 'nap', e: 1, cat: 'Rest', t: 'If you nap, keep it to 20 to 30 minutes', why: 'Short naps refresh you without the grogginess of deep sleep.', src: ['naps'] },
+  { id: 'nap', e: 1, cat: 'Rest', t: 'If you nap, keep it to 20 minutes', why: 'Long daytime naps can make it harder to sleep at night.', src: ['healthGovSleep'] },
   { id: 'walk', e: 2, cat: 'Move', t: 'A 20 to 30 minute walk or game', why: 'Being active can reduce anxiety and stress and help you sleep better.', src: ['nhsActive'] },
   { id: 'friend', e: 2, cat: 'Connect', t: 'Meet or call a friend', why: 'Good relationships build belonging and self-worth.', src: ['nhs5steps'] },
   { id: 'learn', e: 2, cat: 'Mind', t: 'Learn or try something new for 15 minutes', why: 'Learning new skills is linked to self-esteem and a sense of purpose.', src: ['nhs5steps'] },
-  { id: 'caffeine', e: 2, cat: 'Wind-down', t: 'No caffeine within 8 hours of bed', why: 'Caffeine can stay active for up to 12 hours.', src: ['caffeine'] },
+  { id: 'caffeine', e: 2, cat: 'Wind-down', t: 'Last coffee 9 hours before bed', why: 'A review of 24 studies found later coffee cuts into sleep.', src: ['caffeine'] },
   { id: 'worry', e: 2, cat: 'Mind', t: '10 minutes of worry time, then close the notebook', why: 'Postponing worry to a set time reduced daily worry in trials.', src: ['worryPost'] },
   { id: 'wake', e: 2, cat: 'Light', t: 'Same wake-up time as yesterday', why: 'A fixed wake time is a core part of CBT-I for insomnia.', src: ['cbti'] },
 ]
@@ -229,6 +230,7 @@ export default function Lifestyle() {
           Ticks reset each day and stay on this device. These are gentle supports, not a cure. If you’ve been struggling for weeks, talking to a doctor or counsellor is a strong next step.
         </Reveal>
       </section>
+      <IfThen />
       <ValuesCompass />
       <Journal />
       <WellnessPlan />

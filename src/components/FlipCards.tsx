@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { motion } from 'motion/react'
+import { useRef, useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
+import { buzz } from '../native'
 import { EXHALE } from '../utils/motion'
 import { SourceTag } from './SourceTag'
 
@@ -15,17 +16,21 @@ export function FlipCards({ items, labels = ['myth', 'fact'] }: { items: Item[];
 }
 
 function Card({ it: [front, back, ids], i, labels }: { it: Item; i: number; labels: [string, string] }) {
-  const [f, setF] = useState(false)
+  const [f, set] = useState(false)
+  const reduce = useReducedMotion()
+  const quoted = /^[“"]/.test(front) // some lines already carry their own marks
+  const turned = useRef(false)
+  const setF = (v: boolean) => { turned.current = true; set(v); buzz('tick') }
   // Source links on the back open the source; a tap anywhere else turns the card back over.
   const turnBack = (e: React.MouseEvent) => { if (!(e.target as Element).closest('a')) setF(false) }
   return (
     <motion.div initial={{ opacity: 0, y: 20, rotate: i % 2 ? 1.5 : -1.5 }} whileInView={{ opacity: 1, y: 0, rotate: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08, duration: 0.8, ease: EXHALE }}
       className="tilt relative h-60 cursor-pointer rounded-[1.5rem] [perspective:1200px]" data-cursor={f ? 'back' : 'turn'}>
-      <motion.div className="absolute inset-0 [transform-style:preserve-3d]" animate={{ rotateY: f ? 180 : 0 }} transition={{ duration: 0.9, ease: EXHALE }}>
+      <motion.div className="absolute inset-0 [transform-style:preserve-3d]" animate={{ rotateY: f ? 180 : 0, z: turned.current && !reduce ? [0, 70, 0] : 0 }} transition={{ rotateY: { type: 'spring', stiffness: 70, damping: 15 }, z: { duration: 0.8, ease: 'easeInOut' } }}>
         <button type="button" onClick={() => setF(true)} aria-label={`${labels[0]}: ${front}. Tap to turn.`} inert={f}
           className="absolute inset-0 flex flex-col justify-between rounded-[1.5rem] border border-line bg-surface p-5 text-left transition-colors duration-500 [backface-visibility:hidden] hover:border-accent">
           <span className="label">{labels[0]} {i + 1}</span>
-          <span className="serif text-[1.4rem] leading-snug">“{front}”</span>
+          <span className="serif text-[1.4rem] leading-snug">{quoted ? '' : '“'}{front}{quoted ? '' : '”'}</span>
           <span className="label text-accent">tap to turn ↻</span>
         </button>
         <div onClick={turnBack} inert={!f}

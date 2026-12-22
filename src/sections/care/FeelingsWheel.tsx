@@ -8,7 +8,7 @@ import { practise } from '../../services/practice'
 
 /* Putting a feeling into words can turn its volume down.
    Six feelings float like petals. Tap one and it blooms in the middle, opening into the words that sit inside it. */
-export type ToolKey = 'breathe' | 'ground' | 'release' | 'unclench' | 'sound' | 'hope' | 'wave' | 'thought' | 'feel' | 'worry' | 'scan'
+export type ToolKey = 'breathe' | 'ground' | 'release' | 'unclench' | 'sound' | 'hope' | 'wave' | 'thought' | 'feel' | 'worry' | 'scan' | 'untangle' | 'kind'
 const CORE = [
   { k: 'sad', t: 'Sad', g: '◌', c: '#1d2b45', fg: '#eae5d8', words: ['Lonely', 'Hurt', 'Hopeless', 'Disappointed', 'Grieving'], tool: 'hope', why: 'Your hope box holds the people and reasons that matter. Sadness is lighter when it is shared, so think of one person you could message.' },
   { k: 'scared', t: 'Scared', g: '✺', c: '#e9b48c', fg: '#1d2320', words: ['Anxious', 'Panicky', 'Insecure', 'Worried', 'Overwhelmed'], tool: 'breathe', why: 'A long, slow breath out tells your body the danger has passed.' },

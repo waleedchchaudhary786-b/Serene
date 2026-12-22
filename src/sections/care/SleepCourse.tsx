@@ -14,7 +14,7 @@ const WEEKS = [
   { t: 'Bed is for sleep', do: ['Use your bed only for sleep, not for scrolling, studying or worrying.', 'If you’ve been awake for what feels like 20 minutes, get up and do something calm in dim light. Come back when sleepy.', 'Get up at the same time every day, even after a bad night.'] },
   { t: 'A wind-down routine', do: ['Pick a time 45 to 60 minutes before bed to start slowing down.', 'Same few steps each night: dim lights, wash, something calm.', 'Set a wind-down reminder below so you don’t have to remember.'] },
   { t: 'Worry earlier', do: ['Use the worry jar in the Calm Toolkit in the early evening.', 'Write tomorrow’s to-do list before winding down, so your mind can let go of it.', 'If worries come in bed, tell yourself: “That’s for worry time.”'] },
-  { t: 'Light, caffeine, timing', do: ['Get daylight within an hour of waking, even ten minutes by a window.', 'No caffeine (tea, coffee, cola, energy drinks) after about 2 pm.', 'Keep naps short (under 30 minutes) and before mid-afternoon.'] },
+  { t: 'Light, caffeine, timing', do: ['Get daylight within an hour of waking, even ten minutes by a window.', 'No caffeine (tea, coffee, cola, energy drinks) after about 2 pm.', 'Keep naps to 20 minutes or less, and earlier in the day.'] },
   { t: 'Kinder thoughts about sleep', do: ['Notice thoughts like “I’ll fail tomorrow if I don’t sleep.” Use the thought check on them.', 'One bad night is uncomfortable, not dangerous. You have coped before.', 'Look back at your diary: what changed over six weeks? Keep what helped.'] },
 ]
 type Course = { start: number; done: number[] }

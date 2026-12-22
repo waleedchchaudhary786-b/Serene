@@ -39,7 +39,7 @@ const OPEN = (n: Record<L, string>): Record<L, string> => ({ en: `${n.en}, can w
 const CLOSE: Line = (g) => ({ en: 'This isn’t anyone’s fault, and it isn’t me being weak. I’m telling you because I trust you.', ur: `یہ کسی کا قصور نہیں، اور نہ ہی میں کمزور ہوں۔ میں آپ کو اس لیے بتا ${g('رہا', 'رہی')} ہوں کیونکہ مجھے آپ پر بھروسہ ہے۔`, ru: `Yeh kisi ka qasoor nahi, aur na hi main kamzor hoon. Main aap ko is liye bata ${g('raha', 'rahi')} hoon kyunke mujhe aap par bharosa hai.` })
 
 const MYTHS: [string, string, string[]?][] = [
-  ['“It’s just weak faith.”', 'Low mood and anxiety are health conditions, like asthma or diabetes. Many people find strength in faith and also see a doctor or counsellor. You don’t have to choose one.'],
+  ['“It’s just weak faith.”', 'Low mood and anxiety are health conditions, like asthma or diabetes. Many people find strength in faith and also see a doctor or counsellor. You don’t have to choose one.', ['whoDep']],
   ['“It’s nazar or jadoo.”', 'Researchers in Peshawar found that beliefs like black magic or divine punishment are a big reason people put off getting help. Low mood, anxiety and poor sleep have known causes and treatments that work.', ['pkStigma']],
   ['“Log kya kahenge?”', 'Fear for the family’s name is one of the most common reasons young people in Pakistan stay quiet. Helplines don’t need your name, and counsellors keep what you say private.', ['pkAttrib', 'pkStigma']],
   ['“Only pagal people need help.”', 'About 1 in 7 people worldwide live with a mental health condition. Getting help early is like seeing a doctor for a fever before it turns into something worse.', ['whoOneIn7']],
@@ -78,7 +78,7 @@ export default function Family() {
 
   return (
     <div className="zone min-h-full">
-      <PageHeader index="⌂" label="Family and home" title="Telling family can be the hardest part."
+      <PageHeader art="family" index="⌂" label="Family and home" title="Telling family can be the hardest part."
         purpose="Why it can feel so heavy here, what people may say and what is true, and words you can use, in English, Urdu or Roman Urdu." />
       <div className="mx-auto max-w-[84rem] space-y-16 px-5 pb-20">
 

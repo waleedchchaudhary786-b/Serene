@@ -6,7 +6,7 @@ import { Reveal, EXHALE } from '../../utils/motion'
 import { local } from '../../services/store'
 import { SourceTag } from '../../components/SourceTag'
 
-export type Guide = 'thoughts' | 'anxiety' | 'sleep'
+export type Guide = 'thoughts' | 'low' | 'anxiety' | 'sleep'
 
 /* ── small building blocks ───────────────────────────────── */
 export const slug = (k: string) => k.replace(/[^a-z ]/gi, '').trim().replace(/\s+/g, '-').toLowerCase()
@@ -16,8 +16,9 @@ export function Section({ k, n, title, children }: { k: string; n: number; title
     <section id={slug(k)} className="relative grid scroll-mt-40 gap-6 py-14 lg:grid-cols-[13rem_1fr] lg:gap-14 lg:py-20">
       <motion.span aria-hidden className="absolute top-0 left-0 h-px w-full origin-left bg-line" initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1.4, ease: EXHALE }} />
       <div className="lg:sticky lg:top-44 lg:self-start">
-        <motion.p initial={{ opacity: 0, transform: 'translateY(20px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EXHALE }}
-          className="serif text-[3.6rem] leading-none text-glow-ink/80 lg:text-[5.4rem]">{String(n).padStart(2, '0')}</motion.p>
+        <motion.p dir="ltr" className="serif flex w-fit overflow-hidden text-[3.6rem] leading-none text-glow-ink/80 lg:text-[5.4rem]" initial="h" whileInView="s" viewport={{ once: true }} variants={{ h: {}, s: { transition: { staggerChildren: 0.12 } } }} aria-label={String(n)}>
+          {String(n).padStart(2, '0').split('').map((d, k) => <motion.span key={k} className="inline-block" variants={{ h: { transform: 'translateY(105%)' }, s: { transform: 'translateY(0%)', transition: { duration: 1.1, ease: EXHALE } } }}>{d}</motion.span>)}
+        </motion.p>
         <p className="label mt-2">{k}</p>
       </div>
       <Reveal>
@@ -42,8 +43,9 @@ export function Pills({ items }: { items: string[] }) {
 
 export const COVERS: Record<Guide, { bg: string; fg: string; kicker: string; title: [string, string]; intro: string; mins: number }> = {
   thoughts: { bg: '#16211f', fg: '#efe8da', kicker: 'guide one', title: ['When it feels like', 'there is no way out'], intro: 'Suicidal thoughts, what adds to them, the signs to watch for, and what to do in the next hour. Gentle, honest and safe to read.', mins: 7 },
-  anxiety: { bg: '#b04a2e', fg: '#fff6ec', kicker: 'guide two', title: ['The alarm that', 'won’t switch off'], intro: 'What anxiety does to your body and mind, why panic feels so frightening, and what actually helps it settle.', mins: 5 },
-  sleep: { bg: '#1d2b45', fg: '#e8ecf4', kicker: 'guide three', title: ['When sleep', 'won’t come'], intro: 'How sleep and mood pull on each other, a quick insomnia check, and a bedtime you can build from your alarm backwards.', mins: 5 },
+  low: { bg: '#2c3a47', fg: '#eef2f4', kicker: 'guide two', title: ['When everything', 'feels grey'], intro: 'How low mood differs from sadness, why it makes you stop doing things, and the small steps and treatments that help it lift.', mins: 5 },
+  anxiety: { bg: '#b04a2e', fg: '#fff6ec', kicker: 'guide three', title: ['The alarm that', 'won’t switch off'], intro: 'What anxiety does to your body and mind, why panic feels so frightening, and what actually helps it settle.', mins: 5 },
+  sleep: { bg: '#1d2b45', fg: '#e8ecf4', kicker: 'guide four', title: ['When sleep', 'won’t come'], intro: 'How sleep and mood pull on each other, a quick insomnia check, and a bedtime you can build from your alarm backwards.', mins: 5 },
 }
 
 export function GuideCover({ g, sections }: { g: Guide; sections: [string, string][] }) {
@@ -81,6 +83,14 @@ export function CoverArt({ g }: { g: Guide }) {
       {[0, 1, 2, 3].map((k) => <motion.div key={k} className="absolute inset-0 rounded-full border border-[#e9b48c]/25" animate={{ scale: [0.4 + k * 0.15, 1.1], opacity: [0.7, 0] }} transition={{ duration: 7, repeat: Infinity, delay: k * 1.75, ease: 'easeOut' }} />)}
       <div className="absolute inset-[38%] rounded-full bg-[radial-gradient(circle,#e9b48c,transparent_70%)] opacity-70" />
     </div>
+  )
+  if (g === 'low') return (
+    <svg aria-hidden viewBox="0 0 400 300" preserveAspectRatio="xMaxYMid slice" className="pointer-events-none absolute inset-y-0 end-0 h-full w-[34rem] max-w-full opacity-25 sm:opacity-50">
+      <defs><radialGradient id="low-sun"><stop offset="0" stopColor="#e9b48c" stopOpacity=".9" /><stop offset="1" stopColor="#e9b48c" stopOpacity="0" /></radialGradient></defs>
+      <motion.circle cx="310" cy="70" r="90" fill="url(#low-sun)" animate={{ opacity: [0.35, 0.8, 0.35] }} transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }} />
+      {Array.from({ length: 18 }).map((_, k) => <motion.path key={k} d={`M${30 + k * 21} ${-20 - (k * 37) % 80} l-7 26`} stroke="#eef2f4" strokeOpacity=".35" strokeWidth="1.6" strokeLinecap="round"
+        animate={{ y: [0, 400], x: [0, -100] }} transition={{ duration: 3.2 + (k % 4) * 0.5, repeat: Infinity, ease: 'linear', delay: -k * 0.37 }} />)}
+    </svg>
   )
   if (g === 'anxiety') return (
     <svg aria-hidden viewBox="0 0 400 200" className="pointer-events-none absolute right-0 bottom-0 w-[34rem] max-w-full opacity-30">
@@ -269,7 +279,7 @@ export function BedtimeBuilder() {
   const [need, setNeed] = useState(8)
   const bed = wake - need * 60 - 15
   const steps = useMemo(() => [
-    { at: bed - 8 * 60, t: 'Last tea, coffee or energy drink', g: '☕', s: ['caffeine'] },
+    { at: bed - 9 * 60, t: 'Last coffee or energy drink', g: '☕', s: ['caffeine'] },
     { at: bed - 4 * 60, t: 'No alcohol from here', g: '◌', s: ['alcohol'] },
     { at: bed - 90, t: 'Dim the lights, slow things down', g: '☾', s: ['light'] },
     { at: bed - 60, t: 'Screens away. Write tomorrow’s worries down', g: '✎', s: ['light', 'worryPost'] },

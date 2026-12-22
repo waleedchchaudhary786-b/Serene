@@ -23,7 +23,7 @@ export default function Mirror() {
 
   return (
     <div className="zone min-h-full">
-      <PageHeader index="◐" label="Your mirror" title="What your days are showing you"
+      <PageHeader art="mirror" index="◐" label="Your mirror" title="What your days are showing you"
         purpose="Patterns from your check-ins, journal, sleep and practice, worked out on this device. Nothing you logged is sent anywhere." />
       <div className="mx-auto max-w-[84rem] space-y-8 px-5 pb-24">
 

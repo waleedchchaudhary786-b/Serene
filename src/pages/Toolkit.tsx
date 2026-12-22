@@ -8,6 +8,8 @@ import { UrgeWave } from '../sections/care/UrgeWave'
 import { ThoughtCheck } from '../sections/care/ThoughtCheck'
 import { FeelingsWheel, type ToolKey } from '../sections/care/FeelingsWheel'
 import { WorryTime } from '../sections/care/WorryTime'
+import { Untangle } from '../sections/care/Untangle'
+import { KindWords } from '../sections/care/KindWords'
 import { BodyScan } from '../sections/care/BodyScan'
 import { Routes, ROUTES, type RouteKey } from '../sections/care/Routes'
 import { useSwipe } from '../utils/swipe'
@@ -176,7 +178,8 @@ function Release() {
   const [text, setText] = useState('')
   const [floating, setFloating] = useState<string | null>(null)
   const reduce = useReducedMotion()
-  const chars = useMemo(() => (floating ?? '').split('').slice(0, 600), [floating])
+  // letter by letter on a computer; word by word on a phone or for a long note, so it always floats smoothly
+  const chars = useMemo(() => { const f = floating ?? ''; return (matchMedia('(pointer: coarse)').matches || f.length > 220 ? f.split(/(?<=\s)/) : f.split('')).slice(0, 260) }, [floating])
   const go = () => { if (!text.trim()) return; setFloating(text); setText(''); setTimeout(() => setFloating(null), reduce ? 300 : 3800) }
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_0.8fr]">
@@ -188,8 +191,8 @@ function Release() {
             <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[1.75rem] p-6 text-[1.1rem] leading-relaxed">
               {chars.map((ch, k) => (
                 <motion.span key={k} className="inline-block whitespace-pre"
-                  initial={{ opacity: 1, y: 0, x: 0, filter: 'blur(0px)' }}
-                  animate={{ opacity: 0, y: -80 - Math.random() * 140, x: (Math.random() - 0.5) * 80, rotate: (Math.random() - 0.5) * 60, filter: 'blur(6px)' }}
+                  initial={{ opacity: 1, transform: 'translate(0px, 0px) rotate(0deg) scale(1)' }}
+                  animate={{ opacity: 0, transform: `translate(${((Math.random() - 0.5) * 80).toFixed(0)}px, ${(-80 - Math.random() * 140).toFixed(0)}px) rotate(${((Math.random() - 0.5) * 50).toFixed(0)}deg) scale(0.7)` }}
                   transition={{ duration: 1.8 + Math.random(), delay: (k / chars.length) * 1.4, ease: EXHALE }}>{ch}</motion.span>
               ))}
             </div>
@@ -283,7 +286,7 @@ function Unclench() {
 
 const TABS: { key: Tool; label: string }[] = [
   { key: 'breathe', label: '◌ Breathe' }, { key: 'ground', label: '✦ Ground' }, { key: 'feel', label: '◎ Name it' }, { key: 'wave', label: '∿ Ride the wave' },
-  { key: 'thought', label: '◇ Thought check' }, { key: 'worry', label: '⚱ Worry jar' }, { key: 'scan', label: '☉ Body scan' }, { key: 'release', label: '≈ Release' },
+  { key: 'thought', label: '◇ Thought check' }, { key: 'worry', label: '⚱ Worry jar' }, { key: 'untangle', label: '⌘ Untangle' }, { key: 'kind', label: '❀ Kinder words' }, { key: 'scan', label: '☉ Body scan' }, { key: 'release', label: '≈ Release' },
   { key: 'unclench', label: '○ Unclench' }, { key: 'sound', label: '♪ Sounds' }, { key: 'hope', label: '♡ Hope box' },
 ]
 const ORDER: Tool[] = TABS.map((t) => t.key)
@@ -294,7 +297,10 @@ export default function Toolkit() {
   const [step, setStep] = useState(0)
   const [tool, setTool] = useState<Tool>(loc.state?.tool ?? (loc.state?.route ? ROUTES[loc.state.route].tools[0] : 'breathe'))
   const top = useRef<HTMLDivElement>(null)
-  const pick = (t: Tool) => { setTool(t); buzz('tick') }
+  // tools slide in from the side they sit on, so the row of tabs and the page move together
+  const [dir, setDir] = useState(1)
+  const reduce = useReducedMotion()
+  const pick = (t: Tool) => { setDir((ORDER.indexOf(t) >= ORDER.indexOf(tool) ? 1 : -1) * (document.documentElement.dir === 'rtl' ? -1 : 1)); setTool(t); buzz('tick') }
   const show = (t: Tool) => { pick(t); requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }
   const startRoute = (r: RouteKey | null) => { setRoute(r); setStep(0); if (r) show(ROUTES[r].tools[0]) }
   const goStep = (n: number) => { if (!route) return; const list = ROUTES[route].tools; if (n >= list.length) { setRoute(null); markShowedUp('route'); buzz('done'); return } setStep(n); show(list[n]) }
@@ -304,17 +310,17 @@ export default function Toolkit() {
   return (
     <>
       <RoomHero n="03" label="Calm Toolkit" art="toolkit" bg="#e9b48c" fg="#1d2320" title="Settle your nervous system"
-        purpose="Eleven tools that work in minutes. No login; anything you write stays on this device. Pick a feeling below, or whichever tool matches how you feel right now." />
+        purpose="Thirteen tools that work in minutes. No login; anything you write stays on this device. Pick a feeling below, or whichever tool matches how you feel right now." />
       <div className="mx-auto max-w-[84rem] space-y-5 px-5">
         <Routes active={route} step={step} onStart={startRoute} onStep={goStep} />
         <div ref={top} className="scroll-mt-24"><Tabs id="tool" value={tool} onChange={pick} tabs={TABS} /></div>
       </div>
       <section className="mx-auto max-w-[84rem] px-5 py-12 sm:py-16" {...swipe}>
-        <AnimatePresence mode="wait">
-          <motion.div key={tool} initial={{ opacity: 0, y: 20, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.6, ease: EXHALE }}>
+        <AnimatePresence mode="wait" custom={dir}>
+          <motion.div key={tool} custom={dir} variants={{ from: (d: number) => ({ opacity: 0, transform: reduce ? 'none' : `translateX(${d * 44}px)` }), here: { opacity: 1, transform: 'translateX(0px)', transition: { duration: 0.6, ease: EXHALE } }, to: (d: number) => ({ opacity: 0, transform: reduce ? 'none' : `translateX(${d * -28}px)`, transition: { duration: 0.22, ease: 'easeIn' } }) }} initial="from" animate="here" exit="to">
             {tool === 'breathe' ? <Breathe /> : tool === 'ground' ? <Ground /> : tool === 'release' ? <Release /> : tool === 'unclench' ? <Unclench />
               : tool === 'sound' ? <Soundscape /> : tool === 'wave' ? <UrgeWave /> : tool === 'thought' ? <ThoughtCheck /> : tool === 'feel' ? <FeelingsWheel onTool={show} />
-              : tool === 'worry' ? <WorryTime /> : tool === 'scan' ? <BodyScan /> : <HopeBox />}
+              : tool === 'worry' ? <WorryTime /> : tool === 'untangle' ? <Untangle onTool={show} /> : tool === 'kind' ? <KindWords /> : tool === 'scan' ? <BodyScan /> : <HopeBox />}
           </motion.div>
         </AnimatePresence>
       </section>

@@ -13,8 +13,9 @@ import { detectCrisis } from '../utils/safety'
 
 export type Entry = { t: string; sub: string; g: string; to?: string; state?: object; href?: string; kw?: string; act?: 'reset' | 'space' }
 export const INDEX: Entry[] = [
-  { t: 'Understand', sub: 'Guides to suicidal thoughts, anxiety and insomnia', g: '01', to: '/understand' },
+  { t: 'Understand', sub: 'Guides to suicidal thoughts, low mood, anxiety and insomnia', g: '01', to: '/understand' },
   { t: 'Suicidal thoughts guide', sub: 'Understand · warning signs, the next hour, safety plan', g: '◌', to: '/understand', state: { guide: 'thoughts' }, kw: 'suicide die hopeless warning signs friend safety plan' },
+  { t: 'Low mood guide', sub: 'Understand · sadness or depression, the spiral, what helps', g: '◌', to: '/understand', state: { guide: 'low' }, kw: 'depression depressed sad empty hopeless low mood udaas udasi numb' },
   { t: 'Anxiety guide', sub: 'Understand · body map, panic, what helps', g: '◌', to: '/understand', state: { guide: 'anxiety' }, kw: 'panic attack worry nervous heart chest' },
   { t: 'Insomnia guide', sub: 'Understand · bedtime builder, sleep resets', g: '◌', to: '/understand', state: { guide: 'sleep' }, kw: 'sleep cant sleep night awake bedtime' },
   { t: 'The Loop', sub: 'How stress, worry and poor sleep feed each other', g: '02', to: '/loop', kw: 'cycle quiz week' },
@@ -37,6 +38,10 @@ export const INDEX: Entry[] = [
   { t: 'Angry', sub: 'Toolkit route · unclench, ride it out, release', g: '⚡', to: '/toolkit', state: { route: 'angry' }, kw: 'anger rage furious' },
   { t: 'Numb', sub: 'Toolkit route · ground, name it, hope box', g: '◌', to: '/toolkit', state: { route: 'numb' }, kw: 'empty flat nothing disconnected' },
   { t: 'Spiralling', sub: 'Toolkit route · brain dump, thought check, worry jar', g: '∞', to: '/toolkit', state: { route: 'spiral' }, kw: 'overthinking racing thoughts spiral' },
+  { t: 'Untangle a problem', sub: 'Toolkit · one problem, a few ideas, one next step', g: '⌘', to: '/toolkit', state: { tool: 'untangle' }, kw: 'problem solving stuck decision money exam plan masla' },
+  { t: 'Kinder words', sub: 'Toolkit · talk to yourself like a friend', g: '❀', to: '/toolkit', state: { tool: 'kind' }, kw: 'self compassion hate myself failure critic guilt shame kind' },
+  { t: 'Practise a hard conversation', sub: 'Worried about someone · try the words before you need them', g: '✦', to: '/someone', kw: 'friend suicide ask talk practise what to say' },
+  { t: 'If-then plan', sub: 'Daily Shifts · tie one small habit to something you already do', g: '→', to: '/lifestyle', kw: 'habit plan routine motivation' },
   { t: 'Brain dump', sub: 'Toolkit · write it out and let it go', g: '≈', to: '/toolkit', state: { tool: 'release' }, kw: 'racing thoughts write' },
   { t: 'Muscle relaxation', sub: 'Toolkit · tense, then let go', g: '○', to: '/toolkit', state: { tool: 'unclench' }, kw: 'tension body pmr' },
   { t: 'Calming sounds', sub: 'Toolkit · rain, waves, deep hum, sleep timer', g: '♪', to: '/toolkit', state: { tool: 'sound' }, kw: 'noise music sleep' },

@@ -75,8 +75,10 @@ function pkNow() {
 }
 const toMin = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m }
 const fmt = (t: string) => { const [h, m] = t.split(':').map(Number); return `${((h + 11) % 12) + 1}${m ? ':' + String(m).padStart(2, '0') : ''} ${h < 12 ? 'am' : 'pm'}` }
+/** Lines that say, on their own site, that they never close. */
+const ALWAYS = ['pk-1122', 'pk-115', 'pk-15', 'pk-1123']
 export function openStatus(id: string, always = false): { open: boolean; text: string } | null {
-  if (always) return { open: true, text: 'Open now · round the clock' }
+  if (always || ALWAYS.includes(id)) return { open: true, text: 'Open now · round the clock' }
   const w = HOURS[id]
   if (!w) return null
   const { day, mins } = pkNow()

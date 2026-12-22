@@ -121,9 +121,9 @@ export function LinkQuiz() {
 
 /* ── 4. Things that feed the loop ────────────────────────── */
 const FEEDERS: [string, string, string[]][] = [
-  ['Late caffeine', 'Caffeine can stay in your body for up to 12 hours. Sleep experts suggest stopping at least 8 hours before bed.', ['caffeine']],
+  ['Late caffeine', 'A review of 24 studies found caffeine cut sleep by about 45 minutes. Its advice is to have your last coffee about 9 hours before bed.', ['caffeine']],
   ['Late-night screens', 'Bright light late in the evening pushes your body clock later, so sleep comes later too.', ['light']],
-  ['Long naps', 'Naps over about 30 minutes can leave you groggy and make night-time sleep harder. Keep them to 20 to 30 minutes.', ['naps']],
+  ['Long naps', 'Long daytime naps can make it harder to sleep at night. If nights are hard, keep a nap to 20 minutes or less.', ['healthGovSleep']],
   ['Being alone with it', 'Good relationships are one of the main supports for mental wellbeing. Saying worries out loud shrinks them.', ['nhs5steps']],
   ['No daylight', 'Morning light shifts your body clock earlier, which helps you feel sleepy at a sensible time.', ['light']],
   ['Alcohol', 'It can make you drowsy at first, but it causes lighter, broken sleep later in the night.', ['alcohol']],

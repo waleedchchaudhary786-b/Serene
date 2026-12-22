@@ -87,9 +87,7 @@ export function HelpSheet({ open, onClose }: { open: boolean; onClose: () => voi
             </motion.div>
 
             <motion.div variants={item} className="card mt-5 p-4 text-[0.92rem] text-muted">
-              <strong className="text-ink">Late at night?</strong> We could not confirm a mental health line in Pakistan that is
-              open around the clock right now. After hours, call 1122 or 115, or go to the nearest hospital emergency department.
-              Find A Helpline also lists text and chat services that may be open.
+              <strong className="text-ink">Late at night?</strong> Tele-Tabeeb 1123 says it is open day and night, free, across Pakistan. If you are in danger, call 1122 or 115, or go to the nearest hospital emergency department.
             </motion.div>
 
             <motion.div variants={item} className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t hairline pt-5">

@@ -38,7 +38,8 @@ function text(n: Text) {
   n.nodeValue = nv
 }
 function attrs(el: Element) {
-  if (el.closest(SKIP)) return
+  // what someone types in a text box is never touched, but the hint inside an empty one is ours to translate
+  if ((el.tagName === 'TEXTAREA' && !el.hasAttribute('data-no-tr') ? el.parentElement : el)?.closest(SKIP)) return
   for (const a of ATTRS) {
     const v = el.getAttribute(a)
     if (!v || !/[A-Za-z]/.test(v)) continue

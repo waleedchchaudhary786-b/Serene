@@ -29,13 +29,13 @@ export function Reveal({ children, delay = 0, stagger, className, as = 'div' }: 
   const M = motion[as] as typeof motion.div
   // a whole transform string with opacity runs on the graphics chip, so reveals stay smooth while the page scrolls
   const item: Variants = {
-    hidden: { opacity: 0, transform: reduce ? 'none' : 'translateY(12px)' },
-    show: { opacity: 1, transform: 'none', transition: { duration: DUR.slow, ease: EXHALE } },
+    hidden: { opacity: 0, transform: reduce ? 'none' : FINE ? 'translateY(22px)' : 'translateY(14px)' },
+    show: { opacity: 1, transform: 'none', transition: { duration: 0.85, ease: EXHALE, ...(stagger ? {} : { delay }) } },
   }
   if (!stagger) {
     return (
       <M className={className} initial="hidden" whileInView="show" viewport={{ once: true, margin: '-40px' }}
-        variants={item} transition={{ delay }}>
+        variants={item}>
         {children}
       </M>
     )

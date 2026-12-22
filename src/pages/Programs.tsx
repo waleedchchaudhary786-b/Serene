@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowLeft, ArrowRight, Check, Clock, Lock, Phone, Sparkles, CalendarDays, Footprints, Leaf, Sprout } from 'lucide-react'
 import { PageHeader } from '../components/PageHeader'
+import { SourceTag } from '../components/SourceTag'
 import { Reveal, EXHALE, SplitText } from '../utils/motion'
 import { useHelp } from '../components/HelpContext'
 import { Accented } from '../components/Accented'
@@ -29,7 +30,7 @@ function List() {
   const sorted = [...PROGRAMS].sort((a, b) => Number(now.includes(b)) - Number(now.includes(a)))
   return (
     <div className="zone min-h-full">
-      <PageHeader index="❖" label="Programs" title="A small step each day"
+      <PageHeader art="programs" index="❖" label="Programs" title="A small step each day"
         purpose="Short programs for the times of year that weigh the most. One new step opens each day you come back, and a missed day never locks anything." />
       <div className="mx-auto max-w-[84rem] space-y-10 px-5 pb-24">
         <div className="grid gap-6 md:grid-cols-3">
@@ -323,7 +324,7 @@ function About({ p }: { p: Program }) {
         </div>
         <div className="card p-6 sm:p-7">
           <p className="label">how it is built</p>
-          <p className="mt-3">{p.based}</p>
+          <p className="mt-3">{p.based} <SourceTag ids={p.src} /></p>
           <p className="mt-3 text-[0.92rem] text-muted">These steps support you, they do not replace care from a professional. If things feel too heavy, <button type="button" onClick={open} className="text-accent underline underline-offset-4">talk to someone now</button>.</p>
         </div>
       </section>

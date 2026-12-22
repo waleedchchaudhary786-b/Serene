@@ -6,7 +6,8 @@ import { PageHeader } from '../components/PageHeader'
 import { SourceTag } from '../components/SourceTag'
 import { NextRoom } from '../components/NextRoom'
 import { EMERGENCY } from '../data/helplines'
-import { EXHALE } from '../utils/motion'
+import { EXHALE, Reveal } from '../utils/motion'
+import { PractiseTalk } from '../sections/care/PractiseTalk'
 import { useSwipe } from '../utils/swipe'
 import { waHref } from '../services/care'
 import { buzz } from '../native'
@@ -47,7 +48,7 @@ export default function Someone() {
   const s = STEPS[i]
   return (
     <div className="zone min-h-full">
-      <PageHeader index="✦" label="For family and friends" title="Worried about someone?"
+      <PageHeader art="someone" index="✦" label="For family and friends" title="Worried about someone?"
         purpose="Five steps you can take tonight. You don’t need training. Being the person who asks can make a real difference." />
       <div className="mx-auto max-w-[84rem] space-y-10 px-5 pb-20">
         <div className="card relative overflow-hidden p-5 sm:p-8" {...swipe}>
@@ -89,6 +90,8 @@ export default function Someone() {
               : <Link to="/helplines" className="btn btn-accent no-underline">Find them help<ChevronRight size={16} /></Link>}
           </div>
         </div>
+
+        <Reveal><PractiseTalk /></Reveal>
 
         <div className="grid gap-4 lg:grid-cols-2">
           <section className="card p-5 sm:p-7" aria-labelledby="open-h">

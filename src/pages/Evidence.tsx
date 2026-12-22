@@ -1,23 +1,33 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { animate, motion, useReducedMotion } from 'motion/react'
 import { PageHeader } from '../components/PageHeader'
 import { SOURCES, type Source } from '../data/sources'
+import { Search as SearchIcon } from 'lucide-react'
+import { useLang } from '../i18n/lang'
 import { EXHALE } from '../utils/motion'
 
 const GROUPS: [string, string[]][] = [
   ['Suicide prevention', ['nimhSigns', 'nimhFaq', 'askReview', 'safetyPlan', 'hopeBox']],
-  ['Anxiety and panic', ['nhsGad', 'nhsGadTreat', 'nhsPanic', 'hseGad', 'nidirectAnx']],
-  ['Sleep', ['cbti', 'aasmDcbti', 'nhsSleep', 'cdcSleep', 'sleepEmotion', 'caffeine', 'alcohol', 'light', 'naps']],
+  ['Low mood and depression', ['whoDep', 'depSigns', 'activation', 'exerciseDep', 'phq9']],
+  ['Anxiety and panic', ['nhsGad', 'nhsGadTreat', 'nhsPanic', 'hseGad', 'nidirectAnx', 'gad7']],
+  ['Sleep', ['acpCbti', 'cbti', 'aasmDcbti', 'nhsSleep', 'cdcSleep', 'healthGovSleep', 'sleepEmotion', 'caffeine', 'alcohol', 'light']],
+  ['Mental health in Pakistan', ['pkStudents', 'pkStigma', 'pkAttrib', 'examPk', 'whoOneIn7', 'phq9Urdu', 'gad7Urdu', 'pmPlus', 'nyhl', 'teleTabeeb', 'therapyCost']],
   ['Calming techniques', ['cyclicSigh', 'slowBreath', 'slowReview', 'grounding', 'pmr', 'pmrStudy', 'worryPost']],
   ['Being kind to yourself', ['selfCompassion', 'selfCompassionRx']],
-  ['Thoughts, feelings and urges', ['reframe', 'affectLabel', 'urgeSurf', 'mindful', 'activation']],
+  ['Thoughts, feelings and urges', ['reframe', 'affectLabel', 'urgeSurf', 'mindful']],
+  ['Plans and studying', ['ifThen', 'studyTech']],
   ['Helping someone else', ['nimh5', 'selfHarm']],
-  ['Feelings and hard times', ['depSigns', 'anger', 'lonely', 'grief']],
+  ['Feelings and hard times', ['anger', 'lonely', 'grief']],
   ['Treatment and medicine', ['talking', 'cbtNhs', 'antidep']],
   ['A safe community', ['premod', 'chatsafe', 'nspa']],
   ['Everyday wellbeing', ['nhs5steps', 'nhsActive', 'dehydration']],
 ]
-const KIND: Record<Source['kind'], string> = { 'health body': 'Health authority', study: 'Research study', review: 'Research review', guide: 'Expert-reviewed guide' }
+// anything added to the list later still shows up here, so the count above and the cards below always agree
+const PLACED = new Set(GROUPS.flatMap(([, ids]) => ids))
+const REST = Object.keys(SOURCES).filter((id) => !PLACED.has(id))
+if (REST.length) GROUPS.push(['More sources', REST])
+const KIND: Record<Source['kind'], string> = { 'health body': 'Health authority', study: 'Research study', review: 'Research review', guide: 'Expert-reviewed guide', listing: 'Price listing' }
+const FILTERS: [string, Source['kind'][] | null][] = [['All', null], ['Health authorities', ['health body']], ['Research', ['study', 'review']], ['Guides and listings', ['guide', 'listing']]]
 
 const ALL = Object.values(SOURCES)
 const COUNTS: [number, string][] = [
@@ -41,10 +51,17 @@ function CountUp({ to, delay = 0 }: { to: number; delay?: number }) {
 }
 
 export default function Evidence() {
+  const { t } = useLang()
+  const [q, setQ] = useState('')
+  const [f, setF] = useState(0)
+  const kinds = FILTERS[f][1], needle = q.trim().toLowerCase()
+  const hit = (s: Source) => (!kinds || kinds.includes(s.kind)) && (!needle || `${s.title} ${s.org} ${t(s.title)}`.toLowerCase().includes(needle))
+  const groups = GROUPS.map(([g, ids]) => [g, ids.filter((id) => hit(SOURCES[id]) || (needle && `${g} ${t(g)}`.toLowerCase().includes(needle) && (!kinds || kinds.includes(SOURCES[id].kind))))] as const).filter(([, ids]) => ids.length)
+  const n = groups.reduce((a, [, ids]) => a + ids.length, 0)
   return (
     <div className="zone min-h-full">
-      <PageHeader index="§" label="Site information" title="Where our advice comes from"
-        purpose="Every factual claim and recommendation on Serene links to one of these. We prefer health authorities and published research, and we say plainly when evidence is limited.">
+      <PageHeader art="evidence" index="§" label="Site information" title="Where our advice comes from"
+        purpose="The health facts and advice on Serene link to one of these. We prefer health authorities and published research, and we say plainly when evidence is limited.">
         <div className="mt-8 flex flex-wrap gap-8">
           {COUNTS.map(([n, label], i) => (
             <motion.div key={label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 + i * 0.12, duration: 0.8, ease: EXHALE }}>
@@ -54,26 +71,50 @@ export default function Evidence() {
           ))}
         </div>
       </PageHeader>
-      <div className="mx-auto max-w-[84rem] space-y-12 px-5 pb-20">
-        {GROUPS.map(([g, ids], gi) => (
-          <section key={g}>
-            <h2 className="label mb-4">{g}</h2>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {ids.map((id, i) => { const s = SOURCES[id]; return (
-                <motion.a key={id} href={s.url} target="_blank" rel="noopener noreferrer" initial={{ opacity: 0, transform: 'translateY(16px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }}
-                  transition={{ delay: (gi * 0.05) + i * 0.06, duration: 0.7, ease: EXHALE }} whileHover={{ transform: 'translateY(-4px)' }}
-                  data-cursor="read ↗" className="tilt card relative flex h-full flex-col gap-2 p-5 no-underline transition-colors duration-500 hover:border-accent">
-                  <span className="label">{KIND[s.kind]}</span>
-                  <span className="serif text-[1.3rem] leading-snug text-ink">{s.title}</span>
-                  <span className="mt-auto text-[0.9rem] text-exit-ink">{s.org} ↗</span>
-                </motion.a>
-              ) })}
-            </div>
-          </section>
-        ))}
-        <div className="card measure p-6 text-[0.95rem]">
+      <div className="mx-auto max-w-[84rem] px-5 pb-20">
+        <div className="sticky top-[4.6rem] z-20 -mx-2 mb-10 flex flex-col gap-3 rounded-[1.75rem] border border-line bg-surface/95 p-2 backdrop-blur-md sm:top-[5.4rem] sm:flex-row sm:items-center">
+          <label className="relative flex-1">
+            <SearchIcon size={17} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="Search by topic, such as sleep or exams" aria-label="Search the sources"
+              className="h-11 w-full rounded-full bg-transparent ps-11 pe-4 placeholder:text-muted focus:outline-none" />
+          </label>
+          <div className="no-scrollbar flex gap-1 overflow-x-auto" role="group" aria-label="Kind of source">
+            {FILTERS.map(([name], k) => (
+              <button key={name} type="button" aria-pressed={f === k} onClick={() => setF(k)} className={`tap relative shrink-0 rounded-full px-4 text-[0.9rem] font-semibold transition-colors duration-300 ${f === k ? 'text-on-accent' : 'text-ink/70 hover:text-ink'}`}>
+                {f === k && <motion.span layoutId="ev-filter" className="absolute inset-0 rounded-full bg-accent" transition={{ type: 'spring', stiffness: 260, damping: 30 }} />}
+                <span className="relative">{name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="sr-only" role="status">{`${n} sources shown`}</p>
+        <div className="min-h-[50vh] space-y-12">
+          {groups.map(([g, ids]) => (
+            <section key={g}>
+              <h2 className="label mb-4">{g}</h2>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {ids.map((id, i) => { const s = SOURCES[id]; return (
+                  <motion.a key={id} href={s.url} target="_blank" rel="noopener noreferrer" initial={{ opacity: 0, transform: 'translateY(16px)' }} whileInView={{ opacity: 1, transform: 'translateY(0px)' }} viewport={{ once: true }}
+                    transition={{ delay: (i % 3) * 0.07, duration: 0.7, ease: EXHALE }}
+                    data-cursor="read ↗" className="tilt card group relative flex h-full flex-col gap-2 p-5 no-underline transition-colors duration-500 hover:border-accent">
+                    <span className="label">{KIND[s.kind]}</span>
+                    <span className="serif text-[1.3rem] leading-snug text-ink">{s.title}</span>
+                    <span className="mt-auto flex items-baseline justify-between gap-3 text-[0.9rem] text-exit-ink"><span>{s.org}</span><span className="transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true">↗</span></span>
+                  </motion.a>
+                ) })}
+              </div>
+            </section>
+          ))}
+          {!n && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="py-16 text-center">
+              <p className="serif text-[1.8rem]">Nothing matches that yet.</p>
+              <button type="button" onClick={() => { setQ(''); setF(0) }} className="btn btn-ghost mt-4">Show every source</button>
+            </motion.div>
+          )}
+        </div>
+        <div className="card measure mt-12 p-6 text-[0.95rem]">
           <p><strong>A note on honesty.</strong> Some popular techniques, like 4-7-8 breathing and 5-4-3-2-1 grounding, have little direct research of their own. We include them because they put well-studied ideas into practice, slow breathing and attention to the present moment, and we label them that way.</p>
-          <p className="mt-3 text-muted">Helpline numbers were checked in November 2026 against each service’s own website or a source that checked at source.</p>
+          <p className="mt-3 text-muted">Helpline numbers were last checked in December 2026. Each card names where its number was confirmed.</p>
         </div>
       </div>
     </div>

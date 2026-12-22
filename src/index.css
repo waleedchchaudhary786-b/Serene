@@ -183,6 +183,14 @@
     }
     .btn-accent:hover::after, .btn-alert:hover::after { transform: translateX(110%); transition: transform 900ms var(--ease-exhale); }
   }
+  /* footer links slide a step and draw their line */
+  .foot-link { transition: color 300ms var(--ease-exhale); }
+  .foot-link > span { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 500ms var(--ease-exhale), transform 500ms var(--ease-exhale); }
+  html[dir='rtl'] .foot-link > span { background-position: 100% 100%; }
+  @media (hover: hover) and (pointer: fine) { .foot-link:hover > span { background-size: 100% 1px; transform: translateX(3px); } html[dir='rtl'] .foot-link:hover > span { transform: translateX(-3px); } }
+  /* icons inside a button lean into the press */
+  .btn > svg { transition: transform 420ms var(--ease-exhale); }
+  @media (hover: hover) and (pointer: fine) { .btn:hover > svg { transform: scale(1.12) rotate(-4deg); } }
   .btn-ghost { border: 1px solid color-mix(in oklab, var(--ink) 22%, transparent); color: var(--ink); }
   .btn-ghost:hover { border-color: var(--ink); }
   .btn-alert { background: var(--alert); color: var(--on-alert); }
@@ -205,6 +213,7 @@
 
   .marquee-track { animation: marquee 70s linear infinite; will-change: transform; }
   .marquee:hover .marquee-track { animation-play-state: paused; }
+  .edge-fade { mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
   .mist-drift { animation: mist 48s ease-in-out infinite alternate; }
   .bird { animation: bird 46s linear infinite; }
   .twinkle { animation: twinkle 5s ease-in-out infinite; }

@@ -5,6 +5,17 @@ import { ShareSerene } from './ShareSerene'
 import { useHelp } from './HelpContext'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { NAV } from './nav'
+import { Reveal } from '../utils/motion'
+
+const COLS: [string, string, [string, string, string?][]][] = [
+  ['§ read & regulate', 'Sections', NAV.map((n) => [n.to, n.label])],
+  ['§ get help', 'Get help', [
+    ['/helplines', 'Crisis helplines', 'font-semibold text-exit-ink'], ['/safe', 'I’m not safe right now', 'font-semibold text-alert'],
+    ['/someone', 'Worried about someone'], ['/family', 'Talking with family'], ['/check', 'Mood and worry check'], ['/companion', 'Support companion'],
+  ]],
+  ['§ your corner', 'Your corner', [['/progress', 'Your progress'], ['/mirror', 'Your mirror'], ['/programs', 'Programs']]],
+  ['§ about serene', 'Site information', [['/evidence', 'Our sources'], ['/about', 'About & safety policy'], ['/privacy', 'Privacy policy']]],
+]
 
 /** The logo, large: a sun rising in its arch over still water, then the name in English and Urdu. */
 function Lockup() {
@@ -16,9 +27,9 @@ function Lockup() {
   const words = useTransform(scrollYProgress, [0.2, 1], [30, 0])
   const fade = useTransform(scrollYProgress, [0.2, 0.9], [0, 1])
   return (
-    <div ref={ref} className="mx-auto flex max-w-[84rem] flex-col items-center gap-6 px-5 pt-6 pb-14 sm:flex-row sm:justify-center sm:gap-10" aria-label="Serene">
+    <div ref={ref} className="mx-auto flex max-w-[84rem] flex-col items-center gap-4 px-5 pt-6 pb-10 sm:flex-row sm:justify-center sm:gap-8 sm:pt-4 sm:pb-8" aria-label="Serene">
       {/* the mark, large: as you reach the end of the page the arch draws in, the sun rises into it and settles on the water */}
-      <svg viewBox="0 0 32 32" className="h-32 w-32 shrink-0 overflow-visible sm:h-44 sm:w-44" aria-hidden="true">
+      <svg viewBox="0 0 32 32" className="h-28 w-28 shrink-0 overflow-visible sm:h-32 sm:w-32" aria-hidden="true">
         <defs>
           <clipPath id="f-sky"><path d="M6.2 21 V13.2 a9.8 9.8 0 0 1 19.6 0 V21 Z" /></clipPath>
           <radialGradient id="fglow"><stop offset="0" stopColor="var(--disc-halo)" /><stop offset="1" stopColor="var(--disc-halo)" stopOpacity="0" /></radialGradient>
@@ -35,7 +46,7 @@ function Lockup() {
         </motion.g>
       </svg>
       <motion.div style={{ y: words, opacity: fade }} className="flex flex-col items-center sm:items-start">
-        <span className="serif text-[clamp(4rem,13vw,9.5rem)] leading-[0.9] text-ink" style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144", fontWeight: 400 }}>Seren<span className="ital">e</span></span>
+        <span className="serif text-[clamp(3.6rem,10vw,7rem)] leading-[0.9] text-ink" style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144", fontWeight: 400 }}>Seren<span className="ital">e</span></span>
         <span lang="ur" dir="rtl" className="font-urdu mt-3 text-[clamp(1.6rem,4vw,2.6rem)] leading-[1.9] text-muted">پُرسکون</span>
       </motion.div>
     </div>
@@ -48,8 +59,8 @@ export function Footer() {
   const h = new Date().getHours(), night = h >= 18 || h < 5
   return (
     <footer className="zone relative mt-auto overflow-hidden">
-      <div className="mx-auto grid max-w-[84rem] gap-10 px-5 pt-16 pb-10 md:grid-cols-[1.4fr_1fr_1fr]">
-        <div className="space-y-4">
+      <div className="mx-auto grid max-w-[84rem] gap-x-10 gap-y-12 px-5 pt-16 pb-12 lg:grid-cols-[1.25fr_2fr] lg:pt-20">
+        <Reveal className="space-y-4">
           <p className="serif text-[2rem] leading-tight">{night ? 'Be gentle with yourself' : 'Go gently with yourself'} <span className="ital text-accent">{night ? 'tonight.' : 'today.'}</span></p>
           <p className="max-w-[40ch] text-[0.95rem] text-muted">Serene offers information and self-help tools. It is not a medical or emergency service. If you are in danger, call 1122.</p>
           <div className="flex flex-wrap gap-2">
@@ -57,33 +68,22 @@ export function Footer() {
             <button type="button" onClick={reset} className="btn btn-ghost">◌ One-minute reset</button>
             <ShareSerene />
           </div>
-        </div>
-        {/* on phones the two link lists sit side by side, so the footer is half as long */}
-        <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:contents">
-        <nav aria-label="Sections">
-          <p className="label mb-3">§ read & regulate</p>
-          <ul>{NAV.map((n) => <li key={n.to}><Link className="tap inline-flex items-center text-ink no-underline transition-colors hover:text-accent" to={n.to}>{n.label}</Link></li>)}</ul>
-        </nav>
-        <nav aria-label="Site information">
-          <p className="label mb-3">§ help & site</p>
-          <ul>
-            <li><Link className="tap inline-flex items-center font-semibold text-exit-ink no-underline hover:underline" to="/helplines">Crisis helplines</Link></li>
-            <li><Link className="tap inline-flex items-center font-semibold text-alert no-underline hover:underline" to="/safe">I’m not safe right now</Link></li>
-            <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/someone">Worried about someone</Link></li>
-            <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/family">Talking with family</Link></li>
-            <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/check">Mood and worry check</Link></li>
-            <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/companion">Support companion</Link></li>
-            <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/evidence">Our sources</Link></li>
-            <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/about">About & safety policy</Link></li>
-            <li><Link className="tap inline-flex items-center text-ink no-underline hover:text-accent" to="/privacy">Privacy policy</Link></li>
-            <li><Link to="/progress" className="tap inline-flex items-center text-ink no-underline hover:text-accent">Your progress</Link></li>
-            <li><Link to="/mirror" className="tap inline-flex items-center text-ink no-underline hover:text-accent">Your mirror</Link></li>
-            <li><Link to="/programs" className="tap inline-flex items-center text-ink no-underline hover:text-accent">Programs</Link></li>
-            <li><button type="button" onClick={space} className="tap inline-flex items-center text-left text-ink hover:text-accent">Your space · settings</button></li>
-            <InstallApp look="link" />
-          </ul>
-        </nav>
-        </div>
+        </Reveal>
+        {/* four short lists instead of one long one: two across on phones, four on wide screens */}
+        <Reveal stagger={0.08} className="grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-4">
+          {COLS.map(([title, name, links]) => (
+            <nav key={title} aria-label={name}>
+              <p className="label mb-3">{title}</p>
+              <ul>
+                {links.map(([to, t, tone]) => <li key={to}><Link to={to} className={`foot-link tap inline-flex items-center no-underline ${tone ?? 'text-ink hover:text-accent'}`}><span>{t}</span></Link></li>)}
+                {name === 'Your corner' && <>
+                  <li><button type="button" onClick={space} className="foot-link tap inline-flex items-center text-left text-ink hover:text-accent"><span>Your space · settings</span></button></li>
+                  <InstallApp look="link" />
+                </>}
+              </ul>
+            </nav>
+          ))}
+        </Reveal>
       </div>
       <div className="border-t border-line"><Lockup /></div>
       <div className="border-t border-line">

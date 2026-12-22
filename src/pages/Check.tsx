@@ -86,7 +86,7 @@ export default function Check() {
 
   return (
     <div className="zone min-h-full">
-      <PageHeader index="◎" label="A private check-in" title="How have the last two weeks been?"
+      <PageHeader art="check" index="◎" label="A private check-in" title="How have the last two weeks been?"
         purpose="Two short questionnaires doctors use for low mood and worry. Your answers stay on this page and are never saved or sent. It is a starting point, not a diagnosis." />
       <div className="mx-auto max-w-[84rem] space-y-10 px-5 pb-20">
         <div className="card relative overflow-hidden p-5 sm:p-8">
@@ -156,6 +156,15 @@ export default function Check() {
                     <div className="relative mt-5 h-3 rounded-full bg-[linear-gradient(90deg,#7fb5a3,#d49a4a_45%,#c98b6b_70%,#b04a2e)]">
                       <motion.span className="absolute top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-surface bg-ink shadow" initial={{ left: '0%' }} animate={{ left: `${(total / (T.qs.length * 3)) * 100}%` }} transition={{ duration: 1, ease: EXHALE }} />
                     </div>
+                    {/* where each range begins, so the number means something */}
+                    <ol className="mt-4 grid gap-1.5 text-[0.92rem] sm:grid-cols-2">
+                      {T.bands.map((b, k) => { const from = k ? T.bands[k - 1].max + 1 : 0, here = b === band; return (
+                        <motion.li key={b.t} initial={{ opacity: 0, transform: 'translateX(-8px)' }} animate={{ opacity: 1, transform: 'translateX(0px)' }} transition={{ delay: 0.5 + k * 0.08, duration: 0.6, ease: EXHALE }}
+                          className={`flex items-baseline gap-3 rounded-full px-3 py-1 ${here ? 'bg-accent/12 font-semibold' : 'text-muted'}`} aria-current={here || undefined}>
+                          <span className="w-12 shrink-0 font-mono text-[0.8rem]" dir="ltr">{from}–{b.max}</span><span>{b.t}</span>
+                        </motion.li>
+                      ) })}
+                    </ol>
                     <p className="mt-5 max-w-[60ch] text-[1.08rem]">{band.line} <SourceTag ids={[...T.src]} /></p>
                   </div>
                   <div className="grid gap-3 sm:grid-cols-3">

@@ -6,6 +6,7 @@ import { HELPLINES, type Helpline } from '../data/helplines'
 import { Reveal } from '../utils/motion'
 import { CityDirectory } from '../sections/CityDirectory'
 import { WhoToCall } from '../sections/care/WhoToCall'
+import { AwakeNow } from '../sections/care/AwakeNow'
 import { MyPeople, SayIt } from '../components/People'
 
 export default function Helplines() {
@@ -13,14 +14,14 @@ export default function Helplines() {
   useEffect(() => { getHelplines().then(setList) }, [])
   const groups: [string, Helpline['kind'][]][] = [
     ['Emergency · if you are in danger', ['emergency']],
-    ['Talk to someone', ['counselling', 'referral']],
-    ['Outside Pakistan', ['directory']],
+    ['Talk to someone', ['counselling', 'referral', 'directory']],
   ]
   return (
     <div className="zone min-h-full">
-      <PageHeader index="§" label="Directory" title="Helplines & care"
+      <PageHeader art="helplines" index="§" label="Directory" title="Helplines & care"
         purpose="Free, confidential lines you can call today, and places across Pakistan where you can be seen in person or online." />
       <div className="mx-auto max-w-[84rem] space-y-12 px-5 pb-16">
+        <AwakeNow list={list} />
         <WhoToCall />
         {groups.map(([title, kinds]) => (
           <section key={title}>
@@ -44,9 +45,7 @@ export default function Helplines() {
         </Reveal>
         <Reveal><CityDirectory /></Reveal>
         <Reveal><p className="card measure p-5 text-[0.95rem] text-muted">
-          <strong className="text-ink">A note on hours.</strong> We could not confirm a Pakistani mental health line that is open
-          around the clock right now. If it is late and you are not safe, call 1122 or 115, or go to the nearest hospital
-          emergency department. We check these numbers regularly. If one does not work, please tell us through the About page.
+          <strong className="text-ink">A note on hours.</strong> Hours come from each service, and they change. Tele-Tabeeb 1123 says it is open day and night. If you are not safe, call 1122 or 115, or go to the nearest hospital emergency department. If a number here does not work, please tell us through the About page.
         </p></Reveal>
       </div>
     </div>

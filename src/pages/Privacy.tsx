@@ -109,7 +109,7 @@ export default function Privacy() {
 
   return (
     <div className="zone min-h-full">
-      <PageHeader index="§" label="Site information" title="Privacy policy"
+      <PageHeader art="privacy" index="§" label="Site information" title="Privacy policy"
         purpose="What Serene stores, where it is kept, and how you can remove it.">
         <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.8, ease: EXHALE }}
           className="mt-6 inline-flex flex-wrap items-center gap-2 rounded-full border border-line bg-surface/70 px-4 py-2 font-mono text-[0.72rem] tracking-[0.1em] text-muted uppercase">

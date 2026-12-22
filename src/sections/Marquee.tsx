@@ -6,7 +6,7 @@ export function Marquee() {
     <span key={`g${i}`} aria-hidden className="mx-8 text-glow text-2xl sm:mx-12">{i % 2 ? '✦' : '◌'}</span>,
   ])
   return (
-    <section className="marquee overflow-hidden border-y border-line py-6 sm:py-8" aria-label="Gentle reminders">
+    <section className="marquee edge-fade overflow-hidden border-y border-line py-6 sm:py-8" aria-label="Gentle reminders">
       <div className="marquee-track flex w-max items-center whitespace-nowrap">{row}<span aria-hidden className="contents">{row}</span></div>
     </section>
   )

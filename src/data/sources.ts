@@ -1,5 +1,5 @@
 /* Every factual claim on the site points to one of these. Checked November and December 2026. */
-export type Source = { id: string; org: string; title: string; url: string; kind: 'health body' | 'study' | 'review' | 'guide' }
+export type Source = { id: string; org: string; title: string; url: string; kind: 'health body' | 'study' | 'review' | 'guide' | 'listing' }
 
 export const SOURCES: Record<string, Source> = {
   nimhSigns: { id: 'nimhSigns', org: 'NIMH', title: 'Warning Signs of Suicide', url: 'https://www.nimh.nih.gov/health/publications/warning-signs-of-suicide', kind: 'health body' },
@@ -12,9 +12,8 @@ export const SOURCES: Record<string, Source> = {
   hseGad: { id: 'hseGad', org: 'HSE Ireland', title: 'Generalised anxiety disorder', url: 'https://www2.hse.ie/conditions/generalised-anxiety-disorder/', kind: 'health body' },
   nidirectAnx: { id: 'nidirectAnx', org: 'nidirect (NHS NI)', title: 'Anxiety in adults: stress hormones and physical symptoms', url: 'https://nidirect.gov.uk/node/10246', kind: 'health body' },
   cbti: { id: 'cbti', org: 'Sleep Foundation', title: 'Cognitive behavioral therapy for insomnia (CBT-I)', url: 'https://www.sleepfoundation.org/insomnia/treatment/cognitive-behavioral-therapy-insomnia', kind: 'guide' },
-  caffeine: { id: 'caffeine', org: 'Sleep Foundation', title: 'Caffeine and sleep', url: 'https://www.sleepfoundation.org/nutrition/caffeine-and-sleep', kind: 'guide' },
-  alcohol: { id: 'alcohol', org: 'Sleep Foundation', title: 'Alcohol and sleep', url: 'https://www.sleepfoundation.org/nutrition/alcohol-and-sleep', kind: 'guide' },
-  naps: { id: 'naps', org: 'Sleep Foundation', title: 'Should you nap?', url: 'https://www.sleepfoundation.org/sleep-hygiene/napping', kind: 'guide' },
+  caffeine: { id: 'caffeine', org: 'Gardiner et al., Sleep Medicine Reviews 2023', title: 'Meta-analysis of 24 studies: caffeine cut sleep by about 45 minutes. Last coffee at least 8.8 hours before bed', url: 'https://pubmed.ncbi.nlm.nih.gov/36870101/', kind: 'review' },
+  alcohol: { id: 'alcohol', org: 'Ebrahim et al., Alcoholism: Clinical and Experimental Research 2013', title: 'Review: alcohol brings sleep on faster but disrupts the second half of the night', url: 'https://pubmed.ncbi.nlm.nih.gov/23347102/', kind: 'review' },
   light: { id: 'light', org: 'Peer-reviewed study (PMC)', title: 'Morning light advances, evening light delays the body clock', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8722381', kind: 'study' },
   sleepEmotion: { id: 'sleepEmotion', org: 'Yoo, Walker et al., Current Biology 2007 (UC Berkeley)', title: 'Sleep loss makes the brain’s emotion centre about 60% more reactive', url: 'https://newsarchive.berkeley.edu/news/media/releases/2007/10/22_sleeploss.shtml', kind: 'study' },
   worryPost: { id: 'worryPost', org: 'Dippel et al., 2023 meta-analysis', title: 'Effects of worry postponement on daily worry', url: 'https://scholarlypublications.universiteitleiden.nl/access/item%3A4105123/download', kind: 'review' },
@@ -60,9 +59,17 @@ export const SOURCES: Record<string, Source> = {
   pkAttrib: { id: 'pkAttrib', org: 'Abbas, Bracke & Delaruelle, 2025 (PMC)', title: 'Cultural causal attribution and care recommendation among Pakistani adolescents and young adults', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12392498/', kind: 'study' },
   nyhl: { id: 'nyhl', org: 'UNFPA Pakistan, 2024', title: 'National Youth Helpline 0800-69457: help is a phone call away', url: 'https://pakistan.unfpa.org/en/news/national-youth-helpline-help-phone-call-away', kind: 'health body' },
   pmPlus: { id: 'pmPlus', org: 'World Health Organization, 2016', title: 'Problem Management Plus trial in Peshawar: lower depression and anxiety', url: 'https://www.who.int/news-room/feature-stories/detail/who-behavioural-intervention-shows-promise-for-treating-depression-and-anxiety-in-conflict-affected-areas', kind: 'health body' },
-  therapyCost: { id: 'therapyCost', org: 'Marham, 2026 price listing', title: 'Typical session fees for psychologists in Pakistan, online and in clinic', url: 'https://www.marham.pk/all-services/cognitive-behavioral-therapy/mirpur-khas', kind: 'guide' },
+  therapyCost: { id: 'therapyCost', org: 'Marham, 2026 price listing', title: 'Typical session fees for psychologists in Pakistan, online and in clinic', url: 'https://www.marham.pk/all-services/cognitive-behavioral-therapy/mirpur-khas', kind: 'listing' },
   examPk: { id: 'examPk', org: 'IACAPAP, 2025', title: 'The burden of hope: exam-related depression in adolescents in South Punjab', url: 'https://www.iacapap.org/news/the-burden-of-hope-exam-related-depression-in-adolescents-in-south-punjab-pakistan.html', kind: 'guide' },
   whoOneIn7: { id: 'whoOneIn7', org: 'WHO EMRO', title: 'Empowering youth to bridge the mental health gap in Pakistan', url: 'https://www.emro.who.int/pak/pakistan-news/empowering-youth-to-bridge-the-mental-health-gap-in-pakistan.html', kind: 'health body' },
+  // Added 22 December 2026
+  acpCbti: { id: 'acpCbti', org: 'American College of Physicians, 2016', title: 'Guideline: CBT-I should be the first treatment for long-term insomnia in adults', url: 'https://pubmed.ncbi.nlm.nih.gov/27136449/', kind: 'health body' },
+  healthGovSleep: { id: 'healthGovSleep', org: 'US Department of Health (ODPHP)', title: 'Get enough sleep: get up if awake after 20 minutes, keep naps to 20 minutes or less', url: 'https://odphp.health.gov/myhealthfinder/healthy-living/mental-health-and-relationships/get-enough-sleep', kind: 'health body' },
+  whoDep: { id: 'whoDep', org: 'World Health Organization, 2026', title: 'Depressive disorder: symptoms, treatment and self-care', url: 'https://www.who.int/news-room/fact-sheets/detail/depression', kind: 'health body' },
+  exerciseDep: { id: 'exerciseDep', org: 'Noetel et al., BMJ 2024', title: 'Exercise for depression: review of 218 trials. Walking, yoga and strength training helped, though confidence in the evidence was low', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10870815/', kind: 'review' },
+  ifThen: { id: 'ifThen', org: 'Gollwitzer & Sheeran, 2006', title: 'Meta-analysis of 94 tests: “if this, then I will” plans help people do what they mean to do', url: 'https://kops.uni-konstanz.de/entities/publication/2e749bfb-8533-437c-8203-7e788c910c5f', kind: 'review' },
+  studyTech: { id: 'studyTech', org: 'Dunlosky et al., Psychological Science in the Public Interest 2013', title: 'Which study techniques work: self-testing and spacing rated highest of ten', url: 'https://scholars.duke.edu/publication/954654', kind: 'review' },
+  teleTabeeb: { id: 'teleTabeeb', org: 'SIEHS, Government of Sindh', title: 'Tele-Tabeeb 1123: free 24/7 calls with doctors and mental health professionals across Pakistan', url: 'https://www.siehs.org/tele-tabeeb-1123/', kind: 'health body' },
 }
 
 export const src = (...ids: string[]) => ids.map((i) => SOURCES[i])

@@ -2,22 +2,23 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { RoomHero } from '../components/RoomHero'
+import { SourceTag } from '../components/SourceTag'
 import { NextRoom } from '../components/NextRoom'
 import { Reveal, EXHALE, useLive } from '../utils/motion'
 import { InTheBody, ExampleWeek, LinkQuiz, Feeders } from '../sections/LoopExtras'
 import { SleepCourse } from '../sections/care/SleepCourse'
 
 type NodeId = 'stress' | 'anxiety' | 'sleep'
-const NODES: Record<NodeId, { x: number; y: number; t: string; c: string; feels: string[]; does: string }> = {
-  stress: { x: 500, y: 110, t: 'Life stress', c: '#b04a2e', feels: ['Exams and deadlines', 'Family expectations', 'Money worries', 'Conflict or loss'], does: 'Pressure keeps your body’s alarm switched on, so there is never a moment to fully settle.' },
-  anxiety: { x: 830, y: 560, t: 'Anxiety', c: '#d49a4a', feels: ['Racing “what ifs”', 'Tight chest, fast heart', 'Can’t switch off'], does: 'A busy, alert brain does not power down when the lights go off. It keeps scanning for problems.' },
-  sleep: { x: 170, y: 560, t: 'Poor sleep', c: '#4e7565', feels: ['Lying awake for hours', 'Waking at 3 AM', 'Exhausted all day'], does: 'A tired brain copes less well. Small problems feel bigger, patience runs out, and things start to slip.' },
+const NODES: Record<NodeId, { x: number; y: number; t: string; c: string; feels: string[]; does: string; src: string[] }> = {
+  stress: { x: 500, y: 110, t: 'Life stress', c: '#b04a2e', feels: ['Exams and deadlines', 'Family expectations', 'Money worries', 'Conflict or loss'], does: 'Pressure keeps your body’s alarm switched on, so there is never a moment to fully settle.', src: ['nidirectAnx'] },
+  anxiety: { x: 830, y: 560, t: 'Anxiety', c: '#d49a4a', feels: ['Racing “what ifs”', 'Tight chest, fast heart', 'Can’t switch off'], does: 'A busy, alert brain does not power down when the lights go off. It keeps scanning for problems.', src: ['nhsGad', 'cbti'] },
+  sleep: { x: 170, y: 560, t: 'Poor sleep', c: '#4e7565', feels: ['Lying awake for hours', 'Waking at 3 AM', 'Exhausted all day'], does: 'A tired brain copes less well. Small problems feel bigger, patience runs out, and things start to slip.', src: ['sleepEmotion'] },
 }
 type EdgeId = 'sa' | 'ai' | 'is'
-const EDGES: { id: EdgeId; from: NodeId; to: NodeId; d: string; label: string; fix: string; how: string }[] = [
-  { id: 'sa', from: 'stress', to: 'anxiety', d: 'M560 150 Q 760 250 800 490', label: 'pressure turns into worry', fix: 'Shrink the problem', how: 'Write the problem down, then one small next step you could take tomorrow. A named problem is smaller than a vague one.' },
-  { id: 'ai', from: 'anxiety', to: 'sleep', d: 'M760 590 Q 500 690 240 590', label: 'worry keeps you awake', fix: 'Give worry a time slot', how: 'Ten minutes of “worry time” in the early evening, and slow breathing in bed instead of arguing with your thoughts.' },
-  { id: 'is', from: 'sleep', to: 'stress', d: 'M200 490 Q 240 250 440 150', label: 'tiredness makes stress feel bigger', fix: 'Anchor your mornings', how: 'Get up at the same time every day and get daylight early. It steadies your body clock faster than an early bedtime.' },
+const EDGES: { id: EdgeId; from: NodeId; to: NodeId; d: string; label: string; fix: string; how: string; src: string[] }[] = [
+  { id: 'sa', from: 'stress', to: 'anxiety', d: 'M560 150 Q 760 250 800 490', label: 'pressure turns into worry', fix: 'Shrink the problem', how: 'Write the problem down, then one small next step you could take tomorrow. A named problem is easier to work on than a vague one.', src: ['pmPlus'] },
+  { id: 'ai', from: 'anxiety', to: 'sleep', d: 'M760 590 Q 500 690 240 590', label: 'worry keeps you awake', fix: 'Give worry a time slot', how: 'Ten minutes of “worry time” in the early evening, and slow breathing in bed instead of arguing with your thoughts.', src: ['worryPost', 'slowBreath'] },
+  { id: 'is', from: 'sleep', to: 'stress', d: 'M200 490 Q 240 250 440 150', label: 'tiredness makes stress feel bigger', fix: 'Anchor your mornings', how: 'Get up at the same time every day and get daylight early. Both help your body clock settle.', src: ['cbti', 'light'] },
 ]
 
 function Flow({ d, broken, color, i }: { d: string; broken: boolean; color: string; i: number }) {
@@ -97,7 +98,7 @@ export default function Loop() {
                 {node && (<>
                   <p className="label" style={{ color: `color-mix(in oklab, ${node.c} 72%, var(--ink))` }}>● part of the loop</p>
                   <h2 className="mt-3 text-[3rem]">{node.t}</h2>
-                  <p className="mt-4 text-[1.1rem]">{node.does}</p>
+                  <p className="mt-4 text-[1.1rem]">{node.does} <SourceTag ids={node.src} /></p>
                   <ul className="mt-5 flex flex-wrap gap-2">{node.feels.map((f) => <li key={f} className="rounded-full border border-line bg-surface px-4 py-2 text-[0.95rem]">{f}</li>)}</ul>
                 </>)}
                 {edge && (<>
@@ -106,7 +107,7 @@ export default function Loop() {
                   <div className="card mt-5 p-5">
                     <p className="label mb-2">✦ a way to step out</p>
                     <p className="serif text-[1.5rem]">{edge.fix}</p>
-                    <p className="mt-2">{edge.how}</p>
+                    <p className="mt-2">{edge.how} <SourceTag ids={edge.src} /></p>
                     <button onClick={() => setBroken((b) => (b.includes(edge.id) ? b.filter((x) => x !== edge.id) : [...b, edge.id]))}
                       className={`btn mt-4 ${broken.includes(edge.id) ? 'btn-ghost' : 'btn-accent'}`}>
                       {broken.includes(edge.id) ? 'Undo' : 'Try this break point'}

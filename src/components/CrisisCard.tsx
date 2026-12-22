@@ -5,7 +5,7 @@ import { EXHALE } from '../utils/motion'
 
 /** Warm, non-judgmental support card shown when crisis language appears. */
 export function CrisisCard({ compact = false }: { compact?: boolean }) {
-  const lines = HELPLINES.filter((h) => ['pk-1122', 'pk-rozan', 'pk-taskeen', 'intl-fah'].includes(h.id))
+  const lines = HELPLINES.filter((h) => ['pk-1122', 'pk-1123', 'pk-rozan', 'pk-taskeen'].includes(h.id))
   return (
     <motion.div role="alert" initial={{ opacity: 0, y: 12, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.7, ease: EXHALE }}
       className="rounded-[1.5rem] border border-alert/40 bg-surface p-5 shadow-[0_20px_60px_-30px_rgba(176,74,46,0.5)]">
@@ -24,7 +24,7 @@ export function CrisisCard({ compact = false }: { compact?: boolean }) {
           </a>
         ))}
       </div>
-      <p className="mt-3 text-[0.82rem] text-muted">If it is late at night, call 1122 or go to the nearest emergency department. You don’t have to explain everything. “I’m not safe right now” is enough.</p>
+      <p className="mt-3 text-[0.82rem] text-muted">If it is late at night, call 1122 or go to the nearest emergency department. You don’t have to explain everything. “I’m not safe right now” is enough. Outside Pakistan, <a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer" className="font-semibold">find a line in your country</a>.</p>
     </motion.div>
   )
 }

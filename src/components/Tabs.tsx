@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 import { motion } from 'motion/react'
-import { EXHALE } from '../utils/motion'
 
 /** Pill tabs with a gliding highlight. Scrolls sideways on narrow screens and keeps the chosen tab in view. */
 export function Tabs<T extends string>({ id, tabs, value, onChange }: { id: string; tabs: { key: T; label: string; hint?: string }[]; value: T; onChange: (k: T) => void }) {
@@ -17,7 +16,7 @@ export function Tabs<T extends string>({ id, tabs, value, onChange }: { id: stri
         {tabs.map((t) => (
           <button key={t.key} role="tab" aria-selected={value === t.key} onClick={() => onChange(t.key)}
             className={`relative tap whitespace-nowrap rounded-full px-4 text-[0.92rem] font-semibold transition-colors duration-500 sm:px-5 ${value === t.key ? 'text-on-accent' : 'text-ink/70 hover:text-ink'}`}>
-            {value === t.key && <motion.span layoutId={`tab-${id}`} className="absolute inset-0 rounded-full bg-accent" transition={{ duration: 0.6, ease: EXHALE }} />}
+            {value === t.key && <motion.span layoutId={`tab-${id}`} className="absolute inset-0 rounded-full bg-accent" transition={{ type: 'spring', stiffness: 260, damping: 30, mass: 0.9 }} />}
             <span className="relative">{t.label}</span>
           </button>
         ))}

@@ -37,7 +37,7 @@ export default function Progress() {
   const s = usePractice()
   return (
     <div className="zone min-h-full">
-      <PageHeader index="✦" label="Your progress" title="Keep your flame lit"
+      <PageHeader art="progress" index="✦" label="Your progress" title="Keep your flame lit"
         purpose="Every small practice counts. Keep a streak going, collect badges, and see how your week compares, under a nickname, if you like." />
       <div className="mx-auto max-w-[84rem] space-y-6 px-5 pb-24">
         <Hero s={s} />

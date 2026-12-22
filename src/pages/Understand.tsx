@@ -11,6 +11,7 @@ import { ReadProgress } from '../components/ReadProgress'
 import { SourceTag } from '../components/SourceTag'
 import { SOURCES } from '../data/sources'
 import { EXHALE } from '../utils/motion'
+import { SadOrLow, LowSpiral } from '../sections/understand/LowMood'
 import { Reasons } from '../sections/care/Plans'
 import { Section, GuideCover, Tunnel, SafetyPlan, BodyMap, BedtimeBuilder, SleepCheck, type Guide } from '../sections/understand/Parts'
 import { Expand, ChipReveal, SignsExplorer, NextHour, Stepper, PanicWave, VolumeDown } from '../sections/understand/Interactive'
@@ -90,6 +91,61 @@ function Thoughts() {
   )
 }
 
+/* ── Low mood ──────────────────────────────────────────── */
+function Low() {
+  return (
+    <>
+      <GuideCover g="low" sections={[['✦ first', 'Start here'], ['◌ sad or depressed', 'Sadness or depression?'], ['§ how it shows', 'How it can show up'], ['↻ the spiral', 'Why it feeds itself'], ['♡ one small step', 'One small step today'], ['→ what helps', 'What helps it lift'], ['↻ myth or fact', 'Myths and facts']]} />
+      <Section n={1} k="✦ first" title={<>Not laziness. <span className="ital text-accent">Not your fault.</span></>}>
+        <Expand lead="Depression is a health condition. It can happen to anyone, and there are treatments that work.">
+          <p>The World Health Organization estimates that about 1 in 20 adults worldwide live with it. Among students in Pakistan, a 2025 review of 35 studies found about half reported symptoms. If this is you, you are far from the only one. <SourceTag ids={['whoDep', 'pkStudents']} /></p>
+        </Expand>
+      </Section>
+      <Section n={2} k="◌ sad or depressed" title="Is it sadness, or something heavier?"><SadOrLow />
+        <Link to="/check" className="btn btn-ghost no-underline">Take the two-minute mood check →</Link>
+      </Section>
+      <Section n={3} k="§ how it shows" title="It doesn’t always look like crying">
+        <ChipReveal src={['whoDep']} items={[
+          ['Always tired', 'Low energy, even after rest, is one of the common symptoms.'],
+          ['Can’t concentrate', 'Reading the same line again and again is a symptom, not a lack of effort.'],
+          ['Irritable', 'The mood can be sad, but it can also be irritable or empty.'],
+          ['Sleep has changed', 'Sleeping badly, waking early, or sleeping far more than usual.'],
+          ['Appetite has changed', 'Eating much less or much more than you normally do.'],
+          ['Guilt and worthlessness', 'A harsh voice that says you are a burden or a failure.'],
+          ['No hope', 'Feeling that nothing will get better. This is the illness talking about the future, not the future itself.'],
+          ['Thoughts of dying', 'Please tell someone today. You can call 1123 day or night, or 1122 if you are in danger.'],
+        ]} />
+        <Link to="/safe" className="font-semibold text-alert">Having thoughts of ending your life? Open this page →</Link>
+      </Section>
+      <Section n={4} k="↻ the spiral" title="Why low mood feeds itself"><LowSpiral /></Section>
+      <Section n={5} k="♡ one small step" title="Pick one. That is enough for today.">
+        <NextHour steps={['Open the curtains, or step outside for a few minutes.', 'Eat something and drink a glass of water.', 'Send one person a message, even just a salam.', 'Do ten minutes of something you used to enjoy, even if it feels flat.']} />
+        <p className="text-[0.95rem] text-muted">Keeping up small activities, regular meals and sleep, and contact with people are the self-care steps WHO suggests. <SourceTag ids={['whoDep']} /></p>
+      </Section>
+      <Section n={6} k="→ what helps" title="What helps it lift">
+        <ChipReveal src={['whoDep', 'exerciseDep', 'antidep', 'cbtNhs']} items={[
+          ['Talking treatment', 'WHO recommends this first. It includes CBT, problem-solving, and planning small meaningful activities.'],
+          ['Moving your body', 'A review of 218 trials found walking, jogging, yoga and strength training all helped. The authors rated the certainty of the evidence as low, so treat it as one support among several.'],
+          ['Medicine', 'Antidepressants can help moderate or severe depression alongside talking treatment. They are not needed for mild depression. A doctor decides, and you should never stop them suddenly on your own.'],
+          ['People', 'Staying connected with friends and family, and telling one person you trust how you feel.'],
+          ['Less alcohol and drugs', 'They can make depression worse, even when they seem to help for an evening.'],
+        ]} />
+        <p>If this has lasted two weeks or more, or it is getting in the way of life, talk to a doctor or counsellor. You don’t need to wait until it is unbearable. <SourceTag ids={['depSigns']} /></p>
+        <Link to="/helplines" className="btn btn-ghost no-underline">Find care near you →</Link>
+      </Section>
+      <Section n={7} k="↻ myth or fact" title="Common myths about depression">
+        <FlipCards items={[
+          ['It’s just laziness.', 'Tiredness, poor concentration and losing interest are symptoms of the condition. People with depression are often trying very hard.', ['whoDep']],
+          ['Strong people don’t get depressed.', 'Depression can happen to anyone. Asking for help is a sensible response to an illness.', ['whoDep']],
+          ['Antidepressants are the only treatment.', 'Talking treatments come first, and medicine is not needed for mild depression.', ['whoDep']],
+          ['I’ll start doing things when I feel better.', 'It often works the other way round. In 26 trials, planning small valued activities was an effective treatment.', ['activation']],
+        ]} />
+      </Section>
+      <Sources ids={['whoDep', 'depSigns', 'activation', 'exerciseDep', 'pkStudents', 'antidep', 'cbtNhs']} />
+    </>
+  )
+}
+
 /* ── Anxiety ───────────────────────────────────────────── */
 function Anxiety() {
   return (
@@ -156,12 +212,12 @@ function Sleep() {
       <Section n={3} k="§ build a bedtime" title="Work backwards from your alarm"><BedtimeBuilder /></Section>
       <Section n={4} k="→ sleep resets" title="What sleep specialists suggest">
         <FlipCards labels={['reset', 'why it works']} items={[
-          ['Same wake time, every day.', 'A fixed alarm, even after a bad night, is a core part of CBT-I, the first-choice treatment for insomnia.', ['cbti']],
-          ['Can’t sleep? Get up.', 'CBT-I suggests leaving bed if you lie awake for more than about 10 minutes, and returning when sleepy.', ['cbti']],
+          ['Same wake time, every day.', 'A fixed alarm, even after a bad night, is a core part of CBT-I, the treatment doctors’ guidelines recommend first for long-term insomnia.', ['acpCbti', 'cbti']],
+          ['Can’t sleep? Get up.', 'If you are still awake after about 20 minutes, get up and do something relaxing. Go back when you feel sleepy.', ['healthGovSleep']],
           ['Worry earlier in the evening.', 'Moving worries to a set “worry time” reduced how long people spent worrying in several trials.', ['worryPost']],
           ['Get morning light.', 'Light in the morning moves your body clock earlier. Bright light late at night pushes it later.', ['light']],
-          ['Keep naps short.', 'If you nap, 20 to 30 minutes refreshes you without dropping into deep sleep.', ['naps']],
-          ['Stop caffeine 8 hours before bed.', 'Caffeine’s half-life can be up to 12 hours, so an afternoon cup can still be working at bedtime.', ['caffeine']],
+          ['Keep naps short.', 'If you have trouble sleeping at night, keep daytime naps to 20 minutes or less.', ['healthGovSleep']],
+          ['Last coffee 9 hours before bed.', 'A review of 24 studies found caffeine cut sleep by about 45 minutes. To protect the night, have your last coffee about 9 hours before bed.', ['caffeine']],
         ]} />
         <p className="text-[0.95rem] text-muted">If sleep problems last for months, or you snore loudly or wake up gasping, see a doctor.</p>
       </Section>
@@ -173,7 +229,7 @@ function Sleep() {
           ['I need a perfect number of hours.', 'Unrealistic expectations about sleep are one of the thoughts CBT-I works to loosen. Worrying about the number keeps you awake.', ['cbti']],
         ]} />
       </Section>
-      <Sources ids={['cbti', 'sleepEmotion', 'caffeine', 'alcohol', 'light', 'naps', 'worryPost']} />
+      <Sources ids={['cbti', 'sleepEmotion', 'caffeine', 'alcohol', 'light', 'healthGovSleep', 'acpCbti', 'worryPost']} />
     </>
   )
 }
@@ -187,15 +243,15 @@ export default function Understand() {
     <>
       <ReadProgress />
       <RoomHero n="01" label="Understand" art="understand" bg="#2f5d50" fg="#f3ecdf" title="Make sense of what you feel"
-        purpose="Short, hands-on guides to suicidal thoughts, anxiety and sleepless nights. Tap, flip and explore. Every claim links to its source." />
+        purpose="Short, hands-on guides to suicidal thoughts, low mood, anxiety and sleepless nights. Tap, flip and explore. Every claim links to its source." />
       <div className="sticky top-[4.5rem] z-30 mx-auto max-w-[84rem] px-5 py-3 sm:top-[5.2rem]">
         <Tabs id="guide" value={g} onChange={(k) => { setG(k); noteSpot('/understand', 'Understand', GUIDES[k], { guide: k }); document.getElementById('guide-top')?.scrollIntoView({ behavior: 'smooth' }) }}
-          tabs={[{ key: 'thoughts', label: 'Suicidal thoughts' }, { key: 'anxiety', label: 'Anxiety' }, { key: 'sleep', label: 'Insomnia' }]} />
+          tabs={[{ key: 'thoughts', label: 'Suicidal thoughts' }, { key: 'low', label: 'Low mood' }, { key: 'anxiety', label: 'Anxiety' }, { key: 'sleep', label: 'Insomnia' }]} />
       </div>
       <div id="guide-top" className="mx-auto max-w-[84rem] scroll-mt-28 px-5 pb-16">
         <AnimatePresence mode="wait">
           <motion.div key={g} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.6, ease: EXHALE }}>
-            {g === 'thoughts' ? <Thoughts /> : g === 'anxiety' ? <Anxiety /> : <Sleep />}
+            {g === 'thoughts' ? <Thoughts /> : g === 'low' ? <Low /> : g === 'anxiety' ? <Anxiety /> : <Sleep />}
           </motion.div>
         </AnimatePresence>
       </div>

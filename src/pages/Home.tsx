@@ -11,6 +11,7 @@ import { Marquee } from '../sections/Marquee'
 import { Cairn } from '../sections/Cairn'
 import { BreathOrb } from '../sections/BreathOrb'
 import { YourCorner } from '../sections/YourCorner'
+import { TodayThing } from '../sections/TodayThing'
 import { Rooms } from '../sections/Rooms'
 import { HelpBand } from '../sections/HelpBand'
 import { touch } from '../services/prefs'
@@ -98,5 +99,5 @@ function Hero() {
 }
 
 export default function Home() {
-  return (<><Hero /><Marquee /><Cairn /><Wayfinder /><BreathOrb /><Rooms /><YourCorner /><HelpBand /></>)
+  return (<><Hero /><Marquee /><Cairn /><Wayfinder /><BreathOrb /><TodayThing /><Rooms /><YourCorner /><HelpBand /></>)
 }

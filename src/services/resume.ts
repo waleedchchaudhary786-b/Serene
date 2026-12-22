@@ -10,7 +10,7 @@ const ROOMS: Record<string, string> = {
   '/family': 'Talking with family', '/someone': 'Worried about someone', '/mirror': 'Your mirror', '/programs': 'Programs',
   '/community': 'Community', '/helplines': 'Helplines & care', '/check': 'Mood and worry check',
 }
-export const GUIDES: Record<string, string> = { thoughts: 'Suicidal thoughts', anxiety: 'Anxiety', sleep: 'Insomnia' }
+export const GUIDES: Record<string, string> = { thoughts: 'Suicidal thoughts', low: 'Low mood', anxiety: 'Anxiety', sleep: 'Insomnia' }
 
 const read = (): Spot | null => { try { return JSON.parse(localStorage.getItem(K) || 'null') } catch { return null } }
 const write = (s: Spot | null) => { try { if (s) localStorage.setItem(K, JSON.stringify(s)); else localStorage.removeItem(K) } catch { /* private mode */ } }

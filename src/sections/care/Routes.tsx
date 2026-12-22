@@ -12,7 +12,7 @@ export const ROUTES = {
   spiral: { t: 'Spiralling', g: '∞', tools: ['release', 'thought', 'worry'] as ToolKey[] },
 } as const
 export type RouteKey = keyof typeof ROUTES
-const NAMES: Record<ToolKey, string> = { breathe: 'Breathe', ground: 'Ground', release: 'Release', unclench: 'Unclench', sound: 'Sounds', hope: 'Hope box', wave: 'Ride the wave', thought: 'Thought check', feel: 'Name it', worry: 'Worry jar', scan: 'Body scan' }
+const NAMES: Record<ToolKey, string> = { breathe: 'Breathe', ground: 'Ground', release: 'Release', unclench: 'Unclench', sound: 'Sounds', hope: 'Hope box', wave: 'Ride the wave', thought: 'Thought check', feel: 'Name it', worry: 'Worry jar', scan: 'Body scan', untangle: 'Untangle', kind: 'Kinder words' }
 
 export function Routes({ active, step, onStart, onStep }: { active: RouteKey | null; step: number; onStart: (r: RouteKey | null) => void; onStep: (n: number) => void }) {
   const reduce = useReducedMotion()

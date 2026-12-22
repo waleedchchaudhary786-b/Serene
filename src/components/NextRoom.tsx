@@ -4,7 +4,7 @@ import { morphFrom } from './RouteCurtain'
 import { ArrowCircle, GlowLight, Underline, glow } from './ArrowCircle'
 
 const ORDER = [
-  { to: '/understand', t: 'Understand', bg: '#2f5d50', fg: '#f3ecdf', s: 'Plain guides to heavy thoughts, anxiety and sleep.' },
+  { to: '/understand', t: 'Understand', bg: '#2f5d50', fg: '#f3ecdf', s: 'Plain guides to heavy thoughts, low mood, anxiety and sleep.' },
   { to: '/loop', t: 'The Loop', bg: '#b04a2e', fg: '#fff6ec', s: 'See how stress, worry and bad nights feed each other.' },
   { to: '/toolkit', t: 'Calm Toolkit', bg: '#e9b48c', fg: '#1d2320', s: 'Breathing, grounding, sounds and more.' },
   { to: '/lifestyle', t: 'Daily Shifts', bg: '#c9d3c6', fg: '#1d2320', s: 'Small habits for however much energy you have.' },

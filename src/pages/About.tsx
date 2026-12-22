@@ -26,7 +26,7 @@ export default function About() {
   const studies = Object.values(SOURCES).length
   return (
     <div className="zone min-h-full">
-      <PageHeader index="§" label="Site information" title="About & how we check"
+      <PageHeader art="about" index="§" label="Site information" title="About & how we check"
         purpose="Who made Serene, how the content is checked, what it is not, and how we keep this space safe." />
       <div className="mx-auto max-w-[84rem] space-y-16 px-5 pb-20">
         <section className="grid gap-8 lg:grid-cols-[1fr_1.2fr]" aria-labelledby="who-h">

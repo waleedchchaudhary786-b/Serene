@@ -24,19 +24,26 @@ export const HELPLINES: Helpline[] = [
     id: 'pk-1122', name: 'Rescue 1122', country: 'PK', kind: 'emergency',
     phone: '1122', tel: '1122', hours: 'Round the clock', is_free: true,
     who: 'Ambulance, rescue and fire. Provincial service, so coverage depends on where you are.',
-    verified: 'Nov 2026', source: 'therapyroute.com (checked at source, Aug 2026)',
+    verified: 'Dec 2026', source: 'siehs.org · findahelpline.com',
   },
   {
     id: 'pk-115', name: 'Edhi Ambulance', country: 'PK', kind: 'emergency',
     phone: '115', tel: '115', hours: 'Round the clock', is_free: null,
     who: 'Charity ambulance service, nationwide.',
-    verified: 'Nov 2026', source: 'therapyroute.com (checked at source, Aug 2026)',
+    verified: 'Dec 2026', source: 'ndpakistan.org',
   },
   {
     id: 'pk-15', name: 'Police', country: 'PK', kind: 'emergency',
     phone: '15', tel: '15', hours: 'Round the clock', is_free: true,
     who: 'If you or someone else is in immediate danger.',
-    verified: 'Nov 2026', source: 'therapyroute.com (checked at source, Aug 2026)',
+    verified: 'Dec 2026', source: 'ndpakistan.org',
+  },
+  {
+    id: 'pk-1123', name: 'Tele-Tabeeb 1123', country: 'PK', kind: 'counselling',
+    phone: '1123', tel: '1123', hours: 'Round the clock', is_free: true,
+    who: 'Free government line with doctors and licensed mental health professionals. Funded by the Government of Sindh and open to callers across Pakistan.',
+    note: 'For danger to life, call 1122 instead. If 1123 does not connect on your network, try another line here.',
+    verified: 'Dec 2026', source: 'siehs.org',
   },
   {
     id: 'pk-rozan', name: 'Rozan Counseling Helpline', country: 'PK', kind: 'counselling',
@@ -49,7 +56,7 @@ export const HELPLINES: Helpline[] = [
     id: 'pk-taskeen', name: 'Taskeen Helpline', country: 'PK', kind: 'counselling',
     phone: '0316-8275336', tel: '+923168275336', hours: 'Mon–Sat · 11 am – 11 pm', is_free: true,
     who: 'Free emotional support and counselling. Also by email at help@taskeen.org.',
-    verified: 'Nov 2026', source: 'therapyroute.com (checked at source, Aug 2026)',
+    verified: 'Dec 2026', source: 'taskeen.org',
   },
   {
     id: 'pk-nyhl', name: 'National Youth Helpline', country: 'PK', kind: 'counselling',

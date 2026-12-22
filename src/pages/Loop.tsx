@@ -144,7 +144,7 @@ export default function Loop() {
                   <ul className="mt-5 flex flex-wrap gap-2">{node.feels.map((f) => <li key={f} className="rounded-full border border-line bg-surface px-4 py-2 text-[0.95rem]">{f}</li>)}</ul>
                 </>)}
                 {edge && (<>
-                  <p className="label">→ {NODES[edge.from].t} to {NODES[edge.to].t.toLowerCase()}</p>
+                  <p className="label">{`→ ${NODES[edge.from].t} to ${NODES[edge.to].t.toLowerCase()}`}</p>
                   <h2 className="mt-3 text-[2.6rem] leading-tight">{edge.label[0].toUpperCase() + edge.label.slice(1)}</h2>
                   <div className="card mt-5 p-5">
                     <p className="label mb-2">✦ a way to step out</p>

@@ -3474,6 +3474,19 @@ export const UR: Record<string, string> = {
 "A blank is often nerves, not a lost memory. It usually eases if you give it a moment.": "ذہن خالی ہونا اکثر گھبراہٹ ہے، یادداشت کا جانا نہیں۔ ذرا وقت دیں تو عموماً ٹھیک ہو جاتا ہے۔",
 "Panic attacks feel frightening but they pass, usually within minutes. Breathe out slowly, longer than you breathe in. Name five things you can see. If you have chest pain and are not sure it is panic, call 1122.": "گھبراہٹ کا دورہ ڈراؤنا لگتا ہے مگر گزر جاتا ہے، عموماً چند منٹ میں۔ آہستہ سانس باہر نکالیں، اندر لینے سے زیادہ دیر تک۔ پانچ چیزوں کے نام لیں جو نظر آ رہی ہیں۔ اگر سینے میں درد ہو اور یقین نہ ہو کہ یہ گھبراہٹ ہے تو 1122 پر کال کریں۔",
 "Sadness comes and goes, often with a reason. Depression is a low mood or loss of interest most of the day, nearly every day, for two weeks or more, often with sleep, appetite and energy changes. If that sounds like you, it is worth seeing a doctor.": "اداسی آتی جاتی ہے، اور اکثر اس کی وجہ ہوتی ہے۔ ڈپریشن میں دن کا زیادہ حصہ، تقریباً روز، دو ہفتے یا اس سے زیادہ مزاج گرا رہتا ہے یا دلچسپی ختم ہو جاتی ہے، اور اکثر نیند، بھوک اور توانائی بھی بدلتی ہے۔ اگر یہ آپ جیسا لگے تو ڈاکٹر کو دکھانا اچھا ہے۔",
+"Pressure turns into worry": "دباؤ فکر بن جاتا ہے",
+"Worry keeps you awake": "فکر جگائے رکھتی ہے",
+"Tiredness makes stress feel bigger": "تھکن دباؤ کو بڑا کر دیتی ہے",
+"→ Life stress to anxiety": "← زندگی کے دباؤ سے گھبراہٹ تک",
+"→ Anxiety to poor sleep": "← گھبراہٹ سے کم نیند تک",
+"→ Poor sleep to life stress": "← کم نیند سے زندگی کے دباؤ تک",
+"Back to top": "واپس اوپر جائیں",
+"An empty bed of soil, waiting for its first seed": "مٹی کی خالی کیاری، پہلے بیج کے انتظار میں",
+"What grows from what": "کس چیز سے کیا اُگتا ہے",
+"Rest days bridge a missed day on their own": "کوئی دن چھوٹ جائے تو آرام کے دن خود ہی سلسلہ جوڑے رکھتے ہیں",
+"Show another expression": "کوئی اور تاثر دکھائیں",
+"Next card": "اگلا کارڈ",
+"Previous card": "پچھلا کارڈ",
 "Notifications": "نوٹیفکیشنز",
 "Off until you turn them on. They never show what anyone wrote, so they are safe on a lock screen.": "جب تک آپ خود آن نہ کریں، یہ بند رہتے ہیں۔ ان میں کبھی کسی کا لکھا ہوا نظر نہیں آتا، اس لیے لاک اسکرین پر بھی محفوظ ہیں۔",
 "A soft nudge at your time. It only says “A quiet minute for yourself?”": "آپ کے چنے ہوئے وقت پر ہلکی سی یاد دہانی۔ اس میں بس لکھا ہوتا ہے ”اپنے لیے ایک پُرسکون لمحہ؟“",
@@ -4103,5 +4116,17 @@ export const PATTERNS: [string, string][] = [
 [
 "{0} sources shown",
 "{0} ماخذ دکھائے گئے"
+],
+[
+"Your progress: {0} day streak",
+"آپ کی پیش رفت: لگاتار {0} دن"
+],
+[
+"Badge earned: {0}",
+"نشان ملا: {0}"
+],
+[
+"Step {0}: {1}",
+"قدم {0}: {1}"
 ]
 ]

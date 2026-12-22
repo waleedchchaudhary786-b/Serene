@@ -175,7 +175,7 @@ function MonthDots() {
               <motion.span key={k} initial={{ opacity: 0, transform: 'scale(0.6)' }} whileInView={{ opacity: 1, transform: 'scale(1)' }} viewport={{ once: true }} transition={{ delay: k * 0.015 }}
                 className={`grid aspect-square place-items-center rounded-full ${d?.kinds.length ? 'ring-2 ring-accent ring-offset-2 ring-offset-[var(--surface)]' : ''}`}
                 style={{ background: d?.light != null ? col(d.light) : 'transparent', border: d?.light != null ? 'none' : '1px dashed var(--line)', color: d?.light != null ? '#1d2320' : undefined }}
-                title={d ? d.date.toDateString() : undefined}>{k + 1}</motion.span>
+                title={d ? d.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : undefined}>{k + 1}</motion.span>
             )
           })}
         </div>

@@ -120,7 +120,7 @@ function MoodWeek() {
               ? <BuddyFace size={30} force={faceFor(entry.level)} exact still level={entry.level} />
               : <span className="grid size-[30px] place-items-center"><span className="size-2 rounded-full bg-line" /></span>}
             <span className={`font-mono text-[0.68rem] ${i === 6 ? 'text-accent' : 'text-muted'}`}>{i === 6 ? 'today' : day.toLocaleDateString('en', { weekday: 'narrow' })}</span>
-            <span className="sr-only">{day.toDateString()}: {entry ? entry.label : 'no answer'}</span>
+            <span className="sr-only">{day.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}: {entry ? entry.label : 'no answer'}</span>
           </li>
         ))}
       </ol>

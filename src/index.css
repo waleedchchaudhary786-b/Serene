@@ -6,7 +6,7 @@
    ───────────────────────────────────────────────────────────── */
 
 :root,
-[data-theme='day'] {
+[data-serene='day'] {
   --bg: #eee4d3;
   --surface: #f7f0e4;
   --zone: #e4d5bd;
@@ -42,7 +42,7 @@
   color-scheme: light;
 }
 
-[data-theme='night'] {
+[data-serene='night'] {
   --bg: #0f1514;
   --surface: #161f1d;
   --zone: #121a18;

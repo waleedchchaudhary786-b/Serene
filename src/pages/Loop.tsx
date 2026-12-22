@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence } from 'motion/react'
 import { motion } from '../utils/loop'
 import { Link } from 'react-router-dom'
@@ -22,16 +22,38 @@ const EDGES: { id: EdgeId; from: NodeId; to: NodeId; d: string; label: string; f
   { id: 'is', from: 'sleep', to: 'stress', d: 'M200 490 Q 240 250 440 150', label: 'tiredness makes stress feel bigger', fix: 'Anchor your mornings', how: 'Get up at the same time every day and get daylight early. Both help your body clock settle.', src: ['cbti', 'light'] },
 ]
 
-function Flow({ d, broken, color, i }: { d: string; broken: boolean; color: string; i: number }) {
+/* The dots and the pulsing rings lie between two still drawings, each on its own small layer that the graphics chip moves.
+   Inside the drawing they made the browser repaint all of it, soft glow included, on every frame. */
+const W = 1000, H = 700
+const at = (x: number, y: number) => `translate(${((x / W) * 100).toFixed(3)}%, ${((y / H) * 100).toFixed(3)}%)`
+/** Steps along a curve ("M x y Q cx cy x y"), evenly spaced, so a dot travels it at a steady pace. */
+function steps(d: string, n = 40): Keyframe[] {
+  const [x0, y0, cx, cy, x1, y1] = d.match(/-?[\d.]+/g)!.map(Number)
+  const pt = (t: number) => [(1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1, (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y1]
+  const pts = Array.from({ length: 401 }, (_, i) => pt(i / 400)), run = [0]
+  for (let i = 1; i < pts.length; i++) run.push(run[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
+  let j = 0
+  return Array.from({ length: n + 1 }, (_, i) => { const want = (run[400] * i) / n; while (j < 400 && run[j] < want) j++; return { transform: at(pts[j][0], pts[j][1]) } })
+}
+
+function Flow({ d, broken, color, i, live }: { d: string; broken: boolean; color: string; i: number; live: boolean }) {
+  const ref = useRef<HTMLDivElement>(null), runs = useRef<Animation[]>([])
   const dur = broken ? 9 : 2.6
+  const slots = document.documentElement.classList.contains('touch') ? [0, 2] : [0, 1, 2, 3]
+  useLayoutEffect(() => {
+    const frames = steps(d)
+    runs.current = [...ref.current!.children].map((el, n) => el.animate(frames, { duration: dur * 1000, iterations: Infinity, delay: ((-(slots[n] * dur) / 4 - i * 0.3) * 1000) }))
+    return () => runs.current.forEach((r) => r.cancel())
+  }, [d, dur]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { runs.current.forEach((r) => (live ? r.play() : r.pause())) }, [live, dur])
   return (
-    <>
-      {(document.documentElement.classList.contains('touch') ? [0, 2] : [0, 1, 2, 3]).map((k) => (
-        <circle key={`${k}-${broken}`} r={broken ? 4 : 6} fill={color} opacity={broken ? 0.35 : 0.95}>
-          <animateMotion dur={`${dur}s`} repeatCount="indefinite" begin={`${-(k * dur) / 4 - i * 0.3}s`} path={d} />
-        </circle>
+    <div ref={ref}>
+      {slots.map((k) => (
+        <span key={k} className="absolute inset-0">
+          <span className="absolute top-0 left-0 block aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ width: broken ? '0.8%' : '1.2%', background: color, opacity: broken ? 0.35 : 0.95 }} />
+        </span>
       ))}
-    </>
+    </div>
   )
 }
 
@@ -45,8 +67,7 @@ export default function Loop() {
   const node = sel in NODES ? NODES[sel as NodeId] : null
   const edge = EDGES.find((e) => e.id === sel)
   // the diagram's flowing dots and pulsing circles stop while it is off screen
-  const [diagram, live] = useLive<SVGSVGElement>()
-  useEffect(() => { const el = diagram.current; if (!el) return; if (live) el.unpauseAnimations(); else el.pauseAnimations() }, [live, diagram])
+  const [diagram, live] = useLive<HTMLDivElement>()
 
   return (
     <>
@@ -58,18 +79,35 @@ export default function Loop() {
           <div className="relative">
             <motion.div className="absolute inset-[10%] rounded-full blur-3xl" animate={{ opacity: 0.15 + heat * 0.35, scale: 0.85 + heat * 0.2 }} transition={{ duration: 1.5 }}
               style={{ background: 'radial-gradient(circle, var(--alert), transparent 70%)' }} />
-            <svg ref={diagram} viewBox="0 0 1000 700" className="relative w-full">
+            <div ref={diagram} className="relative">
+            <svg viewBox="0 0 1000 700" className="relative w-full">
               <defs>
                 <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="var(--ink)" opacity=".5" /></marker>
               </defs>
-              {EDGES.map((e, i) => {
+              {EDGES.map((e) => {
                 const b = broken.includes(e.id)
                 return (
                   <g key={e.id} onClick={() => setSel(e.id)} className="cursor-pointer">
                     <path d={e.d} fill="none" stroke="transparent" strokeWidth="40" />
                     <motion.path d={e.d} fill="none" stroke="var(--ink)" strokeWidth={sel === e.id ? 3 : 2} markerEnd="url(#arrow)"
                       animate={{ opacity: b ? 0.18 : 0.45, strokeDasharray: b ? '4 12' : '0 0' }} transition={{ duration: 0.8 }} />
-                    <Flow d={e.d} broken={b} color={NODES[e.from].c} i={i} />
+                  </g>
+                )
+              })}
+            </svg>
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+              {EDGES.map((e, i) => { const b = broken.includes(e.id); return <Flow key={`${e.id}-${b}`} d={e.d} broken={b} color={NODES[e.from].c} i={i} live={live} /> })}
+              {Object.values(NODES).map((n, i) => (
+                <span key={n.t} className="absolute aspect-square w-[14%] -translate-x-1/2 -translate-y-1/2" style={{ left: `${(n.x / W) * 100}%`, top: `${(n.y / H) * 100}%` }}>
+                  <motion.span className="absolute inset-0 rounded-full opacity-[0.18]" style={{ background: n.c }} animate={live ? { scale: [1, (70 + 18 * heat) / 70, 1] } : { scale: 1 }} transition={live ? { duration: 2.4 - heat, repeat: Infinity, delay: i * 0.4 } : { duration: 0 }} />
+                </span>
+              ))}
+            </div>
+            <svg viewBox="0 0 1000 700" className="pointer-events-none absolute inset-0 h-full w-full">
+              {EDGES.map((e, i) => {
+                const b = broken.includes(e.id)
+                return (
+                  <g key={e.id} onClick={() => setSel(e.id)} className="pointer-events-auto cursor-pointer">
                     <AnimatePresence>{b && (
                       <motion.g initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0, opacity: 0 }} transition={{ duration: 0.6, ease: EXHALE }}
                         style={{ transformOrigin: '50% 50%' }}>
@@ -79,11 +117,10 @@ export default function Loop() {
                   </g>
                 )
               })}
-              {(Object.keys(NODES) as NodeId[]).map((k, i) => {
+              {(Object.keys(NODES) as NodeId[]).map((k) => {
                 const n = NODES[k]
                 return (
-                  <g key={k} onClick={() => setSel(k)} className="cursor-pointer" role="button" tabIndex={0} aria-label={n.t} onKeyDown={(e) => e.key === 'Enter' && setSel(k)}>
-                    <motion.circle cx={n.x} cy={n.y} fill={n.c} opacity=".18" animate={live ? { r: [70, 70 + 18 * heat, 70] } : { r: 70 }} transition={live ? { duration: 2.4 - heat, repeat: Infinity, delay: i * 0.4 } : { duration: 0 }} />
+                  <g key={k} onClick={() => setSel(k)} className="pointer-events-auto cursor-pointer" role="button" tabIndex={0} aria-label={n.t} onKeyDown={(e) => e.key === 'Enter' && setSel(k)}>
                     <motion.circle cx={n.x} cy={n.y} r="62" fill={n.c} animate={{ scale: sel === k ? 1.08 : 1 }} style={{ transformOrigin: '50% 50%' }} transition={{ duration: 0.6, ease: EXHALE }} />
                     <text x={n.x} y={n.y + 7} textAnchor="middle" fontSize="23" fontFamily="Fraunces Variable, serif" fill="#fff8ee">{n.t}</text>
                   </g>
@@ -93,6 +130,7 @@ export default function Loop() {
               <motion.text x="500" y="452" textAnchor="middle" fontSize="54" fontFamily="Fraunces Variable, serif" fill="var(--ink)" key={heat}
                 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>{Math.round(heat * 100)}%</motion.text>
             </svg>
+            </div>
             <p className="label text-center">tap a circle or an arrow</p>
           </div>
 

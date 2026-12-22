@@ -65,7 +65,7 @@ export function initNative(navigateBack: () => void) {
   document.documentElement.classList.add('native', `native-${platform}`)
 
   // Both platforms draw edge to edge; the layout pads itself with env(safe-area-inset-*).
-  syncStatusBar(document.documentElement.dataset.theme === 'night' ? 'night' : 'day')
+  syncStatusBar(document.documentElement.dataset.serene === 'night' ? 'night' : 'day')
 
   // Hide the splash once the first frame has painted.
   requestAnimationFrame(() => requestAnimationFrame(() => { lazy.splash().then((m) => m.SplashScreen.hide({ fadeOutDuration: 450 })).catch(() => {}) }))

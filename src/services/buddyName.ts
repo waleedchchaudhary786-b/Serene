@@ -9,4 +9,4 @@ export const NAMES = {
 
 export const nameFor = (night: boolean) => (night ? NAMES.night : NAMES.day)
 export const useBuddyName = () => nameFor(useTheme().theme === 'night')
-export const isNightNow = () => typeof document !== 'undefined' && document.documentElement.dataset.theme === 'night'
+export const isNightNow = () => typeof document !== 'undefined' && document.documentElement.dataset.serene === 'night'

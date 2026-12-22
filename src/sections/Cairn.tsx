@@ -28,7 +28,7 @@ function Stone({ s, i, p }: { s: typeof STONES[number]; i: number; p: MotionValu
       <svg width={s.w} height={s.h} viewBox={`0 0 ${s.w} ${s.h}`} className="max-w-[80vw] drop-shadow-[0_10px_18px_rgba(30,35,32,0.18)]">
         <path d={s.d} style={{ fill: `var(--hill-${Math.min(5, i + 2)})` }} className="transition-[fill] duration-1000" />
       </svg>
-      <span className="absolute font-mono text-[0.72rem] tracking-[0.12em] text-[var(--bg)] uppercase [[data-theme=night]_&]:text-ink">{s.label}</span>
+      <span className="absolute font-mono text-[0.72rem] tracking-[0.12em] text-[var(--bg)] uppercase [[data-serene=night]_&]:text-ink">{s.label}</span>
     </motion.div>
   )
 }

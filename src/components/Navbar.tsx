@@ -54,7 +54,7 @@ export function Navbar() {
     }
     const timers = [60, 400, 800, 1300, 2000].map((ms) => setTimeout(watch, ms)) // the next page arrives under the curtain
     addEventListener('resize', watch)
-    const mo = new MutationObserver(watch); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    const mo = new MutationObserver(watch); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-serene'] })
     return () => { timers.forEach(clearTimeout); removeEventListener('resize', watch); mo.disconnect(); io?.disconnect() }
   }, [loc.pathname])
   useEffect(() => setMenu(false), [loc.pathname])

@@ -185,7 +185,7 @@ export function Feeders() {
           {FEEDERS.map(([t], i) => (
             <button key={t} ref={(el) => { chips.current[i] = el }} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onClick={() => setHover(i)}
               className={`absolute top-1/2 left-1/2 rounded-full border px-3 py-1.5 text-[0.8rem] before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] whitespace-nowrap sm:px-4 sm:py-2 sm:text-[0.9rem] transition-colors duration-500 ${hover === i ? 'border-glow bg-glow text-[#1d2320]' : 'border-[#eae5d8]/25 bg-[#1d2a27] text-[#eae5d8]'}`}
-              style={{ transform: placeChip(i, 0) }}>{t}</button>
+              style={{ transform: placeChip(i, 0), willChange: turning ? 'transform' : undefined }}>{t}</button>
           ))}
           <div className="absolute inset-[35%] grid place-items-center rounded-full border border-[#eae5d8]/20 sm:inset-[30%]">
             <motion.div className="h-full w-full rounded-full bg-[radial-gradient(circle,rgba(176,74,46,0.6),transparent_70%)]" animate={live ? { scale: [1, 1.08, 1] } : {}} transition={{ duration: 3, repeat: Infinity }} />

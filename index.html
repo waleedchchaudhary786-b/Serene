@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="day">
+<html lang="en" data-serene="day">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -27,7 +27,8 @@
       try {
         var t = localStorage.getItem('sukoon-theme');
         if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
-        document.documentElement.dataset.theme = t;
+        // Serene's own name for it: host pages (such as the preview) write their own data-theme on this element
+        document.documentElement.dataset.serene = t === 'night' ? 'night' : 'day';
       } catch (e) {}
       // and the language, so Urdu readers never see the page flip from left to right
       try { if (localStorage.getItem('sukoon-lang') === 'ur') { var h = document.documentElement; h.lang = 'ur'; h.dir = 'rtl'; h.classList.add('urdu') } } catch (e) {}

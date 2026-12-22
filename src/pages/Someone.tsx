@@ -6,7 +6,7 @@ import { PageHeader } from '../components/PageHeader'
 import { SourceTag } from '../components/SourceTag'
 import { NextRoom } from '../components/NextRoom'
 import { EMERGENCY } from '../data/helplines'
-import { EXHALE, Reveal } from '../utils/motion'
+import { EXHALE, Reveal, LIQUID } from '../utils/motion'
 import { PractiseTalk } from '../sections/care/PractiseTalk'
 import { useSwipe } from '../utils/swipe'
 import { waHref } from '../services/care'
@@ -60,7 +60,7 @@ export default function Someone() {
             {STEPS.map((x, k) => (
               <button key={x.t} type="button" role="tab" aria-selected={k === i} aria-label={`Step ${k + 1}: ${x.t}`} onClick={() => go(k)}
                 className={`relative z-10 grid size-11 place-items-center rounded-full border-2 font-serif text-lg transition-colors duration-500 ${k <= i ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface text-muted'}`}>
-                {k === i && !reduce && <motion.span layoutId="step-ring" className="absolute -inset-1.5 rounded-full border-2 border-accent/40" transition={{ type: 'spring', stiffness: 300, damping: 26 }} />}
+                {k === i && !reduce && <motion.span layoutId="step-ring" className="absolute -inset-1.5 rounded-full border-2 border-accent/40" transition={LIQUID} />}
                 {x.g}
               </button>
             ))}

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Phone, MapPin, ExternalLink, Copy, Check, Globe } from 'lucide-react'
 import { CITIES, SERVICES, TYPE_LABEL, CITY_COUNT, type Service, type ServiceType } from '../data/services'
-import { EXHALE } from '../utils/motion'
+import { EXHALE, LIQUID } from '../utils/motion'
 
 const DOT: Record<ServiceType, string> = {
   government: 'bg-accent',
@@ -74,7 +74,7 @@ export function CityDirectory() {
           return (
             <button key={c} role="tab" aria-selected={on} type="button" onClick={() => { setCity(c); setType('all') }}
               className={`tap relative shrink-0 rounded-full border px-4 text-[0.95rem] transition-colors ${on ? 'border-transparent text-bg' : 'border-line text-ink hover:border-accent'}`}>
-              {on && <motion.span layoutId="city-pill" className="absolute inset-0 rounded-full bg-ink" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
+              {on && <motion.span layoutId="city-pill" className="absolute inset-0 rounded-full bg-ink" transition={LIQUID} />}
               <span className="relative z-10 inline-flex items-center gap-2">{c === 'Online' ? <Globe size={14} aria-hidden="true" /> : null}{c}<span className={`font-mono text-[0.7rem] ${on ? 'opacity-70' : 'text-muted'}`}>{CITY_COUNT(c)}</span></span>
             </button>
           )

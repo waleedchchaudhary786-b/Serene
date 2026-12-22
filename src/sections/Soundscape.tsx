@@ -1,3 +1,4 @@
+import { LIQUID } from '../utils/motion'
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { Play, Pause } from 'lucide-react'
@@ -97,7 +98,7 @@ export function Soundscape() {
           {(Object.keys(MODES) as Mode[]).map((m) => (
             <button key={m} onClick={() => pickMode(m)} aria-pressed={mode === m}
               className={`tap relative overflow-hidden rounded-2xl border px-5 py-3 text-left transition-colors duration-500 ${mode === m ? 'border-transparent text-on-accent' : 'border-line bg-surface'}`}>
-              {mode === m && <motion.span layoutId="snd" className="absolute inset-0 bg-accent" transition={{ duration: 0.6 }} />}
+              {mode === m && <motion.span layoutId="snd" className="absolute inset-0 bg-accent" transition={LIQUID} />}
               <span className="relative block font-semibold">{MODES[m].t}</span><span className="relative block text-[0.9rem] opacity-80">{MODES[m].s}</span>
             </button>
           ))}

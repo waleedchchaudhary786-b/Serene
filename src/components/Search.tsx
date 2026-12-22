@@ -6,7 +6,7 @@ import { Search as Icon, CornerDownLeft } from 'lucide-react'
 import { HELPLINES } from '../data/helplines'
 import { SERVICES } from '../data/services'
 import { SPACES } from '../services/forum'
-import { EXHALE } from '../utils/motion'
+import { EXHALE, LIQUID } from '../utils/motion'
 import { pauseScroll } from './SmoothScroll'
 import { useHelp } from './HelpContext'
 import { detectCrisis } from '../utils/safety'
@@ -105,7 +105,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
               {res.map((e, k) => (
                 <li key={e.t + k}>
                   <button onMouseEnter={() => setI(k)} onClick={() => go(e)} className="relative flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left">
-                    {k === i && <motion.span layoutId="sr" className="absolute inset-0 rounded-2xl bg-surface" transition={{ duration: 0.25 }} />}
+                    {k === i && <motion.span layoutId="sr" className="absolute inset-0 rounded-2xl bg-surface" transition={LIQUID} />}
                     <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line font-mono text-[0.78rem] text-accent">{e.g}</span>
                     <span className="relative flex-1"><span className="block font-semibold">{e.t}</span><span className="block text-[0.85rem] text-muted">{e.sub}</span></span>
                     {k === i && <CornerDownLeft size={15} className="relative text-muted" />}

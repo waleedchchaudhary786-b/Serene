@@ -9,7 +9,7 @@ import { FlipCards } from '../components/FlipCards'
 import { BuddyFace } from '../components/chat/Face'
 import { waHref } from '../services/care'
 import { useLang } from '../i18n/lang'
-import { EXHALE, Reveal } from '../utils/motion'
+import { EXHALE, Reveal, LIQUID } from '../utils/motion'
 import { buzz } from '../native'
 
 /* Talking with family: why it can feel so hard here, the beliefs you may meet and what is true,
@@ -104,7 +104,7 @@ export default function Family() {
                   <div className="mt-2 flex gap-1 rounded-full border border-line bg-surface p-1">
                     {([['en', 'English'], ['ur', 'اردو'], ['ru', 'Roman Urdu']] as [L, string][]).map(([k, t]) => (
                       <button key={k} type="button" onClick={() => setOut(k)} className={`relative tap rounded-full px-3 text-[0.9rem] ${out === k ? 'text-on-accent' : 'text-muted'}`}>
-                        {out === k && <motion.span layoutId="fam-lang" className="absolute inset-0 rounded-full bg-accent" transition={{ duration: 0.5, ease: EXHALE }} />}
+                        {out === k && <motion.span layoutId="fam-lang" className="absolute inset-0 rounded-full bg-accent" transition={LIQUID} />}
                         <span className={`relative ${k === 'ur' ? 'font-urdu' : ''}`}>{t}</span>
                       </button>
                     ))}

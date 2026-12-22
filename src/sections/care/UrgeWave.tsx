@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Play, Pause, RotateCcw } from 'lucide-react'
 import { buzz, holdAwake } from '../../native'
 import { SourceTag } from '../../components/SourceTag'
-import { EXHALE } from '../../utils/motion'
+import { EXHALE, LIQUID } from '../../utils/motion'
 import { Done } from './Done'
 import { WaveScene } from './WaveScene'
 
@@ -54,7 +54,7 @@ export function UrgeWave() {
         <div className="mt-5 flex gap-2" role="radiogroup" aria-label="How long">
           {([5, 15] as const).map((m) => (
             <button key={m} type="button" role="radio" aria-checked={mins === m} onClick={() => { setMins(m); setLeft(m * 60); setRun(false); setAfter(null) }} className={`tap relative rounded-full border px-5 transition-colors duration-500 ${mins === m ? 'border-accent text-on-accent' : 'border-line'}`}>
-              {mins === m && <motion.span layoutId="wave-mins" className="absolute inset-0 rounded-full bg-accent" transition={{ duration: 0.5, ease: EXHALE }} />}
+              {mins === m && <motion.span layoutId="wave-mins" className="absolute inset-0 rounded-full bg-accent" transition={LIQUID} />}
               <span className="relative">{m} minutes</span>
             </button>
           ))}
@@ -81,7 +81,7 @@ export function UrgeWave() {
         <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Something to do">
           {(Object.keys(KINDS) as Kind[]).map((k) => (
             <button key={k} type="button" role="tab" aria-selected={kind === k} onClick={() => setKind(k)} className={`tap relative rounded-full border px-4 text-[0.92rem] ${kind === k ? 'border-transparent text-[#1d2320]' : 'border-line'}`}>
-              {kind === k && <motion.span layoutId="wave-kind" className="absolute inset-0 rounded-full" style={{ background: KINDS[k].c }} transition={{ duration: 0.5, ease: EXHALE }} />}
+              {kind === k && <motion.span layoutId="wave-kind" className="absolute inset-0 rounded-full" style={{ background: KINDS[k].c }} transition={LIQUID} />}
               <span className="relative">{KINDS[k].t}</span>
             </button>
           ))}

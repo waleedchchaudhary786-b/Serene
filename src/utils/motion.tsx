@@ -8,6 +8,10 @@ import { pageReady } from '../components/RouteCurtain'
 import { useMotionValue, useSpring } from 'motion/react'
 
 export const EXHALE = [0.22, 1, 0.36, 1] as const
+/** Things that glide from place to place (chosen tabs, pills, switches): they flow over and settle, like a drop of water. */
+export const LIQUID = { type: 'spring', visualDuration: 0.42, bounce: 0.26 } as const
+/** Things that arrive (popups, chat bubbles, cards): a softer version of the same. */
+export const FLOAT = { type: 'spring', visualDuration: 0.55, bounce: 0.18 } as const
 
 /** Whether endless decorative loops should run here: only while the element is on (or near) the screen, and never with
     reduced motion. Animations off screen still cost frames on phones, which is what made scrolling jitter. */
@@ -39,8 +43,9 @@ export function Reveal({ children, delay = 0, stagger, className, as = 'div' }: 
   const M = motion[as] as typeof motion.div
   // a whole transform string with opacity runs on the graphics chip, so reveals stay smooth while the page scrolls
   const item: Variants = {
-    hidden: { opacity: 0, transform: reduce ? 'none' : FINE ? 'translateY(22px)' : 'translateY(14px)' },
-    show: { opacity: 1, transform: 'none', transition: { duration: 0.85, ease: EXHALE, ...(stagger ? {} : { delay }) } },
+    hidden: { opacity: 0, transform: reduce ? 'none' : FINE ? 'translateY(38px) scale(0.985)' : 'translateY(26px) scale(0.985)' },
+    // written out in full: 'none' would be read as scale(0)
+    show: { opacity: 1, transform: reduce ? 'none' : 'translateY(0px) scale(1)', transition: { duration: 1, ease: EXHALE, ...(stagger ? {} : { delay }) } },
   }
   if (!stagger) {
     return (
@@ -82,8 +87,8 @@ export function PageTransition({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   return (
     <motion.div
-      initial={{ opacity: 0, transform: reduce ? 'none' : 'translateY(10px)' }}
-      animate={{ opacity: 1, transform: 'translateY(0px)', transition: { duration: DUR.slow, ease: EXHALE, delay: reduce ? 0 : 0.18 } }}
+      initial={{ opacity: 0, transform: reduce ? 'none' : 'translateY(26px)' }}
+      animate={{ opacity: 1, transform: 'translateY(0px)', transition: { duration: reduce ? DUR.slow : 0.9, ease: EXHALE, delay: reduce ? 0 : 0.18 } }}
       exit={{ opacity: reduce ? 0 : 0.99, transition: { duration: reduce ? DUR.quick : 0.45, ease: 'linear' } }}
       // a transform left on the page (even translateY(0px)) makes every fixed popup inside it line up with the whole
       // page instead of the screen, so it is cleared once the page has settled
@@ -129,11 +134,11 @@ export function SplitText({ words, className = '', delay = 0, step = 0.07, inVie
         const [t, c] = typeof w === 'string' ? [w, ''] : w
         return (
           <span key={i} className="inline-block overflow-visible whitespace-pre">
-            <motion.span className={`inline-block ${c}`}
+            <motion.span className={`inline-block origin-bottom-left rtl:origin-bottom-right ${c}`}
               variants={{
                 // the soft blur is for big screens; on phones the words rise without it, which keeps them on the graphics chip
-                hidden: reduce ? { opacity: 0 } : FINE ? { opacity: 0, transform: 'translateY(0.45em)', filter: 'blur(12px)' } : { opacity: 0, transform: 'translateY(0.45em)' },
-                show: { opacity: 1, transform: 'none', ...(FINE && !reduce ? { filter: 'blur(0px)' } : {}), transition: { duration: 1.1, ease: EXHALE } },
+                hidden: reduce ? { opacity: 0 } : FINE ? { opacity: 0, transform: 'translateY(0.6em) rotate(4deg)', filter: 'blur(10px)' } : { opacity: 0, transform: 'translateY(0.6em) rotate(4deg)' },
+                show: { opacity: 1, transform: 'translateY(0em) rotate(0deg)', ...(FINE && !reduce ? { filter: 'blur(0px)' } : {}), transition: { duration: 1.1, ease: EXHALE } },
               }}>{t}</motion.span>{i < words.length - 1 ? ' ' : ''}
           </span>
         )

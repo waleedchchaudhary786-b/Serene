@@ -5,7 +5,7 @@ import { Phone } from 'lucide-react'
 import { EMERGENCY, TALK } from '../../data/helplines'
 import { openStatus } from '../../services/care'
 import { OpenDot } from '../../components/HelplineCard'
-import { EXHALE } from '../../utils/motion'
+import { EXHALE, LIQUID } from '../../utils/motion'
 import { buzz } from '../../native'
 
 /* Not sure who to call? One question, and the right numbers rise to the top. */
@@ -28,7 +28,7 @@ export function WhoToCall() {
           <motion.button key={q.k} type="button" onClick={() => { setK(q.k); buzz('tick') }} aria-pressed={k === q.k}
             initial={{ opacity: 0, transform: 'translateY(8px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ delay: i * 0.06, duration: 0.5, ease: EXHALE }} whileTap={{ transform: 'scale(0.95)' }}
             className={`tap relative rounded-full border px-4 ${k === q.k ? 'border-transparent text-on-accent' : 'border-line bg-surface'}`}>
-            {k === q.k && <motion.span layoutId="who-pill" className={`absolute inset-0 rounded-full ${q.k === 'danger' || q.k === 'other' ? 'bg-alert' : 'bg-accent'}`} transition={{ duration: 0.5, ease: EXHALE }} />}
+            {k === q.k && <motion.span layoutId="who-pill" className={`absolute inset-0 rounded-full ${q.k === 'danger' || q.k === 'other' ? 'bg-alert' : 'bg-accent'}`} transition={LIQUID} />}
             <span className="relative">{q.t}</span>
           </motion.button>
         ))}

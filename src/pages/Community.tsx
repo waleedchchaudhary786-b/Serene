@@ -5,7 +5,7 @@ import { motion } from '../utils/loop'
 import { Search, PenLine, MessageCircle, EyeOff, Eye } from 'lucide-react'
 import { RoomHero } from '../components/RoomHero'
 import { NextRoom } from '../components/NextRoom'
-import { EXHALE } from '../utils/motion'
+import { EXHALE, LIQUID } from '../utils/motion'
 import { local } from '../services/store'
 import { randomName, weekPrompt } from '../services/community'
 import { SPACES, deleteThread, isLive, listThreads, me, reported, subscribe, hiddenSpaces, setHiddenSpaces, type Space, type Thread } from '../services/forum'
@@ -107,7 +107,7 @@ export default function Community() {
               {[{ key: 'all' as const, t: 'All spaces', g: '✺', c: '#1d2320' }, ...SPACES].map((s) => (
                 <button key={s.key} onClick={() => setSpace(s.key)} aria-pressed={space === s.key}
                   className={`tap relative flex shrink-0 items-center gap-3 rounded-2xl px-3 py-2 text-left text-[0.95rem] whitespace-nowrap transition-colors duration-500 ${space === s.key ? 'text-ink' : 'text-muted hover:text-ink'}`}>
-                  {space === s.key && <motion.span layoutId="space" className="absolute inset-0 rounded-2xl border border-line bg-surface" transition={{ duration: 0.5, ease: EXHALE }} />}
+                  {space === s.key && <motion.span layoutId="space" className="absolute inset-0 rounded-2xl border border-line bg-surface" transition={LIQUID} />}
                   <span className="relative grid h-7 w-7 place-items-center rounded-full text-[0.8rem] text-[#fff6ec]" style={{ background: s.c }}>{s.g}</span>
                   <span className="relative flex-1">{s.t}</span>
                   <span className="relative font-mono text-[0.72rem] text-muted">{s.key === 'all' ? threads.filter((t) => !hidden.has(t.id)).length : count(s.key)}</span>
@@ -155,7 +155,7 @@ export default function Community() {
             <div className="flex gap-1 rounded-full border border-line bg-surface p-1">
               {(['latest', 'support', 'unanswered'] as Sort[]).map((k) => (
                 <button key={k} onClick={() => setSort(k)} className={`relative tap rounded-full px-3.5 text-[0.85rem] whitespace-nowrap ${sort === k ? 'text-on-accent' : 'text-muted'}`}>
-                  {sort === k && <motion.span layoutId="fsort" className="absolute inset-0 rounded-full bg-accent" transition={{ duration: 0.5, ease: EXHALE }} />}
+                  {sort === k && <motion.span layoutId="fsort" className="absolute inset-0 rounded-full bg-accent" transition={LIQUID} />}
                   <span className="relative">{k === 'latest' ? 'Latest' : k === 'support' ? 'Most support' : 'Unanswered'}</span>
                 </button>
               ))}

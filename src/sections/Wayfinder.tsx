@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { HELPLINES } from '../data/helplines'
 import { RoomArt } from './RoomArt'
-import { SplitText, EXHALE } from '../utils/motion'
+import { SplitText, EXHALE, LIQUID } from '../utils/motion'
 import { BuddyFace } from '../components/chat/Face'
 import { useBuddyName } from '../services/buddyName'
 import type { Expression } from '../services/buddyMood'
@@ -38,7 +38,7 @@ export function Wayfinder() {
               whileHover={{ transform: 'translateY(-3px)' }} whileTap={{ transform: 'scale(0.97)' }}
               className={`tap relative overflow-hidden rounded-full border px-5 py-3 text-left text-[1rem] transition-colors duration-500 ${sel === i ? 'border-transparent' : 'border-line bg-surface hover:border-ink/40'}`}
               style={sel === i ? { color: x.fg } : undefined}>
-              {sel === i && <motion.span layoutId="way" className="absolute inset-0" style={{ background: x.bg }} transition={{ duration: 0.6, ease: EXHALE }} />}
+              {sel === i && <motion.span layoutId="way" className="absolute inset-0" style={{ background: x.bg }} transition={LIQUID} />}
               <span className="relative">{x.t}</span>
             </motion.button>
           ))}

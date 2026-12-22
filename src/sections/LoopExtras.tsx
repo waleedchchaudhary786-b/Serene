@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence } from 'motion/react'
 import { motion } from '../utils/loop'
 import { Link } from 'react-router-dom'
-import { Reveal, SplitText, EXHALE, useLive, useTurns } from '../utils/motion'
+import { Reveal, SplitText, EXHALE, useLive, useTurns, LIQUID } from '../utils/motion'
 import { SourceTag } from '../components/SourceTag'
 
 /* ── 1. What happens in the body ─────────────────────────── */
@@ -76,7 +76,7 @@ export function LinkQuiz() {
                   {['Rarely', 'Sometimes', 'Often'].map((l, v) => (
                     <button key={l} onClick={() => setA((x) => ({ ...x, [i]: v }))} aria-pressed={a[i] === v}
                       className={`tap relative rounded-full border px-4 text-[0.88rem] transition-colors duration-400 ${a[i] === v ? 'border-accent text-on-accent' : 'border-line hover:border-ink/40'}`}>
-                      {a[i] === v && <motion.span layoutId={`q${i}`} className="absolute inset-0 rounded-full bg-accent" transition={{ duration: 0.5, ease: EXHALE }} />}
+                      {a[i] === v && <motion.span layoutId={`q${i}`} className="absolute inset-0 rounded-full bg-accent" transition={LIQUID} />}
                       <span className="relative">{l}</span>
                     </button>
                   ))}

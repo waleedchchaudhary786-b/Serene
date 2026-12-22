@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Shuffle, Trash2, Plus } from 'lucide-react'
 import { local } from '../services/store'
-import { EXHALE } from '../utils/motion'
+import { EXHALE, LIQUID } from '../utils/motion'
 import { SourceTag } from '../components/SourceTag'
 
 type Kind = 'reason' | 'person' | 'memory' | 'words'
@@ -34,7 +34,7 @@ export function HopeBox() {
         <div className="mt-6 flex flex-wrap gap-2">
           {KINDS.map((x) => (
             <button key={x.k} onClick={() => setKind(x.k)} aria-pressed={kind === x.k} className={`tap relative rounded-full border px-4 text-[0.9rem] transition-colors duration-500 ${kind === x.k ? 'border-transparent text-[#fff6ec]' : 'border-line'}`}>
-              {kind === x.k && <motion.span layoutId="hk" className="absolute inset-0 rounded-full" style={{ background: x.c }} transition={{ duration: 0.5, ease: EXHALE }} />}
+              {kind === x.k && <motion.span layoutId="hk" className="absolute inset-0 rounded-full" style={{ background: x.c }} transition={LIQUID} />}
               <span className="relative">{x.g} {x.t}</span>
             </button>
           ))}

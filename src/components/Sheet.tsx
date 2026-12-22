@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { X } from 'lucide-react'
-import { EXHALE } from '../utils/motion'
+import { EXHALE, FLOAT } from '../utils/motion'
 import { pauseScroll } from './SmoothScroll'
 
 /** Opens a native <dialog> with an entrance, and plays an exit before it really closes,
@@ -59,9 +59,9 @@ export function Sheet({ open, onClose, label, title, id, children, tone = 'zone'
       className={`sheet m-0 mt-auto max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 text-ink sm:m-auto ${wide ? 'sm:w-[min(46rem,94vw)]' : 'sm:w-[min(34rem,92vw)]'}`}>
       {mounted && (
         <motion.div
-          initial={{ opacity: 0, y: reduce ? 0 : 80, scale: reduce ? 1 : 0.98 }}
+          initial={{ opacity: 0, y: reduce ? 0 : 110, scale: reduce ? 1 : 0.95 }}
           animate={leaving ? { opacity: 0, y: reduce ? 0 : 60, scale: reduce ? 1 : 0.98 } : { opacity: 1, y: 0, scale: 1 }}
-          transition={leaving ? { duration: 0.32, ease: [0.4, 0, 1, 1] } : { duration: 0.6, ease: EXHALE }}
+          transition={leaving ? { duration: 0.32, ease: [0.4, 0, 1, 1] } : { ...FLOAT, opacity: { duration: 0.3 } }}
           onAnimationComplete={() => { if (leaving) finish() }}
           drag={reduce || leaving ? false : 'y'} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }}
           onDragEnd={(_, i) => { if (i.offset.y > 120 || i.velocity.y > 600) onClose() }}

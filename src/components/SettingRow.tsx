@@ -1,12 +1,14 @@
 import { motion } from 'motion/react'
+import { LIQUID } from '../utils/motion'
 
 /** An on and off switch, used across Your space. */
 export function Toggle({ on, onChange, label, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)}
       className={`tap relative inline-flex h-8 w-14 shrink-0 items-center rounded-full border transition-colors duration-500 disabled:opacity-45 ${on ? 'border-transparent bg-accent' : 'border-line bg-surface'}`}>
-      <motion.span layout transition={{ type: 'spring', stiffness: 500, damping: 34 }}
-        className={`absolute size-6 rounded-full shadow ${on ? 'right-1 bg-on-accent' : 'left-1 bg-ink/40'}`} />
+      <motion.span layout transition={LIQUID} className={`absolute size-6 ${on ? 'right-1' : 'left-1'}`}>
+        <span key={String(on)} className={`drop block size-6 rounded-full shadow ${on ? 'bg-on-accent' : 'bg-ink/40'}`} />
+      </motion.span>
     </button>
   )
 }

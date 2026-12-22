@@ -4,7 +4,7 @@ import { PageHeader } from '../components/PageHeader'
 import { SOURCES, type Source } from '../data/sources'
 import { Search as SearchIcon } from 'lucide-react'
 import { useLang } from '../i18n/lang'
-import { EXHALE } from '../utils/motion'
+import { EXHALE, LIQUID } from '../utils/motion'
 
 const GROUPS: [string, string[]][] = [
   ['Suicide prevention', ['nimhSigns', 'nimhFaq', 'askReview', 'safetyPlan', 'hopeBox']],
@@ -81,7 +81,7 @@ export default function Evidence() {
           <div className="no-scrollbar flex gap-1 overflow-x-auto" role="group" aria-label="Kind of source">
             {FILTERS.map(([name], k) => (
               <button key={name} type="button" aria-pressed={f === k} onClick={() => setF(k)} className={`tap relative shrink-0 rounded-full px-4 text-[0.9rem] font-semibold transition-colors duration-300 ${f === k ? 'text-on-accent' : 'text-ink/70 hover:text-ink'}`}>
-                {f === k && <motion.span layoutId="ev-filter" className="absolute inset-0 rounded-full bg-accent" transition={{ type: 'spring', stiffness: 260, damping: 30 }} />}
+                {f === k && <motion.span layoutId="ev-filter" className="absolute inset-0 rounded-full bg-accent" transition={LIQUID} />}
                 <span className="relative">{name}</span>
               </button>
             ))}

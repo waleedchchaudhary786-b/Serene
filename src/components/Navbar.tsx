@@ -12,7 +12,7 @@ import { useHelp } from './HelpContext'
 import { NAV } from './nav'
 import { Flame } from './practice/Flame'
 import { usePractice } from './practice/usePractice'
-import { EXHALE } from '../utils/motion'
+import { EXHALE, LIQUID } from '../utils/motion'
 import { HELPLINES } from '../data/helplines'
 import { pauseScroll } from './SmoothScroll'
 
@@ -80,7 +80,7 @@ export function Navbar() {
               <li key={n.to}>
                 <NavLink to={n.to} className={({ isActive }) => `relative tap inline-flex items-center rounded-full px-4 text-[0.93rem] no-underline transition-colors duration-500 ${isActive ? 'text-on-accent' : 'nav-idle text-ink/[0.88] hover:text-ink'}`}>
                   {({ isActive }) => (<>
-                    {isActive && <motion.span layoutId="nav-pill" className="absolute inset-y-1 inset-x-0 rounded-full bg-accent" transition={{ duration: 0.7, ease: EXHALE }} />}
+                    {isActive && <motion.span layoutId="nav-pill" className="absolute inset-y-1 inset-x-0" transition={LIQUID}><span className="drop block h-full w-full rounded-full bg-accent" /></motion.span>}
                     <span className="relative">{n.label}</span>
                   </>)}
                 </NavLink>

@@ -4,7 +4,7 @@ import { AnimatePresence } from 'motion/react'
 import { motion } from '../../utils/loop'
 import { ArrowUp, X, Maximize2, HelpCircle } from 'lucide-react'
 import { CrisisCard } from '../CrisisCard'
-import { EXHALE } from '../../utils/motion'
+import { EXHALE, FLOAT } from '../../utils/motion'
 import { reply, type Msg } from '../../utils/companion'
 import { buzz } from '../../native'
 import type { Faq } from '../../data/faq'
@@ -131,7 +131,7 @@ export function ChatBuddy() {
             <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.12 } }, open: { opacity: 1, transition: { delay: 0.26, duration: 0.45 } } }} ref={list} className="thin-scrollbar flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4" aria-live="polite">
               <AnimatePresence initial={false}>
                 {msgs.map((m) => (
-                  <motion.div key={m.id} initial={{ opacity: 0, y: 10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.45, ease: EXHALE }}
+                  <motion.div key={m.id} initial={{ opacity: 0, y: 16, scale: 0.88 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ ...FLOAT, opacity: { duration: 0.25 } }} style={{ originX: m.from === 'me' ? 1 : 0, originY: 1 }}
                     className={`flex items-start gap-2 ${m.from === 'me' ? 'justify-end' : 'justify-start'}`}>
                     {m.from === 'bot' && (m.id === lastBot ? <span className="mt-1 shrink-0"><BuddyFace size={24} sad={!!m.crisis} /></span> : <span className="w-6 shrink-0" />)}
                     <div className="max-w-[84%]">

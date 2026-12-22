@@ -5,7 +5,7 @@ import { Shuffle } from 'lucide-react'
 import { RoomHero } from '../components/RoomHero'
 import { IfThen } from '../sections/care/IfThen'
 import { NextRoom } from '../components/NextRoom'
-import { EXHALE, Reveal } from '../utils/motion'
+import { EXHALE, Reveal, LIQUID } from '../utils/motion'
 import { local } from '../services/store'
 import { SourceTag } from '../components/SourceTag'
 import { Journal } from '../sections/Journal'
@@ -64,7 +64,7 @@ function Dial({ e, set }: { e: Energy; set: (e: Energy) => void }) {
         {LEVELS.map((l, k) => (
           <button key={l.t} onClick={() => set(k as Energy)} aria-pressed={e === k}
             className={`tap relative overflow-hidden rounded-2xl border px-5 py-3 text-left transition-colors duration-500 ${e === k ? 'border-transparent' : 'border-line bg-surface'}`} style={e === k ? { color: (l as { ink?: string }).ink ?? '#fff' } : undefined}>
-            {e === k && <motion.span layoutId="lvl" className="absolute inset-0" style={{ background: l.c }} transition={{ duration: 0.6, ease: EXHALE }} />}
+            {e === k && <motion.span layoutId="lvl" className="absolute inset-0" style={{ background: l.c }} transition={LIQUID} />}
             <span className="relative block font-semibold">{l.t}</span><span className="relative block text-[0.9rem] opacity-80">{l.s}</span>
           </button>
         ))}

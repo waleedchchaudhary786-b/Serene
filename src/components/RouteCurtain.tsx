@@ -51,7 +51,7 @@ export function RouteCurtain() {
   const { pathname } = useLocation()
   const reduce = useReducedMotion()
   const first = useRef(true)
-  const sheet = useRef<HTMLDivElement>(null), disc = useRef<HTMLSpanElement>(null), label = useRef<HTMLSpanElement>(null)
+  const sheet = useRef<HTMLDivElement>(null), disc = useRef<HTMLSpanElement>(null), label = useRef<HTMLSpanElement>(null), crest = useRef<HTMLSpanElement>(null), wake = useRef<HTMLSpanElement>(null)
 
   // the companion's face takes on each room's colour as you arrive
   useEffect(() => { const t = setTimeout(() => arriveAt(pathname), first.current ? 600 : 450); return () => clearTimeout(t) }, [pathname])
@@ -73,21 +73,27 @@ export function RouteCurtain() {
       run(lb.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 0.9, transform: 'translateY(0)' }], { duration: 420, delay: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' })) }
     const cover = m
       ? run(el.animate([{ clipPath: inset(m.r, 32), transform: 'none' }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', transform: 'none' }], { duration: 520, easing: EASE, fill: 'forwards' }))
-      : run(el.animate([{ transform: 'translate3d(0,100%,0)' }, { transform: 'translate3d(0,0,0)' }], { duration: touch ? 380 : 440, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' }))
+      : run(el.animate([{ transform: 'translate3d(0,calc(100% + 12svh),0)' }, { transform: 'translate3d(0,0,0)' }], { duration: touch ? 460 : 540, easing: 'cubic-bezier(0.62, 0.02, 0.24, 1)', fill: 'forwards' }))
+    // the edge that leads is a swell of water: it bulges as the sheet picks up speed and lies flat as it lands
+    const swell = (cap: HTMLElement | null, ms: number) => { if (cap) run(cap.animate([{ transform: 'scaleY(.35)' }, { transform: 'scaleY(1)', offset: 0.45 }, { transform: 'scaleY(.35)' }], { duration: ms, easing: 'ease-in-out', fill: 'forwards' })) }
+    if (!m) swell(crest.current, touch ? 460 : 540)
     run(d.animate([{ transform: 'scale(.5)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, delay: 120, easing: 'ease-out', fill: 'forwards' }))
     cover.finished.then(() => Promise.all([whenReady(pathname, 1500), new Promise((r) => setTimeout(r, 120))])).then(() => quiet(320)).then(frames).then(() => {
       if (!live) return
       run(d.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.7)', opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' }))
       if (lb) run(lb.animate([{ opacity: 0.9, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-8px)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' }))
-      const lift = run(el.animate([{ clipPath: 'none', transform: 'translate3d(0,0,0)' }, { clipPath: 'none', transform: 'translate3d(0,-100%,0)' }], { duration: touch ? 520 : 620, easing: 'cubic-bezier(0.7, 0, 0.3, 1)', fill: 'forwards' }))
+      swell(wake.current, touch ? 640 : 760)
+      const lift = run(el.animate([{ clipPath: 'none', transform: 'translate3d(0,0,0)' }, { clipPath: 'none', transform: 'translate3d(0,calc(-100% - 12svh),0)' }], { duration: touch ? 640 : 760, easing: 'cubic-bezier(0.66, 0, 0.22, 1)', fill: 'forwards' }))
       return lift.finished
     }).then(() => { if (live) { el.style.visibility = 'hidden'; anims.forEach((a) => a.cancel()) } }, () => {})
     return () => { live = false; anims.forEach((a) => a.cancel()); el.style.visibility = 'hidden' }
   }, [pathname, reduce])
 
   return (
-    <div ref={sheet} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[70] grid place-items-center will-change-transform" style={{ visibility: 'hidden', transform: 'translate3d(0,100%,0)' }}>
-      <span className="flex flex-col items-center gap-5">
+    <div ref={sheet} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[70] grid place-items-center will-change-transform" style={{ visibility: 'hidden', transform: 'translate3d(0,calc(100% + 12svh),0)' }}>
+      <span ref={crest} className="absolute -top-[11svh] left-[-8%] h-[22svh] w-[116%] rounded-[50%] bg-inherit" />
+      <span ref={wake} className="absolute -bottom-[11svh] left-[-8%] h-[22svh] w-[116%] rounded-[50%] bg-inherit" />
+      <span className="relative flex flex-col items-center gap-5">
         <span ref={disc} className="h-14 w-14 rounded-full bg-[var(--disc)] [html:not(.touch)_&]:shadow-[0_0_60px_10px_var(--disc-halo)]" style={{ opacity: 0 }} />
         <span ref={label} className="serif ital text-[1.6rem] leading-none sm:text-[2rem]" style={{ opacity: 0 }} />
       </span>

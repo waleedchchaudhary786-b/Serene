@@ -5,7 +5,7 @@ import { motion } from '../utils/loop'
 import { UserX, EyeOff, Smartphone, Trash2, Download, Mail, Server, MessageCircle, Lock, Phone, Baby, RefreshCw, Bell, BarChart3 } from 'lucide-react'
 import { PageHeader } from '../components/PageHeader'
 import { useHelp } from '../components/HelpContext'
-import { EXHALE, Reveal } from '../utils/motion'
+import { EXHALE, Reveal, LIQUID } from '../utils/motion'
 
 // The inbox people write to about their data. Set VITE_CONTACT_EMAIL in the host's settings to change it;
 // hello@serenepk.com works once the domain forwards it to a real inbox (SETUP.md, Publish).
@@ -144,7 +144,7 @@ export default function Privacy() {
               {SECTIONS.map((s, i) => (
                 <a key={s.id} href={`#${s.id}`} onClick={(e) => { e.preventDefault(); document.getElementById(s.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}
                   className={`relative flex items-center gap-3 rounded-full px-3 py-2 text-[0.92rem] no-underline transition-colors duration-500 ${active === s.id ? 'text-ink' : 'text-muted hover:text-ink'}`}>
-                  {active === s.id && <motion.span layoutId="toc" className="absolute inset-0 rounded-full border border-line bg-surface" transition={{ duration: 0.5, ease: EXHALE }} />}
+                  {active === s.id && <motion.span layoutId="toc" className="absolute inset-0 rounded-full border border-line bg-surface" transition={LIQUID} />}
                   <span className="relative font-mono text-[0.7rem]">{String(i + 1).padStart(2, '0')}</span>
                   <span className="relative">{s.t}</span>
                 </a>

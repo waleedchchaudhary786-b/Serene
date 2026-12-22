@@ -2,6 +2,7 @@
    Staff sign in with a link or a 6-digit code sent to their email. What they can do comes from the database (staff_emails → profiles.role):
    moderators review the forum queue, held posts, reports and the wall; the owner also manages staff and settings.
    Row-level security enforces all of this on the server; this page only shows what the database allows. */
+import { LIQUID } from '../utils/motion'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Session } from '@supabase/supabase-js'
@@ -259,7 +260,7 @@ function Room({ role, email }: { role: Role; email: string }) {
         {TABS.map((x) => (
           <button key={x.k} role="tab" aria-selected={tab === x.k} onClick={() => pick(x.k)}
             className={`relative shrink-0 rounded-full px-4 py-2 text-[0.9rem] ${tab === x.k ? 'text-on-accent' : 'text-muted hover:text-ink'}`}>
-            {tab === x.k && <motion.span layoutId="staff-tab" className="absolute inset-0 rounded-full bg-accent" transition={{ duration: 0.4, ease: [0.22, 0.9, 0.24, 1] }} />}
+            {tab === x.k && <motion.span layoutId="staff-tab" className="absolute inset-0 rounded-full bg-accent" transition={LIQUID} />}
             <span className="relative">{x.t}{x.n ? ` · ${x.n}` : ''}</span>
           </button>
         ))}

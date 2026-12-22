@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
-import { EXHALE } from '../../utils/motion'
+import { EXHALE, LIQUID } from '../../utils/motion'
 import { SourceTag } from '../../components/SourceTag'
 
 /** One short line up front; the rest opens on request. */
@@ -32,7 +32,7 @@ export function ChipReveal({ items, src }: { items: [string, string][]; src?: st
           <motion.li key={t} variants={{ h: { opacity: 0, y: 10, scale: 0.95 }, s: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.5, ease: EXHALE } } }}>
             <button onClick={() => setSel(sel === i ? null : i)} aria-expanded={sel === i}
               className={`tap relative flex items-center gap-2 rounded-full border px-4 py-2 text-[0.95rem] transition-colors duration-500 ${sel === i ? 'border-transparent text-on-accent' : 'border-line bg-surface hover:border-accent'}`}>
-              {sel === i && <motion.span layoutId={`chip-${items[0][0]}`} className="absolute inset-0 rounded-full bg-accent" transition={{ duration: 0.5, ease: EXHALE }} />}
+              {sel === i && <motion.span layoutId={`chip-${items[0][0]}`} className="absolute inset-0 rounded-full bg-accent" transition={LIQUID} />}
               <span className={`relative h-1.5 w-1.5 rounded-full ${sel === i ? 'bg-on-accent' : 'bg-glow'}`} /><span className="relative">{t}</span>
             </button>
           </motion.li>
@@ -62,7 +62,7 @@ export function SignsExplorer() {
       <div className="flex">
         {G.map((g, k) => (
           <button key={g.k} onClick={() => setI(k)} aria-pressed={i === k} className="tap relative flex-1 px-3 py-4 text-[0.92rem] font-semibold">
-            {i === k && <motion.span layoutId="signs" className="absolute inset-0" style={{ background: g.c }} transition={{ duration: 0.6, ease: EXHALE }} />}
+            {i === k && <motion.span layoutId="signs" className="absolute inset-0" style={{ background: g.c }} transition={LIQUID} />}
             <span className={`relative ${i === k ? 'text-[#fff6ec]' : 'text-muted'}`}>{g.k}</span>
           </button>
         ))}

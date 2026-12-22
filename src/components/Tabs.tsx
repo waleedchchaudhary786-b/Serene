@@ -1,3 +1,4 @@
+import { LIQUID } from '../utils/motion'
 import { useEffect, useRef } from 'react'
 import { motion } from 'motion/react'
 
@@ -16,7 +17,7 @@ export function Tabs<T extends string>({ id, tabs, value, onChange }: { id: stri
         {tabs.map((t) => (
           <button key={t.key} role="tab" aria-selected={value === t.key} onClick={() => onChange(t.key)}
             className={`relative tap whitespace-nowrap rounded-full px-4 text-[0.92rem] font-semibold transition-colors duration-500 sm:px-5 ${value === t.key ? 'text-on-accent' : 'text-ink/70 hover:text-ink'}`}>
-            {value === t.key && <motion.span layoutId={`tab-${id}`} className="absolute inset-0 rounded-full bg-accent" transition={{ type: 'spring', stiffness: 260, damping: 30, mass: 0.9 }} />}
+            {value === t.key && <motion.span layoutId={`tab-${id}`} className="absolute inset-0" transition={LIQUID}><span className="drop block h-full w-full rounded-full bg-accent" /></motion.span>}
             <span className="relative">{t.label}</span>
           </button>
         ))}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, animate, motion, useInView, useReducedMotion } from 'motion/react'
 import { BuddyFace } from '../components/chat/Face'
-import { EXHALE } from '../utils/motion'
+import { EXHALE, LIQUID } from '../utils/motion'
 
 /* One made-up week, told two ways. Inside the loop, each day's stress eats into that night's sleep, and the tired next day feels heavier.
    With break points, the same week happens, but one small step each day lets sleep recover and stress drift down.
@@ -86,7 +86,7 @@ export function ExampleWeek() {
           <div className="flex gap-1 rounded-full border border-line bg-surface p-1" role="radiogroup" aria-label="Which week">
             {[false, true].map((b) => (
               <button key={String(b)} role="radio" aria-checked={broken === b} onClick={() => setBroken(b)} className={`relative tap rounded-full px-4 text-[0.92rem] font-semibold ${broken === b ? 'text-on-accent' : 'text-muted'}`}>
-                {broken === b && <motion.span layoutId="wk" className={`absolute inset-0 rounded-full ${b ? 'bg-accent' : 'bg-alert'}`} transition={{ duration: 0.6, ease: EXHALE }} />}
+                {broken === b && <motion.span layoutId="wk" className={`absolute inset-0 rounded-full ${b ? 'bg-accent' : 'bg-alert'}`} transition={LIQUID} />}
                 <span className="relative">{b ? 'With break points' : 'Inside the loop'}</span>
               </button>
             ))}

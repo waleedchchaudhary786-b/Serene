@@ -3,7 +3,7 @@ import { AnimatePresence } from 'motion/react'
 import { motion } from '../../utils/loop'
 import { Copy, Check, Share2 } from 'lucide-react'
 import { isNative, shareText } from '../../native'
-import { Reveal, EXHALE } from '../../utils/motion'
+import { Reveal, EXHALE, LIQUID } from '../../utils/motion'
 import { local } from '../../services/store'
 import { SourceTag } from '../../components/SourceTag'
 
@@ -252,7 +252,7 @@ export function BodyMap() {
           </g>
           {SPOTS.map((p) => (
             <g key={p.id} onClick={() => setSel(p.id)} className="cursor-pointer" role="button" tabIndex={0} aria-label={p.t} onKeyDown={(e) => e.key === 'Enter' && setSel(p.id)}>
-              {sel === p.id && <motion.circle layoutId="aura" cx={p.x} cy={p.y} r="40" fill="url(#aura)" transition={{ duration: 0.7, ease: EXHALE }} />}
+              {sel === p.id && <motion.circle layoutId="aura" cx={p.x} cy={p.y} r="40" fill="url(#aura)" transition={LIQUID} />}
               <motion.circle cx={p.x} cy={p.y} r="16" fill="none" stroke="var(--alert)" animate={{ r: [8, 20], opacity: [0.8, 0] }} transition={{ duration: 2.2, repeat: Infinity, delay: SPOTS.indexOf(p) * 0.3 }} />
               <circle cx={p.x} cy={p.y} r={sel === p.id ? 8 : 6} fill={sel === p.id ? 'var(--alert)' : 'var(--ink)'} />
               <circle cx={p.x} cy={p.y} r="22" fill="transparent" />

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { RoomArt } from './RoomArt'
 import { Tilt } from '../components/Tilt'
 import { SplitText, useMedia } from '../utils/motion'
@@ -23,7 +23,7 @@ function Card({ r, i }: { r: typeof ROOMS[number]; i: number }) {
         <span className="font-mono text-sm opacity-70">{r.n} / 05</span>
         <span className="text-2xl transition-transform duration-700 ease-[var(--ease-exhale)] group-hover:translate-x-1 group-hover:-translate-y-1">↗</span>
       </div>
-      <div className="relative mx-auto my-auto h-28 w-28 sm:h-44 sm:w-44 transition-transform duration-[1200ms] ease-[var(--ease-exhale)] group-hover:scale-110 sm:h-52 sm:w-52">
+      <div style={{ willChange: 'transform' }} className="relative mx-auto my-auto h-28 w-28 sm:h-44 sm:w-44 transition-transform duration-[1200ms] ease-[var(--ease-exhale)] group-hover:scale-110 sm:h-52 sm:w-52">
         <RoomArt kind={r.kind} />
       </div>
       <h3 className="text-[2.2rem] sm:text-[3rem]">{r.title}</h3>
@@ -43,8 +43,9 @@ export function Rooms() {
     m(); addEventListener('resize', m); return () => removeEventListener('resize', m)
   }, [wide])
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  const x = useSpring(useTransform(scrollYProgress, [0, 1], [0, -dist]), { stiffness: 80, damping: 24 })
-  const bar = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
+  const x = useTransform(scrollYProgress, [0, 1], [0, -dist])
+  const flow = typeof CSS < 'u' && CSS.supports('animation-range', 'contain 0% contain 100%')
+  const rtl = document.documentElement.dir === 'rtl'
 
   const head = (
     <div className="mb-6 px-5 lg:mb-0 lg:w-[30rem] lg:shrink-0 lg:pl-[max(1.25rem,calc((100vw-84rem)/2+1.25rem))]">
@@ -69,14 +70,14 @@ export function Rooms() {
   // The cards slide sideways as you scroll down, at every screen size.
   // Wide screens: the heading rides along at the front of the track. Narrow screens: it stays put above the cards.
   return (
-    <section ref={ref} className="relative" style={{ height: `calc(100svh + ${dist}px)` }}>
+    <section ref={ref} className={flow ? 'rooms-flow relative' : 'relative'} style={{ height: `calc(100svh + ${dist}px)`, ['--rooms-x' as string]: `${-dist}px` }}>
       <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden pt-16 lg:pt-0">
         {!wide && <div className="shrink-0">{head}</div>}
-        <motion.div ref={track} style={{ x }} className="flex items-center gap-4 pr-5 pl-5 lg:gap-6 lg:pr-10 lg:pl-0">
+        <motion.div ref={track} style={flow ? { willChange: 'transform' } : { x, willChange: 'transform' }} className="rooms-track flex items-center gap-4 pr-5 pl-5 lg:gap-6 lg:pr-10 lg:pl-0">
           {wide && head}
           {ROOMS.map((r, i) => <Tilt key={r.to} className="shrink-0"><Card r={r} i={i} /></Tilt>)}
         </motion.div>
-        <div className="mx-auto mt-6 h-px w-[min(84rem,90vw)] bg-line lg:mt-10"><motion.div style={{ width: bar }} className="h-px bg-ink" /></div>
+        <div className="mx-auto mt-6 h-px w-[min(84rem,90vw)] bg-line lg:mt-10"><motion.div style={flow ? { transformOrigin: rtl ? '100% 50%' : '0% 50%' } : { scaleX: scrollYProgress, originX: rtl ? 1 : 0 }} className="rooms-line h-px bg-ink" /></div>
       </div>
     </section>
   )

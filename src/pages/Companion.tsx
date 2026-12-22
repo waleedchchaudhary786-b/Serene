@@ -9,7 +9,7 @@ import { TALK } from '../data/helplines'
 import { openStatus } from '../services/care'
 import { buzz } from '../native'
 import { CrisisCard } from '../components/CrisisCard'
-import { EXHALE } from '../utils/motion'
+import { EXHALE, FLOAT } from '../utils/motion'
 import { FaqBrowser, BotExtras, faqMsgs } from '../components/chat/ChatBits'
 import type { Faq } from '../data/faq'
 import { HelpCircle } from 'lucide-react'
@@ -137,7 +137,7 @@ export default function Companion() {
       <div className="mt-6 flex-1 space-y-4" aria-live="polite">
         <AnimatePresence initial={false}>
           {msgs.map((m) => (
-            <motion.div key={m.id} layout initial={{ opacity: 0, y: 16, scale: 0.98, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }} transition={{ duration: 0.6, ease: EXHALE }}
+            <motion.div key={m.id} layout initial={{ opacity: 0, y: 22, scale: 0.88 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ ...FLOAT, opacity: { duration: 0.25 } }} style={{ originX: m.from === 'me' ? 1 : 0, originY: 1 }}
               className={`flex items-start gap-2.5 ${m.from === 'me' ? 'justify-end' : 'justify-start'}`}>
               {m.from === 'bot' && (m.id === lastBot ? <motion.span layoutId="bot-face" className="mt-1.5 shrink-0"><BuddyFace size={32} sad={!!m.crisis} /></motion.span> : <span className="w-[30px] shrink-0" />)}
               <div className={`max-w-[85%] ${m.from === 'me' ? '' : 'w-full sm:w-auto'}`}>

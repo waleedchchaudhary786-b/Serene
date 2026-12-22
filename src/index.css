@@ -104,6 +104,9 @@
   --font-urdu: 'Noto Nastaliq Urdu', serif;
   --font-hand: 'Caveat', 'Noto Nastaliq Urdu', 'Segoe Print', cursive;
   --ease-exhale: cubic-bezier(0.22, 1, 0.36, 1);
+  /* springs, for presses and for things that settle */
+  --ease-spring: linear(0, 0.091, 0.299, 0.546, 0.774, 0.953, 1.071, 1.132, 1.148, 1.132, 1.101, 1.064, 1.031, 1.005, 0.988, 0.98, 0.978, 0.981, 0.986, 0.991, 0.996, 0.999, 1.002, 1.003, 1.003, 1.003, 1.002, 1.001, 1);
+  --ease-settle: linear(0, 0.054, 0.179, 0.335, 0.494, 0.639, 0.761, 0.858, 0.93, 0.98, 1.011, 1.029, 1.037, 1.038, 1.035, 1.03, 1.024, 1.018, 1.012, 1.008, 1.004, 1.002, 1, 0.999, 0.999, 0.999, 0.999, 0.999, 1);
 }
 
 @utility tap {
@@ -168,12 +171,23 @@
   .btn {
     min-height: 44px; min-width: 44px;
     @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-5 text-[0.95rem] font-semibold;
-    transition: background-color 400ms var(--ease-exhale), color 400ms var(--ease-exhale), border-color 400ms var(--ease-exhale), transform 180ms var(--ease-exhale);
+    transition: background-color 400ms var(--ease-exhale), color 400ms var(--ease-exhale), border-color 400ms var(--ease-exhale), scale 620ms var(--ease-spring);
+    isolation: isolate;
   }
   /* a soft press, felt more than seen */
-  .btn:active { transform: scale(0.97); }
+  .btn:active { scale: 0.95; transition-duration: 400ms, 400ms, 400ms, 110ms; }
+  /* on a mouse, buttons fill like water from where the pointer enters, and drain to where it leaves (utils/ripple.ts) */
+  @media (hover: hover) and (pointer: fine) {
+    .btn::before {
+      content: ''; position: absolute; z-index: -1; pointer-events: none; left: var(--bx, 50%); top: var(--by, 50%);
+      width: 230%; aspect-ratio: 1; margin: -115% 0 0 -115%; border-radius: 50%; background: color-mix(in oklab, currentColor 9%, transparent);
+      transform: scale(0); transition: transform 750ms var(--ease-exhale);
+    }
+    .btn:hover::before { transform: scale(1); }
+    .btn-accent::before { background: var(--accent-strong); }
+  }
   .btn-accent { background: var(--accent); color: var(--on-accent); }
-  .btn-accent:hover { background: var(--accent-strong); }
+  @media not all and (hover: hover) and (pointer: fine) { .btn-accent:hover { background: var(--accent-strong); } }
   /* on a mouse, the main buttons catch a slow band of light as you reach them (transform only, so it costs nothing) */
   @media (hover: hover) and (pointer: fine) {
     .btn-accent::after, .btn-alert::after {
@@ -376,7 +390,59 @@ html.urdu body { overflow-x: clip; }
     html:not(.calm) .label { animation: label-in linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
   }
 }
+@supports (animation-range: contain 0% contain 100%) {
+  .rooms-flow { view-timeline-name: --rooms; view-timeline-axis: block; view-timeline-inset: 0px; }
+  .rooms-flow .rooms-track { animation: rooms-slide linear both; animation-timeline: --rooms; animation-range: contain 0% contain 100%; }
+  .rooms-flow .rooms-line { animation: rooms-fill linear both; animation-timeline: --rooms; animation-range: contain 0% contain 100%; }
+}
+@keyframes rooms-slide { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--rooms-x, 0px), 0, 0); } }
+@keyframes rooms-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes label-in { from { opacity: 0; transform: translateX(-12px); } }
 
 /* over a room's coloured header the idle menu links use the full ink, so they stay readable on every room colour */
 [data-tone-over] .nav-idle { color: var(--ink); }
+
+/* ── Fluid touches ─────────────────────────────────────────
+   All of these move by transform, translate or scale alone, so the graphics chip carries them. */
+
+/* Everything you can tap gives a little and springs back, like pressing on water. */
+.tap:is(.transition-colors, :not([class*='transition'])):not(.btn) {
+  transition-property: color, background-color, border-color, box-shadow, opacity, scale;
+  transition-duration: 400ms, 400ms, 400ms, 400ms, 300ms, 620ms;
+  transition-timing-function: var(--ease-exhale), var(--ease-exhale), var(--ease-exhale), var(--ease-exhale), var(--ease-exhale), var(--ease-spring);
+}
+.tap:not(.btn):active { scale: 0.94; transition-duration: 200ms, 200ms, 200ms, 200ms, 200ms, 110ms; }
+a.card, button.card { transition: transform 600ms var(--ease-settle), scale 620ms var(--ease-spring), box-shadow 500ms var(--ease-exhale), border-color 400ms var(--ease-exhale), background-color 400ms var(--ease-exhale); }
+a.card:active, button.card:active { scale: 0.98; }
+
+/* A choice you make settles into place. */
+button[aria-pressed='true'], button[role='radio'][aria-checked='true'] { animation: settle 620ms var(--ease-spring); }
+@keyframes settle { from { scale: 0.93; } }
+/* The drop inside a gliding pill: it stretches as it sets off and rounds out as it lands. */
+.drop { animation: drop 560ms var(--ease-settle); }
+@keyframes drop { from { transform: scale(1.14, 0.8); } }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Cards float up into place as they come into view, following your finger. */
+    html:not(.calm) main .card:not(.card .card, dialog .card) { animation: float-up linear both; animation-timeline: view(); animation-range: cover 0% cover 24%; }
+    /* A room's title and drawing drift apart as you scroll away from it. */
+    html:not(.calm) .drift-slow { animation: drift-slow linear both; animation-timeline: scroll(root); animation-range: 0 90vh; }
+    html:not(.calm) .drift-fast { animation: drift-fast linear both; animation-timeline: scroll(root); animation-range: 0 90vh; }
+  }
+}
+@keyframes float-up { from { translate: 0 46px; scale: 0.97; } }
+@keyframes drift-slow { to { translate: 0 80px; } }
+@keyframes drift-fast { to { translate: 0 34px; } }
+
+/* Water: a near wave sliding past a far one. The strip is twice as wide as the screen and its second
+   half repeats the first, so it can slide for ever. */
+.water { position: relative; overflow: hidden; pointer-events: none; }
+/* off screen it lets go of its place on the graphics chip as well, so it costs nothing while you scroll elsewhere */
+.water.asleep > svg { animation: none !important; will-change: auto; }
+.water > svg { position: absolute; bottom: -1px; inset-inline-start: auto; left: 0; width: 200%; height: 100%; will-change: transform; animation: water 19s linear infinite; }
+/* the far wave lies still and the near one slides past it: one moving layer looks the same as two and costs half */
+.water > svg:first-child { animation: none; will-change: auto; opacity: 0.45; }
+.water-top { transform: scaleY(-1); }
+@keyframes water { to { transform: translate3d(-50%, 0, 0); } }
+@media (min-width: 1024px) { .water > svg { animation-duration: 26s; } .water > svg:first-child { animation: none; } }

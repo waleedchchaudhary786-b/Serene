@@ -6,7 +6,7 @@ import { SourceTag } from '../../components/SourceTag'
 import { local } from '../../services/store'
 import { REMINDER, scheduleDaily, markShowedUp } from '../../services/care'
 import { buzz, isNative } from '../../native'
-import { EXHALE } from '../../utils/motion'
+import { EXHALE, LIQUID } from '../../utils/motion'
 
 /* A six-week sleep course built from the parts of CBT-I that are safe to do alone.
    Sleep restriction is left out on purpose: it works, but it should be guided by a clinician. */
@@ -60,7 +60,7 @@ export function SleepCourse() {
                 return (
                   <button key={w.t} type="button" role="tab" aria-selected={open === i} disabled={!unlocked} onClick={() => setOpen(i)}
                     className={`relative flex shrink-0 flex-col items-center gap-1 rounded-2xl px-3 py-2 transition-opacity duration-500 ${unlocked ? '' : 'opacity-40'}`}>
-                    {open === i && <motion.span layoutId="week-pill" className="absolute inset-0 rounded-2xl border border-line bg-surface" transition={{ duration: 0.5, ease: EXHALE }} />}
+                    {open === i && <motion.span layoutId="week-pill" className="absolute inset-0 rounded-2xl border border-line bg-surface" transition={LIQUID} />}
                     <motion.span className="relative" animate={reduce ? {} : { rotate: done ? 0 : [0, -6, 0] }} transition={{ duration: 6, repeat: Infinity }}><Moon phase={(i + (done ? 1 : 0.5)) / 6} /></motion.span>
                     <span className="relative font-mono text-[0.7rem] text-muted">{done ? '✓ ' : !unlocked ? '' : ''}week {i + 1}</span>
                     {!unlocked && <Lock size={11} className="relative text-muted" />}

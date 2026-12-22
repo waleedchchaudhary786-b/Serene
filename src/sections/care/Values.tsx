@@ -6,7 +6,7 @@ import { SourceTag } from '../../components/SourceTag'
 import { local } from '../../services/store'
 import { markShowedUp } from '../../services/care'
 import { buzz } from '../../native'
-import { EXHALE, useLive } from '../../utils/motion'
+import { EXHALE, useLive, PHONE } from '../../utils/motion'
 
 /* Values compass: when motivation is low, doing one small thing that matters to you can lift mood (behavioural activation). */
 const VALUES = [
@@ -112,8 +112,8 @@ export function ValuesCompass() {
                 <circle cx={cx} cy={cy} r="20" fill="transparent" />
                 <motion.circle cx={cx} cy={cy} fill={x.c} initial={false}
                   animate={{ r: on ? 13 : hot ? 12 : 9.5, opacity: v === null || on || hot ? 1 : 0.5 }} transition={{ type: 'spring', stiffness: 300, damping: 18 }} />
-                <text x={lx} y={ly - 6} textAnchor={anchor} dominantBaseline="middle" fontSize="6" letterSpacing="1.2" fill="var(--muted)" fontFamily="JetBrains Mono Variable, monospace">{String(i + 1).padStart(2, '0')}</text>
-                <motion.text x={lx} y={ly + 5} textAnchor={anchor} dominantBaseline="middle" fontSize="12" fill="var(--ink)" fontFamily="var(--font-serif)"
+                <text x={lx} y={ly - (PHONE ? 9 : 6)} textAnchor={anchor} dominantBaseline="middle" fontSize={PHONE ? 9.5 : 6} letterSpacing="1.2" fill="var(--muted)" fontFamily="JetBrains Mono Variable, monospace">{String(i + 1).padStart(2, '0')}</text>
+                <motion.text x={lx} y={ly + 5} textAnchor={anchor} dominantBaseline="middle" fontSize={PHONE ? 13.5 : 12} fill="var(--ink)" fontFamily="var(--font-serif)"
                   fontStyle={on ? 'italic' : 'normal'} initial={false} animate={{ opacity: v === null || on || hot ? 1 : 0.55 }}>{x.t}</motion.text>
               </g>
             )

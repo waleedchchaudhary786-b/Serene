@@ -3,7 +3,7 @@ import { EXHALE, useTurns } from '../utils/motion'
 
 /* A small living drawing for each of the quieter pages, the same family as the room drawings: one idea per page,
    slow movement, still when it is off screen or when motion is turned down. */
-export type PageArtKind = 'helplines' | 'evidence' | 'about' | 'privacy' | 'check' | 'someone' | 'family' | 'mirror' | 'programs' | 'progress'
+export type PageArtKind = 'helplines' | 'evidence' | 'about' | 'privacy' | 'check' | 'someone' | 'family' | 'mirror' | 'programs' | 'progress' | 'care' | 'topics'
 
 const A = 'var(--accent)', G = 'var(--glow)', P = 'var(--peach)', D = 'var(--disc)', S = 'var(--surface)', I = 'var(--ink)'
 const ease = 'easeInOut' as const
@@ -88,6 +88,29 @@ const ART: Record<PageArtKind, (l: boolean) => React.ReactNode> = {
           transition={l ? { duration: 11, repeat: Infinity, delay: k * 0.35, times: [0, 0.12, 0.7, 1], ease } : { duration: 0 }} style={{ originX: '50%', originY: '50%', ...box }} />
       })}
       <motion.path d="M80 112 Q95 92 110 112 T140 112" fill="none" stroke={A} strokeWidth="5" strokeLinecap="round" {...draw(0.4)} />
+    </>
+  ),
+  // a door left open, with the light on
+  care: (l) => (
+    <>
+      <path d="M58 196 V60 a52 44 0 0 1 104 0 V196 Z" fill={S} stroke={A} strokeOpacity=".5" strokeWidth="4" />
+      <motion.path d="M64 194 V62 a46 38 0 0 1 92 0 V194 Z" fill={G} animate={l ? { opacity: [0.45, 0.75, 0.45] } : { opacity: 0.6 }} transition={loop(6)} />
+      <motion.path d="M64 194 L30 214 H190 L156 194 Z" fill={G} animate={l ? { opacity: [0.15, 0.34, 0.15] } : { opacity: 0.25 }} transition={loop(6)} />
+      <motion.g initial={{ scaleX: 1 }} animate={{ scaleX: 0.36 }} transition={{ duration: 1.8, delay: 0.6, ease: EXHALE }} style={{ transformBox: 'view-box', transformOrigin: '64px 120px' }}>
+        <path d="M64 194 V62 a46 38 0 0 1 92 0 V194 Z" fill={A} /><circle cx="140" cy="130" r="6" fill={P} />
+      </motion.g>
+      <path d="M18 196 H202" stroke={A} strokeWidth="5" strokeLinecap="round" />
+    </>
+  ),
+  // six leaves on one stem, opening in turn
+  topics: (l) => (
+    <>
+      <motion.path d="M110 204 C 106 160 116 120 110 44" fill="none" stroke={A} strokeWidth="5" strokeLinecap="round" {...draw(0.1, 1.6)} />
+      {[[110, 168, -1, A], [111, 146, 1, G], [112, 122, -1, P], [112, 100, 1, A], [111, 78, -1, G], [110, 58, 1, P]].map(([x, y, s, c], k) => (
+        <motion.path key={k} d={`M${x} ${y} q${(s as number) * 26} -30 ${(s as number) * 62} -14 q${(s as number) * -22} 30 ${(s as number) * -62} 14 z`} fill={c as string}
+          initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.5 + k * 0.16, type: 'spring', stiffness: 120, damping: 11 }} style={{ transformBox: 'view-box', transformOrigin: `${x}px ${y}px` }} />
+      ))}
+      <motion.circle cx="110" cy="38" r="9" fill={D} animate={l ? { scale: [0.85, 1.2, 0.85] } : {}} transition={loop(5)} style={{ originX: '50%', originY: '50%', ...box }} />
     </>
   ),
   // two people under one umbrella

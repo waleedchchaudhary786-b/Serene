@@ -57,9 +57,11 @@ const ROOM: Record<string, { c: string; e: Expression }> = {
   '/evidence': { c: '#6f8fae', e: 'thinking' },
   '/privacy': { c: '#2f5d50', e: 'calm' },
   '/check': { c: '#6f8fae', e: 'listening' },
+  '/care': { c: '#c98b6b', e: 'caring' },
+  '/topics': { c: '#6f8fae', e: 'listening' },
   '/family': { c: '#c98b6b', e: 'caring' },
 }
-export const roomFor = (page: string) => ROOM[page] ?? ROOM['/']
+export const roomFor = (page: string) => ROOM[page] ?? (page.startsWith('/topics/') ? ROOM['/topics'] : ROOM['/'])
 
 /** The face's colour for a check-in level: sage when light, amber in the middle, clay and brick when heavy. */
 export const tintFor = (level: number | null) => level === null ? null : level <= 3 ? '#7fb5a3' : level <= 6 ? '#d49a4a' : level <= 8 ? '#c98b6b' : '#b04a2e'

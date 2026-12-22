@@ -5,6 +5,7 @@
    - Milestones add butterflies (fireflies after dark), a pond with lilies and fish, a stone path, a great oak with a swing,
      and strings of lanterns that glow at night.
    - Plants can be hovered, focused or tapped, so the card around the scene can say what each one is. */
+import { PHONE } from '../../utils/motion'
 import { useMemo, useRef } from 'react'
 import { useInView, useReducedMotion } from 'motion/react'
 import { motion } from '../../utils/loop'
@@ -103,7 +104,7 @@ export function GardenScene({ g, compact = false, time, picked, onPick }: {
         ? Array.from({ length: 9 }, (_, k) => <Firefly key={k} k={k} id={id} reduce={reduce} />)
         : [0, 1, 2].map((k) => <Butterfly key={k} i={k} reduce={reduce} />))}
 
-      {!g.days && <text x={W / 2} y={GROUND - 120} textAnchor="middle" className="serif" fontSize="26" fill={c.ink} opacity=".7">Your first day of practice plants a seed here</text>}
+      {!g.days && <text x={W / 2} y={GROUND - 120} textAnchor="middle" className="serif" fontSize={PHONE ? 36 : 26} fill={c.ink} opacity=".7">Your first day of practice plants a seed here</text>}
     </svg>
   )
 }

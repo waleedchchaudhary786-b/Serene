@@ -6,7 +6,7 @@ import { SourceTag } from '../../components/SourceTag'
 import { local } from '../../services/store'
 import { REMINDER, scheduleDaily, markShowedUp } from '../../services/care'
 import { buzz, isNative } from '../../native'
-import { EXHALE, LIQUID } from '../../utils/motion'
+import { EXHALE, LIQUID, PHONE } from '../../utils/motion'
 
 /* A six-week sleep course built from the parts of CBT-I that are safe to do alone.
    Sleep restriction is left out on purpose: it works, but it should be guided by a clinician. */
@@ -115,7 +115,7 @@ function SleepDiary() {
   }
   const nights = useMemo(() => Array.from({ length: 14 }, (_, k) => { const d = new Date(); d.setDate(d.getDate() - (13 - k)); const id = today(d); return { id, d, n: id === today() ? n : log[id] } }), [log, n])
   // chart: a window from 8 pm to noon, each night a bar from bedtime to waking
-  const START = 20 * 60, SPAN = 16 * 60, H = 220, W = 560, step = W / 14
+  const START = 20 * 60, SPAN = 16 * 60, H = 220, W = PHONE ? 320 : 560, step = W / 14
   const y = (t: string) => { let m = mins(t) - START; if (m < 0) m += 1440; return (Math.min(m, SPAN) / SPAN) * H }
   const asleep = (x: Night) => { let d = mins(x.wake) - mins(x.bed); if (d < 0) d += 1440; return Math.max(0, d - x.latency - x.wakes * 10) / 60 }
   const logged = nights.filter((x) => log[x.id])
@@ -158,13 +158,13 @@ function SleepDiary() {
         <svg viewBox={`0 0 ${W + 40} ${H + 26}`} className="mt-4 w-full" role="img" aria-label="Sleep times over the last 14 nights">
           <defs><linearGradient id="night" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#1d2b45" /><stop offset="1" stopColor="#6f8fae" /></linearGradient></defs>
           {['8pm', '12am', '4am', '8am', '12pm'].map((l, i) => (
-            <g key={l}><line x1="40" x2={W + 40} y1={(i / 4) * H} y2={(i / 4) * H} stroke="var(--line)" strokeDasharray="3 5" /><text x="0" y={(i / 4) * H + 4} fontSize="11" fill="var(--muted)" fontFamily="JetBrains Mono Variable, monospace">{l}</text></g>
+            <g key={l}><line x1="40" x2={W + 40} y1={(i / 4) * H} y2={(i / 4) * H} stroke="var(--line)" strokeDasharray="3 5" /><text x="0" y={(i / 4) * H + 4} fontSize={PHONE ? 14 : 11} fill="var(--muted)" fontFamily="JetBrains Mono Variable, monospace">{l}</text></g>
           ))}
           {nights.map((x, i) => x.n && (log[x.id] || x.id === today()) && (
             <motion.rect key={x.id} x={40 + i * step + step / 2 - 9} width="18" rx="9" fill="url(#night)" opacity={log[x.id] ? 1 : 0.35}
               initial={{ y: y(x.n.bed), height: 0 }} animate={{ y: y(x.n.bed), height: Math.max(6, y(x.n.wake) - y(x.n.bed)) }} transition={{ duration: 0.9, ease: EXHALE, delay: i * 0.03 }} />
           ))}
-          {nights.map((x, i) => <text key={`d${x.id}`} x={40 + i * step + step / 2} y={H + 18} textAnchor="middle" fontSize="11" fill="var(--muted)" fontFamily="JetBrains Mono Variable, monospace">{x.d.toLocaleDateString('en', { weekday: 'narrow' })}</text>)}
+          {nights.map((x, i) => <text key={`d${x.id}`} x={40 + i * step + step / 2} y={H + 18} textAnchor="middle" fontSize={PHONE ? 14 : 11} fill="var(--muted)" fontFamily="JetBrains Mono Variable, monospace">{x.d.toLocaleDateString('en', { weekday: 'narrow' })}</text>)}
         </svg>
         <p className="mt-3 text-[0.88rem] text-muted">Steadier bars, starting and ending at similar times, usually mean steadier sleep. A regular wake-up time matters most.</p>
       </div>

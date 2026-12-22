@@ -19,4 +19,12 @@
   <url><loc>https://serenepk.com/about</loc><priority>0.7</priority></url>
   <url><loc>https://serenepk.com/privacy</loc><priority>0.7</priority></url>
   <url><loc>https://serenepk.com/evidence</loc><priority>0.7</priority></url>
+  <url><loc>https://serenepk.com/care</loc><priority>0.7</priority></url>
+  <url><loc>https://serenepk.com/topics</loc><priority>0.7</priority></url>
+  <url><loc>https://serenepk.com/topics/grief</loc><priority>0.7</priority></url>
+  <url><loc>https://serenepk.com/topics/trauma</loc><priority>0.7</priority></url>
+  <url><loc>https://serenepk.com/topics/ocd</loc><priority>0.7</priority></url>
+  <url><loc>https://serenepk.com/topics/baby</loc><priority>0.7</priority></url>
+  <url><loc>https://serenepk.com/topics/online</loc><priority>0.7</priority></url>
+  <url><loc>https://serenepk.com/topics/food</loc><priority>0.7</priority></url>
 </urlset>

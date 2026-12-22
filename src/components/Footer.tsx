@@ -9,10 +9,10 @@ import { NAV } from './nav'
 import { Reveal } from '../utils/motion'
 
 const COLS: [string, string, [string, string, string?][]][] = [
-  ['§ read & regulate', 'Sections', NAV.map((n) => [n.to, n.label])],
+  ['§ read & regulate', 'Sections', [...NAV.map((n): [string, string] => [n.to, n.label]), ['/topics', 'Deeper guides']]],
   ['§ get help', 'Get help', [
     ['/helplines', 'Crisis helplines', 'font-semibold text-exit-ink'], ['/safe', 'I’m not safe right now', 'font-semibold text-alert'],
-    ['/someone', 'Worried about someone'], ['/family', 'Talking with family'], ['/check', 'Mood and worry check'], ['/companion', 'Support companion'],
+    ['/someone', 'Worried about someone'], ['/family', 'Talking with family'], ['/care', 'Your first visit'], ['/check', 'Mood and worry check'], ['/companion', 'Support companion'],
   ]],
   ['§ your corner', 'Your corner', [['/progress', 'Your progress'], ['/mirror', 'Your mirror'], ['/programs', 'Programs']]],
   ['§ about serene', 'Site information', [['/evidence', 'Our sources'], ['/about', 'About & safety policy'], ['/privacy', 'Privacy policy']]],
@@ -92,7 +92,7 @@ export function Footer() {
       <div className="bg-[color-mix(in_oklab,var(--accent)_16%,var(--zone))]">
         <p className="mx-auto flex max-w-[84rem] flex-wrap justify-between gap-2 px-5 py-4 font-mono text-[0.7rem] text-muted">
           <span>Serene · for anyone, anywhere in Pakistan</span>
-          <span className="flex flex-wrap gap-x-4 gap-y-1"><span>not a substitute for professional care</span><Link to="/staff" className="text-muted underline-offset-2 hover:text-accent hover:underline">Staff sign in</Link></span>
+          <span className="flex flex-wrap gap-x-4 gap-y-1"><span>not a substitute for professional care</span><Link to="/staff" className="-my-3 inline-flex min-h-[44px] items-center text-muted underline-offset-2 hover:text-accent hover:underline">Staff sign in</Link></span>
         </p>
       </div>
     </footer>

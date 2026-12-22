@@ -10,9 +10,9 @@ export function ReadingProgress() {
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 26, restDelta: 0.001 })
   // reaching the end of a long guide counts as practice ("Reading a page"), once a day
-  const READ = ['/understand', '/loop', '/lifestyle', '/family', '/someone', '/evidence', '/toolkit']
+  const READ = ['/understand', '/loop', '/lifestyle', '/family', '/someone', '/evidence', '/toolkit', '/care']
   useMotionValueEvent(scrollYProgress, 'change', (v) => {
-    if (v > 0.92 && READ.includes(pathname) && document.documentElement.scrollHeight > innerHeight * 3) practise('read')
+    if (v > 0.92 && (READ.includes(pathname) || pathname.startsWith('/topics/')) && document.documentElement.scrollHeight > innerHeight * 3) practise('read')
   })
   // Understand already has its own progress line
   if (pathname === '/' || pathname === '/safe' || pathname === '/understand') return null

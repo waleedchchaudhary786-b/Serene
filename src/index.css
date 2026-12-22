@@ -402,6 +402,43 @@ html.urdu body { overflow-x: clip; }
 /* over a room's coloured header the idle menu links use the full ink, so they stay readable on every room colour */
 [data-tone-over] .nav-idle { color: var(--ink); }
 
+/* ── Deeper guides and the first visit ───────────────────── */
+/* a line that draws itself down the page as you read (where the browser cannot tie it to scrolling, it is simply there) */
+.grow-line { transform-origin: 50% 0; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) { html:not(.calm) .grow-line { animation: grow-line linear both; animation-timeline: view(); animation-range: cover 22% exit 0%; } }
+}
+@keyframes grow-line { from { transform: scaleY(0); } }
+/* the part being read aloud, softly lit */
+.reading { border-radius: 0.6rem; background: color-mix(in oklab, var(--glow) 22%, transparent); box-shadow: 0 0 0 0.5rem color-mix(in oklab, var(--glow) 22%, transparent); transition: background-color 500ms var(--ease-exhale), box-shadow 500ms var(--ease-exhale); }
+.listen-bars { display: inline-flex; align-items: center; gap: 3px; height: 1rem; }
+.listen-bars i { width: 3px; height: 100%; border-radius: 3px; background: var(--accent); transform: scaleY(0.3); animation: listen 900ms ease-in-out infinite alternate; }
+.listen-bars i:nth-child(2) { animation-delay: -300ms; } .listen-bars i:nth-child(3) { animation-delay: -650ms; } .listen-bars i:nth-child(4) { animation-delay: -150ms; }
+@keyframes listen { to { transform: scaleY(1); } }
+/* three doors: the leaf swings on its hinge and warm light spills out */
+.door-frame { position: relative; display: block; aspect-ratio: 3 / 4.6; border-radius: 999px 999px 0.6rem 0.6rem; background: color-mix(in oklab, var(--door) 35%, #14100c); perspective: 700px; overflow: hidden; box-shadow: 0 0 0 4px var(--surface), 0 0 0 5px var(--line); }
+.door-light { position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 70%, #ffe6b0, #f3b562 55%, #c9773a); opacity: 0; transition: opacity 700ms var(--ease-exhale); }
+.door-leaf { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 7%; padding: 34% 16% 10%; border-radius: inherit; background: var(--door); transform-origin: 0 50%; transition: transform 1000ms var(--ease-settle); }
+.door-leaf i { display: block; flex: 1; border: 2px solid rgb(255 255 255 / 0.22); border-radius: 0.5rem; }
+.door-leaf b { position: absolute; top: 58%; right: 9%; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #f3d9a0; }
+.door.is-open .door-leaf { transform: rotateY(-66deg); }
+.door.is-open .door-light { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .door:not(.is-open):hover .door-leaf { transform: rotateY(-16deg); } .door:not(.is-open):hover .door-light { opacity: 0.7; } }
+@media (prefers-reduced-motion: reduce) { .door-leaf, .door-light { transition-duration: 1ms; } }
+/* the note, on paper in both themes */
+.paper { background: #fbf4e4 repeating-linear-gradient(transparent 0 31px, rgb(47 93 80 / 0.1) 31px 32px); color: #1d2320; box-shadow: 0 26px 60px -36px rgb(20 25 22 / 0.6); }
+/* why Serene: the usual way is wiped aside by the Serene way as you reach it */
+.sweep { transform-origin: 0 50%; }
+html[dir='rtl'] .sweep { transform-origin: 100% 50%; }
+
+/* Phones: small print is never smaller than 12px, and Urdu, whose letters are finer, a step larger. */
+@media (max-width: 639px) {
+  :is(.label, [class*="text-[0.6"], [class*="text-[0.70"], [class*="text-[0.7rem"], [class*="text-[0.71"], [class*="text-[0.72"], [class*="text-[0.74"]) { font-size: 0.76rem; }
+  .label { letter-spacing: 0.12em; }
+  html.urdu :is(.label, .text-xs, [class*="text-[0.6"], [class*="text-[0.7"]) { font-size: 0.86rem; }
+  html.touch input[type='range'] { min-height: 44px; }
+}
+
 /* ── Fluid touches ─────────────────────────────────────────
    All of these move by transform, translate or scale alone, so the graphics chip carries them. */
 

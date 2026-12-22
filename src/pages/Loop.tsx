@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { RoomHero } from '../components/RoomHero'
 import { SourceTag } from '../components/SourceTag'
 import { NextRoom } from '../components/NextRoom'
-import { Reveal, EXHALE, useLive } from '../utils/motion'
+import { Reveal, EXHALE, useLive, useMedia, PHONE } from '../utils/motion'
 import { InTheBody, ExampleWeek, LinkQuiz, Feeders } from '../sections/LoopExtras'
 import { SleepCourse } from '../sections/care/SleepCourse'
 
@@ -16,6 +16,8 @@ const NODES: Record<NodeId, { x: number; y: number; t: string; c: string; feels:
   sleep: { x: 170, y: 560, t: 'Poor sleep', c: '#4e7565', feels: ['Lying awake for hours', 'Waking at 3 AM', 'Exhausted all day'], does: 'A tired brain copes less well. Small problems feel bigger, patience runs out, and things start to slip.', src: ['sleepEmotion'] },
 }
 type EdgeId = 'sa' | 'ai' | 'is'
+/* On a phone the whole diagram is about 320 px wide, so its circles and words are drawn larger there, and the arrows meet the larger circles. */
+const PHONE_PATH: Record<EdgeId, string> = { sa: 'M622 168 Q 800 256 826 434', ai: 'M704 604 Q 500 690 296 604', is: 'M174 434 Q 200 256 378 168' }
 const EDGES: { id: EdgeId; from: NodeId; to: NodeId; d: string; label: string; fix: string; how: string; src: string[] }[] = [
   { id: 'sa', from: 'stress', to: 'anxiety', d: 'M560 150 Q 760 250 800 490', label: 'pressure turns into worry', fix: 'Shrink the problem', how: 'Write the problem down, then one small next step you could take tomorrow. A named problem is easier to work on than a vague one.', src: ['pmPlus'] },
   { id: 'ai', from: 'anxiety', to: 'sleep', d: 'M760 590 Q 500 690 240 590', label: 'worry keeps you awake', fix: 'Give worry a time slot', how: 'Ten minutes of “worry time” in the early evening, and slow breathing in bed instead of arguing with your thoughts.', src: ['worryPost', 'slowBreath'] },
@@ -50,7 +52,7 @@ function Flow({ d, broken, color, i, live }: { d: string; broken: boolean; color
     <div ref={ref}>
       {slots.map((k) => (
         <span key={k} className="absolute inset-0">
-          <span className="absolute top-0 left-0 block aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ width: broken ? '0.8%' : '1.2%', background: color, opacity: broken ? 0.35 : 0.95 }} />
+          <span className="absolute top-0 left-0 block aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ width: `${(broken ? 0.8 : 1.2) * (PHONE ? 1.8 : 1)}%`, background: color, opacity: broken ? 0.35 : 0.95 }} />
         </span>
       ))}
     </div>
@@ -64,6 +66,10 @@ export default function Loop() {
   const [sel, setSel] = useState<NodeId | EdgeId>('stress')
   const [broken, setBroken] = useState<EdgeId[]>([])
   const heat = 1 - broken.length / 3
+  const phone = useMedia('(max-width: 639px)')
+  const path = (e: (typeof EDGES)[number]) => (phone ? PHONE_PATH[e.id] : e.d)
+  const R = phone ? 106 : 62, ring = phone ? 116 : 70, spot = phone ? 34 : 22
+  const bx = phone ? [765, 500, 235] : [700, 500, 300], by = phone ? [282, 647, 282] : [300, 655, 300]
   const node = sel in NODES ? NODES[sel as NodeId] : null
   const edge = EDGES.find((e) => e.id === sel)
   // the diagram's flowing dots and pulsing circles stop while it is off screen
@@ -88,18 +94,19 @@ export default function Loop() {
                 const b = broken.includes(e.id)
                 return (
                   <g key={e.id} onClick={() => setSel(e.id)} className="cursor-pointer">
-                    <path d={e.d} fill="none" stroke="transparent" strokeWidth="40" />
-                    <motion.path d={e.d} fill="none" stroke="var(--ink)" strokeWidth={sel === e.id ? 3 : 2} markerEnd="url(#arrow)"
+                    <path d={path(e)} fill="none" stroke="transparent" strokeWidth={phone ? 90 : 40} />
+                    <motion.path d={path(e)} fill="none" stroke="var(--ink)" strokeWidth={(sel === e.id ? 3 : 2) * (phone ? 1.7 : 1)} markerEnd="url(#arrow)"
                       animate={{ opacity: b ? 0.18 : 0.45, strokeDasharray: b ? '4 12' : '0 0' }} transition={{ duration: 0.8 }} />
                   </g>
                 )
               })}
             </svg>
             <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-              {EDGES.map((e, i) => { const b = broken.includes(e.id); return <Flow key={`${e.id}-${b}`} d={e.d} broken={b} color={NODES[e.from].c} i={i} live={live} /> })}
+              {/* each dot rides a layer as wide as the drawing; clipped here so they never make the page wider than the phone */}
+              <div className="absolute inset-0 overflow-hidden">{EDGES.map((e, i) => { const b = broken.includes(e.id); return <Flow key={`${e.id}-${b}-${phone}`} d={path(e)} broken={b} color={NODES[e.from].c} i={i} live={live} /> })}</div>
               {Object.values(NODES).map((n, i) => (
-                <span key={n.t} className="absolute aspect-square w-[14%] -translate-x-1/2 -translate-y-1/2" style={{ left: `${(n.x / W) * 100}%`, top: `${(n.y / H) * 100}%` }}>
-                  <motion.span className="absolute inset-0 rounded-full opacity-[0.18]" style={{ background: n.c }} animate={live ? { scale: [1, (70 + 18 * heat) / 70, 1] } : { scale: 1 }} transition={live ? { duration: 2.4 - heat, repeat: Infinity, delay: i * 0.4 } : { duration: 0 }} />
+                <span key={n.t} className="absolute aspect-square -translate-x-1/2 -translate-y-1/2" style={{ width: `${ring / 5}%`, left: `${(n.x / W) * 100}%`, top: `${(n.y / H) * 100}%` }}>
+                  <motion.span className="absolute inset-0 rounded-full opacity-[0.18]" style={{ background: n.c }} animate={live ? { scale: [1, (ring + 18 * heat) / ring, 1] } : { scale: 1 }} transition={live ? { duration: 2.4 - heat, repeat: Infinity, delay: i * 0.4 } : { duration: 0 }} />
                 </span>
               ))}
             </div>
@@ -111,8 +118,8 @@ export default function Loop() {
                     <AnimatePresence>{b && (
                       <motion.g initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0, opacity: 0 }} transition={{ duration: 0.6, ease: EXHALE }}
                         style={{ transformOrigin: '50% 50%' }}>
-                        <circle cx={[700, 500, 300][i]} cy={[300, 655, 300][i]} r="22" fill="var(--accent)" />
-                        <text x={[700, 500, 300][i]} y={[306, 661, 306][i]} textAnchor="middle" fontSize="18" fill="var(--on-accent)">✦</text>
+                        <circle cx={bx[i]} cy={by[i]} r={spot} fill="var(--accent)" />
+                        <text x={bx[i]} y={by[i] + (phone ? 10 : 6)} textAnchor="middle" fontSize={phone ? 30 : 18} fill="var(--on-accent)">✦</text>
                       </motion.g>)}</AnimatePresence>
                   </g>
                 )
@@ -121,13 +128,13 @@ export default function Loop() {
                 const n = NODES[k]
                 return (
                   <g key={k} onClick={() => setSel(k)} className="pointer-events-auto cursor-pointer" role="button" tabIndex={0} aria-label={n.t} onKeyDown={(e) => e.key === 'Enter' && setSel(k)}>
-                    <motion.circle cx={n.x} cy={n.y} r="62" fill={n.c} animate={{ scale: sel === k ? 1.08 : 1 }} style={{ transformOrigin: '50% 50%' }} transition={{ duration: 0.6, ease: EXHALE }} />
-                    <text x={n.x} y={n.y + 7} textAnchor="middle" fontSize="23" fontFamily="Fraunces Variable, serif" fill="#fff8ee">{n.t}</text>
+                    <motion.circle cx={n.x} cy={n.y} r={R} fill={n.c} animate={{ scale: sel === k ? 1.08 : 1 }} style={{ transformOrigin: '50% 50%' }} transition={{ duration: 0.6, ease: EXHALE }} />
+                    <text x={n.x} y={n.y + (phone ? 12 : 7)} textAnchor="middle" fontSize={phone ? 38 : 23} fontFamily="Fraunces Variable, serif" fill="#fff8ee">{n.t}</text>
                   </g>
                 )
               })}
-              <text x="500" y="400" textAnchor="middle" fontSize="16" fontFamily="JetBrains Mono Variable, monospace" letterSpacing="3" fill="var(--muted)">LOOP STRENGTH</text>
-              <motion.text x="500" y="452" textAnchor="middle" fontSize="54" fontFamily="Fraunces Variable, serif" fill="var(--ink)" key={heat}
+              <text x="500" y={phone ? 372 : 400} textAnchor="middle" fontSize={phone ? 31 : 16} fontFamily="JetBrains Mono Variable, monospace" letterSpacing={phone ? 1 : 3} fill="var(--muted)">LOOP STRENGTH</text>
+              <motion.text x="500" y={phone ? 462 : 452} textAnchor="middle" fontSize={phone ? 88 : 54} fontFamily="Fraunces Variable, serif" fill="var(--ink)" key={heat}
                 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>{Math.round(heat * 100)}%</motion.text>
             </svg>
             </div>

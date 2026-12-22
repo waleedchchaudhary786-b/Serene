@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Link, useLocation } from 'react-router-dom'
 import { noteSpot, GUIDES } from '../services/resume'
@@ -6,6 +6,8 @@ import { RoomHero } from '../components/RoomHero'
 import { Tabs } from '../components/Tabs'
 import { CrisisCard } from '../components/CrisisCard'
 import { FlipCards } from '../components/FlipCards'
+import { Listen } from '../components/Listen'
+import { MoreGuides } from '../sections/MoreGuides'
 import { NextRoom } from '../components/NextRoom'
 import { ReadProgress } from '../components/ReadProgress'
 import { SourceTag } from '../components/SourceTag'
@@ -237,6 +239,7 @@ function Sleep() {
 export default function Understand() {
   const loc = useLocation() as { state?: { guide?: Guide } }
   const [g, setG] = useState<Guide>(loc.state?.guide ?? 'thoughts')
+  const read = useRef<HTMLDivElement>(null)
   // a guide you were sent to (or came back to) is the one to offer next time
   useEffect(() => { const k = loc.state?.guide; if (k) noteSpot('/understand', 'Understand', GUIDES[k], { guide: k }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
@@ -248,13 +251,15 @@ export default function Understand() {
         <Tabs id="guide" value={g} onChange={(k) => { setG(k); noteSpot('/understand', 'Understand', GUIDES[k], { guide: k }); document.getElementById('guide-top')?.scrollIntoView({ behavior: 'smooth' }) }}
           tabs={[{ key: 'thoughts', label: 'Suicidal thoughts' }, { key: 'low', label: 'Low mood' }, { key: 'anxiety', label: 'Anxiety' }, { key: 'sleep', label: 'Insomnia' }]} />
       </div>
-      <div id="guide-top" className="mx-auto max-w-[84rem] scroll-mt-28 px-5 pb-16">
+      <div id="guide-top" ref={read} className="mx-auto max-w-[84rem] scroll-mt-28 px-5 pb-16">
+        <Listen target={read} resetKey={g} className="mt-2" />
         <AnimatePresence mode="wait">
           <motion.div key={g} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.6, ease: EXHALE }}>
             {g === 'thoughts' ? <Thoughts /> : g === 'low' ? <Low /> : g === 'anxiety' ? <Anxiety /> : <Sleep />}
           </motion.div>
         </AnimatePresence>
       </div>
+      <MoreGuides />
       <NextRoom from="/understand" />
     </>
   )

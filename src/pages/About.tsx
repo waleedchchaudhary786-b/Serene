@@ -5,6 +5,7 @@ import { PageHeader } from '../components/PageHeader'
 import { Reveal, EXHALE } from '../utils/motion'
 import { SOURCES } from '../data/sources'
 import { HELPLINES } from '../data/helplines'
+import { WhySerene } from '../sections/WhySerene'
 import { REVIEWED } from '../components/Reviewed'
 
 /* Trust: who made this, how the content is checked, and what Serene is not. */
@@ -60,9 +61,11 @@ export default function About() {
           </ol>
           <p className="mt-8 flex flex-wrap items-center gap-3 text-[0.95rem]">
             <span className="rounded-full bg-accent/12 px-3 py-1.5 font-mono text-[0.78rem] text-[color-mix(in_oklab,var(--accent)_80%,var(--ink))]">content last reviewed · {REVIEWED}</span>
-            <Link to="/evidence" className="font-semibold">See every source →</Link>
+            <Link to="/evidence" className="inline-flex min-h-[44px] items-center font-semibold">See every source →</Link>
           </p>
         </section>
+
+        <WhySerene />
 
         <section aria-labelledby="not-h">
           <h2 id="not-h" className="text-[2.2rem]">What Serene is not</h2>

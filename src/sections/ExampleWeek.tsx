@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, animate, motion, useInView, useReducedMotion } from 'motion/react'
 import { BuddyFace } from '../components/chat/Face'
-import { EXHALE, LIQUID } from '../utils/motion'
+import { EXHALE, LIQUID, PHONE } from '../utils/motion'
 
 /* One made-up week, told two ways. Inside the loop, each day's stress eats into that night's sleep, and the tired next day feels heavier.
    With break points, the same week happens, but one small step each day lets sleep recover and stress drift down.
@@ -28,8 +28,9 @@ const BROKE: Day[] = [
 ]
 
 // chart geometry
-const W = 760, H = 300, PADX = 44, TOP = 34, BOT = 26
+const W = PHONE ? 400 : 760, H = 300, PADX = 44, TOP = 34, BOT = 26
 const colW = (W - PADX * 2) / 7, plotH = H - TOP - BOT
+const barW = Math.min(48, colW - 10), small = PHONE ? 14.5 : 11
 const cx = (i: number) => PADX + (i + 0.5) * colW
 const sy = (h: number) => H - BOT - (h / 9) * plotH // sleep, 0 to 9 hours
 const ty = (v: number) => H - BOT - (v / 10) * plotH // stress, 0 to 10
@@ -121,16 +122,16 @@ export function ExampleWeek() {
               {[0, 3, 6, 9].map((h) => (
                 <g key={h}>
                   <line x1={PADX - 6} x2={W - PADX + 6} y1={sy(h)} y2={sy(h)} stroke="var(--line)" strokeDasharray={h ? '3 6' : undefined} />
-                  <text x={PADX - 12} y={sy(h) + 4} textAnchor="end" fontSize="11" fill="var(--muted)" fontFamily="var(--font-mono)">{h}h</text>
-                  <text x={W - PADX + 12} y={sy(h) + 4} fontSize="11" fill="var(--alert)" fillOpacity=".8" fontFamily="var(--font-mono)">{Math.round((h / 9) * 10)}</text>
+                  <text x={PADX - 12} y={sy(h) + 4} textAnchor="end" fontSize={small} fill="var(--muted)" fontFamily="var(--font-mono)">{h}h</text>
+                  <text x={W - PADX + 12} y={sy(h) + 4} fontSize={small} fill="var(--alert)" fillOpacity=".8" fontFamily="var(--font-mono)">{Math.round((h / 9) * 10)}</text>
                 </g>
               ))}
               {/* sleep */}
               {D.map((x, i) => (
                 <g key={i} onClick={() => pick(i)} className="cursor-pointer">
-                  <motion.rect x={cx(i) - 24} width="48" rx="12" fill="url(#wk-bar)" initial={false}
+                  <motion.rect x={cx(i) - barW / 2} width={barW} rx="12" fill="url(#wk-bar)" initial={false}
                     animate={{ height: (x.sleep / 9) * plotH, y: sy(x.sleep), opacity: day === i ? 1 : 0.8 }} transition={{ duration: 1, delay: i * 0.05, ease: EXHALE }} />
-                  <motion.text x={cx(i)} textAnchor="middle" fontSize="12" fontFamily="var(--font-mono)" fill="var(--on-accent)" initial={false}
+                  <motion.text x={cx(i)} textAnchor="middle" fontSize={PHONE ? 14 : 12} fontFamily="var(--font-mono)" fill="var(--on-accent)" initial={false}
                     animate={{ y: sy(x.sleep) + 18 }} transition={{ duration: 1, delay: i * 0.05, ease: EXHALE }}>{x.sleep}</motion.text>
                 </g>
               ))}

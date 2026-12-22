@@ -169,6 +169,8 @@ export function Navbar() {
             <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.78, duration: 0.5 } } }} className="mt-3 grid grid-cols-2 gap-2">
               <Link to="/safe" onClick={() => setMenu(false)} className="btn bg-[#0f1514] text-[#ece6d2] no-underline">I’m not safe</Link>
               <Link to="/someone" onClick={() => setMenu(false)} className="btn btn-ghost no-underline">Worried about someone</Link>
+              <Link to="/topics" onClick={() => setMenu(false)} className="btn btn-ghost no-underline">Deeper guides</Link>
+              <Link to="/care" onClick={() => setMenu(false)} className="btn btn-ghost no-underline">Your first visit</Link>
             </motion.div>
             <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.85, duration: 0.5 } } }} className="mt-3 grid grid-cols-2 gap-2">
               <button type="button" onClick={() => { setMenu(false); reset() }} className="btn btn-ghost">◌ One-minute reset</button>

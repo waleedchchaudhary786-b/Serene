@@ -66,6 +66,19 @@ export const HELPLINES: Helpline[] = [
     verified: 'Dec 2026', source: 'pakistan.unfpa.org',
   },
   {
+    id: 'pk-umang', name: 'Umang Pakistan', country: 'PK', kind: 'counselling',
+    phone: '0311-7786264', tel: '+923117786264', hours: 'Listed as 24 hours', is_free: true,
+    who: 'Free emotional support and crisis counselling by phone from clinical psychologists.',
+    note: 'One directory lists 3 pm to 11 pm instead. If nobody answers late at night, call 1123.',
+    verified: 'Dec 2026', source: 'ndpakistan.org · worldhotlines.org',
+  },
+  {
+    id: 'pk-drf', name: 'Digital Rights Foundation', country: 'PK', kind: 'referral',
+    phone: '0800-39393', tel: '080039393', hours: 'Mon–Fri · 9 am – 5 pm', is_free: true,
+    who: 'For online blackmail, leaked photos, fake accounts and harassment. Free legal advice, digital security help and counselling. Also by email at helpdesk@digitalrightsfoundation.pk.',
+    verified: 'Dec 2026', source: 'digitalrightsfoundation.pk',
+  },
+  {
     id: 'pk-1166', name: 'Sehat Tahaffuz 1166 · Humraaz', country: 'PK', kind: 'referral',
     phone: '1166', tel: '1166', hours: 'Hours not published', is_free: true,
     who: 'Federal health helpline. Its Humraaz service connects you to a counsellor or hospital.',
@@ -80,4 +93,5 @@ export const HELPLINES: Helpline[] = [
 ]
 
 export const EMERGENCY = HELPLINES.filter((h) => h.kind === 'emergency')
-export const TALK = HELPLINES.filter((h) => h.kind !== 'emergency')
+// the online harassment line is not a crisis line, so it stays off the crisis page
+export const TALK = HELPLINES.filter((h) => h.kind !== 'emergency' && h.id !== 'pk-drf')

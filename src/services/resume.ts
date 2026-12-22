@@ -7,7 +7,7 @@ export type Spot = { to: string; state?: Record<string, string>; title: string; 
 const K = 'sukoon:resume'
 const ROOMS: Record<string, string> = {
   '/understand': 'Understand', '/loop': 'The Loop', '/toolkit': 'Calm Toolkit', '/lifestyle': 'Daily Shifts',
-  '/family': 'Talking with family', '/someone': 'Worried about someone', '/mirror': 'Your mirror', '/programs': 'Programs',
+  '/family': 'Talking with family', '/someone': 'Worried about someone', '/mirror': 'Your mirror', '/programs': 'Programs', '/care': 'Your first visit', '/topics': 'Deeper guides',
   '/community': 'Community', '/helplines': 'Helplines & care', '/check': 'Mood and worry check',
 }
 export const GUIDES: Record<string, string> = { thoughts: 'Suicidal thoughts', low: 'Low mood', anxiety: 'Anxiety', sleep: 'Insomnia' }

@@ -166,6 +166,8 @@ export function Magnetic({ children, strength = 0.25, className = '' }: { childr
   )
 }
 
+/** A phone-sized screen when the page opened. Charts are drawn on a narrower grid there, so their labels stay readable. */
+export const PHONE = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 639px)').matches
 export function useMedia(q: string) {
   const [m, setM] = useState(() => typeof window !== 'undefined' && matchMedia(q).matches)
   useEffect(() => { const mq = matchMedia(q); const on = () => setM(mq.matches); on(); mq.addEventListener('change', on); return () => mq.removeEventListener('change', on) }, [q])

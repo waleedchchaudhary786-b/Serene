@@ -1,0 +1,107 @@
+/* Six deeper guides for things the four rooms in Understand do not cover. Plain words, no diagnosis, every claim sourced.
+   The food guide never gives numbers, targets or eating advice, on purpose. */
+export type TopicId = 'grief' | 'trauma' | 'ocd' | 'baby' | 'online' | 'food'
+export type Step = { t: string; d: string; to?: string; state?: object; tel?: string; go?: string }
+export type Topic = {
+  id: TopicId; t: string; accent: string; bg: string; fg: string; short: string; lead: string
+  notice: string[]; noticeSrc: string[]
+  know: string; knowSrc: string[]
+  now: Step[]
+  help: string[]; helpText: string; helpSrc: string[]
+  urgent: string; urgentSrc?: string[]
+  other: string
+}
+
+export const TOPICS: Topic[] = [
+  {
+    id: 'grief', t: 'Grief and', accent: 'loss', bg: '#3b4a6b', fg: '#f3ecdf',
+    short: 'When someone, or something, is gone.',
+    lead: 'Grief can follow a death. It can also follow a breakup, a lost job, a move, or an illness in the family. There is no right or wrong way to feel it.',
+    notice: ['Shock, or feeling nothing at all', 'Sadness that comes in waves', 'Anger, at them, at yourself, at anyone', 'Guilt about things said or not said', 'Tiredness that sleep does not fix'], noticeSrc: ['grief'],
+    know: 'People may expect you to be fine after the fortieth day. Your heart does not follow that calendar. For most people the feelings grow less intense with time.', knowSrc: ['grief'],
+    now: [
+      { t: 'Say their name to someone', d: 'Tell one person a small story about them. Talking about it is one of the first things doctors suggest.', to: '/helplines', go: 'Find someone to talk to' },
+      { t: 'Write what you didn’t get to say', d: 'Write it to them, then let it go. It never leaves your phone.', to: '/toolkit', state: { tool: 'release' }, go: 'Open the brain dump' },
+      { t: 'Do one small thing today', d: 'Not everything at once. One meal, one shower, one short walk.', to: '/lifestyle', go: 'Pick something small' },
+    ],
+    help: ['The feelings are not easing as the months go by', 'Daily life is still on hold', 'You feel you cannot go on without them'], helpText: 'This can be prolonged grief, and it can be treated. A doctor or counsellor is the right next step.', helpSrc: ['grief'],
+    urgent: 'If you are thinking about joining them, or ending your life, please reach a person now.',
+    other: 'Don’t look for the perfect words. “I’m so sorry. Tell me about them,” is enough. Then come back in a month, when everyone else has stopped.',
+  },
+  {
+    id: 'trauma', t: 'After something', accent: 'frightening', bg: '#5a3a2e', fg: '#fbeee0',
+    short: 'An accident, violence, a flood, an assault.',
+    lead: 'After something terrible, the body can keep acting as if it is still happening. That is a normal reaction to something that was not normal.',
+    notice: ['Flashbacks or nightmares, as if it is happening again', 'Staying away from people or places that remind you', 'Being jumpy, angry or always on guard', 'Trouble sleeping or concentrating', 'Feeling numb or far away'], noticeSrc: ['nhsPtsd', 'hsePtsd'],
+    know: 'For most people this gets better over a few weeks. For about 1 in 3 it stays and becomes PTSD. PTSD can be treated, even many years later.', knowSrc: ['hsePtsd', 'nhsPtsd'],
+    now: [
+      { t: 'Come back to the room', d: 'When it feels like then, use your senses to find now: what you see, hear and touch.', to: '/toolkit', state: { tool: 'ground' }, go: 'Ground with me' },
+      { t: 'Notice what sets it off', d: 'A smell, a sound, a street. Writing triggers down makes them less of an ambush.', to: '/lifestyle', go: 'Open the journal' },
+      { t: 'Tell one person that something happened', d: 'You don’t have to share the details. “Something bad happened and I’m not okay” is enough.', to: '/family', go: 'Help with the words' },
+    ],
+    help: ['It has been more than about four weeks', 'It gets in the way of sleep, study, work or people', 'You are using anything to numb it'], helpText: 'Ask for someone who has treated trauma before. Talking therapies made for PTSD can help a great deal.', helpSrc: ['nhsPtsd', 'mhfPtsd'],
+    urgent: 'If someone is hurting you now, call 15. What was done to you is not your fault.',
+    other: 'Believe them. Don’t ask why they didn’t fight, shout or tell you sooner. Ask what would help them feel safe tonight.',
+  },
+  {
+    id: 'ocd', t: 'Thoughts that', accent: 'get stuck', bg: '#2f4f5a', fg: '#eef3ea',
+    short: 'Checking, washing, repeating, waswas.',
+    lead: 'A frightening thought arrives. You do something to make it safe: wash, check, count, repeat a prayer. It helps for a minute, then the thought is back. Some families call it waswas. Doctors call it OCD.',
+    notice: ['An unwanted thought, picture or urge that keeps returning', 'A strong wave of fear or disgust with it', 'Washing, checking, counting or repeating until it feels right', 'Doing it silently, in your head', 'Relief that never lasts'], noticeSrc: ['nhsOcd'],
+    know: 'Thoughts about hurting someone, or about things that go against your faith, can be part of this. They are just thoughts. Having them does not mean you will act on them.', knowSrc: ['nhsOcd'],
+    now: [
+      { t: 'Name it', d: 'Say to yourself: “This is a stuck thought. It is not a plan, and it is not who I am.”', to: '/toolkit', state: { tool: 'kind' }, go: 'Kinder words' },
+      { t: 'Let the wave pass', d: 'The fear rises, peaks and falls. Breathe slowly while it does.', to: '/toolkit', state: { tool: 'wave' }, go: 'Ride the wave' },
+      { t: 'Write down one ordinary day', d: 'The thought, the feeling, what you did next. A doctor will ask about exactly this.', to: '/care', state: { at: 'note' }, go: 'Make a note for a visit' },
+    ],
+    help: ['It takes up a lot of your day', 'You hide it from people', 'You are late, exhausted or sore because of it'], helpText: 'OCD can be treated. The usual therapy is CBT with exposure and response prevention, or ERP, sometimes with medicine. Ask for it by name.', helpSrc: ['nhsOcdTreat'],
+    urgent: 'If the thoughts turn into wanting to hurt yourself, please reach a person now.',
+    other: 'Don’t mock it, and don’t argue about whether the tap is really off. Say, “That sounds exhausting. Shall we find someone who treats this?”',
+  },
+  {
+    id: 'baby', t: 'After', accent: 'a baby', bg: '#8a4f5e', fg: '#fff1ea',
+    short: 'Low mood in pregnancy or the first year.',
+    lead: 'Many mothers cry easily in the first days after birth. That is the baby blues, and it usually passes within two weeks. If it stays, or starts later, it may be postnatal depression.',
+    notice: ['Low mood most of the time', 'Finding it hard to enjoy anything', 'Feeling you cannot cope, or that you are a bad mother', 'Finding it hard to feel close to the baby', 'Frightening thoughts that you are afraid to say aloud'], noticeSrc: ['nhsPnd'],
+    know: 'It affects about 1 in 10 mothers, and fathers can have it too. One of the best known treatments, the Thinking Healthy Programme, was developed in Pakistan and is endorsed by WHO.', knowSrc: ['nhsBlues', 'thp'],
+    now: [
+      { t: 'Tell one person the real answer', d: 'When they ask how the baby is, tell them how you are.', to: '/family', go: 'Help with the words' },
+      { t: 'Say yes to help', d: 'Let someone hold the baby while you sleep or eat. Rest is part of getting better.' },
+      { t: 'Two slow minutes', d: 'Feeding time can be breathing time.', to: '/toolkit', state: { tool: 'breathe' }, go: 'Breathe with me' },
+    ],
+    help: ['It has lasted more than two weeks', 'It began weeks or months after the birth', 'You dread the days'], helpText: 'Tell your doctor, or the lady health worker who visits you. Postnatal depression usually gets better with treatment.', helpSrc: ['nhsPnd'],
+    urgent: 'Sudden confusion, or seeing or hearing things that are not there, in the weeks after birth is an emergency. Go to a hospital or call 1122 now. Most mothers recover fully with the right treatment.', urgentSrc: ['nhsPpp'],
+    other: 'Take a night feed, a meal or a load of washing without being asked. Don’t say “be grateful, the baby is healthy.” Say, “This is hard. You’re not doing it alone.”',
+  },
+  {
+    id: 'online', t: 'Blackmail and', accent: 'harassment online', bg: '#1f3a4d', fg: '#e9f0ee',
+    short: 'Threats, leaked photos, fake accounts.',
+    lead: 'If someone is threatening to share your photos or chats, it is not your fault, whatever you sent. The shame belongs to the person doing it. There are people in Pakistan whose job is to help with exactly this.',
+    notice: ['Threats to share your pictures, videos or chats', 'Demands for money, or for more pictures', 'A fake account using your name or face', 'Edited or AI-made images of you', 'Messages that will not stop'], noticeSrc: ['drfHelp'],
+    know: 'You are far from the only one. In 2025 the Digital Rights Foundation’s helpline took 3,012 new complaints, and cases involving under-18s are rising.', knowSrc: ['drf2025'],
+    now: [
+      { t: 'Pause before you reply, pay or send', d: 'You don’t owe them an answer today. Talk to the helpline first.' },
+      { t: 'Save the proof', d: 'Take screenshots with names, links and dates before you block or delete anything.' },
+      { t: 'Call 0800-39393', d: 'Free and confidential, Monday to Friday, 9 am to 5 pm. They give legal advice, digital security help and counselling, and can guide you through a complaint to the cyber crime agency, NCCIA.', tel: '080039393', go: 'Call the helpline' },
+    ],
+    help: ['You can’t sleep, eat or think about anything else', 'You are being forced to meet someone', 'You feel there is no way out'], helpText: 'There is a way out, and it does not need you to face it alone. Tell one adult you trust today. If they react badly, tell another.', helpSrc: ['drfHelp'],
+    urgent: 'If someone is threatening to hurt you, call 15. If you are thinking about ending your life, please reach a person now. This can be stopped, and it will pass.',
+    other: 'Don’t ask why they sent it. Don’t take their phone away. Say, “I’m on your side. Let’s call together.”',
+  },
+  {
+    id: 'food', t: 'Food and', accent: 'body worries', bg: '#4b5a3a', fg: '#f4f0df',
+    short: 'When eating or your body fills your mind.',
+    lead: 'Food can become a way of coping with feelings that have nowhere else to go. It can happen to anyone, of any size, and it is not vanity or weak will.',
+    notice: ['Food or your body takes up most of your thoughts', 'Guilt, fear or panic around meals', 'Avoiding eating with other people, or hiding it', 'Feeling out of control', 'People close to you are worried'], noticeSrc: ['nhsEat'],
+    know: 'Teenagers and young adults are affected most. With treatment, most people recover, and help works better early.', knowSrc: ['nhsEat', 'oxfordEat'],
+    now: [
+      { t: 'You don’t have to be sure', d: 'You don’t need a certain weight or a name for it. If it worries you, that is reason enough to ask for help.' },
+      { t: 'Tell one safe person', d: 'Start with the feeling, not the food: “I’m struggling and I’d like you to come with me to a doctor.”', to: '/family', go: 'Help with the words' },
+      { t: 'Mute what hurts', d: 'Unfollow accounts that make you feel worse about your body.' },
+    ],
+    help: ['You think you may have a problem with eating, even if you are not certain', 'Someone who loves you has noticed', 'You feel you can’t stop'], helpText: 'See a doctor first, because the body needs checking too. They can refer you to a psychologist or psychiatrist.', helpSrc: ['nhsEat'],
+    urgent: 'If you faint, have chest pain or feel very weak, get medical help today.',
+    other: 'Talk at a calm time, away from meals. Leave out weight and looks, even as a compliment. Offer to go with them.',
+  },
+]
+export const topicById = (id?: string) => TOPICS.find((x) => x.id === id)

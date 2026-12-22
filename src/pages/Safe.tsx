@@ -38,7 +38,7 @@ export default function Safe() {
           {EMERGENCY.map((h, i) => (
             <motion.a key={h.id} href={`tel:${h.tel}`} whileTap={{ scale: 0.94 }} onClick={() => buzz('tick')}
               initial={{ opacity: 0, scale: reduce ? 1 : 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.35 + i * 0.1, type: 'spring', stiffness: 300, damping: 20 }}
-              className="btn btn-alert h-auto flex-col gap-0 rounded-[1.4rem] py-4 no-underline">
+              className="btn btn-alert h-auto flex-col gap-0 rounded-[1.4rem] px-1 py-4 text-center no-underline max-[379px]:[&_svg]:hidden">
               <span className="flex items-center gap-2 font-mono text-[1.6rem] leading-tight">
                 <motion.span className="inline-flex" animate={reduce ? {} : { rotate: [0, -14, 12, -8, 0] }} transition={{ delay: 1 + i * 0.15, duration: 0.7, repeat: Infinity, repeatDelay: 3.5 }}><Phone size={17} aria-hidden="true" /></motion.span>{h.phone}
               </span>

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { local } from '../services/store'
-import { EXHALE, SplitText } from '../utils/motion'
+import { EXHALE, SplitText, PHONE } from '../utils/motion'
 import { markShowedUp } from '../services/care'
 import { buzz } from '../native'
 import { MoodSky, Sprout, WeekReflect } from './care/JournalBits'
@@ -46,7 +46,7 @@ export function Journal() {
   }
   const days = useMemo(() => Array.from({ length: 14 }, (_, k) => { const d = new Date(); d.setDate(d.getDate() - (13 - k)); const id = key(d); return { id, d, e: id === today && mood !== null ? { mood, sleep } : log[id] } }), [log, today, mood, sleep])
   const shifts = local.get<Record<string, number>>('shift-history', {})
-  const W = 640, H = 200, step = W / 14
+  const W = PHONE ? 360 : 640, H = 200, step = W / 14
   const pts = days.map((x, i) => x.e ? [i * step + step / 2, H - 20 - x.e.mood * 36] as const : null)
   const line = pts.filter(Boolean).map((p, i) => `${i ? 'L' : 'M'}${p![0]} ${p![1]}`).join(' ')
   const logged = days.filter((d) => d.e).length
@@ -107,7 +107,7 @@ export function Journal() {
               <motion.g key={`h${d.id}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 + i * 0.03 }}>
                 {Array.from({ length: Math.min(n, 4) }, (_, k) => <circle key={k} cx={i * step + step / 2} cy={10 + k * 9} r="3.2" fill="#87a08a" />)}
               </motion.g>) })}
-            {days.map((d, i) => <text key={d.id} x={i * step + step / 2} y={H + 16} textAnchor="middle" fontSize="12" fill={d.id === today ? 'var(--ink)' : 'var(--muted)'} fontFamily="JetBrains Mono Variable, monospace">{d.d.toLocaleDateString('en', { weekday: 'narrow' })}</text>)}
+            {days.map((d, i) => <text key={d.id} x={i * step + step / 2} y={H + 16} textAnchor="middle" fontSize={PHONE ? 14 : 12} fill={d.id === today ? 'var(--ink)' : 'var(--muted)'} fontFamily="JetBrains Mono Variable, monospace">{d.d.toLocaleDateString('en', { weekday: 'narrow' })}</text>)}
           </svg>
           <div className="mt-3 flex flex-wrap gap-4 text-[0.85rem] text-muted">
             <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-glow" />mood</span>

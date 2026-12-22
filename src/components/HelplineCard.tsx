@@ -38,7 +38,7 @@ export function HelplineCard({ h, dense = false }: { h: Helpline; dense?: boolea
       <p className="label !normal-case !tracking-[0.04em]">
         {h.hours}{h.is_free === true ? ' · free' : ''}{h.country === 'INTL' ? ' · worldwide' : ' · Pakistan'}
       </p>
-      {!dense && <p className="text-[0.97rem] text-muted">{h.who}</p>}
+      {!dense && <p className="text-[0.97rem] text-muted [overflow-wrap:anywhere]">{h.who}</p>}
       {!dense && h.note && <p className="text-[0.9rem] text-muted">{h.note}</p>}
       <div className="mt-auto flex flex-wrap gap-2 pt-1">
         <a href={action.href} {...(h.url ? { target: '_blank', rel: 'noopener noreferrer' } : {})}

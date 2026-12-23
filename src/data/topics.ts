@@ -1,6 +1,6 @@
-/* Six deeper guides for things the four rooms in Understand do not cover. Plain words, no diagnosis, every claim sourced.
+/* Nine deeper guides for things the four rooms in Understand do not cover. Plain words, no diagnosis, every claim sourced.
    The food guide never gives numbers, targets or eating advice, on purpose. */
-export type TopicId = 'grief' | 'trauma' | 'ocd' | 'baby' | 'online' | 'food'
+export type TopicId = 'grief' | 'trauma' | 'ocd' | 'baby' | 'online' | 'food' | 'men' | 'away' | 'habit'
 export type Step = { t: string; d: string; to?: string; state?: object; tel?: string; go?: string }
 export type Topic = {
   id: TopicId; t: string; accent: string; bg: string; fg: string; short: string; lead: string
@@ -102,6 +102,51 @@ export const TOPICS: Topic[] = [
     help: ['You think you may have a problem with eating, even if you are not certain', 'Someone who loves you has noticed', 'You feel you can’t stop'], helpText: 'See a doctor first, because the body needs checking too. They can refer you to a psychologist or psychiatrist.', helpSrc: ['nhsEat'],
     urgent: 'If you faint, have chest pain or feel very weak, get medical help today.',
     other: 'Talk at a calm time, away from meals. Leave out weight and looks, even as a compliment. Offer to go with them.',
+  },
+  {
+    id: 'men', t: 'Men who carry it', accent: 'quietly', bg: '#3f3a34', fg: '#f5ecdc',
+    short: '“Mard ko dard nahi hota.” It does hurt.',
+    lead: 'Many boys here grow up hearing that men don’t feel pain. So it comes out another way: a short temper, a sore back, long hours at work, long silences. That can be low mood too.',
+    notice: ['Anger or irritability more than sadness', 'Headaches, aches or stomach trouble with no clear cause', 'Poor sleep, or sleeping far too much', 'Driving too fast, or taking other risks', 'Feeling flat, as if nothing reaches you'], noticeSrc: ['nimhMen'],
+    know: 'Men are less likely to get treatment. When a man is depressed he can look angry instead of sad, so his family, and even his doctor, may miss it.', knowSrc: ['nimhMen', 'nimhMenDep'],
+    now: [
+      { t: 'Start with the body', d: 'If it is easier, book a doctor for the headaches or the sleep. Then say one more line: “I haven’t been myself lately.”', to: '/care', state: { at: 'note' }, go: 'Make a note for a visit' },
+      { t: 'Talk side by side', d: 'It doesn’t have to be a serious sit-down. A drive, a walk or a cup of chai with one friend is a good place for one honest sentence.', to: '/family', go: 'Help with the words' },
+      { t: 'Do it alone first, if you like', d: 'Twenty quiet minutes, just reading and writing. Nobody else sees it.', to: '/sitting', go: 'Open One sitting' },
+    ],
+    help: ['It has gone on for more than two weeks', 'Your temper is frightening people you love', 'You are using something to get through the day'], helpText: 'Low mood can be treated, in men as in anyone. Asking is not weakness. It is what you would tell your brother to do.', helpSrc: ['whoDep'],
+    urgent: 'If you are thinking about ending your life, please reach a person now. You don’t have to explain it well.',
+    other: 'Don’t wait for him to bring it up. Do something together, then ask once, plainly: “You haven’t seemed like yourself. How are you, really?” Ask again next week.',
+  },
+  {
+    id: 'away', t: 'Far from', accent: 'home', bg: '#2d4a63', fg: '#eef2ec',
+    short: 'Hostels, new cities, working abroad.',
+    lead: 'A new city, a hostel room, a job in another country. Everyone at home thinks you are living the dream. Some nights you just want to hear the noise of your own kitchen.',
+    notice: ['A heavy feeling at mealtimes and at night', 'Crying after calls home, or avoiding the calls', 'Telling everyone you are fine', 'Staying in your room', 'Thinking everyone else has settled in'], noticeSrc: ['homesick', 'lonely'],
+    know: 'You are not the odd one out. At one university, nearly two in three new students felt homesick in the first six weeks.', knowSrc: ['homesick'],
+    now: [
+      { t: 'Give your calls a time', d: 'A set time to call home gives you something to look forward to, and leaves the rest of the evening free for where you are.' },
+      { t: 'Bring one thing from home', d: 'The same chai, the same bedsheet, a photo by the light switch. A small familiar thing makes a room yours.' },
+      { t: 'Say yes once this week', d: 'One meal at a table with other people, one game, one class trip. You can leave early.', to: '/toolkit', state: { tool: 'ladder' }, go: 'Take it step by step' },
+    ],
+    help: ['It isn’t easing after some weeks', 'You are missing classes, work or meals', 'You feel alone even when people are around'], helpText: 'Many universities and hostels have a counsellor. If yours doesn’t, the helplines here answer from any city, and you can speak in Urdu.', helpSrc: ['lonely'],
+    urgent: 'If you feel unsafe where you live, or you are thinking of hurting yourself, please reach a person now.',
+    other: 'Ask about the small things: what they ate, who they sat with. Don’t say “we sacrificed so much to send you.” Say, “You can always tell us if it’s hard.”',
+  },
+  {
+    id: 'habit', t: 'When a habit', accent: 'takes over', bg: '#5b3b46', fg: '#fbeee6',
+    short: 'Vapes, pills, charas, ice, alcohol.',
+    lead: 'It may have started to stay awake for exams, to sleep, to fit in, or to stop feeling something. Then one day it stopped being a choice. This is a health problem, not a bad character.',
+    notice: ['Trying to cut down and not being able to', 'Feeling ill or shaky without it', 'It costs you money, sleep, marks or friends', 'Hiding it from people', 'Someone who loves you is worried'], noticeSrc: ['hseDrugs'],
+    know: 'You are not expected to do this on willpower. There is treatment, a doctor is a good place to start, and in Pakistan some of it is completely free.', knowSrc: ['nhsDrugs', 'anf'],
+    now: [
+      { t: 'Don’t stop suddenly on your own', d: 'If you use every day, or it is alcohol or sleeping pills, stopping overnight can be dangerous. Speak to a doctor first.', tel: '1123', go: 'Ask a doctor free on 1123' },
+      { t: 'Ride out one craving', d: 'A craving rises, peaks and falls. You only have to get through this one.', to: '/toolkit', state: { tool: 'wave' }, go: 'Ride the wave' },
+      { t: 'Call 1415', d: 'The Anti-Narcotics Force helpline. Ask for its free treatment centres. Its Islamabad centre takes people aged 18 to 48.', tel: '1415', go: 'Call 1415' },
+    ],
+    help: ['You need more of it to feel the same', 'You feel sick when you stop', 'You are mixing it with other things'], helpText: 'Before you pay a private centre, visit it. Ask who the doctor is and whether family can visit. Never let anyone chain, beat or lock up someone you love in the name of treatment.', helpSrc: ['nhsDrugs'],
+    urgent: 'If someone can’t be woken, is breathing slowly, has a fit or has chest pain, call 1122 now. Tell them what was taken. Nobody needs to be in trouble for asking for help.', urgentSrc: ['nhsStop'],
+    other: 'Shouting and searching their room rarely work. Choose a time when they are sober, say what you have seen, not what they are, and offer to go with them.',
   },
 ]
 export const topicById = (id?: string) => TOPICS.find((x) => x.id === id)

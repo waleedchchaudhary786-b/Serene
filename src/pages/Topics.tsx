@@ -14,7 +14,7 @@ import { useSwipe } from '../utils/swipe'
 import { EXHALE, Reveal, SplitText } from '../utils/motion'
 import NotFound from './NotFound'
 
-/* Deeper guides: a shelf of six, and a page for each. */
+/* Deeper guides: a shelf of nine, and a page for each. */
 export default function Topics() {
   const { id } = useParams()
   if (!id) return <Shelf />
@@ -40,7 +40,7 @@ function Shelf() {
   return (
     <div className="zone min-h-full">
       <PageHeader art="topics" index="❧" label="Deeper guides" title="When it has another name"
-        purpose="Six short guides for things people here often carry quietly. What it can feel like, what helps today, and when to get help. Every claim links to its source." />
+        purpose="Nine short guides for things people here often carry quietly. What it can feel like, what helps today, and when to get help. Every claim links to its source." />
       <div className="mx-auto max-w-[84rem] px-5 pb-20">
         <Reveal stagger={0.08} className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {TOPICS.map((t, i) => <TopicCard key={t.id} t={t} i={i} />)}
@@ -134,7 +134,7 @@ function One({ t }: { t: Topic }) {
 
         <section data-silent aria-labelledby="more-h">
           <h2 id="more-h" className="text-[1.6rem]">More guides</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{TOPICS.filter((x) => x.id !== t.id).slice(0, 5).map((x, i) => <TopicCard key={x.id} t={x} i={i} small />)}</div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{TOPICS.filter((x) => x.id !== t.id).slice(0, 8).map((x, i) => <TopicCard key={x.id} t={x} i={i} small />)}</div>
         </section>
       </div>
       <NextRoom from="/understand" />

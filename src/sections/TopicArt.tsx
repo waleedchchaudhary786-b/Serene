@@ -65,4 +65,35 @@ const ART: Record<TopicId, (l: boolean) => React.ReactNode> = {
       <circle cx="80" cy="56" r="4" fill={C} stroke="none" />
     </>
   ),
+  // two cups of chai, side by side
+  men: (l) => (
+    <>
+      <path d="M22 122 h116" opacity=".5" />
+      {[44, 98].map((x, k) => (
+        <g key={x}>
+          <path d={`M${x - 16} 82 h32 l-4 38 h-24 z`} fill={C} fillOpacity=".22" /><path d={`M${x + 14.5} 90 q13 1 11 11 q-2 9 -13 8`} />
+          <motion.path d={`M${x - 5} 70 q-7 -9 0 -18 t0 -18`} animate={l ? { pathLength: [0, 1, 1], opacity: [0, 0.8, 0], y: [6, 0, -8] } : { opacity: 0.4 }} transition={loop(4.6, k * 1.1)} />
+          <motion.path d={`M${x + 6} 68 q-7 -8 0 -16 t0 -14`} animate={l ? { pathLength: [0, 1, 1], opacity: [0, 0.6, 0], y: [6, 0, -8] } : { opacity: 0.3 }} transition={loop(5.2, 0.8 + k)} />
+        </g>
+      ))}
+    </>
+  ),
+  // two windows far apart, and one thread of light between them
+  away: (l) => (
+    <>
+      <path d="M12 128 V86 l20 -16 l20 16 V128 Z M108 128 V74 l20 -16 l20 16 V128 Z" fill={C} fillOpacity=".16" /><path d="M4 128 h152" opacity=".5" />
+      {[[25, 96], [121, 86]].map(([x, y], k) => <motion.rect key={x} x={x} y={y} width="14" height="16" rx="3" fill={C} stroke="none" animate={l ? { opacity: [0.45, 1, 0.45] } : { opacity: 0.8 }} transition={loop(4, k * 2)} />)}
+      <path d="M32 66 Q80 -6 128 54" strokeDasharray="2 9" opacity=".7" />
+      <motion.circle r="5" fill={C} stroke="none" style={{ offsetPath: "path('M32 66 Q80 -6 128 54')" } as React.CSSProperties} animate={l ? { offsetDistance: ['0%', '100%', '0%'] } : { offsetDistance: '50%' }} transition={l ? loop(9) : { duration: 0 }} />
+    </>
+  ),
+  // a ring that opens, and something small flying out of it
+  habit: (l) => (
+    <>
+      <motion.path d="M114 100 A42 42 0 1 1 104 54" strokeWidth="5" animate={l ? { rotate: [0, 10, 0] } : {}} transition={loop(8)} style={{ transformBox: 'view-box' as const, transformOrigin: '80px 82px' }} />
+      {[[70, 88, 1], [96, 62, 0.8], [124, 36, 0.62]].map(([x, y, q], k) => (
+        <motion.path key={k} d={`M${x - 10 * q} ${y - 4 * q} q${6 * q} ${-7 * q} ${10 * q} ${4 * q} q${4 * q} ${-11 * q} ${11 * q} ${-7 * q}`} animate={l ? { opacity: [0.15, 1, 0.15], y: [4, -4, 4] } : {}} transition={loop(4.5, k * 0.6)} />
+      ))}
+    </>
+  ),
 }

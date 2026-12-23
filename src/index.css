@@ -624,7 +624,7 @@ button[aria-pressed='true'], button[role='radio'][aria-checked='true'] { animati
   .menu-rooms, .menu-helps { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; }
   .menu-rooms .menu-num, .menu-panel .menu-note { display: none; }
   .menu-rooms .menu-room { font-size: 1.4rem; line-height: 1.15; }
-  .menu-helps .menu-row { position: relative; padding-right: 1.1rem; } .menu-helps .menu-new { position: absolute; top: 0.95rem; inset-inline-end: 0; }
+  .menu-helps .menu-row { position: relative; padding-inline-end: 1.1rem; } .menu-helps .menu-new { position: absolute; top: 0.95rem; inset-inline-end: 0; }
   .menu-helps > li:nth-child(-n+1) { grid-column: 1 / -1; }
   .menu-helps > li:nth-child(-n+1) .menu-note { display: block; }
   .menu-help, .menu-corner, .menu-about { margin-top: 1.5rem !important; }

@@ -23,6 +23,13 @@ const BACK_CROWN = Array.from({ length: 16 }, (_, i) => {
   return `M${at(d - 8, 39)} Q${at(d - 5, 50)} ${at(d, 51.5)} Q${at(d + 5, 50)} ${at(d + 8, 39)} Z`
 }).join('')
 
+/** Eyes and mouths change shape rather than fade: one draws in until it is tiny, the next takes over at that size and opens
+    out. The hand-over is a single moment, so two of them are never seen through each other. */
+const swap = { duration: 0.001, delay: 0.075 }
+/** Signs leave on a clock of their own; on their endless loop's one they would never finish leaving, and pile up. */
+const GONE = { opacity: 0, transition: { duration: 0.18 } }
+const DRAW_IN = { duration: 0.09, ease: 'easeIn' } as const
+
 type FaceState = ReturnType<typeof useFaceState>
 type Drawn = { size: number; breath: FaceProps['breath']; state: FaceState }
 /** Two states that draw the same picture. The mood store changes often; most faces on a page do not change with it. */
@@ -108,6 +115,9 @@ const DrawnFace = memo(function DrawnFace({ size, breath, state }: Drawn) {
   })
 
   const shown = (m: Look['mouth']) => (L.mouth === m ? 1 : 0)
+  const round = L.mouth === 'o' || L.mouth === 'small-o'
+  // when another mouth is coming, the line draws in to a short dash in the middle
+  const lineMouth = (down: number) => L.mouth === 'line' ? `M-8 ${L.m[0] + down} Q0 ${L.m[1] + down} 8 ${L.m[0] + down}` : `M-1.8 ${13.5 + down} Q0 ${13.5 + down} 1.8 ${13.5 + down}`
   return (
     <motion.svg ref={ref} viewBox={detail ? '-62 -62 124 124' : '-47 -47 94 94'} width={size} height={size} aria-hidden="true"
       className="block shrink-0 overflow-visible" style={{ rotate: lean, rotateY: turnY, rotateX: turnX, transformPerspective: 420 }} data-expr={expr}>
@@ -153,7 +163,7 @@ const DrawnFace = memo(function DrawnFace({ size, breath, state }: Drawn) {
           <clipPath key={s} id={`${id}l${s}`}>
             {/* the eyelid: everything below this edge shows, so lowering it closes the eye */}
             <motion.rect x="-9" width="18" height="24" initial={false}
-              animate={{ y: blink ? 7 : L.lid, rotate: L.slant * s }} transition={blink ? { duration: 0.06 } : SPRING} />
+              animate={{ y: blink ? 3.6 : L.lid, rotate: L.slant * s }} transition={blink ? { duration: 0.06 } : SPRING} />
           </clipPath>
         ))}
       </defs>
@@ -329,7 +339,7 @@ const DrawnFace = memo(function DrawnFace({ size, breath, state }: Drawn) {
                   return (
                     <g key={s} transform={`translate(${s * 13} -5)`}>
                       {detail && !closed && <ellipse cy=".4" rx="8.6" ry="9.6" fill={`url(#${id}so)`} />}
-                      <motion.g initial={false} animate={{ scale: L.eye, opacity: closed ? 0 : 1 }} transition={SPRING}>
+                      <motion.g initial={false} animate={{ scaleX: L.eye, scaleY: closed ? 0.14 : L.eye, opacity: closed ? 0 : 1 }} transition={{ ...(closed ? DRAW_IN : SPRING), opacity: swap }}>
                         <g clipPath={`url(#${id}l${s})`}>
                           <ellipse rx="4.6" ry="5.7" fill={`url(#${id}e)`} />
                           {detail && <ellipse rx="3.9" ry="5" fill={`url(#${id}ir)`} />}
@@ -337,24 +347,24 @@ const DrawnFace = memo(function DrawnFace({ size, breath, state }: Drawn) {
                           {detail && <><circle cx="-1.7" cy="2.2" r=".9" fill="#fffaf0" opacity=".8" /><path d="M-2.4 3.2 Q0 5.1 2.4 3.2" fill="none" stroke={night ? '#bcd0ff' : '#ffcf8a'} strokeOpacity=".65" strokeWidth=".9" strokeLinecap="round" /></>}
                         </g>
                       </motion.g>
-                      {blink && !closed && <path d="M-4.6 .8 Q0 3.6 4.6 .8" fill="none" stroke={INK} strokeOpacity=".85" strokeWidth={detail ? 2.2 : 2.8} strokeLinecap="round" />}
-                      {detail && <motion.path d="M-5.2 2.6 Q0 -3.8 5.2 2.6" fill="none" stroke={night ? '#ffffff' : LIGHT} strokeOpacity=".6" strokeWidth="2.2" strokeLinecap="round" initial={false} animate={{ opacity: closed ? 1 : 0 }} transition={{ duration: 0.2 }} />}
-                      <motion.path d="M-5.2 1.2 Q0 -5.2 5.2 1.2" fill="none" stroke={INK} strokeWidth={detail ? 2.6 : 3.2} strokeLinecap="round" initial={false} animate={{ opacity: closed ? 1 : 0 }} transition={{ duration: 0.2 }} />
+                      {blink && !closed && <path d="M-4.6 2.6 Q0 6.6 4.6 2.6" fill="none" stroke={INK} strokeOpacity=".85" strokeWidth={detail ? 2.2 : 2.8} strokeLinecap="round" />}
+                      {/* the closed eye starts as a flat line, just where the open one squashed shut, and bends up into a smile */}
+                      {detail && <motion.path fill="none" stroke={night ? '#ffffff' : LIGHT} strokeOpacity=".6" strokeWidth="2.2" strokeLinecap="round" initial={false} animate={{ d: `M-5.2 2.6 Q0 ${closed ? -3.8 : 2.6} 5.2 2.6`, opacity: closed ? 1 : 0 }} transition={{ ...(closed ? { ...SPRING, delay: 0.06 } : DRAW_IN), opacity: swap }} />}
+                      <motion.path fill="none" stroke={INK} strokeWidth={detail ? 2.6 : 3.2} strokeLinecap="round" initial={false} animate={{ d: `M-5.2 1.2 Q0 ${closed ? -5.2 : 1.2} 5.2 1.2`, opacity: closed ? 1 : 0 }} transition={{ ...(closed ? { ...SPRING, delay: 0.06 } : DRAW_IN), opacity: swap }} />
                     </g>
                   )
                 })}
               </motion.g>
             </motion.g>
             {/* mouths: a line that bends, an open laugh, a round 'o' */}
-            {detail && <motion.path fill="none" stroke={night ? '#ffffff' : LIGHT} strokeOpacity=".55" strokeWidth="2.4" strokeLinecap="round" initial={false} animate={{ d: `M-8 ${L.m[0] + 1.5} Q0 ${L.m[1] + 1.5} 8 ${L.m[0] + 1.5}`, opacity: shown('line') }} transition={SPRING} />}
+            {detail && <motion.path fill="none" stroke={night ? '#ffffff' : LIGHT} strokeOpacity=".55" strokeWidth="2.4" strokeLinecap="round" initial={false} animate={{ d: lineMouth(1.5), opacity: shown('line') }} transition={{ ...(L.mouth === 'line' ? SPRING : DRAW_IN), opacity: swap }} />}
             <motion.path fill="none" stroke={INK} strokeOpacity=".78" strokeWidth={detail ? 2.6 : 3.2} strokeLinecap="round" initial={false}
-              animate={{ d: `M-8 ${L.m[0]} Q0 ${L.m[1]} 8 ${L.m[0]}`, opacity: shown('line') }} transition={SPRING} />
-            <motion.g initial={false} animate={{ opacity: shown('open'), scale: L.mouth === 'open' ? 1 : 0.6 }} transition={SPRING}>
+              animate={{ d: lineMouth(0), opacity: shown('line') }} transition={{ ...(L.mouth === 'line' ? SPRING : DRAW_IN), opacity: swap }} />
+            <motion.g initial={false} animate={{ opacity: shown('open'), scale: L.mouth === 'open' ? 1 : 0.3 }} transition={{ ...(L.mouth === 'open' ? SPRING : DRAW_IN), opacity: swap }}>
               <path d="M-10 9 Q0 25 10 9 Z" fill={INK} />
-              <path d="M-4.4 14.9 Q0 12.6 4.4 14.9 Q0 18.4 -4.4 14.9 Z" fill="#e8806a" />
             </motion.g>
             <motion.ellipse cx="0" cy="14" fill={INK} initial={false}
-              animate={{ rx: L.mouth === 'o' ? 4.6 : 2.8, ry: L.mouth === 'o' ? 5.8 : 3.4, opacity: L.mouth === 'o' || L.mouth === 'small-o' ? 1 : 0 }} transition={SPRING} />
+              animate={{ rx: L.mouth === 'o' ? 4.6 : round ? 2.8 : 1.5, ry: L.mouth === 'o' ? 5.8 : round ? 3.4 : 1.4, opacity: round ? 1 : 0 }} transition={{ ...(round ? SPRING : DRAW_IN), opacity: swap }} />
           </motion.g></g>
           <circle r="40" fill={`url(#${id}v)`} pointerEvents="none" />
         </motion.g>
@@ -373,36 +383,36 @@ const DrawnFace = memo(function DrawnFace({ size, breath, state }: Drawn) {
           <AnimatePresence>
             {expr === 'sleepy' && [0, 1].map((k) => (
               <motion.text key={`z${k}`} x={30 + k * 9} y={-28 - k * 10} fontSize={11 - k * 2} fontFamily="var(--font-serif)" fontStyle="italic" fill="var(--ink)"
-                initial={{ opacity: 0 }} animate={{ opacity: [0, 0.8, 0], y: [0, -10] }} exit={{ opacity: 0 }} transition={{ duration: 2.6, repeat: Infinity, delay: k * 1.1 }}>z</motion.text>
+                initial={{ opacity: 0 }} animate={{ opacity: [0, 0.8, 0], y: [0, -10] }} exit={GONE} transition={{ duration: 2.6, repeat: Infinity, delay: k * 1.1 }}>z</motion.text>
             ))}
             {expr === 'caring' && (
               <motion.g key="heart" transform="translate(40 -30)">
                 <motion.path d="M0 3 C-6 -2 -3 -8 0 -4.5 C3 -8 6 -2 0 3 Z" fill="#e8806a"
-                  initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: [0, 1, 0], scale: [0.6, 1.1, 0.9], y: [0, -12] }} exit={{ opacity: 0 }} transition={{ duration: 2.4, repeat: Infinity }} />
+                  initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: [0, 1, 0], scale: [0.6, 1.1, 0.9], y: [0, -12] }} exit={GONE} transition={{ duration: 2.4, repeat: Infinity }} />
               </motion.g>
             )}
             {expr === 'joy' && [[-44, -36], [44, -32], [-48, 20], [46, 26]].map(([x, y], k) => (
               <g key={`s${k}`} transform={`translate(${x} ${y})`}>
                 <motion.path d="M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3 Z" fill={night ? '#ffffff' : SUN_RAY}
-                  initial={{ scale: 0 }} animate={{ scale: [0, 1.2, 0], rotate: [0, 90] }} exit={{ scale: 0 }} transition={{ duration: 1.1, repeat: Infinity, delay: k * 0.2 }} />
+                  initial={{ scale: 0 }} animate={{ scale: [0, 1.2, 0], rotate: [0, 90] }} exit={GONE} transition={{ duration: 1.1, repeat: Infinity, delay: k * 0.2 }} />
               </g>
             ))}
             {expr === 'thinking' && [0, 1, 2].map((k) => (
               <motion.circle key={`t${k}`} cx={30 + k * 7} cy={-30 - k * 7} r={1.8 + k * 0.9} fill="var(--ink)" fillOpacity=".55"
-                initial={{ opacity: 0 }} animate={{ opacity: [0.15, 0.8, 0.15] }} exit={{ opacity: 0 }} transition={{ duration: 1.2, repeat: Infinity, delay: k * 0.2 }} />
+                initial={{ opacity: 0 }} animate={{ opacity: [0.15, 0.8, 0.15] }} exit={GONE} transition={{ duration: 1.2, repeat: Infinity, delay: k * 0.2 }} />
             ))}
             {expr === 'listening' && [0, 1].map((k) => (
               <motion.path key={`w${k}`} d={`M${46 + k * 6} -8 Q${52 + k * 8} 0 ${46 + k * 6} 8`} fill="none" stroke="var(--ink)" strokeOpacity=".5" strokeWidth="2" strokeLinecap="round"
-                initial={{ opacity: 0 }} animate={{ opacity: [0, 0.8, 0] }} exit={{ opacity: 0 }} transition={{ duration: 1.4, repeat: Infinity, delay: k * 0.25 }} />
+                initial={{ opacity: 0 }} animate={{ opacity: [0, 0.8, 0] }} exit={GONE} transition={{ duration: 1.4, repeat: Infinity, delay: k * 0.25 }} />
             ))}
             {expr === 'curious' && (
               <motion.text key="q" x="36" y="-34" fontSize="16" fontFamily="var(--font-serif)" fontStyle="italic" fill="var(--ink)" fillOpacity=".7"
-                initial={{ opacity: 0 }} animate={{ opacity: 1, y: [0, -3, 0] }} exit={{ opacity: 0 }} transition={{ y: { duration: 2, repeat: Infinity } }}>?</motion.text>
+                initial={{ opacity: 0 }} animate={{ opacity: 1, y: [0, -3, 0] }} exit={GONE} transition={{ y: { duration: 2, repeat: Infinity } }}>?</motion.text>
             )}
             {expr === 'surprised' && [-30, 0, 30].map((d) => (
               <g key={`p${d}`} transform={`rotate(${d})`}>
                 <motion.line x1="0" y1="-50" x2="0" y2="-58" stroke="var(--ink)" strokeOpacity=".6" strokeWidth="2.4" strokeLinecap="round"
-                  initial={{ opacity: 0, pathLength: 0 }} animate={{ opacity: 1, pathLength: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} />
+                  initial={{ opacity: 0, pathLength: 0 }} animate={{ opacity: 1, pathLength: 1 }} exit={GONE} transition={{ duration: 0.25 }} />
               </g>
             ))}
           </AnimatePresence>

@@ -98,7 +98,14 @@ const endless = (el: Element) => el.getAnimations().filter((a) => a.timeline ===
 const first = (v: unknown) => (Array.isArray(v) ? v[0] : v)
 const isLoop = (p: Dict) => { const t = p.transition as Dict | undefined; return !!t && t.repeat === Infinity && !!p.animate && typeof p.animate === 'object' && !Array.isArray(p.animate) && Object.keys(p.animate).length > 0 }
 
+/* Inside a drawing, a fade handed to the browser is lifted onto a layer of its own, and browsers paint that layer at the
+   drawing's own small size and stretch it: a face goes blurry for as long as its expression is changing. With an
+   `onUpdate` present, motion/react draws the change itself, step by step at full sharpness. These are short changes, not loops. */
+const PARTS = new Set(['g', 'path', 'circle', 'ellipse', 'rect', 'line', 'polygon', 'polyline', 'text', 'tspan'])
+const noop = () => {}
+
 function wrap(tag: string) {
+  const inside = PARTS.has(tag)
   const Base = (base as unknown as Record<string, ComponentType<Dict>>)[tag]
   function Looping(props: Dict) {
     const own = useRef<Element | null>(null)
@@ -140,7 +147,7 @@ function wrap(tag: string) {
       return () => { stop(); clearTimeout(again); mine.forEach((x) => x.cancel()) }
     }, [loop, plan?.id, drawn]) // eslint-disable-line react-hooks/exhaustive-deps
 
-    if (!loop) return createElement(Base, { ...props, ref })
+    if (!loop) return createElement(Base, inside && !props.onUpdate ? { ...props, ref, onUpdate: noop } : { ...props, ref })
     const next: Dict = { ...props, ref }
     if (plan?.size) next.r = plan.size
     if (plan) {

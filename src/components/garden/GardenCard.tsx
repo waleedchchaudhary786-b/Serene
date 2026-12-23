@@ -9,7 +9,7 @@ import { buzz } from '../../native'
 import { GardenScene } from './GardenScene'
 import { Accented } from '../Accented'
 
-const DOT: Record<Group, string> = { calm: '#8270b8', mood: '#e07b6f', rest: '#b9b3d8', learn: '#4f8a5b' }
+const DOT: Record<Group, string> = { calm: '#8f80b0', mood: '#b04a2e', rest: '#e6d3ae', learn: '#d49a4a' }
 const KIND: Record<Group, string> = { calm: 'breathing or a reset', mood: 'journaling or a mood check-in', rest: 'looking after sleep and habits', learn: 'a toolkit exercise or reading' }
 const STAGE = ['a seedling', 'growing', 'in bud', 'in full flower', 'fully grown']
 const NAME: Record<Plant['species'], string> = { lavender: 'Lavender', tulip: 'A tulip', bell: 'Moon bells', tree: 'A small tree' }
@@ -98,7 +98,7 @@ export function GardenCard({ s }: { s: Summary }) {
           <AnimatePresence>
             {g.grewToday && !playing && (
               <motion.span initial={{ opacity: 0, transform: 'translateY(6px)' }} animate={{ opacity: 1, transform: 'translateY(0px)' }} exit={{ opacity: 0 }} transition={{ delay: 1.2 }}
-                className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-surface/95 px-3 py-1.5 text-[0.8rem] shadow-sm"><Sparkles size={13} className="text-[#e7a23a]" aria-hidden />grew today</motion.span>
+                className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-surface/95 px-3 py-1.5 text-[0.8rem] shadow-sm"><Sparkles size={13} className="text-glow" aria-hidden />grew today</motion.span>
             )}
           </AnimatePresence>
           <AnimatePresence>
@@ -127,7 +127,7 @@ export function GardenCard({ s }: { s: Summary }) {
               <span className="flex gap-1.5" aria-hidden>
                 {Array.from({ length: EVERY }, (_, k) => (
                   <motion.span key={k} className="h-2 w-9 rounded-full" initial={{ backgroundColor: 'rgba(127,127,127,0.18)' }}
-                    whileInView={{ backgroundColor: k < toward ? '#7ab47c' : 'rgba(127,127,127,0.18)' }} viewport={{ once: true }} transition={{ delay: 0.2 + k * 0.15 }} />
+                    whileInView={{ backgroundColor: k < toward ? '#87a08a' : 'rgba(127,127,127,0.18)' }} viewport={{ once: true }} transition={{ delay: 0.2 + k * 0.15 }} />
                 ))}
               </span>
               <span>Toward the next plant</span>
@@ -143,7 +143,7 @@ export function GardenCard({ s }: { s: Summary }) {
               <li key={m.f} className="relative flex items-center gap-4 sm:flex-col sm:gap-0 sm:text-center">
                 <motion.span initial={{ opacity: 0, transform: 'scale(0.6)' }} whileInView={{ opacity: 1, transform: 'scale(1)' }} viewport={{ once: true }} transition={{ delay: 0.2 + k * 0.08 }}
                   className={`relative grid size-12 shrink-0 place-items-center rounded-full border-2 ${m.on ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface text-muted'}`}><Gift f={m.f} />
-                  {m.on && <i className="absolute -bottom-1 -end-1 grid size-5 place-items-center rounded-full border-2 border-surface bg-[#e7a23a] font-mono text-[0.6rem] not-italic text-[#2a1a08]">✓</i>}</motion.span>
+                  {m.on && <i className="absolute -bottom-1 -end-1 grid size-5 place-items-center rounded-full border-2 border-surface bg-[#d49a4a] font-mono text-[0.6rem] not-italic text-[#2a1a08]">✓</i>}</motion.span>
                 <span className="sm:mt-2">
                   <span className={`block text-[0.98rem] leading-tight sm:text-[0.86rem] ${m.on ? 'text-ink' : 'text-muted'}`}>{m.t}</span>
                   <span className="mt-0.5 block text-[0.82rem] text-muted sm:text-[0.76rem]">{m.on ? when(m.on) : `at ${m.at} days`}</span>

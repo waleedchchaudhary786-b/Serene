@@ -376,15 +376,28 @@ html.urdu body { overflow-x: clip; }
 .sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 6s ease-in-out infinite; }
 @keyframes sway { 0%, 100% { transform: rotate(-2.2deg) } 50% { transform: rotate(2.2deg) } }
 @media (prefers-reduced-motion: reduce) { .sway { animation: none } }
-/* the garden's sky: stars twinkle, the little sun turns very slowly, and now and then two birds cross.
-   Named g-… so they never override the hero's own twinkle, bird and spin-slow. */
+/* ── The garden (components/garden): one short list of colours, and every shape in it uses only these. ── */
+.garden { --fl: 100%;
+  --k1: var(--sky-1); --k2: var(--sky-2); --k3: var(--sky-3); --disc-g: #e8955a; --halo-g: rgb(242 180 126 / 0.6); --mist-g: rgb(247 240 228 / 0.75);
+  --h1: #d8cfb2; --h2: #b7bf9f; --h3: #87a08a; --h4: #4e7565; --h5: #2f5d50; --water: #dfe3cf; --stone: rgb(247 240 228 / 0.72); --petal: #e9b48c; --spark: #d49a4a;
+  --oak: #5d8271; --oak2: #46695b; --oak3: #83a08d; --rope: #7a5c40; --word: #1d2320; }
+.garden:not([data-sky='night']) { --k1: #f3cfab; --k2: #f1dcc2; --k3: #eee4d3; }
+.garden[data-sky='dawn'] { --k1: #f0c0a0; --k2: #f5d5b8; --k3: #f6e6d2; }
+.garden[data-sky='dusk'] { --fl: 94%; --k1: #e2a07c; --k2: #efbf96; --k3: #f3d5ae; --disc-g: #cf6a3f; --halo-g: rgb(232 149 90 / 0.6); --mist-g: rgb(247 224 196 / 0.6);
+  --h1: #cfa07c; --h2: #a8957a; --h3: #75897a; --h4: #456a5d; --h5: #284f45; --water: #edc9a0; --oak: #4b6f62; --oak2: #37584d; --oak3: #6d8c7c; --rope: #5d4030; }
+.garden[data-sky='night'] { --fl: 84%; --k1: #070c0b; --k2: #0c1615; --k3: #13201d; --disc-g: #ece6d2; --halo-g: rgb(159 183 173 / 0.3); --mist-g: rgb(159 183 173 / 0.13);
+  --h1: #162320; --h2: #1c2e29; --h3: #26413a; --h4: #31564b; --h5: #3f6d5f; --water: #22393a; --stone: rgb(236 230 210 / 0.3); --petal: #c98b6b; --spark: #f3d48a;
+  --oak: #2f5148; --oak2: #21382f; --oak3: #44705f; --rope: #8f8468; --word: #ece6d2; }
+/* the sun's reflection breathes on the water; the great tree's crown leans with the wind */
+.g-ripple { animation: g-ripple 5.2s ease-in-out infinite; } @keyframes g-ripple { 0%, 100% { transform: scaleX(1) } 50% { transform: scaleX(0.62) } }
+.g-crown { animation: g-crown 9s ease-in-out infinite; } @keyframes g-crown { 0%, 100% { transform: rotate(-0.7deg) } 50% { transform: rotate(0.9deg) } }
+/* stars twinkle, and now and then two birds cross.
+   Named g-… so they never override the hero's own twinkle and bird. */
 .g-twinkle { animation: g-twinkle 4s ease-in-out infinite; }
 @keyframes g-twinkle { 0%, 100% { opacity: .25 } 50% { opacity: 1 } }
-.g-spin { animation: g-spin 80s linear infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes g-spin { to { transform: rotate(360deg) } }
 .g-bird { animation: g-bird 28s linear infinite both; }
 @keyframes g-bird { 0% { transform: translateX(-6%) } 60%, 100% { transform: translateX(104%) } }
-/* each plant, cloud and lantern in the garden is a layer of its own, so swaying never redraws the picture */
+/* each plant and lantern in the garden is a layer of its own, so swaying never redraws the picture */
 .g-sway { transform-origin: 50% 91.5%; animation: g-sway 6s ease-in-out infinite; will-change: transform; }
 @keyframes g-sway { 0%, 100% { transform: rotate(-2deg) } 50% { transform: rotate(2deg) } }
 .g-sway-top { animation: g-sway-top 5s ease-in-out infinite; will-change: transform; }
@@ -397,8 +410,8 @@ html.urdu body { overflow-x: clip; }
 .g-playing .g-pop { animation-duration: .5s; animation-delay: 0s !important; }
 .g-layer { transition: transform .9s cubic-bezier(.22, 1, .36, 1); }
 /* a garden scrolled out of view stops moving: nobody sees it, and it was costing frames everywhere else */
-.g-still .sway, .g-still .g-twinkle, .g-still .g-spin, .g-still .g-bird, .g-still .g-sway, .g-still .g-sway-top, .g-still .g-cloud, .g-still .g-pop { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .g-twinkle, .g-spin, .g-bird, .g-sway, .g-sway-top, .g-cloud, .g-pop { animation: none } }
+.g-still .sway, .g-still .g-twinkle, .g-still .g-ripple, .g-still .g-crown, .g-still .g-bird, .g-still .g-sway, .g-still .g-sway-top, .g-still .g-cloud, .g-still .g-pop { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .g-twinkle, .g-ripple, .g-crown, .g-bird, .g-sway, .g-sway-top, .g-cloud, .g-pop { animation: none } }
 
 /* Section labels drift in as they scroll into view. The browser's own scroll timeline runs it, with no script at all;
    browsers without it simply show the label, and calm or reduced motion turns it off. */

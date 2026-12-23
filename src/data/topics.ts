@@ -51,7 +51,7 @@ export const TOPICS: Topic[] = [
     know: 'Thoughts about hurting someone, or about things that go against your faith, can be part of this. They are just thoughts. Having them does not mean you will act on them.', knowSrc: ['nhsOcd'],
     now: [
       { t: 'Name it', d: 'Say to yourself: “This is a stuck thought. It is not a plan, and it is not who I am.”', to: '/toolkit', state: { tool: 'kind' }, go: 'Kinder words' },
-      { t: 'Let the wave pass', d: 'The fear rises, peaks and falls. Breathe slowly while it does.', to: '/toolkit', state: { tool: 'wave' }, go: 'Ride the wave' },
+      { t: 'Let the wave pass', d: 'The fear rises, peaks and falls. Breathe slowly while it does.', to: '/toolkit', state: { tool: 'breathe' }, go: 'Breathe with me' },
       { t: 'Write down one ordinary day', d: 'The thought, the feeling, what you did next. A doctor will ask about exactly this.', to: '/care', state: { at: 'note' }, go: 'Make a note for a visit' },
     ],
     help: ['It takes up a lot of your day', 'You hide it from people', 'You are late, exhausted or sore because of it'], helpText: 'OCD can be treated. The usual therapy is CBT with exposure and response prevention, or ERP, sometimes with medicine. Ask for it by name.', helpSrc: ['nhsOcdTreat'],
@@ -112,7 +112,7 @@ export const TOPICS: Topic[] = [
     now: [
       { t: 'Start with the body', d: 'If it is easier, book a doctor for the headaches or the sleep. Then say one more line: “I haven’t been myself lately.”', to: '/care', state: { at: 'note' }, go: 'Make a note for a visit' },
       { t: 'Talk side by side', d: 'It doesn’t have to be a serious sit-down. A drive, a walk or a cup of chai with one friend is a good place for one honest sentence.', to: '/family', go: 'Help with the words' },
-      { t: 'Do it alone first, if you like', d: 'Twenty quiet minutes, just reading and writing. Nobody else sees it.', to: '/sitting', go: 'Open One sitting' },
+      { t: 'Do it alone first, if you like', d: 'Fifteen quiet minutes, just reading and writing. Nobody else sees it.', to: '/sitting', go: 'Open One sitting' },
     ],
     help: ['It has gone on for more than two weeks', 'Your temper is frightening people you love', 'You are using something to get through the day'], helpText: 'Low mood can be treated, in men as in anyone. Asking is not weakness. It is what you would tell your brother to do.', helpSrc: ['whoDep'],
     urgent: 'If you are thinking about ending your life, please reach a person now. You don’t have to explain it well.',
@@ -127,7 +127,7 @@ export const TOPICS: Topic[] = [
     now: [
       { t: 'Give your calls a time', d: 'A set time to call home gives you something to look forward to, and leaves the rest of the evening free for where you are.' },
       { t: 'Bring one thing from home', d: 'The same chai, the same bedsheet, a photo by the light switch. A small familiar thing makes a room yours.' },
-      { t: 'Say yes once this week', d: 'One meal at a table with other people, one game, one class trip. You can leave early.', to: '/toolkit', state: { tool: 'ladder' }, go: 'Take it step by step' },
+      { t: 'Say yes once this week', d: 'One meal at a table with other people, one game, one class trip. You can leave early.', to: '/sitting', go: 'Plan one small step' },
     ],
     help: ['It isn’t easing after some weeks', 'You are missing classes, work or meals', 'You feel alone even when people are around'], helpText: 'Many universities and hostels have a counsellor. If yours doesn’t, the helplines here answer from any city, and you can speak in Urdu.', helpSrc: ['lonely'],
     urgent: 'If you feel unsafe where you live, or you are thinking of hurting yourself, please reach a person now.',
@@ -141,7 +141,7 @@ export const TOPICS: Topic[] = [
     know: 'You are not expected to do this on willpower. There is treatment, a doctor is a good place to start, and in Pakistan some of it is completely free.', knowSrc: ['nhsDrugs', 'anf'],
     now: [
       { t: 'Don’t stop suddenly on your own', d: 'If you use every day, or it is alcohol or sleeping pills, stopping overnight can be dangerous. Speak to a doctor first.', tel: '1123', go: 'Ask a doctor free on 1123' },
-      { t: 'Ride out one craving', d: 'A craving rises, peaks and falls. You only have to get through this one.', to: '/toolkit', state: { tool: 'wave' }, go: 'Ride the wave' },
+      { t: 'Ride out one craving', d: 'A craving rises, peaks and falls. Breathe slowly until it passes. You only have to get through this one.', to: '/toolkit', state: { tool: 'breathe' }, go: 'Breathe with me' },
       { t: 'Call 1415', d: 'The Anti-Narcotics Force helpline. Ask for its free treatment centres. Its Islamabad centre takes people aged 18 to 48.', tel: '1415', go: 'Call 1415' },
     ],
     help: ['You need more of it to feel the same', 'You feel sick when you stop', 'You are mixing it with other things'], helpText: 'Before you pay a private centre, visit it. Ask who the doctor is and whether family can visit. Never let anyone chain, beat or lock up someone you love in the name of treatment.', helpSrc: ['nhsDrugs'],

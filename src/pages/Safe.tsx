@@ -7,6 +7,7 @@ import { EMERGENCY, TALK } from '../data/helplines'
 import { MyPeople, SayIt } from '../components/People'
 import { PLAN } from '../sections/understand/Parts'
 import { local } from '../services/store'
+import { HopeCards } from '../sections/HopeBox'
 import { openStatus, markShowedUp } from '../services/care'
 import { useHelp } from '../components/HelpContext'
 import { EXHALE } from '../utils/motion'
@@ -107,9 +108,11 @@ export default function Safe() {
           )}
         </motion.section>
 
+        <HopeCards className={`${card} mt-4`} variants={item} />
+
         <motion.div variants={item} className="mt-6 flex flex-wrap gap-2">
           <button type="button" onClick={reset} className="btn bg-[#e8955a] text-[#1b120c]">◌ Breathe with me for a minute</button>
-          <Link to="/toolkit" state={{ tool: 'wave' }} className="btn border border-white/20 text-[#ece6d2] no-underline">Ride out an urge <ArrowRight size={16} /></Link>
+          <Link to="/toolkit" state={{ tool: 'ground' }} className="btn border border-white/20 text-[#ece6d2] no-underline">Come back to the room <ArrowRight size={16} /></Link>
         </motion.div>
       </motion.div>
     </div>

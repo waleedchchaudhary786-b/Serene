@@ -556,6 +556,79 @@ button[aria-pressed='true'], button[role='radio'][aria-checked='true'] { animati
 @media (min-width: 1024px) { .water > svg { animation-duration: 26s; } .water > svg:first-child { animation: none; } }
 
 /* The menu: a list on phones, three columns on a computer (rooms, help, your corner). */
+/* nothing people need to read is smaller than this on a phone */
+@media (max-width: 639px) { .text-\[0\.76rem\]:not(.font-mono), .text-\[0\.78rem\]:not(.font-mono), .text-\[0\.8rem\]:not(.font-mono) { font-size: 0.86rem; } }
+.sit-lamp { position: relative; width: 11rem; height: 9rem; }
+.sit-lamp i { position: absolute; left: 50%; bottom: 3.1rem; width: 2.4rem; height: 4rem; margin-left: -1.2rem; border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%; background: radial-gradient(circle at 50% 74%, #fff0c9 18%, #ffcf87 38%, #e8955a 72%); box-shadow: 0 0 60px 26px rgb(255 214 150 / 0.55); transform-origin: 50% 100%; animation: sit-flame 3.2s ease-in-out infinite; }
+.sit-lamp b { position: absolute; inset: auto 1rem 0; height: 3.1rem; border-radius: 18% 18% 50% 50% / 20% 20% 100% 100%; background: linear-gradient(#8d3a23 32%, #b04a2e 33%); }
+@keyframes sit-flame { 0%, 100% { transform: rotate(-3deg) scaleY(1) } 35% { transform: rotate(3deg) scaleY(1.09) } 70% { transform: rotate(-1deg) scaleY(0.95) } }
+/* bedtime stories: only whole layers move, so the phone's graphics chip does the work while someone falls asleep */
+.st-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.st-pan { animation: st-pan var(--t, 40s) linear infinite; will-change: transform; } @keyframes st-pan { to { transform: translateX(-50%) } }
+.st-rain { position: absolute; inset: -50% 0 0; background: repeating-linear-gradient(100deg, transparent 0 21px, rgb(200 220 230 / 0.2) 21px 22px, transparent 22px 47px); -webkit-mask: repeating-linear-gradient(#000 0 26px, transparent 26px 60px); mask: repeating-linear-gradient(#000 0 26px, transparent 26px 60px); animation: st-rain 1.5s linear infinite; will-change: transform; }
+.st-rain + .st-rain { opacity: 0.6; scale: 1.6; animation-duration: 1.05s; } @keyframes st-rain { from { transform: translate(8px, 0) } to { transform: translate(-13px, 120px) } }
+.st-bob { transform-box: fill-box; transform-origin: 50% 90%; animation: st-bob 6.5s ease-in-out infinite; } @keyframes st-bob { 0%, 100% { transform: translateY(0) rotate(-1.6deg) } 50% { transform: translateY(5px) rotate(1.6deg) } }
+.st-swing { transform-box: fill-box; transform-origin: 50% 0; animation: trail-sway 4.5s ease-in-out infinite; }
+.st-glint { animation: g-ripple 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+.st-off *, .st-off { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .sit-lamp i, .st-pan, .st-rain, .st-bob, .st-swing, .st-glint { animation: none } }
+
+/* the lantern trail: paper lanterns on their cords, unlit until that page has been opened */
+.trail { --cord: color-mix(in oklab, var(--ink) 38%, transparent); }
+.trail-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9rem 0.25rem; }
+.trail-row > li { position: relative; }
+/* each lantern hangs from its own bit of the string, so the string meets across the whole row */
+.trail-row > li::before { content: ''; position: absolute; inset: 0 -0.125rem auto; height: 9px; border-bottom: 1.5px solid var(--cord); border-radius: 0 0 50% 50% / 0 0 100% 100%; }
+.trail-link { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding-top: 7px; text-align: center; font-size: 0.8rem; line-height: 1.2; color: var(--muted); border-radius: 1rem; }
+.trail-link svg { width: 2.7rem; transform-origin: 50% 0; animation: trail-sway 5.5s ease-in-out infinite; animation-delay: calc(var(--i) * -0.83s); overflow: visible; }
+.trail-link:active svg { scale: 0.94; }
+.tr-paper { fill: color-mix(in oklab, var(--ink) 9%, var(--bg)); stroke: var(--cord); stroke-width: 1; stroke-dasharray: 3 3; transition: fill 0.9s; }
+.tr-fold { fill: color-mix(in oklab, var(--ink) 5%, var(--bg)); transition: fill 0.9s; }
+.tr-glow { fill: var(--tint); opacity: 0; }
+.is-lit { color: var(--ink); }
+.is-lit .tr-paper { fill: var(--tint); stroke: none; }
+.is-lit .tr-fold { fill: color-mix(in oklab, var(--tint) 55%, #fff3da); }
+.is-lit .tr-glow { opacity: 0.22; }
+.is-new .tr-glow { animation: trail-catch 1.8s 0.3s ease-out both; }
+.is-new .tr-paper, .is-new .tr-fold { animation: trail-light 1.4s 0.3s ease-out both; }
+.is-here span { font-weight: 600; text-decoration: underline; text-underline-offset: 0.25em; }
+.trail.is-asleep svg, .trail.is-asleep svg * { animation-play-state: paused; }
+@keyframes trail-sway { 0%, 100% { transform: rotate(-3deg) } 50% { transform: rotate(3deg) } }
+@keyframes trail-catch { 0% { opacity: 0; transform: scale(0.3) } 45% { opacity: 0.75; transform: scale(1.35) } 100% { opacity: 0.22; transform: none } }
+@keyframes trail-light { from { fill: color-mix(in oklab, var(--ink) 9%, var(--bg)) } }
+.tr-glow { transform-origin: 20px 33px; }
+@media (hover: hover) { .trail-link:hover { color: var(--accent); } .trail-link:hover .tr-glow { opacity: 0.4; } }
+@media (min-width: 640px) { .trail-row { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 1.2rem 0.25rem; } .trail-link { font-size: 0.88rem; } .trail-link svg { width: 3.1rem; } }
+@media (prefers-reduced-motion: reduce) { .trail-link svg, .is-new .tr-glow, .is-new .tr-paper, .is-new .tr-fold { animation: none } }
+
+/* the chosen tool's drawing moves the way the tool does */
+.tool-tile .ti-ring { transform-origin: 16px 16px; }
+.tool-tile.is-on .ti-ring { animation: ti-ring 5s ease-in-out infinite; }
+.tool-tile.is-on .ti-2 { animation-delay: 0.25s; } .tool-tile.is-on .ti-3 { animation-delay: 0.5s; }
+.tool-tile.is-on .ti-grow { transform-origin: 16px 26px; animation: ti-grow 4.5s ease-in-out infinite; }
+.tool-tile.is-on .ti-drop { animation: ti-drop 3.6s ease-in-out infinite; }
+.tool-tile.is-on .ti-bar { transform-origin: 50% 16px; animation: ti-bar 1.7s ease-in-out infinite; }
+.tool-tile .ti-draw { stroke-dasharray: 1; } .tool-tile.is-on .ti-draw { animation: ti-draw 4s ease-in-out infinite; }
+@keyframes ti-ring { 0%, 100% { transform: scale(0.72) } 45%, 60% { transform: scale(1.08) } }
+@keyframes ti-grow { 0%, 100% { transform: rotate(-4deg) } 50% { transform: rotate(4deg) scale(1.05) } }
+@keyframes ti-drop { 0%, 100% { transform: translateY(-2.5px) } 50% { transform: translateY(1px) } }
+@keyframes ti-bar { 0%, 100% { transform: scaleY(0.55) } 50% { transform: scaleY(1.1) } }
+@keyframes ti-draw { 0%, 12% { stroke-dashoffset: 1 } 40%, 92% { stroke-dashoffset: 0 } 100% { stroke-dashoffset: -1 } }
+@media (prefers-reduced-motion: reduce) { .tool-tile * { animation: none !important } }
+
+/* a small unlit lantern: this page has not been opened yet */
+.menu-new { display: inline-block; width: 0.55rem; height: 0.7rem; margin-inline-start: 0.45rem; vertical-align: 0.05em; border: 1.5px dashed var(--accent); border-radius: 50% 50% 48% 48%; }
+.menu-key .menu-new { margin-inline: 0 0.25rem; } .menu-key { margin-bottom: 0.5rem; }
+/* on phones the menu is two short columns, so everything fits on about one screen */
+@media (max-width: 1023px) {
+  .menu-rooms, .menu-helps { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; }
+  .menu-rooms .menu-num, .menu-panel .menu-note { display: none; }
+  .menu-rooms .menu-room { font-size: 1.4rem; line-height: 1.15; }
+  .menu-helps .menu-row { position: relative; padding-right: 1.1rem; } .menu-helps .menu-new { position: absolute; top: 0.95rem; inset-inline-end: 0; }
+  .menu-helps > li:nth-child(-n+1) { grid-column: 1 / -1; }
+  .menu-helps > li:nth-child(-n+1) .menu-note { display: block; }
+  .menu-help, .menu-corner, .menu-about { margin-top: 1.5rem !important; }
+}
 .menu-word { display: none; }
 .menu-panel > * { flex-shrink: 0; }
 .menu-room { font-size: 1.9rem; line-height: 1.05; }
@@ -576,6 +649,7 @@ button[aria-pressed='true'], button[role='radio'][aria-checked='true'] { animati
   .menu-corner { grid-column: 3; grid-row: 2; margin-top: 0; }
   .menu-reset { grid-column: 3; grid-row: 3; }
   .menu-about { grid-column: 3; grid-row: 4; }
+  .menu-key { grid-column: 1 / -1; grid-row: 5; margin: 1.5rem 0 0; }
 }
 @media (min-width: 1360px) { .nav-room { padding-inline: 0.75rem; } }
 

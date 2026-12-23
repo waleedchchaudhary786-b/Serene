@@ -8,7 +8,7 @@ import { local } from '../../services/store'
 import { detectCrisis } from '../../utils/safety'
 import { CrisisCard } from '../../components/CrisisCard'
 import { Done } from './Done'
-import type { ToolKey } from './FeelingsWheel'
+import type { ToolKey } from '../../data/tools'
 
 /* Problem solving, the first skill in the World Health Organization's Problem Management Plus, tested in Peshawar:
    name one problem, sort what you can change, think of several ideas, choose one, and give it a day and a time.

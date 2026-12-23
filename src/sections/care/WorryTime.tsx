@@ -12,7 +12,7 @@ import { REMINDER, scheduleDaily, markShowedUp } from '../../services/care'
 type Worry = { id: string; text: string; at: number; step?: string }
 const HUES = ['#f3e2c4', '#e8d3e0', '#d6e6dc', '#f1d6c6', '#dfe3f0']
 
-export function WorryTime() {
+export function WorryTime({ onPlan }: { onPlan?: () => void }) {
   const [list, setList] = useState<Worry[]>(() => local.get<Worry[]>('worries', []))
   const [text, setText] = useState('')
   const [time, setTime] = useState<string>(() => local.get<string>('worry-time', '18:00'))
@@ -112,6 +112,7 @@ export function WorryTime() {
                       <div className="mt-3 flex flex-wrap gap-2">
                         <button type="button" onClick={() => { setStepFor(w.id); setStepText(w.step ?? '') }} className="rounded-full bg-white/60 px-3 py-2 text-[0.85rem]">I can act on this</button>
                         <button type="button" onClick={() => letGo(w.id)} className="inline-flex items-center gap-1 rounded-full bg-[#1d2320] px-3 py-2 text-[0.85rem] text-white"><Wind size={14} />Let it go</button>
+                        {w.step && onPlan && <button type="button" onClick={onPlan} className="rounded-full border border-[#1d2320]/25 px-3 py-2 text-[0.85rem]">It needs a bigger plan</button>}
                       </div>
                     )}
                   </motion.li>

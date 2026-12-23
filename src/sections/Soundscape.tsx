@@ -4,6 +4,7 @@ import { motion } from 'motion/react'
 import { Play, Pause } from 'lucide-react'
 import { MODES, levels, pick, setTimer, setVol, toggle, useSound, type Mode } from '../services/sound'
 import { useHere } from '../components/Island'
+import { Bedtime } from './Bedtime'
 
 const TIMERS = [0, 15, 30, 60]
 
@@ -35,6 +36,7 @@ export function Soundscape() {
   }, [end])
 
   return (
+    <>
     <div ref={box} className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
       <div>
         <div className="grid gap-2">
@@ -69,5 +71,7 @@ export function Soundscape() {
         <p className="serif ital absolute bottom-6 text-[1.4rem] text-[#e6efe9]">{on ? MODES[mode].t : 'Press play'}</p>
       </div>
     </div>
+    <Bedtime />
+    </>
   )
 }

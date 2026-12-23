@@ -34,6 +34,18 @@ function List() {
       <PageHeader art="programs" index="❖" label="Programs" title="A small step each day"
         purpose="Short programs for the times of year that weigh the most. One new step opens each day you come back, and a missed day never locks anything." />
       <div className="mx-auto max-w-[84rem] space-y-10 px-5 pb-24">
+        {/* for someone who will not come back tomorrow: everything in one go */}
+        <Reveal>
+          <Link to="/sitting" className="group relative grid items-center gap-6 overflow-hidden rounded-[2rem] bg-[#c98b6b] p-7 text-[#1d2320] no-underline sm:grid-cols-[1fr_auto] sm:p-10">
+            <span className="relative">
+              <span className="block font-mono text-[0.72rem] uppercase tracking-[0.14em] opacity-80">about 15 minutes, once</span>
+              <span className="serif mt-2 block text-[2.6rem] leading-none sm:text-[3.4rem]">One sitting</span>
+              <span className="mt-3 block max-w-[46ch] text-[1.05rem]">No days to keep up with. Read a little, choose one small thing, and leave with a plan.</span>
+              <span className="mt-5 inline-flex items-center gap-2 font-semibold">Begin <ArrowRight size={17} className="transition-transform group-hover:translate-x-1 rtl:rotate-180" /></span>
+            </span>
+            <span aria-hidden="true" className="sit-lamp hidden sm:block"><i /><b /></span>
+          </Link>
+        </Reveal>
         <div className="grid gap-6 md:grid-cols-3">
           {sorted.map((p, i) => {
             const s = stateOf(p.id, all)

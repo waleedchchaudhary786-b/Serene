@@ -8,7 +8,7 @@ import { SplitText, useMedia } from '../utils/motion'
 const ROOMS = [
   { to: '/understand', n: '01', title: 'Understand', kind: 'understand', bg: '#2f5d50', fg: '#f3ecdf', text: 'Plain, kind guides to anxiety, sleep loss and heavy thoughts. What is happening in your body, and why it is not your fault.' },
   { to: '/loop', n: '02', title: 'The Loop', kind: 'loop', bg: '#b04a2e', fg: '#fff6ec', text: 'Worry steals sleep, tiredness feeds worry. See how the circle turns, and the small places you can step out of it.' },
-  { to: '/toolkit', n: '03', title: 'Calm Toolkit', kind: 'toolkit', bg: '#e9b48c', fg: '#1d2320', text: 'Breathing, grounding, and a brain dump that dissolves your racing thoughts and never leaves your device.' },
+  { to: '/toolkit', n: '03', title: 'Calm Toolkit', kind: 'toolkit', bg: '#e9b48c', fg: '#1d2320', text: 'Six tools that work in minutes, from one slow breath to a bedtime story. What you write never leaves your device.' },
   { to: '/lifestyle', n: '04', title: 'Daily Shifts', kind: 'lifestyle', bg: '#c9d3c6', fg: '#1d2320', text: 'Tiny habits sorted by how much energy you actually have today, from still in bed to ready for a walk.' },
   { to: '/community', n: '05', title: 'Community', kind: 'community', bg: '#1f3a33', fg: '#eae5d8', text: 'Small wins and a weekly check-in, written by people who get it. Gently moderated, kind by design.' },
 ] as const

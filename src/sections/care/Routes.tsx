@@ -1,24 +1,22 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, X } from 'lucide-react'
 import { EXHALE, LIQUID } from '../../utils/motion'
-import type { ToolKey } from './FeelingsWheel'
+import type { ToolKey } from '../../data/tools'
 
 /* Routes: a short chain of tools for a particular moment, one after another, with a pill that shows the way. */
 export const ROUTES = {
-  sleep: { t: 'Can’t sleep', g: '☾', tools: ['breathe', 'scan', 'sound'] as ToolKey[] },
   panic: { t: 'Panicking', g: '✺', tools: ['breathe', 'ground'] as ToolKey[] },
-  angry: { t: 'Angry', g: '⚡', tools: ['unclench', 'wave', 'release'] as ToolKey[] },
-  numb: { t: 'Numb', g: '◌', tools: ['ground', 'feel', 'hope'] as ToolKey[] },
-  spiral: { t: 'Spiralling', g: '∞', tools: ['release', 'thought', 'worry'] as ToolKey[] },
+  spiral: { t: 'Spiralling', g: '∞', tools: ['worry', 'thought'] as ToolKey[] },
+  sleep: { t: 'Can’t sleep', g: '☾', tools: ['breathe', 'unclench', 'sound'] as ToolKey[] },
+  angry: { t: 'Angry', g: '⚡', tools: ['unclench', 'breathe', 'release'] as ToolKey[] },
+  numb: { t: 'Numb', g: '◌', tools: ['ground', 'unclench'] as ToolKey[] },
 } as const
 export type RouteKey = keyof typeof ROUTES
-const NAMES: Record<ToolKey, string> = { breathe: 'Breathe', ground: 'Ground', release: 'Release', unclench: 'Unclench', sound: 'Sounds', hope: 'Hope box', wave: 'Ride the wave', thought: 'Thought check', feel: 'Name it', worry: 'Worry jar', scan: 'Body scan', untangle: 'Untangle', kind: 'Kinder words' }
+const NAMES: Record<ToolKey, string> = { breathe: 'Breathe', ground: 'Ground', release: 'Release', unclench: 'Unclench', sound: 'Sounds', thought: 'Thought check', worry: 'Worry jar', untangle: 'Untangle', kind: 'Kinder words' }
 
-export function Routes({ active, step, onStart, onStep }: { active: RouteKey | null; step: number; onStart: (r: RouteKey | null) => void; onStep: (n: number) => void }) {
-  const reduce = useReducedMotion()
-  const R = active ? ROUTES[active] : null
+/** The moments people arrive with. Each one starts a short chain of tools. */
+export function Starts({ active, onStart }: { active: RouteKey | null; onStart: (r: RouteKey | null) => void }) {
   return (
-    <>
       <div className="flex flex-wrap items-center gap-2">
         <span className="mr-1 text-[0.95rem] text-muted">Right now I’m…</span>
         {(Object.keys(ROUTES) as RouteKey[]).map((k, i) => (
@@ -30,7 +28,14 @@ export function Routes({ active, step, onStart, onStep }: { active: RouteKey | n
           </motion.button>
         ))}
       </div>
-      {/* the guide pill floats above the bottom bar on phones and the page edge on larger screens */}
+  )
+}
+
+/** The pill that shows the way through a chain. It floats above the bottom bar on phones and the page edge on larger screens. */
+export function Guide({ active, step, onStart, onStep }: { active: RouteKey | null; step: number; onStart: (r: RouteKey | null) => void; onStep: (n: number) => void }) {
+  const reduce = useReducedMotion()
+  const R = active ? ROUTES[active] : null
+  return (
       <AnimatePresence>
         {R && (
           <motion.div key={active} role="status" aria-live="polite"
@@ -53,6 +58,5 @@ export function Routes({ active, step, onStart, onStep }: { active: RouteKey | n
           </motion.div>
         )}
       </AnimatePresence>
-    </>
   )
 }

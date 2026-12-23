@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useMotionValueEvent, useScroll } from 'motion/react'
 import { motion } from '../utils/loop'
-import { BookUser, MessageCircleHeart } from 'lucide-react'
+import { BookUser, LayoutGrid, MessageCircleHeart } from 'lucide-react'
 import { useHelp } from './HelpContext'
 import { NAV } from './nav'
 import { buzz } from '../native'
@@ -45,14 +45,15 @@ export function MobileSafetyBar() {
   return (
     <motion.div {...slide} animate={{ y: hidden ? '110%' : '0%' }} transition={{ duration: 0.45, ease: EXHALE }}
       className="fixed inset-x-0 bottom-0 z-40 touch-pan-y border-t border-line bg-bg/98 lg:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-      <div ref={row} className="mx-auto flex max-w-xl items-center gap-[12px] px-3 py-[10px]">
-        <Link to="/helplines" className="btn btn-ghost !min-h-[52px] flex-1 px-3 no-underline"><BookUser size={17} aria-hidden="true" />Helplines</Link>
+      <div ref={row} className="mx-auto flex max-w-xl items-center gap-[10px] px-3 max-[374px]:gap-2 py-[10px]">
+        <button type="button" onClick={() => { dispatchEvent(new Event('serene-menu')); buzz('snap') }} aria-label="All pages" className="btn btn-ghost !min-h-[52px] !w-[52px] shrink-0 !px-0"><LayoutGrid size={19} aria-hidden="true" /></button>
+        <Link to="/helplines" className="btn btn-ghost !min-h-[52px] min-w-0 flex-1 !px-2 no-underline max-[374px]:text-[0.88rem]"><BookUser size={17} aria-hidden="true" className="max-[374px]:hidden" />Helplines</Link>
         <button type="button" onClick={reset} aria-label="One-minute reset" aria-haspopup="dialog"
           className="tap relative -my-4 grid size-14 shrink-0 place-items-center rounded-full bg-[radial-gradient(circle_at_40%_35%,#f6c08f,#e8955a_60%,#c96f3c)] text-[#2b1a10] shadow-[0_8px_24px_-8px_rgba(201,111,60,0.7)]">
           <motion.span className="absolute inset-0 rounded-full border-2 border-[#e8955a]" animate={{ scale: [1, 1.27], opacity: [0.6, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: 'easeOut' }} aria-hidden="true" />
           <span className="font-mono text-[0.7rem] font-semibold tracking-[0.1em] uppercase">Calm</span>
         </button>
-        <Link to="/companion" className="btn btn-accent !min-h-[52px] flex-1 px-3 no-underline"><MessageCircleHeart size={17} aria-hidden="true" />Talk</Link>
+        <Link to="/companion" className="btn btn-accent !min-h-[52px] min-w-0 flex-1 !px-2 no-underline max-[374px]:text-[0.88rem]"><MessageCircleHeart size={17} aria-hidden="true" className="max-[374px]:hidden" />Talk</Link>
       </div>
     </motion.div>
   )

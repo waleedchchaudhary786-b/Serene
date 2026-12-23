@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { X } from 'lucide-react'
 import { BuddyFace } from './Face'
 import { flashFace, useMood } from '../../services/buddyMood'
-import { markSeen, noteNow, type Note } from '../../services/kiran'
+import type { Note } from '../../services/kiran'
 import { useHelp } from '../HelpContext'
 import { buzz } from '../../native'
 import { useFling } from '../../utils/fling'
@@ -33,7 +33,8 @@ export function KiranNote({ chatOpen }: { chatOpen: boolean }) {
       try { asked = !!sessionStorage.getItem('sukoon-asked') } catch { /* ignore */ }
       if (!asked || document.querySelector('[role=dialog]')) return
       clearInterval(t)
-      setTimeout(() => {
+      setTimeout(async () => {
+        const { markSeen, noteNow } = await import('../../services/kiran')
         if (mood.crisis || (mood.level ?? 0) >= 9) return
         const n = noteNow(); if (!n) return
         try { sessionStorage.setItem(SESSION, '1') } catch { /* ignore */ }

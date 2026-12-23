@@ -6,19 +6,19 @@ import { SourceTag } from '../../components/SourceTag'
 import { EXHALE } from '../../utils/motion'
 import { buzz } from '../../native'
 import { practise } from '../../services/practice'
+import type { ToolKey } from '../../data/tools'
 
 /* Putting a feeling into words can turn its volume down.
    Six feelings float like petals. Tap one and it blooms in the middle, opening into the words that sit inside it. */
-export type ToolKey = 'breathe' | 'ground' | 'release' | 'unclench' | 'sound' | 'hope' | 'wave' | 'thought' | 'feel' | 'worry' | 'scan' | 'untangle' | 'kind'
 const CORE = [
-  { k: 'sad', t: 'Sad', g: '◌', c: '#1d2b45', fg: '#eae5d8', words: ['Lonely', 'Hurt', 'Hopeless', 'Disappointed', 'Grieving'], tool: 'hope', why: 'Your hope box holds the people and reasons that matter. Sadness is lighter when it is shared, so think of one person you could message.' },
+  { k: 'sad', t: 'Sad', g: '◌', c: '#1d2b45', fg: '#eae5d8', words: ['Lonely', 'Hurt', 'Hopeless', 'Disappointed', 'Grieving'], tool: 'kind', why: 'Sadness is lighter when it is shared, so think of one person you could message. Until then, a kinder word helps.' },
   { k: 'scared', t: 'Scared', g: '✺', c: '#e9b48c', fg: '#1d2320', words: ['Anxious', 'Panicky', 'Insecure', 'Worried', 'Overwhelmed'], tool: 'breathe', why: 'A long, slow breath out tells your body the danger has passed.' },
   { k: 'angry', t: 'Angry', g: '≈', c: '#b04a2e', fg: '#fff6ec', words: ['Frustrated', 'Irritated', 'Resentful', 'Betrayed', 'Jealous'], tool: 'unclench', why: 'Anger lives in the body. Tensing and letting go burns some of it off safely.' },
   { k: 'ashamed', t: 'Ashamed', g: '○', c: '#c98b6b', fg: '#1d2320', words: ['Guilty', 'Embarrassed', 'Worthless', 'Exposed', 'Regretful'], tool: 'thought', why: 'Shame often comes with a harsh thought about yourself. Check it as you would for a friend.' },
   { k: 'numb', t: 'Numb', g: '·', c: '#c9d3c6', fg: '#1d2320', words: ['Empty', 'Flat', 'Tired', 'Disconnected', 'Bored'], tool: 'ground', why: 'When you feel far away, your senses are the quickest way back into the room.' },
-  { k: 'okay', t: 'Okay', g: '✦', c: '#2f5d50', fg: '#f3ecdf', words: ['Calm', 'Relieved', 'Hopeful', 'Grateful', 'Content'], tool: 'hope', why: 'Worth keeping. Save something from this moment for a harder day.' },
+  { k: 'okay', t: 'Okay', g: '✦', c: '#2f5d50', fg: '#f3ecdf', words: ['Calm', 'Relieved', 'Hopeful', 'Grateful', 'Content'], tool: 'breathe', why: 'Worth staying with. Take one slow minute to enjoy it.' },
 ] as const
-const TOOL_NAME: Record<string, string> = { hope: 'Open your hope box', breathe: 'Breathe it down', unclench: 'Unclench', thought: 'Check the thought', ground: 'Ground yourself' }
+const TOOL_NAME: Record<string, string> = { kind: 'Find kinder words', breathe: 'Breathe it down', unclench: 'Unclench', thought: 'Check the thought', ground: 'Ground yourself' }
 const at = (r: number, i: number, n: number, turn = 0) => { const a = (i / n) * Math.PI * 2 - Math.PI / 2 + turn; return { x: Math.cos(a) * r, y: Math.sin(a) * r } }
 
 export function FeelingsWheel({ onTool }: { onTool: (t: ToolKey) => void }) {

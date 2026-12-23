@@ -10,6 +10,7 @@ import { LangToggle } from './LangToggle'
 import { SearchButton } from './SearchButton'
 import { useHelp } from './HelpContext'
 import { NAV } from './nav'
+import { PLACES, useSeen } from '../data/places'
 import { Flame } from './practice/Flame'
 import { usePractice } from './practice/usePractice'
 import { EXHALE, LIQUID } from '../utils/motion'
@@ -20,8 +21,8 @@ import { pauseScroll } from './SmoothScroll'
 /* what each room holds, in the menu */
 const ROOM_NOTE: Record<string, string> = {
   '/understand': 'Plain guides to heavy thoughts, low mood, anxiety and sleep.', '/loop': 'See how stress, worry and bad nights feed each other.',
-  '/toolkit': 'Breathing, grounding, sounds and more.', '/lifestyle': 'Small habits for however much energy you have.',
-  '/community': 'Lanterns from people who get it.', '/topics': 'Grief, trauma, OCD, after a baby, online blackmail, food',
+  '/toolkit': 'Six tools that work in minutes.', '/lifestyle': 'Small habits for however much energy you have.',
+  '/community': 'Lanterns from people who get it.', '/topics': 'Grief, OCD, homesickness, addiction and more.',
 }
 const HELP: [string, string, string, string?][] = [
   ['/safe', 'I’m not safe right now', 'One calm page with everything you need', 'text-alert'], ['/helplines', 'Crisis helplines', 'Free, confidential support', 'text-exit-ink'],
@@ -37,7 +38,11 @@ const INK = {
   light: { '--ink': '#1d2320', '--muted': 'rgba(29,35,32,0.7)', '--line': 'rgba(29,35,32,0.2)' },
 } as unknown as Record<'dark' | 'light', React.CSSProperties>
 
+/** A small unlit lantern beside anything in the menu they have not opened yet. */
+const New = ({ to, seen }: { to: string; seen: string[] }) => seen.includes(to) ? null : <span className="menu-new" role="img" aria-label="not opened yet" />
+
 export function Navbar() {
+  const seen = useSeen()
   const practice = usePractice()
   const staff = useStaffRole()
   const { open, search, space, reset } = useHelp()
@@ -75,6 +80,8 @@ export function Navbar() {
     return () => { timers.forEach(clearTimeout); removeEventListener('resize', watch); mo.disconnect(); io?.disconnect() }
   }, [loc.pathname])
   useEffect(() => setMenu(false), [loc.pathname])
+  // the Explore button on phones opens this menu too
+  useEffect(() => { const f = () => setMenu((m) => !m); addEventListener('serene-menu', f); return () => removeEventListener('serene-menu', f) }, [])
   useEffect(() => {
     if (!menu) return
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false) }
@@ -155,13 +162,14 @@ export function Navbar() {
               <span aria-hidden>⌕</span>Search guides, tools and helplines…
             </motion.button>
             <motion.div className="mb-2 flex sm:hidden" variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.25, duration: 0.5 } } }}><LangToggle wide /><span className="ml-2 inline-flex min-[360px]:hidden"><ThemeToggle /></span></motion.div>
+            {seen.length < PLACES.length && <motion.p variants={later(0.28)} className="menu-key text-[0.85rem] text-muted"><span className="menu-new" aria-hidden="true" /> means you haven’t opened it yet</motion.p>}
             <ul className="menu-rooms">
               {[...NAV, { to: '/topics', label: 'Deeper guides' }].map((n, i) => (
                 <motion.li key={n.to} variants={{ shut: { opacity: 0, y: 18, transition: { duration: 0.15 } }, open: { opacity: 1, y: 0, transition: { delay: 0.3 + i * 0.07, duration: 0.7, ease: EXHALE } } }}
                   className="border-b border-line">
                   <NavLink to={n.to} onClick={() => setMenu(false)} className={({ isActive }) => `flex items-baseline gap-4 py-3 no-underline ${isActive ? 'text-accent' : 'text-ink'}`}>
-                    <span className="font-mono text-xs text-muted">0{i + 1}</span>
-                    <span className="min-w-0"><span className="menu-room serif block">{n.label}</span><span className="mt-1 block text-[0.88rem] text-muted">{ROOM_NOTE[n.to]}</span></span>
+                    <span className="menu-num font-mono text-xs text-muted">0{i + 1}</span>
+                    <span className="min-w-0"><span className="menu-room serif block">{n.label}<New to={n.to} seen={seen} /></span><span className="menu-note mt-1 block text-[0.88rem] text-muted">{ROOM_NOTE[n.to]}</span></span>
                   </NavLink>
                 </motion.li>
               ))}
@@ -175,11 +183,11 @@ export function Navbar() {
                   </a>
                 ))}
               </div>
-              <ul className="mt-2">
+              <ul className="menu-helps mt-2">
                 {HELP.map(([to, name, note, tone]) => (
                   <li key={to} className="border-b border-line">
                     <NavLink to={to} onClick={() => setMenu(false)} className={({ isActive }) => `menu-row no-underline ${tone ?? (isActive ? 'text-accent' : 'text-ink')}`}>
-                      <span className="block font-semibold">{name}</span><span className="block text-[0.85rem] text-muted">{note}</span>
+                      <span className="block font-semibold">{name}{to !== '/safe' && <New to={to} seen={seen} />}</span><span className="menu-note block text-[0.85rem] text-muted">{note}</span>
                     </NavLink>
                   </li>
                 ))}
@@ -193,8 +201,9 @@ export function Navbar() {
                 <span className="text-muted">→</span>
               </Link>
               <div className="mb-3 grid grid-cols-2 gap-2">
-                <Link to="/mirror" onClick={() => setMenu(false)} className="flex items-center gap-2.5 rounded-2xl border border-line px-4 py-3 text-ink no-underline"><span className="text-[1.1rem] text-accent" aria-hidden>◐</span>Your mirror</Link>
-                <Link to="/programs" onClick={() => setMenu(false)} className="flex items-center gap-2.5 rounded-2xl border border-line px-4 py-3 text-ink no-underline"><span className="text-[1.1rem] text-accent" aria-hidden>❖</span>Programs</Link>
+                <Link to="/mirror" onClick={() => setMenu(false)} className="flex items-center gap-2.5 rounded-2xl border border-line px-4 py-3 text-ink no-underline"><span className="text-[1.1rem] text-accent" aria-hidden>◐</span><span>Your mirror<New to="/mirror" seen={seen} /></span></Link>
+                <Link to="/programs" onClick={() => setMenu(false)} className="flex items-center gap-2.5 rounded-2xl border border-line px-4 py-3 text-ink no-underline"><span className="text-[1.1rem] text-accent" aria-hidden>❖</span><span>Programs<New to="/programs" seen={seen} /></span></Link>
+                <Link to="/sitting" onClick={() => setMenu(false)} className="col-span-2 flex items-center gap-2.5 rounded-2xl border border-line px-4 py-3 text-ink no-underline"><span className="text-[1.1rem] text-accent" aria-hidden>◔</span><span className="min-w-0 flex-1">One sitting<New to="/sitting" seen={seen} /><span className="block text-[0.8rem] text-muted">Fifteen quiet minutes, and one small plan</span></span></Link>
               </div>
             </motion.div>
             <motion.div variants={later(0.7)} className="menu-reset grid grid-cols-2 gap-2">

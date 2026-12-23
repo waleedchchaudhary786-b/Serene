@@ -4,27 +4,24 @@ import { useLang } from '../i18n/lang'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { buzz, holdAwake } from '../native'
 import { markShowedUp } from '../services/care'
-import { UrgeWave } from '../sections/care/UrgeWave'
 import { ThoughtCheck } from '../sections/care/ThoughtCheck'
-import { FeelingsWheel, type ToolKey } from '../sections/care/FeelingsWheel'
+import { FeelingsWheel } from '../sections/care/FeelingsWheel'
+import { TOOLS, resolve, tabOf, type ToolKey } from '../data/tools'
+import { ToolTiles, Ways } from '../sections/care/ToolTiles'
 import { WorryTime } from '../sections/care/WorryTime'
 import { Untangle } from '../sections/care/Untangle'
 import { KindWords } from '../sections/care/KindWords'
-import { BodyScan } from '../sections/care/BodyScan'
-import { Routes, ROUTES, type RouteKey } from '../sections/care/Routes'
+import { Guide, ROUTES, Starts, type RouteKey } from '../sections/care/Routes'
 import { useSwipe } from '../utils/swipe'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Play, Pause, RotateCcw } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
+import { ChevronDown } from 'lucide-react'
 import { RoomHero } from '../components/RoomHero'
-import { Tabs } from '../components/Tabs'
 import { EXHALE } from '../utils/motion'
 import { Soundscape } from '../sections/Soundscape'
-import { HopeBox } from '../sections/HopeBox'
 import { SourceTag } from '../components/SourceTag'
 import { NextRoom } from '../components/NextRoom'
-
-type Tool = ToolKey
 
 /* ── Breathe ─────────────────────────────────────────────── */
 type Phase = { k: 'in' | 'hold' | 'out' | 'rest'; s: number; label: string }
@@ -284,43 +281,60 @@ function Unclench() {
   )
 }
 
-const TABS: { key: Tool; label: string }[] = [
-  { key: 'breathe', label: '◌ Breathe' }, { key: 'ground', label: '✦ Ground' }, { key: 'feel', label: '◎ Name it' }, { key: 'wave', label: '∿ Ride the wave' },
-  { key: 'thought', label: '◇ Thought check' }, { key: 'worry', label: '⚱ Worry jar' }, { key: 'untangle', label: '⌘ Untangle' }, { key: 'kind', label: '❀ Kinder words' }, { key: 'scan', label: '☉ Body scan' }, { key: 'release', label: '≈ Release' },
-  { key: 'unclench', label: '○ Unclench' }, { key: 'sound', label: '♪ Sounds' }, { key: 'hope', label: '♡ Hope box' },
-]
-const ORDER: Tool[] = TABS.map((t) => t.key)
+/** The two tools that hold more than one way of doing the same job. The second way is there when it is needed, not before. */
+const WAYS: Partial<Record<ToolKey, [ToolKey, string][]>> = {
+  worry: [['worry', 'Save it for later'], ['untangle', 'Solve one problem'], ['release', 'Write it and let go']],
+  thought: [['thought', 'Check the thought'], ['kind', 'Answer it kindly']],
+}
+const ORDER: ToolKey[] = TOOLS.map((t) => t.key)
 
 export default function Toolkit() {
-  const loc = useLocation() as { state?: { tool?: Tool; route?: RouteKey } }
+  const loc = useLocation() as { state?: { tool?: string; route?: RouteKey; choose?: boolean } }
   const [route, setRoute] = useState<RouteKey | null>(loc.state?.route ?? null)
   const [step, setStep] = useState(0)
-  const [tool, setTool] = useState<Tool>(loc.state?.tool ?? (loc.state?.route ? ROUTES[loc.state.route].tools[0] : 'breathe'))
+  const [tool, setTool] = useState<ToolKey>(resolve(loc.state?.tool ?? (loc.state?.route ? ROUTES[loc.state.route].tools[0] : 'breathe')))
+  const [choose, setChoose] = useState(loc.state?.tool === 'feel' || !!loc.state?.choose)
   const top = useRef<HTMLDivElement>(null)
-  // tools slide in from the side they sit on, so the row of tabs and the page move together
+  // tools slide in from the side they sit on, so the row of tiles and the page move together
   const [dir, setDir] = useState(1)
   const reduce = useReducedMotion()
-  const pick = (t: Tool) => { setDir((ORDER.indexOf(t) >= ORDER.indexOf(tool) ? 1 : -1) * (document.documentElement.dir === 'rtl' ? -1 : 1)); setTool(t); buzz('tick') }
-  const show = (t: Tool) => { pick(t); requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }
-  const startRoute = (r: RouteKey | null) => { setRoute(r); setStep(0); if (r) show(ROUTES[r].tools[0]) }
+  const tab = tabOf(tool), at = ORDER.indexOf(tab)
+  const pick = (t: ToolKey) => { setDir((ORDER.indexOf(tabOf(t)) >= at ? 1 : -1) * (document.documentElement.dir === 'rtl' ? -1 : 1)); setTool(t); buzz('tick') }
+  const show = (t: ToolKey) => { pick(resolve(t)); requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }
+  const startRoute = (r: RouteKey | null) => { setRoute(r); setStep(0); if (r) { setChoose(false); show(ROUTES[r].tools[0]) } }
   const goStep = (n: number) => { if (!route) return; const list = ROUTES[route].tools; if (n >= list.length) { setRoute(null); markShowedUp('route'); buzz('done'); return } setStep(n); show(list[n]) }
-  // arriving from a program step with a tool picked: go straight to it
-  useEffect(() => { if (loc.state?.tool) { const t = setTimeout(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 650); return () => clearTimeout(t) } }, [loc.state?.tool])
-  const swipe = useSwipe(() => pick(ORDER[Math.min(ORDER.length - 1, ORDER.indexOf(tool) + 1)]), () => pick(ORDER[Math.max(0, ORDER.indexOf(tool) - 1)]))
+  // arriving with a tool picked, from a program step, a guide or search: go straight to it
+  useEffect(() => { if (!loc.state?.tool) return; setTool(resolve(loc.state.tool)); if (loc.state.tool === 'feel') setChoose(true); const t = setTimeout(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 650); return () => clearTimeout(t) }, [loc.state?.tool])
+  const swipe = useSwipe(() => pick(ORDER[Math.min(ORDER.length - 1, at + 1)]), () => pick(ORDER[Math.max(0, at - 1)]))
+  const ways = WAYS[tab]
   return (
     <>
       <RoomHero n="03" label="Calm Toolkit" art="toolkit" bg="#e9b48c" fg="#1d2320" title="Settle your nervous system"
-        purpose="Thirteen tools that work in minutes. No login; anything you write stays on this device. Pick a feeling below, or whichever tool matches how you feel right now." />
-      <div className="mx-auto max-w-[84rem] space-y-5 px-5">
-        <Routes active={route} step={step} onStart={startRoute} onStep={goStep} />
-        <div ref={top} className="scroll-mt-24"><Tabs id="tool" value={tool} onChange={pick} tabs={TABS} /></div>
+        purpose="Six tools that work in minutes. No login, and anything you write stays on this device. Not sure? Start with the first one." />
+      <div ref={top} className="mx-auto max-w-[84rem] scroll-mt-24 px-5">
+        <ToolTiles value={tab} onPick={pick} />
+        <button type="button" onClick={() => { setChoose((c) => !c); buzz('tick') }} aria-expanded={choose} aria-controls="choose" className="tap mt-3 inline-flex items-center gap-2 rounded-full px-2 text-[0.98rem] text-accent">
+          <span aria-hidden="true">◎</span><span className="underline decoration-accent/40 underline-offset-4">Not sure? Start from the feeling</span>
+          <motion.span aria-hidden="true" animate={{ rotate: choose ? 180 : 0 }} transition={{ duration: 0.4, ease: EXHALE }}><ChevronDown size={17} /></motion.span>
+        </button>
+        <AnimatePresence initial={false}>
+          {choose && (
+            <motion.div id="choose" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.55, ease: EXHALE }} className="overflow-hidden">
+              <div className="mt-3 rounded-[1.75rem] border border-line bg-surface/60 p-4 sm:p-7">
+                <Starts active={route} onStart={startRoute} />
+                <div className="mt-8"><FeelingsWheel onTool={(t) => { setChoose(false); show(t) }} /></div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <Guide active={route} step={step} onStart={startRoute} onStep={goStep} />
       </div>
-      <section className="mx-auto max-w-[84rem] px-5 py-12 sm:py-16" {...swipe}>
+      <section className="mx-auto max-w-[84rem] px-5 pt-9 pb-12 sm:pt-12 sm:pb-16" {...swipe}>
+        {ways && <Ways id={tab} ways={ways} value={tool} onPick={(t) => { setTool(t); buzz('tick') }} />}
         <AnimatePresence mode="wait" custom={dir}>
           <motion.div key={tool} custom={dir} variants={{ from: (d: number) => ({ opacity: 0, transform: reduce ? 'none' : `translateX(${d * 44}px)` }), here: { opacity: 1, transform: 'translateX(0px)', transition: { duration: 0.6, ease: EXHALE } }, to: (d: number) => ({ opacity: 0, transform: reduce ? 'none' : `translateX(${d * -28}px)`, transition: { duration: 0.22, ease: 'easeIn' } }) }} initial="from" animate="here" exit="to">
-            {tool === 'breathe' ? <Breathe /> : tool === 'ground' ? <Ground /> : tool === 'release' ? <Release /> : tool === 'unclench' ? <Unclench />
-              : tool === 'sound' ? <Soundscape /> : tool === 'wave' ? <UrgeWave /> : tool === 'thought' ? <ThoughtCheck /> : tool === 'feel' ? <FeelingsWheel onTool={show} />
-              : tool === 'worry' ? <WorryTime /> : tool === 'untangle' ? <Untangle onTool={show} /> : tool === 'kind' ? <KindWords /> : tool === 'scan' ? <BodyScan /> : <HopeBox />}
+            {tool === 'ground' ? <Ground /> : tool === 'unclench' ? <Unclench /> : tool === 'worry' ? <WorryTime onPlan={() => setTool('untangle')} /> : tool === 'untangle' ? <Untangle onTool={show} />
+              : tool === 'release' ? <Release /> : tool === 'thought' ? <ThoughtCheck /> : tool === 'kind' ? <KindWords /> : tool === 'sound' ? <Soundscape /> : <Breathe />}
           </motion.div>
         </AnimatePresence>
       </section>

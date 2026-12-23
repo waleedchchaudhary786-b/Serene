@@ -7,6 +7,7 @@ import { useHelp } from './HelpContext'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { NAV } from './nav'
 import { Reveal } from '../utils/motion'
+import { LanternTrail } from './LanternTrail'
 import { Skyline } from '../sections/Skyline'
 
 const COLS: [string, string, [string, string, string?][]][] = [
@@ -15,7 +16,7 @@ const COLS: [string, string, [string, string, string?][]][] = [
     ['/helplines', 'Crisis helplines', 'font-semibold text-exit-ink'], ['/safe', 'I’m not safe right now', 'font-semibold text-alert'],
     ['/someone', 'Worried about someone'], ['/family', 'Talking with family'], ['/care', 'Your first visit'], ['/check', 'Mood and worry check'], ['/companion', 'Support companion'],
   ]],
-  ['§ your corner', 'Your corner', [['/progress', 'Your progress'], ['/mirror', 'Your mirror'], ['/programs', 'Programs']]],
+  ['§ your corner', 'Your corner', [['/progress', 'Your progress'], ['/mirror', 'Your mirror'], ['/sitting', 'One sitting'], ['/programs', 'Programs']]],
   ['§ about serene', 'Site information', [['/evidence', 'Our sources'], ['/about', 'About & safety policy'], ['/privacy', 'Privacy policy']]],
 ]
 
@@ -61,6 +62,7 @@ export function Footer() {
   const h = new Date().getHours(), night = h >= 18 || h < 5
   return (
     <footer className="zone relative mt-auto overflow-hidden">
+      <LanternTrail />
       <div className="mx-auto grid max-w-[84rem] gap-x-10 gap-y-12 px-5 pt-16 pb-12 lg:grid-cols-[1.25fr_2fr] lg:pt-20">
         <Reveal className="space-y-4">
           <p className="serif text-[2rem] leading-tight">{night ? 'Be gentle with yourself' : 'Go gently with yourself'} <span className="ital text-accent">{night ? 'tonight.' : 'today.'}</span></p>

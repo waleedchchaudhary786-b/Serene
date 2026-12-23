@@ -10,9 +10,12 @@ import { MONTHS, MIN_DAYS, days, insights, intentionFor, recap, recapToOffer, se
 import { RecapStory } from '../components/mirror/Recap'
 import { Accented } from '../components/Accented'
 import { buzz } from '../native'
+import { HopeBox } from '../sections/HopeBox'
+import { useHashSpot } from '../utils/hash'
 
 export default function Mirror() {
   const { open } = useHelp()
+  useHashSpot()
   const [story, setStory] = useState<{ year: number; month: number } | null>(null)
   const now = new Date()
   const offer = useMemo(() => recapToOffer(), [])
@@ -74,6 +77,8 @@ export default function Mirror() {
               </div>
             )}
         </section>
+
+        <section id="hope" aria-labelledby="hope-h" className="scroll-mt-28 pt-6"><HopeBox /></section>
 
         <MonthDots />
 

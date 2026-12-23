@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { motion } from '../utils/loop'
-import { useRef, useState } from 'react'
+import { Suspense, lazy, useRef, useState } from 'react'
 import { ArrowDown, ArrowRight, MessageCircleHeart, Phone, X } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { spotToOffer, dropSpot } from '../services/resume'
@@ -11,7 +11,6 @@ import { SplitText, Magnetic, EXHALE } from '../utils/motion'
 import { Marquee } from '../sections/Marquee'
 import { Cairn } from '../sections/Cairn'
 import { BreathOrb } from '../sections/BreathOrb'
-import { YourCorner } from '../sections/YourCorner'
 import { TodayThing } from '../sections/TodayThing'
 import { Rooms } from '../sections/Rooms'
 import { HelpBand } from '../sections/HelpBand'
@@ -99,6 +98,9 @@ function Hero() {
   )
 }
 
+// the garden is far down the page, so it is fetched after the top is already on screen
+const YourCorner = lazy(() => import('../sections/YourCorner').then((m) => ({ default: m.YourCorner })))
+
 export default function Home() {
-  return (<><Hero /><Marquee /><Cairn /><Wayfinder /><BreathOrb /><TodayThing /><Rooms /><YourCorner /><HelpBand /></>)
+  return (<><Hero /><Marquee /><Cairn /><Wayfinder /><BreathOrb /><TodayThing /><Rooms /><Suspense fallback={<div className="min-h-[60rem] lg:min-h-[46rem]" />}><YourCorner /></Suspense><HelpBand /></>)
 }

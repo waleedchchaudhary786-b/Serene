@@ -27,6 +27,7 @@ import { OfflineNote } from './components/OfflineNote'
 import { usePrefs } from './services/prefs'
 import { countView } from './services/traffic'
 import { noteVisit } from './services/resume'
+import { lightPlace } from './data/places'
 import { useLang } from './i18n/lang'
 import { t as tr } from './i18n/translate'
 
@@ -35,7 +36,7 @@ const TITLES: Record<string, string> = {
   '/understand': 'Understand', '/loop': 'The Loop', '/toolkit': 'Calm Toolkit', '/lifestyle': 'Daily Shifts', '/community': 'Community',
   '/companion': 'Support companion', '/helplines': 'Helplines & care', '/about': 'About', '/privacy': 'Privacy', '/evidence': 'Our sources',
   '/safe': 'You’re not alone', '/someone': 'Worried about someone', '/family': 'Talking with family', '/check': 'Mood and worry check',
-  '/progress': 'Your progress', '/mirror': 'Your mirror', '/programs': 'Programs', '/topics': 'Deeper guides', '/care': 'Your first visit', '/staff': 'Staff room',
+  '/progress': 'Your progress', '/mirror': 'Your mirror', '/sitting': 'One sitting', '/programs': 'Programs', '/topics': 'Deeper guides', '/care': 'Your first visit', '/staff': 'Staff room',
 }
 
 // Every page except Home loads on demand, so a phone has far less to parse before the first screen.
@@ -49,7 +50,7 @@ const pages = {
   Safe: () => import('./pages/Safe'), Someone: () => import('./pages/Someone'),
   Check: () => import('./pages/Check'), Family: () => import('./pages/Family'), Progress: () => import('./pages/Progress'),
   Topics: () => import('./pages/Topics'), Care: () => import('./pages/Care'),
-  Mirror: () => import('./pages/Mirror'), Programs: () => import('./pages/Programs'),
+  Sitting: () => import('./pages/Sitting'), Mirror: () => import('./pages/Mirror'), Programs: () => import('./pages/Programs'),
 }
 const Helplines = lazy(pages.Helplines), About = lazy(pages.About), Privacy = lazy(pages.Privacy), NotFound = lazy(pages.NotFound)
 const Understand = lazy(pages.Understand), Loop = lazy(pages.Loop), Toolkit = lazy(pages.Toolkit), Lifestyle = lazy(pages.Lifestyle)
@@ -61,7 +62,7 @@ const SearchPalette = lazy(() => loadSearch().then((m) => ({ default: m.SearchPa
 const Reset = lazy(() => loadReset().then((m) => ({ default: m.Reset })))
 const YourSpace = lazy(() => loadSpace().then((m) => ({ default: m.YourSpace })))
 const Staff = lazy(pages.Staff), Progress = lazy(pages.Progress), Mirror = lazy(pages.Mirror), Programs = lazy(pages.Programs)
-const Topics = lazy(pages.Topics), Care = lazy(pages.Care)
+const Sitting = lazy(pages.Sitting), Topics = lazy(pages.Topics), Care = lazy(pages.Care)
 const Safe = lazy(pages.Safe), Someone = lazy(pages.Someone), Check = lazy(pages.Check), Family = lazy(pages.Family)
 
 function prefetchAll() {
@@ -109,7 +110,7 @@ export default function App() {
   useEffect(prefetchAll, [])
   useSearchShortcut(() => setSearch(true))
   const loc = useLocation()
-  useEffect(() => { countView(loc.pathname); noteVisit(loc.pathname) }, [loc.pathname])
+  useEffect(() => { countView(loc.pathname); noteVisit(loc.pathname); lightPlace(loc.pathname) }, [loc.pathname])
   const { lang, ready } = useLang()
   useEffect(() => {
     const n = TITLES[loc.pathname] ?? (loc.pathname.startsWith('/programs/') ? 'Programs' : loc.pathname.startsWith('/topics/') ? 'Deeper guides' : '')
@@ -145,6 +146,7 @@ export default function App() {
               <Route path="/staff" element={<PageTransition><Staff /></PageTransition>} />
               <Route path="/progress" element={<PageTransition><Progress /></PageTransition>} />
               <Route path="/mirror" element={<PageTransition><Mirror /></PageTransition>} />
+              <Route path="/sitting" element={<PageTransition><Sitting /></PageTransition>} />
               <Route path="/programs" element={<PageTransition><Programs /></PageTransition>} />
               <Route path="/programs/:id" element={<PageTransition><Programs /></PageTransition>} />
               {ROOMS.map(([path, Page]) => <Route key={path} path={path} element={<PageTransition><Page /></PageTransition>} />)}

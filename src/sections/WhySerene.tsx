@@ -6,6 +6,7 @@ import { EXHALE } from '../utils/motion'
    No other service is named: the point is the gap, not the people trying to fill it. */
 const ROWS: { usual: string; here: string; src: string[] }[] = [
   { usual: 'Many of the best known apps charge a monthly fee.', here: 'Everything here is free. No account, no ads, no trial.', src: ['appCost'] },
+  { usual: 'When Dawn reviewed one mental health app here in 2023, it asked for a CNIC number before you could begin.', here: 'No CNIC, no name, no phone number. Open it and start.', src: ['dawnCnic'] },
   { usual: 'In one review, 82% of privacy policies described sharing data with other companies.', here: 'What you write in the tools stays on your phone.', src: ['appReview'] },
   { usual: 'In the same review, only a third of apps offered help for suicide risk.', here: 'Emergency numbers are one tap away on every page.', src: ['appReview'] },
   { usual: 'Reviews find that people often stop using them, and that they struggle in an emergency.', here: 'Tools that work in a minute, a streak that forgives missed days, and real people before a chatbot.', src: ['appPitfalls'] },

@@ -1,14 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { AnimatePresence } from 'motion/react'
 import { motion } from '../../utils/loop'
 import { ArrowUp, X, Maximize2, HelpCircle } from 'lucide-react'
 import { CrisisCard } from '../CrisisCard'
 import { EXHALE, FLOAT } from '../../utils/motion'
-import { reply, type Msg } from '../../utils/companion'
+import type { Msg } from '../../utils/companion'
 import { buzz } from '../../native'
 import type { Faq } from '../../data/faq'
-import { FaqBrowser, BotExtras, faqMsgs } from './ChatBits'
+import { BotExtras, faqMsgs } from './ChatBits'
 import { BuddyFace } from './Face'
 import { MoodCheck } from './MoodCheck'
 import { KiranNote } from './KiranNote'
@@ -19,6 +19,10 @@ import { isNightNow, nameFor, useBuddyName } from '../../services/buddyName'
 import { setMood, useMood, flashFace } from '../../services/buddyMood'
 
 export { BuddyFace }
+
+// the answers and the common questions arrive with the first hello, not with every page
+const loadFaq = () => import('./FaqBrowser'), loadReply = () => import('../../utils/companion')
+const FaqBrowser = lazy(() => loadFaq().then((m) => ({ default: m.FaqBrowser })))
 
 const hello = (): Msg => ({ id: 'hello', from: 'bot', text: `Hi, I’m ${nameFor(isNightNow()).name}. I’m here to listen, or you can pick a common question below. I’m automated, not a person.` })
 const SAFE_Q = new Set(['I’m thinking about ending my life. What do I do?', 'I’ve hurt myself. What should I do?'])
@@ -71,6 +75,7 @@ export function ChatBuddy() {
     const t = raw.trim(); if (!t || thinking) return
     const mine: Msg = { id: crypto.randomUUID(), from: 'me', text: t }
     setMsgs((m) => [...m, mine]); setText(''); setThinking(true); setFaq(false)
+    const { reply } = await loadReply()
     const r = await reply(msgs, t, crisis, (p) => { setThinking(false); setStream(p) })
     if (r.crisis) setCrisis(true)
     if (/i.?m (safe|okay|ok now)/i.test(t)) setCrisis(false)
@@ -92,7 +97,7 @@ export function ChatBuddy() {
       <KiranNote chatOpen={open} />
       <motion.span className="block" animate={hop ? { y: [0, -16, 0, -6, 0] } : { y: 0 }} transition={{ duration: 0.8, ease: 'easeOut' }} onAnimationComplete={() => setHop(false)}>
       <motion.button layout type="button" onClick={() => { setOpen((o) => !o); setDoze(false); buzz('tick') }} aria-expanded={open} aria-controls="buddy-panel"
-        aria-label={open ? 'Close the chat' : `Chat with ${who.name}, the Serene companion`} onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}
+        aria-label={open ? 'Close the chat' : `Chat with ${who.name}, the Serene companion`} onPointerEnter={() => { setHover(true); loadFaq(); loadReply() }} onPointerLeave={() => setHover(false)}
         initial={{ opacity: 0, scale: 0.6, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} whileHover={{ y: -4 }} whileTap={{ scale: 0.92 }}
         transition={{ layout: { duration: 0.5, ease: EXHALE }, default: { duration: 0.6, ease: EXHALE, delay: 0.8 } }}
         className="relative grid h-14 w-14 place-items-center rounded-full border border-line bg-surface/85 shadow-[0_14px_40px_-16px_rgba(20,25,22,0.45)] backdrop-blur-md">
@@ -159,7 +164,7 @@ export function ChatBuddy() {
               <AnimatePresence initial={false}>
                 {faq && (
                   <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease: EXHALE }} className="overflow-hidden">
-                    <div className="max-h-44 overflow-y-auto pb-2 thin-scrollbar"><FaqBrowser onAsk={ask} compact /></div>
+                    <div className="max-h-44 overflow-y-auto pb-2 thin-scrollbar"><Suspense fallback={<div className="h-40" />}><FaqBrowser onAsk={ask} compact /></Suspense></div>
                   </motion.div>
                 )}
               </AnimatePresence>

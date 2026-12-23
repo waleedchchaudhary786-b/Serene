@@ -7,7 +7,7 @@ import { useBuddyName } from '../../services/buddyName'
 import { buzz } from '../../native'
 
 /* The companion, when you can touch it. A tap makes it squash, giggle and pull a face. Press and hold and it hugs you:
-   it gathers a heart in its hands, swells a little, and beats slowly under your thumb until you let go. */
+   it grows warm and caring, swells a little, and beats slowly under your thumb until you let go. */
 const GIGGLES: Expression[] = ['joy', 'surprised', 'wink', 'joy', 'curious']
 
 export function LivelyFace({ onTap, className = '', ...face }: FaceProps & { onTap?: () => void; className?: string }) {

@@ -22,8 +22,22 @@ export function InTheBody() {
             <LiveArt>{(live, turn) => <svg key={turn} viewBox="0 0 200 80" className="h-20 w-full">
               {it.art === 'pulse' && <motion.path d="M0 40 H60 L72 14 L86 66 L98 30 L108 40 H200" fill="none" stroke={it.c} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
                 initial={{ pathLength: 0 }} animate={live ? { pathLength: 1 } : { pathLength: 1 }} transition={live ? { duration: 1.6, repeat: Infinity, repeatDelay: 0.6, ease: 'easeInOut' } : { duration: 0 }} />}
-              {it.art === 'waves' && [0, 1, 2].map((k) => <motion.path key={k} d="M0 40 Q25 10 50 40 T100 40 T150 40 T200 40" fill="none" stroke={it.c} strokeWidth="2.5" opacity={1 - k * 0.3}
-                animate={live ? { x: [0, -50] } : {}} transition={{ duration: 2 + k, repeat: Infinity, ease: 'linear' }} style={{ translateY: k * 8 - 8 }} />)}
+              {/* waves of alertness: they settle for a moment, a thought pops up, and they rise again */}
+              {it.art === 'waves' && <>
+                <defs>
+                  <linearGradient id="lp-wave-fade"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".2" stopColor="#fff" /><stop offset=".8" stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
+                  <mask id="lp-wave-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="80"><rect width="200" height="80" fill="url(#lp-wave-fade)" /></mask>
+                </defs>
+                <g mask="url(#lp-wave-mask)">{[0, 1, 2].map((k) => {
+                  const y = 36 + k * 7
+                  return <motion.path key={k} d={`M0 ${y} Q25 ${y - 38} 50 ${y} T100 ${y} T150 ${y} T200 ${y} T250 ${y} T300 ${y}`} fill="none" stroke={it.c} strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" opacity={1 - k * 0.3}
+                    initial={{ x: 0, scaleY: 1 }} animate={live ? { x: [0, -100], scaleY: [1, 0.18, 0.18, 1.2, 1] } : { x: 0, scaleY: 1 }}
+                    transition={live ? { x: { duration: 5 + k * 2, repeat: Infinity, ease: 'linear' }, scaleY: { duration: 7, times: [0, 0.5, 0.6, 0.72, 1], repeat: Infinity, delay: k * 0.12, ease: 'easeInOut' } } : { duration: 0 }} />
+                })}</g>
+                {[[58, 14], [102, 8], [144, 15]].map(([x, y], k) => <motion.circle key={`th${k}`} cx={x} cy={y} r="3" fill={it.c} initial={{ opacity: 0, y: 8 }}
+                  animate={live ? { opacity: [0, 0, 0.9, 0, 0], y: [8, 8, 0, -5, -5] } : { opacity: 0, y: 8 }}
+                  transition={live ? { duration: 7, times: [0, 0.62, 0.72, 0.88, 1], repeat: Infinity, delay: k * 0.18, ease: 'easeInOut' } : { duration: 0 }} />)}
+              </>}
               {it.art === 'volume' && [0, 1, 2, 3, 4, 5, 6].map((k) => <motion.rect key={k} x={20 + k * 24} width="12" rx="6" fill={it.c}
                 animate={live ? { height: [10, 20 + k * 7, 14], y: [35, 40 - (20 + k * 7) / 2, 33] } : { height: 20 + k * 4, y: 40 - (20 + k * 4) / 2 }} transition={live ? { duration: 1.4, repeat: Infinity, delay: k * 0.1, ease: 'easeInOut' } : { duration: 0 }} />)}
             </svg>}</LiveArt>

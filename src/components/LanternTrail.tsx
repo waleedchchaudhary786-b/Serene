@@ -19,7 +19,7 @@ export function LanternTrail() {
     <nav ref={box} aria-labelledby="trail-h" className={`trail mx-auto max-w-[84rem] px-5 pt-14 ${live ? '' : 'is-asleep'}`}>
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <h2 id="trail-h" className="text-[1.7rem] leading-tight sm:text-[2.2rem]">{all ? <>Every lantern is <span className="ital text-accent">lit.</span></> : <>What you haven’t <span className="ital text-accent">found yet</span></>}</h2>
-        <p className="text-[0.95rem] text-muted">{all ? 'You have seen all of Serene. Come back to any of it.' : `${n} of ${PLACES.length} lanterns lit. Tap one to go there.`}</p>
+        <p className="text-[0.95rem] text-muted">{all ? 'You have seen all of Serene. Come back to any of it.' : `${n} of ${PLACES.length} lanterns lit. No rush. Tap one to go there.`}</p>
       </div>
       <ul className="trail-row mt-5">
         {PLACES.map((p, i) => {

@@ -1,4 +1,6 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
+import { buzz } from '../native'
 import { WaterEdge } from './WaterEdge'
 import { InstallApp } from './InstallApp'
 import { Link } from 'react-router-dom'
@@ -56,6 +58,19 @@ function Lockup() {
   )
 }
 
+/** One list of links. On phones only its name shows until it is tapped, because the lanterns above already lead everywhere;
+    "Get help" is always open. On wider screens every list is open. */
+function FootCol({ title, name, children }: { title: string; name: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(name === 'Get help')
+  return (
+    <nav aria-label={name} className="foot-col" data-open={open || undefined}>
+      <button type="button" onClick={() => { setOpen((o) => !o); buzz('snap') }} aria-expanded={open} className="foot-head label sm:hidden">{title}<ChevronDown size={18} aria-hidden="true" /></button>
+      <p className="label mb-3 hidden sm:block">{title}</p>
+      <div className="foot-fold"><ul>{children}</ul></div>
+    </nav>
+  )
+}
+
 export function Footer() {
   const { reset, space } = useHelp()
   // "tonight" only after dark, "today" in the day
@@ -74,18 +89,15 @@ export function Footer() {
           </div>
         </Reveal>
         {/* four short lists instead of one long one: two across on phones, four on wide screens */}
-        <Reveal stagger={0.08} className="grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-4">
+        <Reveal stagger={0.08} className="grid grid-cols-1 gap-x-5 sm:grid-cols-4 sm:gap-y-9">
           {COLS.map(([title, name, links]) => (
-            <nav key={title} aria-label={name}>
-              <p className="label mb-3">{title}</p>
-              <ul>
+            <FootCol key={title} title={title} name={name}>
                 {links.map(([to, t, tone]) => <li key={to}><Link to={to} className={`foot-link tap inline-flex items-center no-underline ${tone ?? 'text-ink hover:text-accent'}`}><span>{t}</span></Link></li>)}
                 {name === 'Your corner' && <>
                   <li><button type="button" onClick={space} className="foot-link tap inline-flex items-center text-left text-ink hover:text-accent"><span>Your space · settings</span></button></li>
                   <InstallApp look="link" />
                 </>}
-              </ul>
-            </nav>
+            </FootCol>
           ))}
         </Reveal>
       </div>

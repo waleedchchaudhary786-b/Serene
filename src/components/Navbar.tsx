@@ -80,6 +80,8 @@ export function Navbar() {
     return () => { timers.forEach(clearTimeout); removeEventListener('resize', watch); mo.disconnect(); io?.disconnect() }
   }, [loc.pathname])
   useEffect(() => setMenu(false), [loc.pathname])
+  // while the menu is open, the floating companion steps out of its way
+  useEffect(() => { document.documentElement.toggleAttribute('data-menu', menu); return () => document.documentElement.removeAttribute('data-menu') }, [menu])
   // the Explore button on phones opens this menu too
   useEffect(() => { const f = () => setMenu((m) => !m); addEventListener('serene-menu', f); return () => removeEventListener('serene-menu', f) }, [])
   useEffect(() => {

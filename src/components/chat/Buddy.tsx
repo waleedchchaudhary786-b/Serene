@@ -93,7 +93,7 @@ export function ChatBuddy() {
   return (
     <>
       <MoodCheck chatOpen={open} onTalk={talkFrom} />
-      <span className="relative">
+      <span className="buddy-seat relative" data-open={open || undefined}>
       <KiranNote chatOpen={open} />
       <motion.span className="block" animate={hop ? { y: [0, -16, 0, -6, 0] } : { y: 0 }} transition={{ duration: 0.8, ease: 'easeOut' }} onAnimationComplete={() => setHop(false)}>
       <motion.button layout type="button" onClick={() => { setOpen((o) => !o); setDoze(false); buzz('tick') }} aria-expanded={open} aria-controls="buddy-panel"

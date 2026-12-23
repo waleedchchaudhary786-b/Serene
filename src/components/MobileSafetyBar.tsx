@@ -17,6 +17,9 @@ export function MobileSafetyBar() {
   useMotionValueEvent(scrollY, 'change', (y) => {
     const prev = scrollY.getPrevious() ?? 0
     const nearEnd = y + innerHeight > document.documentElement.scrollHeight - 160
+    // reading on down the page: the companion leans out of the way of the words, and leans back in when you scroll up
+    if (y < 120 || y < prev - 6) document.documentElement.removeAttribute('data-reading')
+    else if (y > prev + 6) document.documentElement.setAttribute('data-reading', '')
     if (y < 120 || nearEnd || y < prev - 6) setHidden(false)
     else if (y > prev + 10) setHidden(true)
   })

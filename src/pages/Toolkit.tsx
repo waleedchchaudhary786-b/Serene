@@ -2,7 +2,7 @@ import { BuddyFace } from '../components/chat/Face'
 import type { Expression } from '../services/buddyMood'
 import { useLang } from '../i18n/lang'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { buzz, holdAwake } from '../native'
+import { buzz, buzzBreath, holdAwake, stopBuzz } from '../native'
 import { markShowedUp } from '../services/care'
 import { ThoughtCheck } from '../sections/care/ThoughtCheck'
 import { FeelingsWheel } from '../sections/care/FeelingsWheel'
@@ -44,7 +44,7 @@ function Breathe() {
 
   useEffect(() => { setRun(false); setI(0); setT(0); setRounds(0) }, [pat])
   // A physical cue at each change, so eyes can close; and the screen stays awake while breathing.
-  useEffect(() => { if (run) buzz(P[i].k === 'in' ? 'in' : P[i].k === 'out' ? 'out' : 'hold') }, [run, i, P])
+  useEffect(() => { if (!run) return; buzzBreath(P[i].k, P[i].s); return stopBuzz }, [run, i, P])
   useEffect(() => { holdAwake(run); return () => { holdAwake(false) } }, [run])
   useEffect(() => {
     if (!run) return
@@ -76,6 +76,7 @@ function Breathe() {
         </div>
         <p className="label mt-6">rounds completed · {rounds}</p>
         <p className="mt-2 text-[0.92rem] text-muted">If you feel light-headed, stop and breathe normally.</p>
+        <p className="touch-only mt-2 text-[0.92rem] text-muted">On most Android phones you can close your eyes and follow the vibration: it grows as you breathe in and fades as you breathe out.</p>
       </div>
       <div className="relative mx-auto grid aspect-square w-full max-w-[28rem] place-items-center" aria-live="polite">
         <svg viewBox="0 0 200 200" className="absolute inset-0 -rotate-90">

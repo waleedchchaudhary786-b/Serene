@@ -11,7 +11,7 @@ const GROUPS: [string, string[]][] = [
   ['Low mood and depression', ['whoDep', 'depSigns', 'activation', 'exerciseDep', 'phq9']],
   ['Anxiety and panic', ['nhsGad', 'nhsGadTreat', 'nhsPanic', 'hseGad', 'nidirectAnx', 'gad7']],
   ['Sleep', ['acpCbti', 'cbti', 'aasmDcbti', 'nhsSleep', 'cdcSleep', 'healthGovSleep', 'sleepEmotion', 'caffeine', 'alcohol', 'light']],
-  ['Mental health in Pakistan', ['pkStudents', 'pkStigma', 'pkAttrib', 'examPk', 'whoOneIn7', 'phq9Urdu', 'gad7Urdu', 'pmPlus', 'nyhl', 'teleTabeeb', 'therapyCost']],
+  ['Mental health in Pakistan', ['whoPk2026', 'pkStudents', 'pkStigma', 'pkAttrib', 'examPk', 'whoOneIn7', 'phq9Urdu', 'gad7Urdu', 'pmPlus', 'nyhl', 'teleTabeeb', 'therapyCost']],
   ['Calming techniques', ['cyclicSigh', 'slowBreath', 'slowReview', 'grounding', 'pmr', 'pmrStudy', 'worryPost']],
   ['Being kind to yourself', ['selfCompassion', 'selfCompassionRx']],
   ['Thoughts, feelings and urges', ['reframe', 'affectLabel', 'urgeSurf', 'mindful']],

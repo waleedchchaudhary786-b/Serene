@@ -134,7 +134,42 @@ function iosTap() {
   try { label.click() } finally { input.remove(); label.remove() }
 }
 
-let lastBuzz = 0
+let lastBuzz = 0, doneAt = -1000
+let breathTimers: number[] = []
+/** A breath you can follow with your eyes closed: soft taps that grow stronger and closer as you breathe in, then weaker
+    and further apart as you breathe out, for exactly as long as that part of the breath lasts. A hold is one still tap. */
+export function buzzBreath(phase: 'in' | 'hold' | 'out' | 'rest', seconds: number) {
+  if (performance.now() - doneAt < 500) return // let the "well done" pattern finish
+  stopBuzz()
+  if (!getPrefs().haptics) return
+  if (phase === 'hold' || phase === 'rest' || seconds < 2) { buzz(phase === 'in' ? 'in' : 'hold'); return }
+  // where each tap falls (0 to 1 through the breath) and how strong it is
+  const n = Math.max(4, Math.round(seconds * 1.7)), beats = Array.from({ length: n }, (_, k) => { const u = k / n; return phase === 'in' ? { at: 1 - (1 - u) ** 1.5, s: u } : { at: u ** 1.5, s: 1 - u } })
+  // iPhone browsers only allow a tap during a touch, so they get the single cue
+  if (IOS_WEB) { buzz(phase); return }
+  if (isNative) {
+    lazy.haptics().then(({ Haptics, ImpactStyle }) => {
+      breathTimers = beats.map((b) => window.setTimeout(() => { Haptics.impact({ style: b.s > 0.66 ? ImpactStyle.Heavy : b.s > 0.33 ? ImpactStyle.Medium : ImpactStyle.Light }).catch(() => {}) }, b.at * seconds * 1000))
+    }).catch(() => {})
+    return
+  }
+  const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation
+  if (ua && !ua.hasBeenActive) return
+  const pattern: number[] = []
+  beats.forEach((b, k) => {
+    const on = Math.round(16 + b.s * 26), next = k + 1 < n ? beats[k + 1].at : 1
+    pattern.push(on, Math.max(30, Math.round((next - b.at) * seconds * 1000) - on))
+  })
+  try { navigator.vibrate?.(pattern.slice(0, -1)) } catch { /* unsupported */ }
+}
+/** Stops a breath halfway, when someone pauses or leaves. */
+export function stopBuzz() {
+  if (performance.now() - doneAt < 500) return
+  if (!breathTimers.length && isNative) return
+  breathTimers.forEach(clearTimeout); breathTimers = []
+  const ua = typeof navigator !== 'undefined' ? (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation : undefined
+  if (!isNative && !IOS_WEB && (!ua || ua.hasBeenActive)) try { navigator.vibrate?.(0) } catch { /* unsupported */ }
+}
 /** A gentle tap or pattern. 'tick' for taps, 'in'/'out'/'hold' for breathing, 'done' when something completes.
     Respects the "Gentle vibration" setting in Your space. */
 export type Buzz = 'in' | 'out' | 'hold' | 'done' | 'tick' | 'snap' | 'latch' | 'heart' | 'nudge'
@@ -143,6 +178,7 @@ export function buzz(kind: Buzz = 'tick') {
   const now = performance.now()
   if (kind === 'tick' && now - lastBuzz < 80) return // one tap per touch, even when a button also buzzes itself
   lastBuzz = now
+  if (kind === 'done') doneAt = now
   if (isNative) {
     lazy.haptics().then(({ Haptics, ImpactStyle, NotificationType }) => {
       // 'snap' is the small click of something falling into place; 'latch' a door coming to rest; 'heart' two soft beats; 'nudge' the end of a pull
@@ -168,7 +204,7 @@ export function buzz(kind: Buzz = 'tick') {
     return
   }
   try {
-    const pattern = kind === 'in' ? [18, 60, 18] : kind === 'out' ? [40] : kind === 'done' ? [20, 80, 20, 80, 40] : kind === 'hold' ? [8] : kind === 'snap' ? [14] : kind === 'latch' ? [22, 50, 10] : kind === 'nudge' ? [28] : kind === 'heart' ? [26, 130, 14] : [10]
+    const pattern = kind === 'in' ? [18, 60, 18] : kind === 'out' ? [40] : kind === 'done' ? [20, 80, 20, 80, 40] : kind === 'hold' ? [18] : kind === 'snap' ? [20] : kind === 'latch' ? [22, 50, 10] : kind === 'nudge' ? [28] : kind === 'heart' ? [26, 130, 14] : [16]
     navigator.vibrate?.(pattern)
   } catch { /* unsupported */ }
 }

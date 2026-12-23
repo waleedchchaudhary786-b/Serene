@@ -680,3 +680,29 @@ html:not(.urdu) :is(h1, h2) .ital.text-accent { background: linear-gradient(98de
 @keyframes kite { 0%, 100% { transform: rotate(-9deg) } 30% { transform: translate(10px, -7px) rotate(5deg) } 62% { transform: translate(-4px, 4px) rotate(-3deg) } 80% { transform: translate(7px, -3px) rotate(10deg) } }
 .skyline.is-asleep .kite { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .kite, .island-wave { animation: none; } }
+
+/* While someone reads down a page on a phone, the companion leans out past the edge so no word is ever covered. The edge
+   of its face still peeks in; a tap opens it as usual, and scrolling up brings it back. The menu sends it right off. */
+@media (max-width: 1023px) {
+  .buddy-seat { transition: transform .55s var(--ease-settle), opacity .35s; }
+  html[data-reading] .buddy-seat:not([data-open]):not(:has(.kiran-note)) { transform: translateX(calc(100% - .1rem)) rotate(-14deg); }
+  html[data-reading] .buddy-seat:not([data-open]) .bg-accent { opacity: 0 !important; }
+  html[data-menu] .dock { opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+}
+@media (max-width: 639px) {
+  .foot-col { border-top: 1px solid var(--line); } .foot-col:last-child { border-bottom: 1px solid var(--line); }
+  .foot-head { display: flex; width: 100%; min-height: 56px; align-items: center; justify-content: space-between; text-align: start; }
+  .foot-head svg { transition: transform .5s var(--ease-settle); } .foot-col[data-open] .foot-head svg { transform: rotate(180deg); }
+  .foot-fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .5s var(--ease-settle), visibility 0s .5s; }
+  .foot-fold > ul { min-height: 0; overflow: hidden; }
+  .foot-col[data-open] .foot-fold { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .5s var(--ease-settle), visibility 0s; }
+  .foot-col[data-open] .foot-fold > ul { padding-bottom: 1rem; }
+}
+/* the letter on "I can't talk out loud": lined paper with a margin, and the paper plane it becomes */
+.letter-stage { position: relative; }
+.letter { min-height: 13.5rem; padding: 1.35rem 1.4rem 1.35rem 2.6rem; border-radius: .5rem 1.6rem .5rem .5rem; color: #2a2620; background: linear-gradient(90deg, transparent 1.7rem, #d98a7a66 1.7rem 1.78rem, transparent 1.78rem), repeating-linear-gradient(#fbf5e8 0 2.1rem, #e4d8bf 2.1rem 2.16rem); box-shadow: 0 18px 44px -24px rgb(40 30 20 / .55); }
+.letter[dir='rtl'] { padding: 1.1rem 2.6rem 1.1rem 1.4rem; border-radius: 1.6rem .5rem .5rem .5rem; background: linear-gradient(270deg, transparent 1.7rem, #d98a7a66 1.7rem 1.78rem, transparent 1.78rem), #fbf5e8; }
+.letter-plane { position: absolute; left: 50%; top: 42%; width: 5rem; pointer-events: none; filter: drop-shadow(0 10px 12px rgb(40 30 20 / .28)); animation: letter-fly 2s cubic-bezier(.5, 0, .6, 1) both; }
+@keyframes letter-fly { 0% { opacity: 0; transform: translate(-50%, 0) scale(2.6, 2) rotate(0deg) } 22% { opacity: 1; transform: translate(-50%, 0) scale(1.1) rotate(4deg) } 45% { transform: translate(-90%, 26px) scale(1) rotate(12deg) } 100% { opacity: 0; transform: translate(150%, -240px) scale(.55) rotate(-16deg) } }
+
+.touch-only { display: none; } @media (pointer: coarse) { .touch-only { display: block; } }

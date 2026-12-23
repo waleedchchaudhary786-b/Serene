@@ -4,7 +4,7 @@ import { Pause, Play, RotateCcw } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Sheet } from './Sheet'
 import { EXHALE } from '../utils/motion'
-import { buzz, holdAwake } from '../native'
+import { buzz, buzzBreath, holdAwake, stopBuzz } from '../native'
 import { local } from '../services/store'
 import { SourceTag } from './SourceTag'
 import { BuddyFace } from './chat/Face'
@@ -68,7 +68,7 @@ export function Reset({ open, onClose }: { open: boolean; onClose: () => void })
   useEffect(() => {
     if (!running || idx === last.current) return
     last.current = idx
-    if (step.kind === 'in' || step.kind === 'out') buzz(step.kind)
+    if (step.kind === 'in' || step.kind === 'out') { buzzBreath(step.kind, step.len); return stopBuzz }
     else buzz('tick')
   }, [idx, running, step.kind])
 

@@ -9,7 +9,7 @@ import { ChatBuddy } from './chat/Buddy'
 export function Dock() {
   // the chat companion and the back-to-top button share one corner; the chat slides aside when the arrow appears
   return (
-    <div className="pointer-events-none fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 lg:right-6 lg:bottom-6 [&>*]:pointer-events-auto">
+    <div className="dock pointer-events-none fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 lg:right-6 lg:bottom-6 [&>*]:pointer-events-auto">
       <ChatBuddy />
       <BackToTop />
     </div>

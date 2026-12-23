@@ -59,7 +59,7 @@ export function KiranNote({ chatOpen }: { chatOpen: boolean }) {
     <AnimatePresence>
       {note && (
         <motion.div ref={away.ref} {...away.drag} role="status" aria-live="polite"
-          className="pointer-events-auto absolute bottom-[calc(100%+0.9rem)] right-0 w-[min(19rem,calc(100vw-2rem))] origin-bottom-right rounded-[1.5rem] border border-line bg-surface/95 p-4 pr-10 shadow-[0_24px_60px_-24px_rgba(20,25,22,0.55)] backdrop-blur-md"
+          className="kiran-note pointer-events-auto absolute bottom-[calc(100%+0.9rem)] right-0 w-[min(19rem,calc(100vw-2rem))] origin-bottom-right rounded-[1.5rem] border border-line bg-surface/95 p-4 pr-10 shadow-[0_24px_60px_-24px_rgba(20,25,22,0.55)] backdrop-blur-md"
           initial={{ opacity: 0, transform: 'translateY(14px) scale(0.9)' }} animate={{ opacity: 1, transform: 'translateY(0px) scale(1)' }}
           exit={{ opacity: 0, transform: 'translateY(8px) scale(0.95)' }} transition={{ duration: 0.5, ease: EXHALE }}>
           <div className="flex gap-3">

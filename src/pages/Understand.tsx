@@ -100,7 +100,7 @@ function Low() {
       <GuideCover g="low" sections={[['✦ first', 'Start here'], ['◌ sad or depressed', 'Sadness or depression?'], ['§ how it shows', 'How it can show up'], ['↻ the spiral', 'Why it feeds itself'], ['♡ one small step', 'One small step today'], ['→ what helps', 'What helps it lift'], ['↻ myth or fact', 'Myths and facts']]} />
       <Section n={1} k="✦ first" title={<>Not laziness. <span className="ital text-accent">Not your fault.</span></>}>
         <Expand lead="Depression is a health condition. It can happen to anyone, and there are treatments that work.">
-          <p>The World Health Organization estimates that about 1 in 20 adults worldwide live with it. Among students in Pakistan, a 2025 review of 35 studies found about half reported symptoms. If this is you, you are far from the only one. <SourceTag ids={['whoDep', 'pkStudents']} /></p>
+          <p>The World Health Organization estimates that about 1 in 20 adults worldwide live with it. Among students in Pakistan, a 2025 review of 35 studies found about half reported symptoms. In all, about 32.4 million people in Pakistan need mental health care. If this is you, you are far from the only one. <SourceTag ids={['whoDep', 'pkStudents', 'whoPk2026']} /></p>
         </Expand>
       </Section>
       <Section n={2} k="◌ sad or depressed" title="Is it sadness, or something heavier?"><SadOrLow />
@@ -143,7 +143,7 @@ function Low() {
           ['I’ll start doing things when I feel better.', 'It often works the other way round. In 26 trials, planning small valued activities was an effective treatment.', ['activation']],
         ]} />
       </Section>
-      <Sources ids={['whoDep', 'depSigns', 'activation', 'exerciseDep', 'pkStudents', 'antidep', 'cbtNhs']} />
+      <Sources ids={['whoPk2026', 'whoDep', 'depSigns', 'activation', 'exerciseDep', 'pkStudents', 'antidep', 'cbtNhs']} />
     </>
   )
 }

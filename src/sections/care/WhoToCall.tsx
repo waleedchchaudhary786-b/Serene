@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { Phone } from 'lucide-react'
 import { EMERGENCY, TALK } from '../../data/helplines'
@@ -7,21 +7,27 @@ import { openStatus } from '../../services/care'
 import { OpenDot } from '../../components/HelplineCard'
 import { EXHALE, LIQUID } from '../../utils/motion'
 import { buzz } from '../../native'
+import { WriteInstead } from './WriteInstead'
 
 /* Not sure who to call? One question, and the right numbers rise to the top. */
 const Q = [
   { k: 'danger', t: 'I’m in danger right now' },
   { k: 'talk', t: 'I need to talk to someone' },
+  { k: 'write', t: 'I can’t talk out loud' },
   { k: 'other', t: 'Someone else is in danger' },
   { k: 'care', t: 'I want ongoing help' },
 ] as const
 type K = typeof Q[number]['k']
 
 export function WhoToCall() {
-  const [k, setK] = useState<K | null>(null)
+  const asked = (useLocation().state as { who?: K } | null)?.who
+  const [k, setK] = useState<K | null>(asked ?? null)
+  const box = useRef<HTMLElement>(null)
+  // arriving from "Can't talk out loud?" in the help sheet: open it and bring it into view
+  useEffect(() => { if (!asked) return; setK(asked); const t = setTimeout(() => box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 750); return () => clearTimeout(t) }, [asked])
   const talk = TALK.filter((h) => h.tel && h.country === 'PK').sort((a, b) => Number(!!openStatus(b.id)?.open) - Number(!!openStatus(a.id)?.open))
   return (
-    <section className="card relative overflow-hidden p-5 sm:p-7" aria-labelledby="who-h">
+    <section ref={box} className="card relative scroll-mt-28 overflow-hidden p-5 sm:p-7" aria-labelledby="who-h">
       <h2 id="who-h" className="text-[1.8rem]">Not sure who to call?</h2>
       <div className="mt-4 flex flex-wrap gap-2">
         {Q.map((q, i) => (
@@ -48,6 +54,7 @@ export function WhoToCall() {
                 <Link to={k === 'danger' ? '/safe' : '/someone'} className="mt-3 inline-block font-semibold underline-offset-4">{k === 'danger' ? 'Open the I’m not safe page →' : 'How to help them, step by step →'}</Link>
               </>
             )}
+            {k === 'write' && <WriteInstead />}
             {k === 'talk' && (
               <ul className="grid gap-2 sm:grid-cols-2">
                 {talk.map((h) => (

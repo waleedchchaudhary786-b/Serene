@@ -1,6 +1,6 @@
 import { useReducedMotion, type Variants } from 'motion/react'
 import { motion } from '../utils/loop'
-import { X, Phone, ArrowRight, HeartHandshake } from 'lucide-react'
+import { X, Phone, ArrowRight, HeartHandshake, PenLine } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { EMERGENCY, TALK } from '../data/helplines'
 import { HelplineCard } from './HelplineCard'
@@ -67,11 +67,18 @@ export function HelpSheet({ open, onClose }: { open: boolean; onClose: () => voi
                 <motion.span aria-hidden="true" className="absolute -left-6 size-24 rounded-full bg-[radial-gradient(circle,#e8955a66,transparent_70%)]"
                   animate={reduce ? {} : { scale: [0.8, 1.25, 0.8], opacity: [0.6, 1, 0.6] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }} />
                 <span className="relative"><span className="block font-semibold">I’m not safe right now</span><span className="block text-[0.82rem] opacity-75">One calm page with everything you need</span></span>
-                <ArrowRight size={18} className="relative transition-transform duration-500 group-hover:translate-x-1" />
+                <ArrowRight size={18} className="relative transition-transform duration-500 group-hover:translate-x-1 rtl:rotate-180" />
               </Link>
               <Link to="/someone" onClick={onClose} className="group flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3.5 no-underline">
                 <span><span className="flex items-center gap-1.5 font-semibold"><HeartHandshake size={16} className="text-accent" />I’m worried about someone</span><span className="block text-[0.82rem] text-muted">Five steps you can take tonight</span></span>
-                <ArrowRight size={18} className="transition-transform duration-500 group-hover:translate-x-1" />
+                <ArrowRight size={18} className="transition-transform duration-500 group-hover:translate-x-1 rtl:rotate-180" />
+              </Link>
+            </motion.div>
+
+            <motion.div variants={item} className="mt-2">
+              <Link to="/helplines" state={{ who: 'write' }} onClick={onClose} className="group flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3.5 no-underline">
+                <span><span className="flex items-center gap-1.5 font-semibold"><PenLine size={16} className="text-accent" />Can’t talk out loud?</span><span className="block text-[0.82rem] text-muted">Write to a counsellor on WhatsApp or email instead</span></span>
+                <ArrowRight size={18} className="transition-transform duration-500 group-hover:translate-x-1 rtl:rotate-180" />
               </Link>
             </motion.div>
 

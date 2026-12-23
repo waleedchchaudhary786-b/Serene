@@ -104,6 +104,12 @@ export const SOURCES: Record<string, Source> = {
   nhsDrugs: { id: 'nhsDrugs', org: 'NHS', title: 'Drug addiction: getting help. A doctor is a good place to start', url: 'https://www.nhs.uk/live-well/addiction-support/drug-addiction-getting-help/', kind: 'health body' },
   nhsStop: { id: 'nhsStop', org: 'NHS', title: 'If your body depends on alcohol, stopping overnight could be harmful. Get medical advice first', url: 'https://www.nhs.uk/units', kind: 'health body' },
   anf: { id: 'anf', org: 'Associated Press of Pakistan, 2025', title: 'Anti-Narcotics Force centre: completely free treatment, helpline 1415', url: 'https://www.app.com.pk/national/healing-without-a-price-anf-centre-helps-11000-break-free-from-addiction-since-2005/', kind: 'listing' },
+  // Writing instead of calling, and the national picture (added 24 December 2026)
+  textHelp: { id: 'textHelp', org: 'Study of crisis text users, 2022 (PMC)', title: 'Young people often prefer text-based support, for its privacy, anonymity and control', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8933810', kind: 'study' },
+  taskeenWa: { id: 'taskeenWa', org: 'Taskeen', title: 'Counselling requests are taken on WhatsApp, 0316-8275336', url: 'https://taskeen.org/', kind: 'listing' },
+  rozanMail: { id: 'rozanMail', org: 'TherapyRoute, 2026', title: 'Rozan Counselling Helpline: numbers, hours and email', url: 'https://www.therapyroute.com/article/suicide-hotlines-and-crisis-lines-in-pakistan-by-therapyroute', kind: 'listing' },
+  mohr1099: { id: 'mohr1099', org: 'Government of Punjab, Women Development Department', title: 'Referral directory: Ministry of Human Rights helpline 1099 and WhatsApp 0333-9085709', url: 'https://wdd.punjab.gov.pk/system/files/Referral%20Directory%20Punjab_UNTF_1.pdf', kind: 'listing' },
+  whoPk2026: { id: 'whoPk2026', org: 'WHO Pakistan, October 2026', title: 'National Mental Health Policy 2026 to 2035, for the 32.4 million people in Pakistan who need mental health care', url: 'https://www.emro.who.int/pak/pakistan-news/pakistan-global-mental-health-summit-national-policy-launched-to-reach-32-4-million-people-needing-mental-health-care.html', kind: 'health body' },
 }
 
 export const src = (...ids: string[]) => ids.map((i) => SOURCES[i])

@@ -7,6 +7,7 @@ import { useHelp } from './HelpContext'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { NAV } from './nav'
 import { Reveal } from '../utils/motion'
+import { Skyline } from '../sections/Skyline'
 
 const COLS: [string, string, [string, string, string?][]][] = [
   ['§ read & regulate', 'Sections', [...NAV.map((n): [string, string] => [n.to, n.label]), ['/topics', 'Deeper guides']]],
@@ -86,7 +87,7 @@ export function Footer() {
           ))}
         </Reveal>
       </div>
-      <div className="border-t border-line"><Lockup /></div>
+      <div className="relative border-t border-line"><Lockup /><Skyline /></div>
       {/* the water the sun rises over */}
       <WaterEdge color="color-mix(in oklab, var(--accent) 16%, var(--zone))" className="-mt-4 h-12 sm:h-16" />
       <div className="bg-[color-mix(in_oklab,var(--accent)_16%,var(--zone))]">

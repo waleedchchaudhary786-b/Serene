@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { Sparkles, X } from 'lucide-react'
 import { supabase } from '../services/supabase'
+import { useFling } from '../utils/fling'
 import { local } from '../services/store'
 
 /* The newest update the owners posted from /staff, shown once as a small note under the navbar.
@@ -24,13 +25,14 @@ export function WhatsNew() {
     return () => { live = false; clearTimeout(t) }
   }, [])
 
+  const away = useFling<HTMLDivElement>(['up', 'left', 'right'], () => close(), 60)
   const close = () => { if (u) local.set('update-seen', u.id); setU(null) }
   const show = !!u && !HIDE.has(pathname)
 
   return (
     <AnimatePresence>
       {show && u && (
-        <motion.div role="status" aria-live="polite"
+        <motion.div ref={away.ref} {...away.drag} role="status" aria-live="polite"
           initial={{ opacity: 0, transform: 'translateY(-14px) scale(0.97)' }} animate={{ opacity: 1, transform: 'translateY(0px) scale(1)' }}
           exit={{ opacity: 0, transform: 'translateY(-10px) scale(0.98)', transition: { duration: 0.25 } }}
           transition={{ duration: 0.6, ease: [0.22, 0.9, 0.24, 1] }}

@@ -12,9 +12,11 @@ export function PageHeader({ index, label, title, purpose, art, children }: { in
   const y = useTransform(scrollYProgress, [0, 1], [0, 60])
   return (
     <header ref={ref} className="relative mx-auto max-w-[84rem] px-5 pt-32 pb-10 sm:pt-44">
+      {/* a faint star lattice, like light through a carved screen, gathered round the drawing */}
+      <span aria-hidden="true" className="jaali" />
       {art && (
         <motion.div style={reduce ? undefined : { y }} className="pointer-events-none absolute top-[5.6rem] end-5 size-24 sm:top-36 sm:size-48 lg:top-32 lg:end-12 lg:size-80">
-          <motion.div className="h-full w-full" initial={{ opacity: 0, scale: reduce ? 1 : 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.4, ease: EXHALE, delay: 0.25 }}><PageArt kind={art} /></motion.div>
+          <motion.div className="art-stage h-full w-full" initial={{ opacity: 0, scale: reduce ? 1 : 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.4, ease: EXHALE, delay: 0.25 }}><PageArt kind={art} /></motion.div>
         </motion.div>
       )}
       <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1 }} className="label relative flex items-center gap-3 pe-28 sm:pe-0">

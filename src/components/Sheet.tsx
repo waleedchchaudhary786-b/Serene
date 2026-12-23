@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { X } from 'lucide-react'
 import { EXHALE, FLOAT } from '../utils/motion'
+import { buzz } from '../native'
 import { pauseScroll } from './SmoothScroll'
 
 /** Opens a native <dialog> with an entrance, and plays an exit before it really closes,
@@ -54,6 +55,7 @@ export function Sheet({ open, onClose, label, title, id, children, tone = 'zone'
   const reduce = useReducedMotion()
   const { dialogProps, mounted, leaving, finish } = useAnimatedDialog(open, onClose)
   const night = tone === 'night'
+  const past = useRef(false)
   return (
     <dialog {...dialogProps} aria-labelledby={`${id}-title`}
       className={`sheet m-0 mt-auto max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 text-ink sm:m-auto ${wide ? 'sm:w-[min(46rem,94vw)]' : 'sm:w-[min(34rem,92vw)]'}`}>
@@ -64,6 +66,7 @@ export function Sheet({ open, onClose, label, title, id, children, tone = 'zone'
           transition={leaving ? { duration: 0.32, ease: [0.4, 0, 1, 1] } : { ...FLOAT, opacity: { duration: 0.3 } }}
           onAnimationComplete={() => { if (leaving) finish() }}
           drag={reduce || leaving ? false : 'y'} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }}
+          onDragStart={() => { past.current = false }} onDrag={(_, i) => { if (i.offset.y > 120 !== past.current) { past.current = !past.current; if (past.current) buzz('snap') } }}
           onDragEnd={(_, i) => { if (i.offset.y > 120 || i.velocity.y > 600) onClose() }}
           data-lenis-prevent
           className={`flex max-h-[92dvh] flex-col overflow-hidden rounded-t-[1.75rem] border border-line sm:max-h-[88dvh] sm:rounded-[1.75rem] ${night ? 'bg-[#0f1514] text-[#ece6d2]' : 'zone bg-zone'}`}

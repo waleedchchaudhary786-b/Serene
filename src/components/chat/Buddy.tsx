@@ -12,6 +12,7 @@ import { FaqBrowser, BotExtras, faqMsgs } from './ChatBits'
 import { BuddyFace } from './Face'
 import { MoodCheck } from './MoodCheck'
 import { KiranNote } from './KiranNote'
+import { useFling } from '../../utils/fling'
 import { onPractice } from '../../services/practice'
 import { BuddyName } from './BuddyName'
 import { isNightNow, nameFor, useBuddyName } from '../../services/buddyName'
@@ -33,6 +34,7 @@ export function ChatBuddy() {
   const [thinking, setThinking] = useState(false)
   const [stream, setStream] = useState<string | null>(null)
   const mood = useMood()
+  const away = useFling<HTMLDivElement>(['down'], () => setOpen(false), 90)
   const crisis = mood.crisis
   const setCrisis = (v: boolean) => setMood({ crisis: v })
   const [faq, setFaq] = useState(true)
@@ -107,7 +109,7 @@ export function ChatBuddy() {
 
       <AnimatePresence>
         {open && (
-          <motion.div id="buddy-panel" role="dialog" aria-label={`${who.name}, the Serene companion`} data-lenis-prevent
+          <motion.div ref={away.ref} id="buddy-panel" role="dialog" aria-label={`${who.name}, the Serene companion`} data-lenis-prevent
             /* The panel grows out of the companion's button and folds back into it. Only a whole transform string and
                opacity are animated, so the phone's graphics chip runs it smoothly even while the chat is still setting up. */
             initial="shut" animate="open" exit="shut"
@@ -117,7 +119,8 @@ export function ChatBuddy() {
             }}
             style={{ transformOrigin: 'calc(100% - 1.75rem) calc(100% + 4.5rem)', willChange: 'transform, opacity' }}
             className="fixed right-3 bottom-[calc(9.25rem+env(safe-area-inset-bottom))] z-[45] flex max-h-[min(36rem,calc(100dvh-12rem))] w-[min(23.5rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-[1.75rem] border border-line bg-zone shadow-[0_30px_80px_-30px_rgba(20,25,22,0.6)] lg:right-6 lg:bottom-24">
-            <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.12 } }, open: { opacity: 1, transition: { delay: 0.18, duration: 0.4 } } }} className="flex items-center gap-3 border-b border-line px-4 py-3">
+            <motion.div variants={{ shut: { opacity: 0, transition: { duration: 0.12 } }, open: { opacity: 1, transition: { delay: 0.18, duration: 0.4 } } }} {...away.drag} className="relative flex items-center gap-3 border-b border-line px-4 py-3 pt-4">
+              <span aria-hidden="true" className="absolute top-1.5 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-ink/15 lg:hidden" />
               <BuddyFace size={40} thinking={thinking || stream !== null} listening={!!text.trim()} />
               <div className="min-w-0 flex-1">
                 <BuddyName who={who} className="text-[1.15rem]" />

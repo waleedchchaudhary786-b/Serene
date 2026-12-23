@@ -137,13 +137,19 @@ function iosTap() {
 let lastBuzz = 0
 /** A gentle tap or pattern. 'tick' for taps, 'in'/'out'/'hold' for breathing, 'done' when something completes.
     Respects the "Gentle vibration" setting in Your space. */
-export function buzz(kind: 'in' | 'out' | 'hold' | 'done' | 'tick' = 'tick') {
+export type Buzz = 'in' | 'out' | 'hold' | 'done' | 'tick' | 'snap' | 'latch' | 'heart' | 'nudge'
+export function buzz(kind: Buzz = 'tick') {
   if (!getPrefs().haptics) return
   const now = performance.now()
   if (kind === 'tick' && now - lastBuzz < 80) return // one tap per touch, even when a button also buzzes itself
   lastBuzz = now
   if (isNative) {
     lazy.haptics().then(({ Haptics, ImpactStyle, NotificationType }) => {
+      // 'snap' is the small click of something falling into place; 'latch' a door coming to rest; 'heart' two soft beats; 'nudge' the end of a pull
+      if (kind === 'snap') return Haptics.selectionStart().then(() => Haptics.selectionChanged()).then(() => Haptics.selectionEnd())
+      if (kind === 'latch') return Haptics.impact({ style: ImpactStyle.Medium })
+      if (kind === 'nudge') return Haptics.impact({ style: ImpactStyle.Heavy })
+      if (kind === 'heart') return Haptics.impact({ style: ImpactStyle.Medium }).then(() => new Promise<void>((r) => setTimeout(r, 170))).then(() => Haptics.impact({ style: ImpactStyle.Light }))
       if (kind === 'done') return Haptics.notification({ type: NotificationType.Success })
       return Haptics.impact({ style: kind === 'in' ? ImpactStyle.Medium : ImpactStyle.Light })
     }).catch(() => {})
@@ -158,11 +164,11 @@ export function buzz(kind: 'in' | 'out' | 'hold' | 'done' | 'tick' = 'tick') {
     if (a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName)) && a.id !== 'serene-haptic') return
     // hand focus back to whatever had it, so the hidden switch never moves anyone's place on the page
     const tap = () => { const prev = document.activeElement as HTMLElement | null; iosTap(); if (prev && prev !== document.body) prev.focus({ preventScroll: true }); else (document.activeElement as HTMLElement | null)?.blur?.() }
-    try { tap(); if (kind === 'done' || kind === 'in') setTimeout(tap, 110) } catch { /* older iOS: no haptics */ }
+    try { tap(); if (kind === 'done' || kind === 'in' || kind === 'latch' || kind === 'heart') setTimeout(tap, 110) } catch { /* older iOS: no haptics */ }
     return
   }
   try {
-    const pattern = kind === 'in' ? [18, 60, 18] : kind === 'out' ? [40] : kind === 'done' ? [20, 80, 20, 80, 40] : kind === 'hold' ? [8] : [10]
+    const pattern = kind === 'in' ? [18, 60, 18] : kind === 'out' ? [40] : kind === 'done' ? [20, 80, 20, 80, 40] : kind === 'hold' ? [8] : kind === 'snap' ? [14] : kind === 'latch' ? [22, 50, 10] : kind === 'nudge' ? [28] : kind === 'heart' ? [26, 130, 14] : [10]
     navigator.vibrate?.(pattern)
   } catch { /* unsupported */ }
 }

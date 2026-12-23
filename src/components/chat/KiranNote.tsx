@@ -9,6 +9,7 @@ import { flashFace, useMood } from '../../services/buddyMood'
 import { markSeen, noteNow, type Note } from '../../services/kiran'
 import { useHelp } from '../HelpContext'
 import { buzz } from '../../native'
+import { useFling } from '../../utils/fling'
 import { EXHALE } from '../../utils/motion'
 
 const QUIET = ['/safe', '/staff', '/companion', '/helplines', '/someone']
@@ -45,6 +46,7 @@ export function KiranNote({ chatOpen }: { chatOpen: boolean }) {
   useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(null), 14000); return () => clearTimeout(t) }, [note])
   useEffect(() => { if (chatOpen) setNote(null) }, [chatOpen])
 
+  const away = useFling<HTMLDivElement>(['left', 'right', 'down'], () => setNote(null), 60)
   const act = () => {
     if (!note) return
     if (note.act === 'reset') reset()
@@ -55,7 +57,7 @@ export function KiranNote({ chatOpen }: { chatOpen: boolean }) {
   return (
     <AnimatePresence>
       {note && (
-        <motion.div role="status" aria-live="polite"
+        <motion.div ref={away.ref} {...away.drag} role="status" aria-live="polite"
           className="pointer-events-auto absolute bottom-[calc(100%+0.9rem)] right-0 w-[min(19rem,calc(100vw-2rem))] origin-bottom-right rounded-[1.5rem] border border-line bg-surface/95 p-4 pr-10 shadow-[0_24px_60px_-24px_rgba(20,25,22,0.55)] backdrop-blur-md"
           initial={{ opacity: 0, transform: 'translateY(14px) scale(0.9)' }} animate={{ opacity: 1, transform: 'translateY(0px) scale(1)' }}
           exit={{ opacity: 0, transform: 'translateY(8px) scale(0.95)' }} transition={{ duration: 0.5, ease: EXHALE }}>

@@ -39,6 +39,7 @@
   --star: #ffffff00;
   --firefly: #ffffff00;
   --grain-opacity: 0.08;
+  --card-hi: #fdf8ee; --card-edge: rgb(255 255 255 / 0.85); --card-drop: rgb(70 45 15 / 0.55); --lattice: #8a6a35;
   color-scheme: light;
 }
 
@@ -75,6 +76,7 @@
   --star: #f3efe2;
   --firefly: #f3d48a;
   --grain-opacity: 0.06;
+  --card-hi: #1c2725; --card-edge: rgb(255 255 255 / 0.055); --card-drop: rgb(0 0 0 / 0.9); --lattice: #9cc4b6;
   color-scheme: dark;
 }
 
@@ -186,7 +188,7 @@
     .btn:hover::before { transform: scale(1); }
     .btn-accent::before { background: var(--accent-strong); }
   }
-  .btn-accent { background: var(--accent); color: var(--on-accent); }
+  .btn-accent { background: linear-gradient(var(--btn-hi), transparent 60%) var(--accent); color: var(--on-accent); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 10px 22px -14px var(--accent); --btn-hi: rgb(255 255 255 / 0.11); }
   @media not all and (hover: hover) and (pointer: fine) { .btn-accent:hover { background: var(--accent-strong); } }
   /* on a mouse, the main buttons catch a slow band of light as you reach them (transform only, so it costs nothing) */
   @media (hover: hover) and (pointer: fine) {
@@ -207,11 +209,12 @@
   @media (hover: hover) and (pointer: fine) { .btn:hover > svg { transform: scale(1.12) rotate(-4deg); } }
   .btn-ghost { border: 1px solid color-mix(in oklab, var(--ink) 22%, transparent); color: var(--ink); }
   .btn-ghost:hover { border-color: var(--ink); }
-  .btn-alert { background: var(--alert); color: var(--on-alert); }
+  .btn-alert { background: linear-gradient(rgb(255 255 255 / 0.12), transparent 60%) var(--alert); color: var(--on-alert); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 10px 22px -14px var(--alert); }
   .btn-alert:hover { filter: brightness(0.95); }
   .btn-exit { background: var(--exit); color: var(--on-exit); }
 
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 1.5rem; }
+  /* paper with a little thickness: light along the top edge, a soft shadow underneath */
+  .card { background: linear-gradient(170deg, var(--card-hi), var(--surface) 46%); border: 1px solid var(--line); border-radius: 1.5rem; box-shadow: inset 0 1px 0 var(--card-edge), 0 1px 2px rgb(60 40 15 / 0.05), 0 22px 40px -34px var(--card-drop); }
   /* on a mouse, cards that lead somewhere lift a little towards you */
   @media (hover: hover) and (pointer: fine) {
     a.card, button.card, .card:has(> a:only-child) { transition: transform 500ms var(--ease-exhale), box-shadow 500ms var(--ease-exhale), border-color 400ms var(--ease-exhale); }
@@ -271,6 +274,8 @@ html.lite .backdrop-blur-xl, html.lite .backdrop-blur-md, html.lite .backdrop-bl
 html.touch { -webkit-tap-highlight-color: transparent; }
 /* Sideways swipes switch tools; they must never trigger the browser's swipe-to-go-back and leave the page. */
 html, body { overscroll-behavior-x: none; }
+/* pulling down at the top is ours on phones (components/PullToBreathe.tsx) */
+html.touch, html.touch body { overscroll-behavior-y: contain; }
 html.touch button, html.touch [role='tab'], html.touch .btn { touch-action: manipulation; -webkit-touch-callout: none; user-select: none; }
 
 /* "Calmer motion" in Your space behaves like the system reduced-motion setting. */
@@ -377,11 +382,23 @@ html.urdu body { overflow-x: clip; }
 @keyframes g-twinkle { 0%, 100% { opacity: .25 } 50% { opacity: 1 } }
 .g-spin { animation: g-spin 80s linear infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes g-spin { to { transform: rotate(360deg) } }
-.g-bird { animation: g-bird 28s linear infinite; }
-@keyframes g-bird { 0% { transform: translateX(-60px) } 60%, 100% { transform: translateX(980px) } }
+.g-bird { animation: g-bird 28s linear infinite both; }
+@keyframes g-bird { 0% { transform: translateX(-6%) } 60%, 100% { transform: translateX(104%) } }
+/* each plant, cloud and lantern in the garden is a layer of its own, so swaying never redraws the picture */
+.g-sway { transform-origin: 50% 91.5%; animation: g-sway 6s ease-in-out infinite; will-change: transform; }
+@keyframes g-sway { 0%, 100% { transform: rotate(-2deg) } 50% { transform: rotate(2deg) } }
+.g-sway-top { animation: g-sway-top 5s ease-in-out infinite; will-change: transform; }
+@keyframes g-sway-top { 0%, 100% { transform: rotate(-4deg) } 50% { transform: rotate(4deg) } }
+.g-cloud { animation: g-cloud 80s ease-in-out infinite alternate; will-change: transform; }
+@keyframes g-cloud { from { transform: translateX(-30%) } to { transform: translateX(65%) } }
+/* a plant grows up out of the soil when it first appears, and again at each new stage */
+.g-pop { transform-origin: 50% 91.5%; animation: g-pop .9s cubic-bezier(.34, 1.4, .64, 1) backwards; }
+@keyframes g-pop { from { transform: scale(.2); opacity: 0 } }
+.g-playing .g-pop { animation-duration: .5s; animation-delay: 0s !important; }
+.g-layer { transition: transform .9s cubic-bezier(.22, 1, .36, 1); }
 /* a garden scrolled out of view stops moving: nobody sees it, and it was costing frames everywhere else */
-.g-still .sway, .g-still .g-twinkle, .g-still .g-spin, .g-still .g-bird { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .g-twinkle, .g-spin, .g-bird { animation: none } }
+.g-still .sway, .g-still .g-twinkle, .g-still .g-spin, .g-still .g-bird, .g-still .g-sway, .g-still .g-sway-top, .g-still .g-cloud, .g-still .g-pop { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .g-twinkle, .g-spin, .g-bird, .g-sway, .g-sway-top, .g-cloud, .g-pop { animation: none } }
 
 /* Section labels drift in as they scroll into view. The browser's own scroll timeline runs it, with no script at all;
    browsers without it simply show the label, and calm or reduced motion turns it off. */
@@ -415,16 +432,55 @@ html.urdu body { overflow-x: clip; }
 .listen-bars i { width: 3px; height: 100%; border-radius: 3px; background: var(--accent); transform: scaleY(0.3); animation: listen 900ms ease-in-out infinite alternate; }
 .listen-bars i:nth-child(2) { animation-delay: -300ms; } .listen-bars i:nth-child(3) { animation-delay: -650ms; } .listen-bars i:nth-child(4) { animation-delay: -150ms; }
 @keyframes listen { to { transform: scaleY(1); } }
-/* three doors: the leaf swings on its hinge and warm light spills out */
-.door-frame { position: relative; display: block; aspect-ratio: 3 / 4.6; border-radius: 999px 999px 0.6rem 0.6rem; background: color-mix(in oklab, var(--door) 35%, #14100c); perspective: 700px; overflow: hidden; box-shadow: 0 0 0 4px var(--surface), 0 0 0 5px var(--line); }
-.door-light { position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 70%, #ffe6b0, #f3b562 55%, #c9773a); opacity: 0; transition: opacity 700ms var(--ease-exhale); }
-.door-leaf { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 7%; padding: 34% 16% 10%; border-radius: inherit; background: var(--door); transform-origin: 0 50%; transition: transform 1000ms var(--ease-settle); }
-.door-leaf i { display: block; flex: 1; border: 2px solid rgb(255 255 255 / 0.22); border-radius: 0.5rem; }
-.door-leaf b { position: absolute; top: 58%; right: 9%; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #f3d9a0; }
-.door.is-open .door-leaf { transform: rotateY(-66deg); }
-.door.is-open .door-light { opacity: 1; }
-@media (hover: hover) and (pointer: fine) { .door:not(.is-open):hover .door-leaf { transform: rotateY(-16deg); } .door:not(.is-open):hover .door-light { opacity: 0.7; } }
-@media (prefers-reduced-motion: reduce) { .door-leaf, .door-light { transition-duration: 1ms; } }
+/* The hall of doors (sections/care/DoorHall.tsx). --o is where a door stands: -1 left, 0 in front, 1 right. */
+.hall { --drag: 0px; --w: clamp(9.5rem, 44%, 15.5rem); --hall-ease: cubic-bezier(0.3, 0.9, 0.25, 1); position: relative; height: clamp(18.5rem, 82vw, 29rem); overflow: hidden; border-radius: 2rem; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; box-shadow: inset 0 0 0 1px var(--line), 0 40px 70px -50px rgb(40 25 10 / 0.7); isolation: isolate; }
+.hall.is-dragging { cursor: grabbing; }
+.hall-wall { position: absolute; inset: 0 0 22%; background: radial-gradient(60% 80% at 50% 34%, #ffe6b8, transparent 70%), linear-gradient(#cda877, #e0c295); }
+.hall-wall::after { content: ''; position: absolute; inset: 0; opacity: 0.16; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23704a1c' stroke-width='1.1'%3E%3Cpath d='M36 6 45 27 66 36 45 45 36 66 27 45 6 36 27 27Z M15 15 57 15 57 57 15 57Z M0 0 15 15M72 0 57 15M0 72 15 57M72 72 57 57'/%3E%3C/svg%3E") 50% 0 / 4.5rem; -webkit-mask: linear-gradient(#000, transparent 80%); mask: linear-gradient(#000, transparent 80%); }
+.hall-floor { position: absolute; inset: 78% 0 0; overflow: hidden; perspective: 22rem; background: #8d5b37; box-shadow: inset 0 10px 18px -8px rgb(40 20 5 / 0.65); }
+.hall-floor i { position: absolute; left: -40%; right: -40%; top: 0; height: 260%; transform-origin: 50% 0; transform: rotateX(62deg) translateX(calc(var(--drag) * 0.4)); transition: transform 700ms var(--hall-ease); background: conic-gradient(#b67f51 25%, #97603a 0 50%, #b67f51 0 75%, #97603a 0) 50% 0 / 5rem 5rem; }
+.hall-door { position: absolute; left: 50%; bottom: 9%; width: var(--w); aspect-ratio: 200 / 320; margin-left: calc(var(--w) / -2); z-index: calc(3 - var(--a)); transform-origin: 50% 100%; cursor: inherit;
+  transform: translateX(calc(var(--o) * clamp(7.4rem, 33vw, 13.2rem) + var(--drag) * 0.75)) translateY(calc(var(--a) * -7%)) scale(calc(1 - var(--a) * 0.32)); transition: transform 850ms var(--hall-ease); will-change: transform; }
+.is-dragging .hall-door, .is-dragging .hall-floor i { transition: none; }
+.hall-box, .hall-leaves { position: absolute; inset: 0; display: block; }
+.hall-leaves { left: 18%; right: 18%; top: 35%; bottom: 6.25%; perspective: 46rem; perspective-origin: 50% 40%; }
+.hall-leaf { position: absolute; top: 0; bottom: 0; width: 50%; transform-style: preserve-3d; transition: transform 420ms cubic-bezier(0.5, 0, 0.7, 0.4); }
+.hall-l { left: 0; transform-origin: 0 50%; } .hall-r { right: 0; transform-origin: 100% 50%; }
+.hall-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(20 8 0 / 0.75), rgb(20 8 0 / 0.25)); opacity: 0; transition: opacity 500ms linear; }
+.hall-r .hall-shade { transform: scaleX(-1); }
+/* the thickness of the wood, seen as the leaf turns */
+.hall-edge { position: absolute; top: 0; bottom: 0; width: 7px; } .hall-l .hall-edge { right: -7px; transform-origin: 0 50%; transform: rotateY(90deg); } .hall-r .hall-edge { left: -7px; transform-origin: 100% 50%; transform: rotateY(-90deg); }
+/* they swing with a little weight: past the stop, then back to rest */
+.is-open .hall-leaf { transition: transform 1250ms linear(0, 0.03, 0.11, 0.25, 0.43, 0.63, 0.82, 0.96, 1.04, 1.065, 1.05, 1.02, 0.995, 0.985, 0.99, 1) 330ms; }
+.is-open .hall-l { transform: rotateY(-112deg); } .is-open .hall-r { transform: rotateY(112deg); }
+.is-open .hall-shade { opacity: 1; transition: opacity 700ms linear 380ms; }
+.hall-recess { position: absolute; left: 18%; right: 18%; top: 35%; bottom: 6.25%; overflow: hidden; }
+.hall-room { transform-origin: 50% 63%; transform: scale(1.22); transition: transform 1500ms var(--ease-exhale) 300ms; } .is-open .hall-room { transform: none; }
+.hall-door:not(.is-open) .hall-room * { animation-play-state: paused; }
+.hall-glow { position: absolute; inset: 0; background: radial-gradient(75% 60% at 50% 55%, rgb(255 242 207 / 0.26), transparent); opacity: 0; transition: opacity 900ms linear 400ms; } .is-open .hall-glow { opacity: 1; }
+.hall-jamb { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / 0.5), transparent 14%, transparent 86%, rgb(0 0 0 / 0.5)), linear-gradient(rgb(0 0 0 / 0.4), transparent 6%); }
+.hall-glass { opacity: 0; transition: opacity 900ms linear 300ms; } .is-open .hall-glass { opacity: 1; }
+.hall-dim { position: absolute; inset: 0 -4% 0; border-radius: 1rem 1rem 0 0; background: linear-gradient(rgb(60 35 10 / 0.1), rgb(60 35 10 / 0.42)); opacity: var(--a); transition: opacity 700ms linear; clip-path: inset(2.5% 7.4% 4% 7.4% round 0.8rem 0.8rem 0 0); }
+/* light falls out across the floor, tinted by the glass */
+.hall-spill { position: absolute; left: -22%; right: -22%; top: 95%; height: 30%; transform-origin: 50% 0; background: linear-gradient(#ffd98f, transparent 85%); clip-path: polygon(28% 0, 72% 0, 100% 100%, 0 100%); opacity: 0; transform: scaleX(0.4); transition: opacity 400ms linear, transform 400ms linear; }
+.is-open .hall-spill { opacity: 0.85; transform: none; transition: opacity 900ms linear 450ms, transform 1200ms var(--ease-exhale) 450ms; }
+.hall-motes { position: absolute; inset: 0; animation: hall-in 900ms linear 900ms backwards; }
+@keyframes hall-in { from { opacity: 0 } }
+.hall-motes i { position: absolute; bottom: 12%; width: 4px; height: 4px; border-radius: 50%; background: #fff3c9; opacity: 0; animation: hall-mote 5.5s linear infinite; }
+@keyframes hall-mote { 0% { transform: none; opacity: 0 } 20%, 70% { opacity: 0.85 } 100% { transform: translate(8px, -7rem); opacity: 0 } }
+.hall-star { animation: g-twinkle 3s ease-in-out infinite; }
+.hall-ring { transform-box: fill-box; transform-origin: 50% 100%; } .is-open .hall-ring { animation: hall-ring 3.2s ease-in-out 1.4s infinite; }
+@keyframes hall-ring { 0%, 22%, 100% { transform: none } 3%, 11%, 19% { transform: rotate(-5deg) translateY(-1px) } 7%, 15% { transform: rotate(5deg) translateY(-1px) } }
+.hall-wave { opacity: 0; } .is-open .hall-wave { animation: hall-wave 1.6s ease-out infinite; }
+@keyframes hall-wave { 0%, 100% { opacity: 0 } 40% { opacity: 1 } }
+.hall-steam { animation: hall-steam 3.4s ease-in-out infinite; } @keyframes hall-steam { 0%, 100% { transform: translateY(2px); opacity: 0.2 } 50% { transform: translateY(-3px); opacity: 1 } }
+.hall-plant { transform-origin: 106px 96px; animation: g-sway-top 6s ease-in-out infinite; } .hall-curtain { transform-origin: 8px 22px; animation: hall-curtain 7s ease-in-out infinite; } @keyframes hall-curtain { 0%, 100% { transform: none } 50% { transform: scaleX(1.16) } }
+.hall.is-asleep * { animation-play-state: paused !important; }
+[data-serene='night'] .hall-wall { background: radial-gradient(55% 75% at 50% 40%, #6a5230, transparent 72%), linear-gradient(#1f2a2b, #2d3634); } [data-serene='night'] .hall-wall::after { filter: invert(1); opacity: 0.09; }
+[data-serene='night'] .hall-floor { background: #2a211b; } [data-serene='night'] .hall-floor i { filter: brightness(0.42); } [data-serene='night'] .hall-dim { background: linear-gradient(rgb(8 14 16 / 0.55), rgb(8 14 16 / 0.75)); }
+[data-serene='night'] .hall-door.is-open .hall-spill { opacity: 0.6; }
+@media (hover: hover) and (pointer: fine) { .hall-door:not(.is-open) { cursor: pointer; } .hall-door:not(.is-open):hover .hall-l { transform: rotateY(-22deg); transition: transform 700ms var(--ease-exhale); } .hall-door:not(.is-open):hover .hall-r { transform: rotateY(22deg); transition: transform 700ms var(--ease-exhale); } .hall-door:not(.is-open):hover .hall-glass { opacity: 0.75; } }
+@media (prefers-reduced-motion: reduce) { .hall *, .hall-door { animation: none !important; transition-duration: 1ms !important; transition-delay: 0s !important; } }
 /* the note, on paper in both themes */
 .paper { background: #fbf4e4 repeating-linear-gradient(transparent 0 31px, rgb(47 93 80 / 0.1) 31px 32px); color: #1d2320; box-shadow: 0 26px 60px -36px rgb(20 25 22 / 0.6); }
 /* why Serene: the usual way is wiped aside by the Serene way as you reach it */
@@ -483,3 +539,56 @@ button[aria-pressed='true'], button[role='radio'][aria-checked='true'] { animati
 .water-top { transform: scaleY(-1); }
 @keyframes water { to { transform: translate3d(-50%, 0, 0); } }
 @media (min-width: 1024px) { .water > svg { animation-duration: 26s; } .water > svg:first-child { animation: none; } }
+
+/* The menu: a list on phones, three columns on a computer (rooms, help, your corner). */
+.menu-word { display: none; }
+.menu-panel > * { flex-shrink: 0; }
+.menu-room { font-size: 1.9rem; line-height: 1.05; }
+.menu-help, .menu-corner, .menu-about { margin-top: 2rem; }
+.menu-row { display: block; padding-block: 0.65rem; }
+@media (hover: hover) { .menu-row:hover > span:first-child, .menu-rooms a:hover .menu-room { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; } }
+@media (min-width: 860px) and (max-width: 1023.98px), (min-width: 1360px) {
+  .menu-btn { gap: 0.6rem; padding-inline: 1rem; border: 1px solid var(--line); }
+  .menu-btn:hover { border-color: var(--accent); }
+  .menu-word { display: inline; font-size: 0.93rem; }
+}
+@media (min-width: 1024px) {
+  .nav-room { padding-inline: 0.5rem; }
+  .menu-panel { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, 0.9fr); grid-template-rows: auto auto auto 1fr; column-gap: 3.5rem; align-items: start; padding-inline: max(2rem, calc((100vw - 84rem) / 2 + 1.25rem)); padding-bottom: 4rem; }
+  .menu-search { grid-column: 1 / -1; grid-row: 1; margin-bottom: 1.75rem; }
+  .menu-rooms { grid-column: 1; grid-row: 2 / span 3; }
+  .menu-help { grid-column: 2; grid-row: 2 / span 3; margin-top: 0; }
+  .menu-corner { grid-column: 3; grid-row: 2; margin-top: 0; }
+  .menu-reset { grid-column: 3; grid-row: 3; }
+  .menu-about { grid-column: 3; grid-row: 4; }
+}
+@media (min-width: 1360px) { .nav-room { padding-inline: 0.75rem; } }
+
+/* the forum's small characters give a hop when you reach for them */
+.creature { box-shadow: 0 0 0 2px var(--surface), 0 6px 14px -8px rgb(20 25 22 / 0.6); }
+.creature-body { transform-origin: 50% 95%; transition: transform 620ms var(--ease-spring); }
+@media (hover: hover) and (pointer: fine) { a:hover > .creature .creature-body, article:hover .creature-body, button:hover .creature-body { transform: translateY(-5px) rotate(-4deg); } }
+
+/* The island (components/Island.tsx): always near-black, like the ones phones have. */
+.island { background: #0a0d0c; box-shadow: 0 18px 44px -18px rgb(0 0 0 / 0.7), inset 0 0 0 1px rgb(255 255 255 / 0.09); }
+[data-serene='night'] .island { background: #000; box-shadow: 0 18px 44px -18px #000, inset 0 0 0 1px rgb(255 255 255 / 0.17); }
+.island-wave { animation: island-wave 1.7s ease-in-out infinite; } @keyframes island-wave { 0%, 100% { transform: translate(-1.5px, 1px) } 50% { transform: translate(1.5px, -1.5px) } }
+
+/* ── Finishing touches ─────────────────────────────────── */
+/* the accent words in headings warm from green towards gold, like the first light on a hill (Latin letters only: Nastaliq reaches outside its box) */
+html:not(.urdu) :is(h1, h2) .ital.text-accent { background: linear-gradient(98deg, var(--accent) 35%, color-mix(in oklab, var(--accent) 45%, var(--glow)) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; padding: 0.06em 0.12em 0.2em 0.06em; margin: -0.06em -0.12em -0.2em -0.06em; }
+.jaali { position: absolute; inset-inline-end: 0; top: 0; width: min(46rem, 100%); height: 34rem; pointer-events: none; opacity: 0.2; background: var(--lattice);
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' fill='none' stroke='%23000' stroke-width='1.3'%3E%3Cpath d='M48 8 60 36 88 48 60 60 48 88 36 60 8 48 36 36Z M20 20 76 20 76 76 20 76Z M0 0 20 20M96 0 76 20M0 96 20 76M96 96 76 76M48 8V0M88 48H96M48 88V96M8 48H0'/%3E%3C/svg%3E");
+  -webkit-mask: radial-gradient(50% 52% at 62% 46%, #000 10%, transparent 72%), var(--star) 0 0 / 5.5rem; -webkit-mask-composite: source-in; mask: radial-gradient(50% 52% at 62% 46%, #000 10%, transparent 72%), var(--star) 0 0 / 5.5rem; mask-composite: intersect; }
+[data-serene='night'] .jaali { opacity: 0.13; }
+.art-stage { position: relative; }
+.art-stage::before { content: ''; position: absolute; inset: -14%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--disc-halo) 42%, transparent), transparent); }
+[data-serene='night'] .art-stage::before { opacity: 0.4; }
+/* the old city at the end of the page (sections/Skyline.tsx) */
+.skyline { position: relative; height: clamp(6.5rem, 15vw, 11.5rem); margin-top: -2.5rem; overflow: hidden; pointer-events: none; }
+.sky-far { fill: color-mix(in oklab, var(--accent) 17%, var(--zone)); } .sky-near { fill: color-mix(in oklab, var(--accent) 32%, var(--zone)); } .sky-door { fill: color-mix(in oklab, var(--glow) 45%, var(--zone)); }
+.sky-windows { fill: #ffd27d; opacity: 0; } [data-serene='night'] .sky-windows { opacity: 0.95; } [data-serene='night'] .sky-door { fill: #e0a24a; }
+.kite { position: absolute; width: clamp(1.5rem, 3vw, 2.4rem); overflow: visible; transform-origin: 30% 100%; animation: kite 8s ease-in-out infinite; }
+@keyframes kite { 0%, 100% { transform: rotate(-9deg) } 30% { transform: translate(10px, -7px) rotate(5deg) } 62% { transform: translate(-4px, 4px) rotate(-3deg) } 80% { transform: translate(7px, -3px) rotate(10deg) } }
+.skyline.is-asleep .kite { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .kite, .island-wave { animation: none; } }

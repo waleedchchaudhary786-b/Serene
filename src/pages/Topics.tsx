@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { motion, useReducedMotion } from 'motion/react'
 import { ArrowLeft, ArrowRight, Phone } from 'lucide-react'
 import { PageHeader } from '../components/PageHeader'
@@ -10,6 +10,7 @@ import { Listen } from '../components/Listen'
 import { morphFrom } from '../components/RouteCurtain'
 import { TopicArt } from '../sections/TopicArt'
 import { TOPICS, topicById, type Topic } from '../data/topics'
+import { useSwipe } from '../utils/swipe'
 import { EXHALE, Reveal, SplitText } from '../utils/motion'
 import NotFound from './NotFound'
 
@@ -26,7 +27,7 @@ export function TopicCard({ t, i, small = false }: { t: Topic; i: number; small?
     <Link to={`/topics/${t.id}`} onClick={(e) => morphFrom(e.currentTarget, t.bg)} data-cursor="enter"
       className={`topic-card group relative flex overflow-hidden rounded-[1.75rem] no-underline ${small ? 'items-center gap-4 p-4' : 'items-center gap-4 p-5 sm:min-h-[19rem] sm:flex-col sm:items-start sm:justify-between sm:p-7'}`} style={{ background: t.bg, color: t.fg, ['--i' as string]: i }}>
       <span className={`shrink-0 transition-transform duration-[900ms] ease-[var(--ease-exhale)] group-hover:scale-110 ${small ? 'size-16' : 'size-[5.2rem] sm:size-32 sm:self-end'}`}><TopicArt id={t.id} /></span>
-      <span className="min-w-0 flex-1 sm:flex-none">
+      <span className={`min-w-0 flex-1 ${small ? '' : 'sm:flex-none'}`}>
         <span className={`serif block leading-[1.08] ${small ? 'text-[1.35rem]' : 'text-[1.7rem] sm:text-[2.1rem]'}`}><span>{t.t}</span> <span className="ital">{t.accent}</span></span>
         <span className="mt-1.5 block text-[0.95rem] leading-snug opacity-85">{t.short}</span>
       </span>
@@ -52,11 +53,14 @@ function Shelf() {
 }
 
 function One({ t }: { t: Topic }) {
+  const nav = useNavigate()
+  const to = (d: number) => { const k = document.documentElement.dir === 'rtl' ? -d : d; nav(`/topics/${TOPICS[(TOPICS.indexOf(t) + k + TOPICS.length) % TOPICS.length].id}`) }
+  const swipe = useSwipe(() => to(1), () => to(-1))
   const read = useRef<HTMLDivElement>(null)
   const reduce = useReducedMotion()
   const rise = (d = 0) => ({ initial: { opacity: 0, transform: 'translateY(22px)' }, whileInView: { opacity: 1, transform: 'translateY(0px)' }, viewport: { once: true, margin: '-40px' }, transition: { duration: 0.9, delay: d, ease: EXHALE } })
   return (
-    <div ref={read}>
+    <div ref={read} {...swipe}>
       <section data-tone="dark" className="relative overflow-hidden" style={{ background: t.bg, color: t.fg }}>
         <div className="mx-auto grid max-w-[84rem] items-end gap-6 px-5 pt-28 pb-12 sm:pt-40 lg:grid-cols-[1.4fr_0.6fr] lg:pb-16">
           <div className="drift-fast">

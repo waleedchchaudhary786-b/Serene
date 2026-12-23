@@ -16,6 +16,8 @@ import { Intro } from './components/Intro'
 import { Dock } from './components/BackToTop'
 import { NightNudge } from './components/NightNudge'
 import { RouteCurtain } from './components/RouteCurtain'
+import { Island } from './components/Island'
+import { PullToBreathe } from './components/PullToBreathe'
 import { WhatsNew } from './components/WhatsNew'
 import { ReadingProgress } from './components/ReadingProgress'
 import { Celebrate } from './components/practice/Celebrate'
@@ -157,6 +159,8 @@ export default function App() {
         <Dock />
         <ReadingProgress />
         <Celebrate />
+        <Island />
+        <PullToBreathe />
         <WhatsNew />
         <NightNudge />
         <RouteCurtain />

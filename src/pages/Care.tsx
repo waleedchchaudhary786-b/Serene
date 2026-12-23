@@ -9,18 +9,24 @@ import { Listen } from '../components/Listen'
 import { waHref } from '../services/care'
 import { local } from '../services/store'
 import { useLang } from '../i18n/lang'
-import { EXHALE, FLOAT, Reveal } from '../utils/motion'
+import { EXHALE, FLOAT, LIQUID, Reveal } from '../utils/motion'
+import { DoorHall, type HallDoor } from '../sections/care/DoorHall'
 import { buzz } from '../native'
 
 /* Your first visit: who does what, how to check them, what happens in the room, and a note to take along.
    The note is kept only on this device. */
 const DOORS = [
-  { k: 'psychiatrist', t: 'Psychiatrist', s: 'A medical doctor', c: '#2f5d50', d: 'Can diagnose, and can prescribe medicine if you need it.',
+  { k: 'psychiatrist', t: 'Psychiatrist', s: 'A medical doctor', d: 'Can diagnose, and can prescribe medicine if you need it.',
     good: 'A good door when things feel severe, when you may need medicine, or when cost matters: government hospitals have psychiatry clinics.', ask: 'Ask for their PMDC number. Doctors in Pakistan register with the Pakistan Medical and Dental Council.' },
-  { k: 'psychologist', t: 'Psychologist', s: 'Trained in talking therapy', c: '#b04a2e', d: 'Helps you work through thoughts, feelings and habits by talking. Does not prescribe medicine.',
+  { k: 'psychologist', t: 'Psychologist', s: 'Trained in talking therapy', d: 'Helps you work through thoughts, feelings and habits by talking. Does not prescribe medicine.',
     good: 'A good door for worry, low mood, grief, trauma, OCD or family stress, when you can meet a few times.', ask: 'Ask about their degree in clinical psychology, who supervised their training, and whether they are registered. A 2022 law put psychology under the Allied Health Professionals Council, but its register can be hard to search, so asking is fair.' },
-  { k: 'helpline', t: 'Helpline counsellor', s: 'Free, by phone, today', c: '#6b5a2a', d: 'Listens, helps you through the next hour, and can point you to care near you.',
+  { k: 'helpline', t: 'Helpline counsellor', s: 'Free, by phone, today', d: 'Listens, helps you through the next hour, and can point you to care near you.',
     good: 'A good door when you are not ready to see anyone, when money is tight, or when it cannot wait.', ask: 'You can stay anonymous. You can also ask at the start of the call what they keep private.' },
+]
+const HALL: HallDoor[] = [
+  { k: 'psychiatrist', room: 'clinic', wall: '#cfe0d2', wood: ['#4b8f7c', '#2f6757', '#173c32'] },
+  { k: 'psychologist', room: 'talk', wall: '#f0c9a4', wood: ['#cf6b48', '#a8452b', '#6b2415'] },
+  { k: 'helpline', room: 'call', wall: '#22324f', wood: ['#5479ad', '#345583', '#1a2f52'] },
 ]
 const ASKS = ['What are you trained in, and where?', 'Are you registered, and with which council?', 'Have you helped people with something like this?', 'What does a session cost, and how long is it?', 'What stays private, and when would you have to tell someone?', 'What will we do in the sessions?', 'Can someone come with me the first time?']
 const WALK = ['They promise a quick or certain cure', 'They shame you, your faith or your family', 'They tell you to stop a medicine without a doctor', 'They want to meet outside the clinic, or touch you', 'They share other patients’ stories with you']
@@ -72,19 +78,24 @@ export default function Care() {
 /* ── three doors ───────────────────────────────────────── */
 function Doors() {
   const [open, setOpen] = useState('psychologist')
+  const pick = (k: string) => setOpen(k)
   const d = DOORS.find((x) => x.k === open)!
   return (
     <section aria-labelledby="doors-h">
       <h2 id="doors-h" className="text-[2.2rem] sm:text-[3rem]">Which door is mine?</h2>
-      <p className="mt-2 text-muted">Tap a door. There is no wrong one, and any of them can send you to the right place.</p>
+      <p className="mt-2 text-muted">Tap or swipe to a door. There is no wrong one, and any of them can send you to the right place.</p>
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_1fr] lg:items-center">
-        <div className="grid grid-cols-3 gap-2.5 sm:gap-5" role="tablist" aria-label="Kinds of help">
-          {DOORS.map((x) => (
-            <button key={x.k} type="button" role="tab" id={`door-${x.k}`} aria-controls="door-panel" aria-selected={open === x.k} onClick={() => { setOpen(x.k); buzz('tick') }} data-silent className={`door group text-center ${open === x.k ? 'is-open' : ''}`} style={{ ['--door' as string]: x.c }}>
-              <span aria-hidden="true" className="door-frame"><span className="door-light" /><span className="door-leaf"><i /><i /><b /></span></span>
-              <span className={`mt-3 block text-[0.95rem] leading-tight font-semibold transition-colors duration-500 sm:text-[1.05rem] ${open === x.k ? 'text-ink' : 'text-muted'}`}>{x.t}</span>
-            </button>
-          ))}
+        <div>
+          <DoorHall doors={HALL} at={DOORS.findIndex((x) => x.k === open)} onPick={(i) => pick(DOORS[i].k)} />
+          <div className="mt-3 grid grid-cols-3 gap-1 rounded-[1.4rem] border border-line bg-surface p-1" role="tablist" aria-label="Kinds of help"
+            onKeyDown={(e) => { const s = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!s) return; e.preventDefault(); const i = (DOORS.findIndex((x) => x.k === open) + s * (document.dir === 'rtl' ? -1 : 1) + 3) % 3; pick(DOORS[i].k); document.getElementById(`door-${DOORS[i].k}`)?.focus() }}>
+            {DOORS.map((x) => (
+              <button key={x.k} type="button" role="tab" id={`door-${x.k}`} aria-controls="door-panel" aria-selected={open === x.k} tabIndex={open === x.k ? 0 : -1} onClick={() => { pick(x.k); buzz('tick') }} data-silent
+                className={`tap relative rounded-[1.1rem] px-1.5 py-2 text-[0.88rem] leading-tight font-semibold transition-colors duration-500 sm:text-[0.98rem] ${open === x.k ? 'text-on-accent' : 'text-muted hover:text-ink'}`}>
+                {open === x.k && <motion.span layoutId="door-tab" className="absolute inset-0 rounded-[1.1rem] bg-accent" transition={LIQUID} />}<span className="relative">{x.t}</span>
+              </button>
+            ))}
+          </div>
         </div>
         <div id="door-panel" role="tabpanel" aria-labelledby={`door-${open}`} className="lg:min-h-[23rem]">
           <AnimatePresence mode="wait">

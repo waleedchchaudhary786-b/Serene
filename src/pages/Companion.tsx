@@ -14,6 +14,7 @@ import { FaqBrowser, BotExtras, faqMsgs } from '../components/chat/ChatBits'
 import type { Faq } from '../data/faq'
 import { HelpCircle } from 'lucide-react'
 import { BuddyFace } from '../components/chat/Face'
+import { LivelyFace } from '../components/chat/LivelyFace'
 import { BuddyName } from '../components/chat/BuddyName'
 import { useBuddyName } from '../services/buddyName'
 import { setMood, useMood, flashFace } from '../services/buddyMood'
@@ -32,7 +33,7 @@ function CheckInCard({ onStart }: { onStart: (c: CheckIn) => void }) {
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.7, ease: EXHALE }} className="card mt-6 p-5">
       <div className="flex items-center gap-4">
-        <BuddyFace size={72} level={level} />
+        <LivelyFace size={76} level={level} />
         <label className="flex-1">
           <span className="label">how heavy does it feel right now · {level}/10</span>
           <AnimatePresence mode="wait"><motion.span key={WORD[level]} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} className="serif mt-1 block text-[1.3rem]">{WORD[level]}</motion.span></AnimatePresence>
@@ -130,7 +131,7 @@ export default function Companion() {
       </div>
 
       <div className="mt-6 flex items-center justify-between">
-        <div className="flex items-center gap-3"><BuddyFace size={52} thinking={thinking || stream !== null} listening={!!text.trim()} /><div><BuddyName who={who} as="h1" className="text-[1.4rem]" /><p className="label mt-1">serene companion · {thinking ? 'thinking…' : stream !== null ? 'writing…' : mode === 'claude' || mode === 'endpoint' ? 'ai · here and listening' : 'here and listening'}</p><button type="button" onClick={() => setMeet(true)} className="mt-1 text-[0.85rem] text-accent underline underline-offset-4">{`Meet ${who.name}`}</button></div></div>
+        <div className="flex items-center gap-3"><LivelyFace size={64} thinking={thinking || stream !== null} listening={!!text.trim()} /><div><BuddyName who={who} as="h1" className="text-[1.4rem]" /><p className="label mt-1">serene companion · {thinking ? 'thinking…' : stream !== null ? 'writing…' : mode === 'claude' || mode === 'endpoint' ? 'ai · here and listening' : 'here and listening'}</p><button type="button" onClick={() => setMeet(true)} className="mt-1 text-[0.85rem] text-accent underline underline-offset-4">{`Meet ${who.name}`}</button></div></div>
         <button onClick={() => { setMsgs([openingMessage()]); setMood({ crisis: false, level: null }); setCheckin(null) }} className="tap inline-flex items-center gap-2 rounded-full px-3 text-[0.85rem] text-muted hover:text-ink"><Trash2 size={15} />Clear</button>
       </div>
 

@@ -64,3 +64,18 @@ export function gardenFor(until = new Date(), log = local.get<Record<string, Kin
     reached: MILESTONES.map((m) => ({ ...m, on: cared.length >= m.at ? cared[m.at - 1] : null })),
   }
 }
+
+/** The days to show when the garden is played back: every day of care, thinned out so it never takes long. */
+export function gardenSteps(log = local.get<Record<string, Kind[]>>('practice', {})): Date[] {
+  const days = Object.keys(log).filter((k) => log[k]?.length).sort(), n = Math.min(32, days.length)
+  return Array.from({ length: n }, (_, i) => { const [y, m, d] = days[n === 1 ? 0 : Math.round((i * (days.length - 1)) / (n - 1))].split('-').map(Number); return new Date(y, m - 1, d) })
+}
+
+/** A made-up garden after 160 days, to show someone new what theirs can become. It is never saved. */
+let sample: Garden | null = null
+export function exampleGarden(): Garden {
+  if (sample) return sample
+  const mix: Kind[] = ['breathe', 'journal', 'tool', 'sleep-log', 'mood', 'ground', 'habit', 'reset', 'feelings', 'read'], log: Record<string, Kind[]> = {}
+  for (let i = 1; i <= 160; i++) { const d = new Date(); d.setDate(d.getDate() - i); log[key(d)] = [mix[(i * 7 + (i >> 2)) % mix.length]] }
+  return (sample = gardenFor(new Date(), log))
+}

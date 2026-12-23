@@ -4,10 +4,9 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Sheet } from '../Sheet'
 import { Accented } from '../Accented'
-import { BuddyFace } from './Face'
+import { LivelyFace } from './LivelyFace'
 import { NAMES } from '../../services/buddyName'
 import type { Expression } from '../../services/buddyMood'
-import { buzz } from '../../native'
 import { EXHALE } from '../../utils/motion'
 
 const FACES: { e: Expression; t: string }[] = [
@@ -30,16 +29,13 @@ export function MeetKiran({ open, onClose }: { open: boolean; onClose: () => voi
   return (
     <Sheet open={open} onClose={onClose} id="meet-kiran" label="☼ The companion" title={<Accented text="Meet" accent="Kiran." className="ital" />}>
       <div className="grid items-center gap-6 sm:grid-cols-[auto_1fr]">
-        <button type="button" onClick={() => { setK((x) => (x + 1) % FACES.length); buzz('tick') }} aria-label="Show another expression"
-          className="mx-auto grid size-48 place-items-center rounded-full bg-[radial-gradient(closest-side,rgba(249,181,46,0.25),transparent)]">
-          <BuddyFace size={150} force={f.e} />
-        </button>
+        <LivelyFace size={150} force={f.e} onTap={() => setK((x) => (x + 1) % FACES.length)} className="mx-auto size-48 bg-[radial-gradient(closest-side,rgba(249,181,46,0.25),transparent)]" />
         <div>
           <AnimatePresence mode="wait">
             <motion.p key={f.e} initial={{ opacity: 0, transform: 'translateY(6px)' }} animate={{ opacity: 1, transform: 'translateY(0px)' }} exit={{ opacity: 0 }} transition={{ duration: 0.35, ease: EXHALE }}
               className="serif text-[1.5rem] leading-snug">{f.t}</motion.p>
           </AnimatePresence>
-          <p className="mt-1 text-[0.88rem] text-muted">{`Tap the face to see another of Kiran’s ${FACES.length} expressions.`}</p>
+          <p className="mt-1 text-[0.88rem] text-muted">{`Tap the face to see another of Kiran’s ${FACES.length} expressions.`} Press and hold for a hug.</p>
           <div className="mt-3 flex gap-1.5" aria-hidden>{FACES.map((_, n) => <span key={n} className={`h-1.5 rounded-full transition-all duration-500 ${n === k ? 'w-6 bg-accent' : 'w-1.5 bg-line'}`} />)}</div>
         </div>
       </div>

@@ -90,16 +90,24 @@ const ART: Record<PageArtKind, (l: boolean) => React.ReactNode> = {
       <motion.path d="M80 112 Q95 92 110 112 T140 112" fill="none" stroke={A} strokeWidth="5" strokeLinecap="round" {...draw(0.4)} />
     </>
   ),
-  // a door left open, with the light on
+  // the double doors of an old house, swinging open on a lit room
   care: (l) => (
     <>
-      <path d="M58 196 V60 a52 44 0 0 1 104 0 V196 Z" fill={S} stroke={A} strokeOpacity=".5" strokeWidth="4" />
-      <motion.path d="M64 194 V62 a46 38 0 0 1 92 0 V194 Z" fill={G} animate={l ? { opacity: [0.45, 0.75, 0.45] } : { opacity: 0.6 }} transition={loop(6)} />
-      <motion.path d="M64 194 L30 214 H190 L156 194 Z" fill={G} animate={l ? { opacity: [0.15, 0.34, 0.15] } : { opacity: 0.25 }} transition={loop(6)} />
-      <motion.g initial={{ scaleX: 1 }} animate={{ scaleX: 0.36 }} transition={{ duration: 1.8, delay: 0.6, ease: EXHALE }} style={{ transformBox: 'view-box', transformOrigin: '64px 120px' }}>
-        <path d="M64 194 V62 a46 38 0 0 1 92 0 V194 Z" fill={A} /><circle cx="140" cy="130" r="6" fill={P} />
-      </motion.g>
-      <path d="M18 196 H202" stroke={A} strokeWidth="5" strokeLinecap="round" />
+      <motion.path d="M66 196 L34 216 H186 L154 196 Z" fill={G} animate={l ? { opacity: [0.2, 0.42, 0.2] } : { opacity: 0.3 }} transition={loop(6)} />
+      <path d="M40 196 V22 a8 8 0 0 1 8 -8 H172 a8 8 0 0 1 8 8 V196 Z" fill={S} stroke={A} strokeOpacity=".5" strokeWidth="3" />
+      <path d="M66 196 V92 H154 V196 Z" fill="#ffdf9e" /><motion.circle cx="110" cy="146" r="36" fill="#fff4d6" animate={l ? { opacity: [0.45, 0.95, 0.45] } : { opacity: 0.7 }} transition={loop(6)} />
+      <path d="M82 196 v-24 q0 -10 9 -10 q8 0 9 10 v6 h14 q5 0 5 5 v13 Z" fill={P} /><path d="M132 196 v-46 M124 196 h16" stroke={A} strokeWidth="3" strokeLinecap="round" /><path d="M122 152 l4 -14 h12 l4 14 Z" fill={G} />
+      {['#d8573b', '#efb23f', '#3f9a83', '#4a7fb8', '#efb23f', '#c44f6d'].map((c, k) => { const a = Math.PI * (1 - k / 6), b = Math.PI * (1 - (k + 1) / 6), q = (t: number) => `${(110 + Math.cos(t) * 44).toFixed(1)} ${(88 - Math.sin(t) * 50).toFixed(1)}`
+        return <motion.path key={k} d={`M110 88 L${q(a)} L${q(b)} Z`} fill={c} stroke={S} strokeWidth="2" initial={{ opacity: 0.35 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.9 + k * 0.09 }} /> })}
+      <path d="M96 88 a14 14 0 0 1 28 0 Z" fill="#ffe7ae" /><path d="M62 90 H158" stroke={A} strokeWidth="5" strokeLinecap="round" />
+      {[1, -1].map((s) => (
+        <g key={s} transform={s === 1 ? undefined : 'matrix(-1 0 0 1 220 0)'}>
+          <motion.g initial={{ scaleX: 1 }} animate={{ scaleX: -0.42 }} transition={{ duration: 1.7, delay: 0.7, ease: EXHALE }} style={{ transformBox: 'view-box', transformOrigin: '66px 140px' }}>
+            <path d="M66 92 H110 V196 H66 Z" fill={A} /><path d="M73 124 v-16 q0 -4 7 -5 q6 -1 8 -5 q2 4 8 5 q7 1 7 5 v16 Z M73 131 h30 v26 h-30 Z M73 164 h30 v24 h-30 Z" fill="none" stroke={S} strokeOpacity=".45" strokeWidth="2" /><circle cx="105" cy="144" r="3" fill={G} />
+          </motion.g>
+        </g>
+      ))}
+      <path d="M24 196 H196" stroke={A} strokeWidth="5" strokeLinecap="round" />
     </>
   ),
   // six leaves on one stem, opening in turn

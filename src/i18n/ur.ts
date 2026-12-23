@@ -3811,6 +3811,45 @@ export const UR: Record<string, string> = {
 "These settings stay on this device. Only notifications, if you turn them on, are saved with Serene.": "یہ ترتیبات اسی ڈیوائس پر رہتی ہیں۔ صرف نوٹیفکیشنز، اگر آپ آن کریں، Serene کے پاس محفوظ ہوتے ہیں۔",
 "Notification settings, if you turn them on": "نوٹیفکیشن کی ترتیبات، اگر آپ آن کریں",
 "Notifications are off until you turn them on in Your space. If you do, we store your browser’s push address, the check-in time you chose, your time zone and language, and which alerts you want. Nothing you have written is stored for this, and the messages never show what anyone wrote. Turning them all off, or erasing everything in Your space, deletes these settings from our server straight away.": "نوٹیفکیشنز تب تک بند رہتے ہیں جب تک آپ انہیں ”آپ کی جگہ“ میں آن نہ کریں۔ اگر آپ آن کرتے ہیں تو ہم آپ کے براؤزر کا پُش پتہ، آپ کا چنا ہوا چیک اِن کا وقت، آپ کا ٹائم زون اور زبان، اور یہ کہ آپ کون سی اطلاعات چاہتے ہیں، محفوظ کرتے ہیں۔ اس کے لیے آپ کا لکھا ہوا کچھ بھی محفوظ نہیں ہوتا، اور پیغامات میں کبھی کسی کا لکھا ہوا نظر نہیں آتا۔ سب بند کرنے، یا ”آپ کی جگہ“ میں سب کچھ مٹانے سے یہ ترتیبات ہمارے سرور سے فوراً حذف ہو جاتی ہیں۔",
+"Menu": "مینو",
+"Tap or swipe to a door. There is no wrong one, and any of them can send you to the right place.": "کسی دروازے کو چھوئیں یا انگلی پھیر کر اس تک جائیں۔ کوئی دروازہ غلط نہیں، اور ہر ایک آپ کو صحیح جگہ بھیج سکتا ہے۔",
+"Press and hold for a hug.": "گلے لگنے کے لیے دبا کر رکھیں۔",
+"Made live in your browser. Headphones sound best. It keeps playing while you read other pages, and your phone’s own controls can pause it.": "یہ آوازیں آپ کے براؤزر میں ہی بنتی ہیں۔ ہیڈفون پر سب سے اچھی لگتی ہیں۔ آپ دوسرے صفحے پڑھیں تب بھی چلتی رہتی ہیں، اور فون کے اپنے بٹنوں سے بھی روکی جا سکتی ہیں۔",
+"Riding the wave": "لہر پر سوار",
+"You rode it out": "آپ لہر پار کر گئے",
+"Playing softly": "دھیمی آواز میں چل رہا ہے",
+"Paused": "رکا ہوا ہے",
+"Fades out in": "آہستہ آہستہ بند ہوگا",
+"to go": "باقی",
+"The urge came, and it passed.": "خواہش آئی، اور گزر گئی۔",
+"Still playing": "ابھی چل رہا ہے",
+"Next sound": "اگلی آواز",
+"Sleep timer: off": "سلیپ ٹائمر: بند",
+"See how it feels now": "دیکھیں اب کیسا لگ رہا ہے",
+"Open in the toolkit": "ٹول کٹ میں کھولیں",
+"Stop": "بند کریں",
+"Let go to breathe": "سانس لینے کے لیے چھوڑ دیں",
+"Keep pulling for a slow breath": "ایک آہستہ سانس کے لیے اور کھینچیں",
+"Touch gestures": "انگلیوں کے اشارے",
+"Pull down at the top of a page": "صفحے کے اوپر سے نیچے کھینچیں",
+"Opens a one-minute reset.": "ایک منٹ کا وقفہ کھلتا ہے۔",
+"Slide along the bottom bar": "نیچے والی پٹی پر انگلی پھیریں",
+"Moves to the next room, or back one.": "اگلے یا پچھلے کمرے میں لے جاتا ہے۔",
+"Hold Kiran": "کرن کو دبا کر رکھیں",
+"A hug, with a slow heartbeat.": "ایک گلے لگنا، دل کی دھیمی دھڑکن کے ساتھ۔",
+"Swipe a guide, a tool or a door": "کسی رہنما، ٹول یا دروازے پر انگلی پھیریں",
+"Goes to the next one.": "اگلا کھل جاتا ہے۔",
+"Swipe the black pill": "کالی پٹی پر انگلی پھیریں",
+"Sideways stops the sound or timer. Up folds it away.": "دائیں بائیں پھیرنے سے آواز یا ٹائمر بند ہوتا ہے۔ اوپر پھیرنے سے پٹی سمٹ جاتی ہے۔",
+"Drag a popup or the chat down": "کھلی کھڑکی یا چیٹ کو نیچے کھینچیں",
+"Puts it away.": "وہ بند ہو جاتی ہے۔",
+"An example, after 160 days of care.": "ایک مثال، 160 دن کی دیکھ بھال کے بعد۔",
+"Back to my garden": "واپس اپنے باغ میں",
+"See a grown garden": "بھرا ہوا باغ دیکھیں",
+"Small tree": "چھوٹا درخت",
+"From your first seed to today.": "آپ کے پہلے بیج سے آج تک۔",
+"Watch it grow": "اسے بڑھتے دیکھیں",
+"Water it with one minute": "ایک منٹ سے اسے پانی دیں",
 "Skip to content": "مواد پر جائیں",
 "tonight.": "نرمی برتیں۔",
 "myth": "غلط فہمی",
@@ -4429,5 +4468,21 @@ export const PATTERNS: [string, string][] = [
 [
 "Step {0}: {1}",
 "قدم {0}: {1}"
+],
+[
+"{0}. Tap to say hello, hold for a hug.",
+"{0}۔ سلام کے لیے چھوئیں، گلے لگنے کے لیے دبا کر رکھیں۔"
+],
+[
+"Sleep timer: {0} min",
+"سلیپ ٹائمر: {0} منٹ"
+],
+[
+"Your garden after {0} days of care, with {1} plants",
+"{0} دن کی دیکھ بھال کے بعد آپ کا باغ، {1} پودوں کے ساتھ"
+],
+[
+"Day {0}",
+"دن {0}"
 ]
 ]

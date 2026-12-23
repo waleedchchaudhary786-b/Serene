@@ -1,7 +1,7 @@
 import { useTheme } from '../../theme/ThemeProvider'
 import { ARRIVAL_MS, isLate, roomFor, tintFor, useMood, type Expression } from '../../services/buddyMood'
 
-/* The companion's look, shared by the drawn face (Face.tsx) and the 3D one (Face3D.tsx). */
+/* The companion's look, kept apart from how it is drawn (Face.tsx). */
 
 export type Look = { lid: number; slant: number; eye: number; arc: 0 | 1 | 2; brow: [number, number, number, number]; mouth: 'line' | 'open' | 'o' | 'small-o'; m: [number, number]; cheek: number; rays: number; tilt: number; up: number }
 // brow: [left rotate, left y, right rotate, right y]; m: the line mouth's ends and middle
@@ -11,14 +11,23 @@ export const LOOKS: Record<Expression, Look> = {
   sad:       { lid: -3.5, slant: 18, eye: 1, arc: 0, brow: [-16, 1, 16, 1], mouth: 'line', m: [15, 9], cheek: 0.12, rays: 0.55, tilt: 3, up: 1.5 },
   thinking:  { lid: -6.5, slant: 0, eye: 0.95, arc: 0, brow: [0, 0, -10, -3.5], mouth: 'line', m: [12.5, 12.5], cheek: 0.18, rays: 0.9, tilt: -4, up: -3.5 },
   curious:   { lid: -9, slant: 0, eye: 1.12, arc: 0, brow: [0, 0, -12, -4.5], mouth: 'small-o', m: [12, 12], cheek: 0.25, rays: 0.92, tilt: -7, up: -1 },
-  sleepy:    { lid: -1.5, slant: 0, eye: 1, arc: 0, brow: [0, 1, 0, 1], mouth: 'line', m: [11, 16], cheek: 0.34, rays: 0.75, tilt: 5, up: 0.5 },
-  caring:    { lid: -3.5, slant: 6, eye: 1, arc: 0, brow: [-9, 0, 9, 0], mouth: 'line', m: [11, 15.5], cheek: 0.42, rays: 0.82, tilt: 7, up: 0.5 },
+  sleepy:    { lid: 0.4, slant: 9, eye: 1, arc: 0, brow: [-7, -2, 7, -2], mouth: 'small-o', m: [12, 12], cheek: 0.4, rays: 0.75, tilt: 7, up: 0.5 },
+  caring:    { lid: -6, slant: 7, eye: 1, arc: 0, brow: [-9, 0, 9, 0], mouth: 'line', m: [11, 15.5], cheek: 0.42, rays: 0.82, tilt: 7, up: 0.5 },
   joy:       { lid: -9, slant: 0, eye: 1, arc: 2, brow: [8, -3, -8, -3], mouth: 'open', m: [9, 20], cheek: 0.6, rays: 1.1, tilt: 0, up: 0 },
   surprised: { lid: -10, slant: 0, eye: 1.28, arc: 0, brow: [0, -5, 0, -5], mouth: 'o', m: [12, 12], cheek: 0.2, rays: 1.15, tilt: 0, up: -1 },
   wink:      { lid: -7, slant: 0, eye: 1, arc: 1, brow: [5, -1, -3, -2], mouth: 'line', m: [10, 18], cheek: 0.45, rays: 1, tilt: -5, up: 0 },
   listening: { lid: -6.5, slant: 0, eye: 1.04, arc: 0, brow: [4, -1, -4, -1], mouth: 'line', m: [11, 14.5], cheek: 0.3, rays: 0.9, tilt: 6, up: 1.5 },
   inhale:    { lid: -8.5, slant: 0, eye: 1.06, arc: 0, brow: [6, -3.5, -6, -3.5], mouth: 'line', m: [10, 16], cheek: 0.3, rays: 1.08, tilt: 0, up: -2 },
   exhale:    { lid: -6.5, slant: 0, eye: 1, arc: 2, brow: [-3, 1, 3, 1], mouth: 'small-o', m: [12, 12], cheek: 0.4, rays: 0.82, tilt: 0, up: 1.5 },
+}
+/* Two small mitten hands. Each is [x, y, turn]; the left one first, the right one second. Where they go says as much as the
+   mouth does: cupped to an ear while listening, on the cheeks in surprise, together over the heart when things are heavy. */
+export type Hand = [number, number, number]
+export const HANDS: Record<Expression, [Hand, Hand]> = {
+  happy: [[-39, 25, 24], [39, 25, -24]], calm: [[-33, 33, 34], [33, 33, -34]], sad: [[-8, 36, 62], [8, 36, -62]],
+  thinking: [[-37, 28, 24], [11, 31, -58]], curious: [[-40, 22, 20], [16, 30, -52]], sleepy: [[-37, 31, 40], [25, 27, -74]],
+  caring: [[-9.5, 33, 58], [9.5, 33, -58]], joy: [[-46, -17, 150], [46, -17, -150]], surprised: [[-29, 14, 160], [29, 14, -160]],
+  wink: [[-39, 26, 24], [48, -9, -158]], listening: [[-38, 28, 28], [42, -5, -118]], inhale: [[-45, 1, 96], [45, 1, -96]], exhale: [[-34, 35, 26], [34, 35, -26]],
 }
 // the sun's own colours, from a light day to a heavy one
 export const SUN = ['#f9b52e', '#f6a333', '#f08f35', '#e77a33'], SUN_RAY = '#f8a92c', SUN_GOLD = '#ffd866'

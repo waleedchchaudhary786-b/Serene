@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { Play, Pause, RotateCcw } from 'lucide-react'
 import { buzz, holdAwake } from '../../native'
 import { SourceTag } from '../../components/SourceTag'
 import { EXHALE, LIQUID } from '../../utils/motion'
+import { jump, resetWave, ride, setBefore, useWave } from '../../services/wave'
+import { useHere } from '../../components/Island'
 import { Done } from './Done'
 import { WaveScene } from './WaveScene'
 
@@ -18,10 +20,9 @@ const KINDS = {
 type Kind = keyof typeof KINDS
 
 export function UrgeWave() {
-  const [mins, setMins] = useState<5 | 15>(5)
-  const [run, setRun] = useState(false)
-  const [left, setLeft] = useState(5 * 60)
-  const [before, setBefore] = useState(7)
+  const { mins, run, left, before } = useWave()
+  const box = useRef<HTMLDivElement>(null)
+  useHere('wave', box)
   const [after, setAfter] = useState<number | null>(null)
   const [kind, setKind] = useState<Kind>('comfort')
   const total = mins * 60
@@ -32,28 +33,19 @@ export function UrgeWave() {
 
   useEffect(() => { holdAwake(run); return () => { holdAwake(false) } }, [run])
   // lets the pilot tests jump to any point in the wave
-  useEffect(() => { (window as unknown as { __serenWave: object }).__serenWave = { jump: (q: number) => setLeft(Math.round(total * (1 - q))) } }, [total])
-  useEffect(() => {
-    if (!run) return
-    const id = setInterval(() => setLeft((l) => {
-      if (l <= 1) { setRun(false); return 0 }
-      if ((l - 1) % 60 === 0) buzz('tick')
-      return l - 1
-    }), 1000)
-    return () => clearInterval(id)
-  }, [run])
+  useEffect(() => { (window as unknown as { __serenWave: object }).__serenWave = { jump } }, [])
   const done = left === 0
   const mm = Math.floor(left / 60), ss = String(left % 60).padStart(2, '0')
   const phase = p < 0.05 ? 'Notice the urge. You don’t have to do anything with it.' : p < 0.35 ? 'It is rising. Breathe out slowly and watch it, like a wave far out at sea.' : p < 0.55 ? 'This is the peak. It feels like it will last forever. It won’t.' : p < 0.85 ? 'Feel it start to ease, even a little. Stay on the board.' : 'The wave is passing. You rode it.'
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
+    <div ref={box} className="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
       <div>
         <h3 className="text-[2rem]">Ride the wave</h3>
         <p className="mt-2 text-[1.08rem]">Urges, whether to hurt yourself, to drink, to lash out or to give up, rise, peak and pass, usually within minutes. Instead of fighting the wave, you can surf it. <SourceTag ids={['urgeSurf']} /></p>
         <div className="mt-5 flex gap-2" role="radiogroup" aria-label="How long">
           {([5, 15] as const).map((m) => (
-            <button key={m} type="button" role="radio" aria-checked={mins === m} onClick={() => { setMins(m); setLeft(m * 60); setRun(false); setAfter(null) }} className={`tap relative rounded-full border px-5 transition-colors duration-500 ${mins === m ? 'border-accent text-on-accent' : 'border-line'}`}>
+            <button key={m} type="button" role="radio" aria-checked={mins === m} onClick={() => { resetWave(m); setAfter(null) }} className={`tap relative rounded-full border px-5 transition-colors duration-500 ${mins === m ? 'border-accent text-on-accent' : 'border-line'}`}>
               {mins === m && <motion.span layoutId="wave-mins" className="absolute inset-0 rounded-full bg-accent" transition={LIQUID} />}
               <span className="relative">{m} minutes</span>
             </button>
@@ -64,8 +56,8 @@ export function UrgeWave() {
           <input type="range" min={0} max={10} value={before} onChange={(e) => setBefore(+e.target.value)} className="mt-2 w-full accent-[var(--accent)]" data-noswipe />
         </label>
         <div className="mt-5 flex gap-2">
-          <button type="button" onClick={() => { if (!done) { setRun((r) => !r); buzz('tick') } }} className="btn btn-accent h-14 px-7" disabled={done}>{run ? <><Pause size={18} />Pause</> : <><Play size={18} />{p > 0 ? 'Keep riding' : 'Start riding'}</>}</button>
-          <button type="button" onClick={() => { setRun(false); setLeft(total); setAfter(null) }} className="btn btn-ghost h-14" aria-label="Start again"><RotateCcw size={18} /></button>
+          <button type="button" onClick={() => { if (!done) { ride(!run); buzz('tick') } }} className="btn btn-accent h-14 px-7" disabled={done}>{run ? <><Pause size={18} />Pause</> : <><Play size={18} />{p > 0 ? 'Keep riding' : 'Start riding'}</>}</button>
+          <button type="button" onClick={() => { resetWave(); setAfter(null) }} className="btn btn-ghost h-14" aria-label="Start again"><RotateCcw size={18} /></button>
         </div>
         <p className="mt-5 rounded-2xl bg-alert/10 p-3 text-[0.92rem]">If you are about to hurt yourself and can’t stay safe, <Link to="/safe" className="font-semibold text-alert">open the I’m not safe page</Link> or call 1122.</p>
       </div>

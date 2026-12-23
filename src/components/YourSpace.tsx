@@ -28,6 +28,12 @@ function myData() {
   return out
 }
 
+const GESTURES = [
+  ['Pull down at the top of a page', 'Opens a one-minute reset.'], ['Slide along the bottom bar', 'Moves to the next room, or back one.'],
+  ['Hold Kiran', 'A hug, with a slow heartbeat.'], ['Swipe a guide, a tool or a door', 'Goes to the next one.'],
+  ['Swipe the black pill', 'Sideways stops the sound or timer. Up folds it away.'], ['Drag a popup or the chat down', 'Puts it away.'],
+]
+
 export function YourSpace({ open, onClose }: { open: boolean; onClose: () => void }) {
   const p = usePrefs()
   const [note, setNote] = useState('')
@@ -83,6 +89,12 @@ export function YourSpace({ open, onClose }: { open: boolean; onClose: () => voi
           </Row>
         )}
       </div>
+      {(touch || isNative) && (
+        <details className="mt-3 rounded-2xl border border-line bg-surface px-4 py-3">
+          <summary className="cursor-pointer font-semibold">Touch gestures</summary>
+          <ul className="mt-3 space-y-2.5 text-[0.93rem]">{GESTURES.map(([a, b]) => <li key={a} className="flex flex-col"><span className="font-semibold">{a}</span><span className="text-muted">{b}</span></li>)}</ul>
+        </details>
+      )}
       <NotifySettings />
 
       <h3 className="label mt-6 mb-2">Your data</h3>

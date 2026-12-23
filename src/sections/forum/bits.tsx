@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { MoreHorizontal } from 'lucide-react'
 import { EXHALE } from '../../utils/motion'
+import { Creature } from './creatures'
 import { REACTIONS, hasReacted, react, type Counts, type ReactKind } from '../../services/forum'
 
 export const since = (iso: string) => {
@@ -9,16 +10,8 @@ export const since = (iso: string) => {
   return m < 1 ? 'just now' : m < 60 ? `${Math.floor(m)}m ago` : m < 1440 ? `${Math.floor(m / 60)}h ago` : `${Math.floor(m / 1440)}d ago`
 }
 
-const HUES = ['#2f5d50', '#b04a2e', '#d49a4a', '#4e7565', '#c98b6b', '#1d2b45', '#87a08a']
-/** A soft two-letter mark for a made-up name. */
-export function Avatar({ name, size = 36 }: { name: string; size?: number }) {
-  const h = [...name].reduce((a, c) => a + c.charCodeAt(0), 0)
-  const ini = name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()
-  return (
-    <span aria-hidden className="grid shrink-0 place-items-center rounded-full font-mono font-semibold text-[#fff6ec]"
-      style={{ width: size, height: size, fontSize: size * 0.33, background: `radial-gradient(circle at 30% 25%, ${HUES[(h + 2) % HUES.length]}, ${HUES[h % HUES.length]})` }}>{ini}</span>
-  )
-}
+/** The small character that belongs to a made-up name (creatures.tsx). */
+export const Avatar = Creature
 
 /** Three gentle reactions. Each can be given once. Bursts on tap. */
 export function ReactionBar({ id, counts, compact = false }: { id: string; counts: Counts; compact?: boolean }) {

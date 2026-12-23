@@ -37,14 +37,14 @@ function offlineCopy(): Plugin {
       // older .woff fonts are only for very old browsers; every phone that can install the app uses .woff2
       // and the site is only in English and Urdu, so fonts for other alphabets are left out (fetched only if ever needed)
       const built = Object.keys(bundle).filter((f) => !f.endsWith('.woff') && !f.endsWith('.map') && !/(cyrillic|greek|vietnamese)/.test(f))
-      const files = [...new Set(['./', 'index.html', ...built, ...publicFiles('public').filter((f) => f !== '404.html')])]
+      const files = [...new Set(['./', 'index.html', ...built, ...publicFiles('public').filter((f) => f !== '404.html' && !f.startsWith('_'))])]
       const version = createHash('sha1').update(files.join('|')).digest('hex').slice(0, 10)
       const source = `// Serene offline copy, generated at build time. Version ${version}.
 const CACHE = 'serene-${version}'
 const FILES = ${JSON.stringify(files)}
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()))
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(FILES.map((f) => c.add(f)))).then(() => self.skipWaiting()))
 })
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('serene-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()))

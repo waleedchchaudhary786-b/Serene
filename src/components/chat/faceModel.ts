@@ -49,6 +49,7 @@ export type FaceProps = {
   /** wear another room's colour, such as the next room's */ page?: string
   /** skip the room arrival greeting, for faces that are part of a tool */ still?: boolean
   /** show exactly the forced face, even on heavy days (for a picker of faces) */ exact?: boolean
+  /** the eyes stay open and follow a finger or a pointer closely, drawing together a little when it comes near */ gaze?: boolean
   /** breathe with someone: the whole face swells on the in-breath and settles on the out-breath, over s seconds */ breath?: { phase: 'in' | 'out' | 'hold' | 'rest'; s: number }
 }
 

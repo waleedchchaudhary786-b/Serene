@@ -31,15 +31,15 @@ const GONE = { opacity: 0, transition: { duration: 0.18 } }
 const DRAW_IN = { duration: 0.09, ease: 'easeIn' } as const
 
 type FaceState = ReturnType<typeof useFaceState>
-type Drawn = { size: number; breath: FaceProps['breath']; state: FaceState }
+type Drawn = { gaze?: boolean; size: number; breath: FaceProps['breath']; state: FaceState }
 /** Two states that draw the same picture. The mood store changes often; most faces on a page do not change with it. */
-const samePicture = (a: Drawn, b: Drawn) => a.size === b.size && a.breath?.phase === b.breath?.phase && a.breath?.s === b.breath?.s
+const samePicture = (a: Drawn, b: Drawn) => a.size === b.size && a.gaze === b.gaze && a.breath?.phase === b.breath?.phase && a.breath?.s === b.breath?.s
   && (['night', 'arriving', 'expr', 'full', 'reach', 'disc', 'mid', 'rim', 'glow'] as const).every((k) => a.state[k] === b.state[k])
   && (!b.state.arriving || a.state.mood.arrived === b.state.mood.arrived)
 
 export function BuddyFace(props: FaceProps) {
   const state = useFaceState(props)
-  return <DrawnFace size={props.size ?? 56} breath={props.breath} state={state} />
+  return <DrawnFace size={props.size ?? 56} breath={props.breath} gaze={props.gaze} state={state} />
 }
 
 /** Runs `start` while the element is on (or near) the screen and its clean-up when it leaves, without re-rendering anything. */
@@ -70,9 +70,11 @@ function Swirl({ d, o, w, from, to, s, still }: { d: string; o: number; w: numbe
   return <path ref={ref} d={d} pathLength={1} strokeDasharray={still ? undefined : `${from} 1`} fill="none" stroke="#fff1da" strokeOpacity={o} strokeWidth={w} strokeLinecap="round" />
 }
 
-const DrawnFace = memo(function DrawnFace({ size, breath, state }: Drawn) {
+const DrawnFace = memo(function DrawnFace({ size, breath, gaze, state }: Drawn) {
   const id = useId().replace(/:/g, '')
-  const { mood, night, arriving, expr, L, full, bt, reach, disc, mid, rim, glow } = state
+  const { mood, night, arriving, expr, L: look0, full, bt, reach, disc, mid, rim, glow } = state
+  // eyes that follow you have to stay open: a closed smile becomes a soft, lowered lid
+  const L: Look = gaze && look0.arc === 2 ? { ...look0, arc: 0, lid: -5.2 } : look0
   const reduce = useReducedMotion()
   const ref = useRef<SVGSVGElement>(null)
   // off screen, the loops inside pause by themselves (utils/loop) and the timers below stop. Neither re-renders the face:
@@ -82,31 +84,49 @@ const DrawnFace = memo(function DrawnFace({ size, breath, state }: Drawn) {
   // the finest grain (granulation, crater pits, far stars) only where it can be seen; it is hundreds of nodes otherwise
   const rich = size >= 100
   // pointer following
-  const ex = useSpring(0, { stiffness: 170, damping: 17 }), ey = useSpring(0, { stiffness: 170, damping: 17 })
+  const quick = gaze ? { stiffness: 240, damping: 26 } : { stiffness: 170, damping: 17 }
+  const ex = useSpring(0, quick), ey = useSpring(0, quick)
+  // how far the two eyes turn in towards each other, for something held close
+  const near = useSpring(0, { stiffness: 170, damping: 22 }), nearL = useTransform(near, (v) => v), nearR = useTransform(near, (v) => -v)
+  const irisX = useTransform(ex, (v) => (gaze ? v * 0.14 : 0)), irisY = useTransform(ey, (v) => (gaze ? v * 0.14 : 0))
   const lean = useTransform(ex, (v) => v * 1.5)
   // the whole face turns a little towards your pointer, in depth, like a ball rolling to look at you
   const turnY = useTransform(ex, (v) => v * 3.2), turnX = useTransform(ey, (v) => -v * 3.2)
-  const faceX = useTransform(ex, (v) => v * 0.36), faceY = useTransform(ey, (v) => v * 0.32)
-  const eyeX = useTransform(ex, (v) => v * 0.3), eyeY = useTransform(ey, (v) => v * 0.28)
+  const faceX = useTransform(ex, (v) => v * (gaze ? 0.55 : 0.36)), faceY = useTransform(ey, (v) => v * (gaze ? 0.45 : 0.32))
+  const eyeX = useTransform(ex, (v) => v * (gaze ? 1.1 : 0.3)), eyeY = useTransform(ey, (v) => v * (gaze ? 0.85 : 0.28))
   // nearer things move more and farther things move against them, which is what makes a flat picture read as a round one
   const backX = useTransform(ex, (v) => v * -0.7), backY = useTransform(ey, (v) => v * -0.7)
   const shineX = useTransform(ex, (v) => v * -1.1), shineY = useTransform(ey, (v) => v * -0.9)
 
   const [blink, setBlink] = useState(false)
   useWhileSeen(ref, calm, () => {
-    let raf = 0, px = innerWidth / 2, py = innerHeight / 2
+    let raf = 0, px = innerWidth / 2, py = innerHeight / 2, seenAt = 0
     const look = () => {
       raf = 0
       const r = ref.current?.getBoundingClientRect(); if (!r || !r.width) return
-      const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1
-      const reach = Math.min(1, d / 240) * 5
+      const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height * (gaze ? 0.46 : 0.5)), d = Math.hypot(dx, dy) || 1
+      const reach = gaze ? 5 * (1 - Math.exp(-d / 95)) : Math.min(1, d / 240) * 5
       ex.set((dx / d) * reach); ey.set((dy / d) * reach)
+      if (gaze) near.set(1.2 * Math.exp(-d / 70))
     }
-    // eyes follow a mouse as it moves; on touch they glance at taps only, so a swipe never makes every face re-measure itself each frame
-    const mv = (e: PointerEvent) => { if (e.type === 'pointermove' && e.pointerType !== 'mouse') return; px = e.clientX; py = e.clientY; if (!raf) raf = requestAnimationFrame(look) }
+    const later = () => { if (!raf) raf = requestAnimationFrame(look) }
+    // eyes follow a mouse as it moves; on touch they glance at taps only, so a swipe never makes every face re-measure itself
+    // each frame. The one face with `gaze` follows a finger all the way, and keeps looking at the same spot as the page scrolls.
+    const mv = (e: PointerEvent | WheelEvent | TouchEvent) => {
+      if (!gaze && e.type === 'pointermove' && (e as PointerEvent).pointerType !== 'mouse') return
+      const at = (e as TouchEvent).touches?.[0] ?? (e as PointerEvent)
+      px = at.clientX; py = at.clientY; seenAt = performance.now(); later()
+    }
+    const scrolled = () => { if (seenAt) later() }
+    const left = (e: PointerEvent) => { if (e.pointerType !== 'mouse') return; if (raf) cancelAnimationFrame(raf); raf = 0; seenAt = 0; ex.set(0); ey.set(0); near.set(0) }
+    const root = document.documentElement
+    if (gaze) { addEventListener('touchmove', mv, { passive: true }); addEventListener('wheel', mv, { passive: true }); addEventListener('scroll', scrolled, { passive: true }); root.addEventListener('pointerleave', left) }
     addEventListener('pointermove', mv, { passive: true }); addEventListener('pointerdown', mv, { passive: true })
-    const wander = setInterval(() => { if (document.documentElement.classList.contains('touch')) { px = Math.random() * innerWidth; py = Math.random() * innerHeight * 0.8; look() } }, 3600)
-    return () => { removeEventListener('pointermove', mv); removeEventListener('pointerdown', mv); clearInterval(wander); if (raf) cancelAnimationFrame(raf) }
+    const wander = setInterval(() => { if (root.classList.contains('touch') && !(gaze && seenAt && performance.now() - seenAt < 6000)) { px = Math.random() * innerWidth; py = Math.random() * innerHeight * 0.8; look() } }, 3600)
+    return () => {
+      removeEventListener('pointermove', mv); removeEventListener('pointerdown', mv); removeEventListener('touchmove', mv); removeEventListener('wheel', mv)
+      removeEventListener('scroll', scrolled); root.removeEventListener('pointerleave', left); clearInterval(wander); if (raf) cancelAnimationFrame(raf)
+    }
   })
   useWhileSeen(ref, calm, () => {
     let t: ReturnType<typeof setTimeout>, u: ReturnType<typeof setTimeout>
@@ -339,12 +359,14 @@ const DrawnFace = memo(function DrawnFace({ size, breath, state }: Drawn) {
                   return (
                     <g key={s} transform={`translate(${s * 13} -5)`}>
                       {detail && !closed && <ellipse cy=".4" rx="8.6" ry="9.6" fill={`url(#${id}so)`} />}
-                      <motion.g initial={false} animate={{ scaleX: L.eye, scaleY: closed ? 0.14 : L.eye, opacity: closed ? 0 : 1 }} transition={{ ...(closed ? DRAW_IN : SPRING), opacity: swap }}>
+                      <motion.g style={{ x: s < 0 ? nearL : nearR }} initial={false} animate={{ scaleX: L.eye, scaleY: closed ? 0.14 : L.eye, opacity: closed ? 0 : 1 }} transition={{ ...(closed ? DRAW_IN : SPRING), opacity: swap }}>
                         <g clipPath={`url(#${id}l${s})`}>
                           <ellipse rx="4.6" ry="5.7" fill={`url(#${id}e)`} />
+                          <motion.g style={{ x: irisX, y: irisY }}>
                           {detail && <ellipse rx="3.9" ry="5" fill={`url(#${id}ir)`} />}
                           <circle cx="1.6" cy="-2.1" r="1.7" fill="#fffaf0" />
                           {detail && <><circle cx="-1.7" cy="2.2" r=".9" fill="#fffaf0" opacity=".8" /><path d="M-2.4 3.2 Q0 5.1 2.4 3.2" fill="none" stroke={night ? '#bcd0ff' : '#ffcf8a'} strokeOpacity=".65" strokeWidth=".9" strokeLinecap="round" /></>}
+                          </motion.g>
                         </g>
                       </motion.g>
                       {blink && !closed && <path d="M-4.6 2.6 Q0 6.6 4.6 2.6" fill="none" stroke={INK} strokeOpacity=".85" strokeWidth={detail ? 2.2 : 2.8} strokeLinecap="round" />}

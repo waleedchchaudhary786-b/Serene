@@ -162,7 +162,6 @@ export function Navbar() {
               <span aria-hidden>⌕</span>Search guides, tools and helplines…
             </motion.button>
             <motion.div className="mb-2 flex sm:hidden" variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.25, duration: 0.5 } } }}><LangToggle wide /><span className="ml-2 inline-flex min-[360px]:hidden"><ThemeToggle /></span></motion.div>
-            {seen.length < PLACES.length && <motion.p variants={later(0.28)} className="menu-key text-[0.85rem] text-muted"><span className="menu-new" aria-hidden="true" /> means you haven’t opened it yet</motion.p>}
             <ul className="menu-rooms">
               {[...NAV, { to: '/topics', label: 'Deeper guides' }].map((n, i) => (
                 <motion.li key={n.to} variants={{ shut: { opacity: 0, y: 18, transition: { duration: 0.15 } }, open: { opacity: 1, y: 0, transition: { delay: 0.3 + i * 0.07, duration: 0.7, ease: EXHALE } } }}
@@ -173,6 +172,7 @@ export function Navbar() {
                   </NavLink>
                 </motion.li>
               ))}
+              {seen.length < PLACES.length && <motion.li variants={later(0.75)} className="menu-key text-[0.85rem] text-muted"><span className="menu-new" aria-hidden="true" /> means you haven’t opened it yet</motion.li>}
             </ul>
             <motion.div className="menu-help" variants={later(0.5)}>
               <p className="label mb-3">§ get help</p>

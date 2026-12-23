@@ -618,7 +618,7 @@ button[aria-pressed='true'], button[role='radio'][aria-checked='true'] { animati
 
 /* a small unlit lantern: this page has not been opened yet */
 .menu-new { display: inline-block; width: 0.55rem; height: 0.7rem; margin-inline-start: 0.45rem; vertical-align: 0.05em; border: 1.5px dashed var(--accent); border-radius: 50% 50% 48% 48%; }
-.menu-key .menu-new { margin-inline: 0 0.25rem; } .menu-key { margin-bottom: 0.5rem; }
+.menu-key .menu-new { margin-inline: 0 0.25rem; } .menu-key { grid-column: 1 / -1; padding-top: 0.8rem; }
 /* on phones the menu is two short columns, so everything fits on about one screen */
 @media (max-width: 1023px) {
   .menu-rooms, .menu-helps { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; }
@@ -649,7 +649,6 @@ button[aria-pressed='true'], button[role='radio'][aria-checked='true'] { animati
   .menu-corner { grid-column: 3; grid-row: 2; margin-top: 0; }
   .menu-reset { grid-column: 3; grid-row: 3; }
   .menu-about { grid-column: 3; grid-row: 4; }
-  .menu-key { grid-column: 1 / -1; grid-row: 5; margin: 1.5rem 0 0; }
 }
 @media (min-width: 1360px) { .nav-room { padding-inline: 0.75rem; } }
 

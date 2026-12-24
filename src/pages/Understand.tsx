@@ -77,8 +77,10 @@ function Thoughts() {
           ['Connect them to help.', 'Sit with them while they call a helpline, a doctor, or someone they trust.'],
           ['Follow up.', 'A message the next day matters more than you think.'],
         ]} />
-        <SourceTag ids={['askReview', 'nimhFaq']} />
-        <Link to="/someone" className="btn btn-ghost no-underline">The full step-by-step guide, with words to use →</Link>
+        <div className="flex flex-col items-start gap-6">
+          <SourceTag ids={['askReview', 'nimhFaq']} />
+          <Link to="/someone" className="btn btn-ghost no-underline">The full step-by-step guide, with words to use →</Link>
+        </div>
       </Section>
       <Section n={8} k="myth or fact" title="Things people get wrong">
         <FlipCards items={[

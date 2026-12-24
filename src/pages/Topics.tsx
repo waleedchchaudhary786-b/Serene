@@ -8,13 +8,14 @@ import { NextRoom } from '../components/NextRoom'
 import { WaterEdge } from '../components/WaterEdge'
 import { Listen } from '../components/Listen'
 import { morphFrom } from '../components/RouteCurtain'
+import { useHelp } from '../components/HelpContext'
 import { TopicArt } from '../sections/TopicArt'
 import { TOPICS, topicById, type Topic } from '../data/topics'
 import { useSwipe } from '../utils/swipe'
 import { EXHALE, Reveal, SplitText } from '../utils/motion'
 import NotFound from './NotFound'
 
-/* Deeper guides: a shelf of nine, and a page for each. */
+/* Deeper guides: a shelf of twelve, and a page for each. */
 export default function Topics() {
   const { id } = useParams()
   if (!id) return <Shelf />
@@ -48,7 +49,7 @@ function Shelf() {
   return (
     <div className="zone min-h-full">
       <PageHeader art="topics" label="Deeper guides" title="When it has another name"
-        purpose="Nine short guides for things people here often carry quietly. What it can feel like, what helps today, and when to get help. Every claim links to its source." />
+        purpose="Twelve short guides for things people here often carry quietly. What it can feel like, what helps today, and when to get help. Every claim links to its source." />
       <div className="mx-auto max-w-[84rem] px-5 pb-20">
         <Reveal stagger={0.08} className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {TOPICS.map((t, i) => <TopicCard key={t.id} t={t} i={i} />)}
@@ -61,7 +62,7 @@ function Shelf() {
 }
 
 function One({ t }: { t: Topic }) {
-  const nav = useNavigate()
+  const nav = useNavigate(), { chai } = useHelp()
   const to = (d: number) => { const k = document.documentElement.dir === 'rtl' ? -d : d; nav(`/topics/${TOPICS[(TOPICS.indexOf(t) + k + TOPICS.length) % TOPICS.length].id}`) }
   const swipe = useSwipe(() => to(1), () => to(-1))
   const read = useRef<HTMLDivElement>(null)
@@ -112,6 +113,7 @@ function One({ t }: { t: Topic }) {
                   <h3 className="text-[1.35rem] leading-[1.2]">{s.t}</h3>
                   <p className="mt-2 text-[1.02rem] text-muted">{s.d}</p>
                   {s.tel && <a href={`tel:${s.tel}`} className="btn btn-exit mt-4 no-underline"><Phone size={16} aria-hidden="true" />{s.go}</a>}
+                  {s.sheet && <button type="button" onClick={chai} className="btn btn-accent mt-4">{s.go}</button>}
                   {s.to && <Link to={s.to} state={s.state} className="btn btn-ghost mt-4 no-underline">{s.go}<ArrowRight size={16} aria-hidden="true" className="rtl:rotate-180" /></Link>}
                 </div>
               </motion.li>
@@ -138,12 +140,12 @@ function One({ t }: { t: Topic }) {
 
         <motion.section {...rise()} aria-labelledby="other-h" className="rounded-[2rem] p-6 sm:p-10" style={{ background: t.bg, color: t.fg }}>
           <h2 id="other-h" className="text-[1.6rem] sm:text-[2rem]">If it is someone you love</h2>
-          <p className="mt-3 max-w-[58ch] text-[1.08rem] opacity-95">{t.other}</p>
+          <p className="mt-3 max-w-[58ch] text-[1.08rem] opacity-95">{t.other} {t.otherSrc && <SourceTag ids={t.otherSrc} tone="inherit" />}</p>
         </motion.section>
 
         <section data-silent aria-labelledby="more-h">
           <h2 id="more-h" className="text-[1.6rem]">More guides</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{TOPICS.filter((x) => x.id !== t.id).slice(0, 8).map((x, i) => <TopicCard key={x.id} t={x} i={i} small />)}</div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{TOPICS.filter((x) => x.id !== t.id).slice(0, 9).map((x, i) => <TopicCard key={x.id} t={x} i={i} small />)}</div>
         </section>
       </div>
       <NextRoom from="/understand" />

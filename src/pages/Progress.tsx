@@ -1,3 +1,4 @@
+import { Jump } from '../components/Jump'
 import { Ico } from '../components/Ico'
 import { BadgeIcon } from '../components/practice/BadgeIcon'
 import { useEffect, useMemo, useState } from 'react'
@@ -41,6 +42,7 @@ export default function Progress() {
     <div className="zone min-h-full">
       <PageHeader art="progress" label="Your progress" title="Keep your flame lit"
         purpose="Every small practice counts. Keep a streak going, collect badges, and see how your week compares, under a nickname, if you like." />
+      <Jump className="pb-8" items={[['garden-h', 'Your garden'], ['today-h', 'Today'], ['board-h', 'This week’s board'], ['badges-h', 'Badges']]} />
       <div className="mx-auto max-w-[84rem] space-y-6 px-5 pb-24">
         <Hero s={s} />
         <GardenCard s={s} />

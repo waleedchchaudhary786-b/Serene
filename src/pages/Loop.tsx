@@ -1,3 +1,4 @@
+import { Jump } from '../components/Jump'
 import { Ico } from '../components/Ico'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence } from 'motion/react'
@@ -114,6 +115,7 @@ export default function Loop() {
       <RoomHero n="02" label="The Loop" art="loop" bg="#b04a2e" fg="#fff6ec" title="How the cycle turns"
         purpose="Stress, worry and bad nights feed each other in a circle. Watch it turn, then find the small places where you can step out." />
 
+      <Jump className="pt-8" items={[['inside', 'Why it is hard to leave'], ['week', 'An example week'], ['links', 'Find your strongest link'], ['wheel', 'What feeds it'], ['course-h', 'Six-week sleep course']]} />
       <section className="mx-auto max-w-[84rem] px-5 py-10">
         <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-center">
           <div className="relative">

@@ -1,3 +1,4 @@
+import { Jump } from '../components/Jump'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
@@ -57,6 +58,7 @@ export default function Care() {
     <div className="zone min-h-full" ref={read}>
       <PageHeader art="care" label="Getting care" title="Your first visit"
         purpose="Seeing a doctor or counsellor for the first time can feel strange. Here is who does what, how to check them, what happens in the room, and a note you can take with you." />
+      <Jump className="pb-10" items={[['doors-h', 'Which door is mine?'], ['asks-h', 'Questions to ask'], ['room-h', 'In the room'], ['note-h', 'A note to take'], ['cost-h', 'The cost']]} />
       <div className="mx-auto max-w-[84rem] space-y-16 px-5 pb-20 sm:space-y-24">
         <Listen target={read} />
         <Doors />

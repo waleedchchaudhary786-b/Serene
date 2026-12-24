@@ -1,3 +1,4 @@
+import { Jump } from '../components/Jump'
 import { Ico } from '../components/Ico'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -30,6 +31,7 @@ export default function Mirror() {
     <div className="zone min-h-full">
       <PageHeader art="mirror" label="Your mirror" title="What your days are showing you"
         purpose="Patterns from your check-ins, journal, sleep and practice, worked out on this device. Nothing you logged is sent anywhere." />
+      <Jump className="pb-8" items={[['recap-h', 'Your month'], ['patterns-h', 'Patterns'], ['hope', 'Your hope box'], ['month-h', 'Day by day']]} />
       <div className="mx-auto max-w-[84rem] space-y-8 px-5 pb-24">
 
         {/* the monthly recap */}

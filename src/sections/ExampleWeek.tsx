@@ -85,7 +85,7 @@ export function ExampleWeek() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <p className="label">an example week</p>
-            <h2 className="mt-3 max-w-[20ch] text-[2.4rem] sm:text-[3.2rem]">Watch one week <span className="ital text-accent">tighten, or loosen.</span></h2>
+            <h2 id="week" className="mt-3 max-w-[20ch] text-[2.4rem] sm:text-[3.2rem]">Watch one week <span className="ital text-accent">tighten, or loosen.</span></h2>
           </div>
           <div className="flex gap-1 rounded-full border border-line bg-surface p-1" role="radiogroup" aria-label="Which week">
             {[false, true].map((b) => (

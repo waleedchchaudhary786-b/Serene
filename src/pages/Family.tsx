@@ -1,3 +1,4 @@
+import { Jump } from '../components/Jump'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
@@ -80,6 +81,7 @@ export default function Family() {
     <div className="zone min-h-full">
       <PageHeader art="family" label="Family and home" title="Telling family can be the hardest part."
         purpose="Why it can feel so heavy here, what people may say and what is true, and words you can use, in English, Urdu or Roman Urdu." />
+      <Jump className="pb-10" items={[['hear', 'Things people say'], ['badly', 'If it doesn’t go well'], ['parents', 'For parents']]} />
       <div className="mx-auto max-w-[84rem] space-y-16 px-5 pb-20">
 
         {/* the message builder */}
@@ -146,7 +148,7 @@ export default function Family() {
         {/* what people may say */}
         <section>
           <Reveal><p className="label">what you might hear</p></Reveal>
-          <Reveal delay={0.08}><h2 className="mt-3 max-w-[22ch] text-[2.2rem] sm:text-[3rem]">Things people say, and <span className="ital text-accent">what is true.</span></h2></Reveal>
+          <Reveal delay={0.08}><h2 id="hear" className="mt-3 max-w-[22ch] text-[2.2rem] sm:text-[3rem]">Things people say, and <span className="ital text-accent">what is true.</span></h2></Reveal>
           <p className="mt-4 max-w-[60ch] text-muted">In Pakistan, stigma is often tied to the family’s name and to beliefs about what causes mental illness. Knowing this can help you not take every reaction to heart. <SourceTag ids={['pkStigma', 'pkAttrib']} /></p>
           <div className="mt-6"><FlipCards items={MYTHS} labels={['what you might hear', 'what is true']} /></div>
         </section>
@@ -155,7 +157,7 @@ export default function Family() {
         <Reveal as="section" stagger={0.12} className="grid gap-6 lg:grid-cols-2">
           <div className="card h-full p-6 sm:p-8">
             <p className="label">if it doesn’t go well</p>
-            <h3 className="mt-3 text-[1.8rem]">One hard conversation is not the end of it.</h3>
+            <h3 id="badly" className="mt-3 text-[1.8rem]">One hard conversation is not the end of it.</h3>
             <ol className="mt-5 space-y-4">{IF_BAD.map(([t, s], k) => (
               <li key={t} className="flex gap-4"><span className="serif text-[1.4rem] text-accent">{k + 1}</span><div><p className="font-semibold">{t}</p><p className="text-muted">{s}</p></div></li>
             ))}</ol>
@@ -163,7 +165,7 @@ export default function Family() {
           </div>
           <div className="card h-full bg-accent/5 p-6 sm:p-8">
             <p className="label">for parents and elders</p>
-            <h3 className="mt-3 text-[1.8rem]">If your child tells you they are struggling.</h3>
+            <h3 id="parents" className="mt-3 text-[1.8rem]">If your child tells you they are struggling.</h3>
             <ol className="mt-5 space-y-4">{PARENTS.map(([t, s], k) => (
               <li key={t} className="flex gap-4"><span className="serif text-[1.4rem] text-accent">{k + 1}</span><div><p className="font-semibold">{t}</p><p className="text-muted">{s}</p></div></li>
             ))}</ol>

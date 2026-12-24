@@ -13,7 +13,7 @@ export function InTheBody() {
     { src: ['sleepEmotion'], t: 'Tired makes everything louder', d: 'In one brain-imaging study, a night without sleep made the brain’s emotion centre about 60% more reactive, while the part that calms it connected less.', c: '#4e7565', art: 'volume' },
   ] as const
   return (
-    <section className="mx-auto max-w-[84rem] px-5 py-20">
+    <section id="inside" className="mx-auto max-w-[84rem] px-5 py-20">
       <p className="label">what is going on inside</p>
       <SplitText as="h2" inView className="mt-3 block max-w-[18ch] text-[2.6rem] sm:text-[3.6rem]" words={['Why', 'the', 'loop', 'is', ['so', 'ital text-alert'], ['hard', 'ital text-alert'], ['to', 'ital text-alert'], ['leave.', 'ital text-alert']]} />
       <Reveal stagger={0.12} className="mt-10 grid gap-4 md:grid-cols-3">
@@ -114,7 +114,7 @@ export function LinkQuiz() {
       <div className="grid gap-10 lg:grid-cols-[1fr_0.9fr]">
         <div>
           <p className="label">a 30-second check</p>
-          <h2 className="mt-3 text-[2.4rem] sm:text-[3.2rem]">Which link is <span className="ital text-accent">strongest for you?</span></h2>
+          <h2 id="links" className="mt-3 text-[2.4rem] sm:text-[3.2rem]">Which link is <span className="ital text-accent">strongest for you?</span></h2>
           <ol className="mt-8 space-y-4">
             {QS.map((q, i) => (
               <motion.li key={q.q} initial={{ opacity: 0, transform: 'translateX(-10px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ delay: i * 0.05, duration: 0.6, ease: EXHALE }}>
@@ -223,7 +223,7 @@ export function Feeders() {
       <div className="relative mx-auto grid max-w-[84rem] items-center gap-12 px-5 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
           <p className="font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-70">small things that add fuel</p>
-          <h2 className="mt-3 text-[2.6rem] sm:text-[3.4rem]">What keeps the <span className="ital text-glow">wheel turning.</span></h2>
+          <h2 id="wheel" className="mt-3 text-[2.6rem] sm:text-[3.4rem]">What keeps the <span className="ital text-glow">wheel turning.</span></h2>
           <AnimatePresence mode="wait">
             <motion.p key={hover ?? -1} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-6 min-h-[4.5rem] max-w-[44ch] text-[1.1rem] opacity-90">
               {hover === null ? 'Hover or tap a word on the ring. None of these are failures. They are just levers you can pull a little.' : <>{FEEDERS[hover][1]} <SourceTag ids={FEEDERS[hover][2]} tone="inherit" /></>}

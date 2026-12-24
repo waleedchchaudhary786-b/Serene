@@ -109,4 +109,30 @@ const ART: Record<TopicId, (l: boolean) => React.ReactNode> = {
       </g></g>
     </g>
   ),
+  // a pan of milk coming up to the boil over a flame, then settling
+  anger: (l) => (
+    <>
+      <path d="M36 72 h84 l-7 44 q-1 6 -8 6 h-54 q-7 0 -8 -6 z" fill={C} fillOpacity=".2" /><path d="M120 82 q26 -4 24 10" />
+      <motion.path d="M40 72 q4 -18 18 -14 q6 -14 22 -8 q16 -8 22 8 q14 -2 16 14 z" fill={C} fillOpacity=".55" stroke="none" animate={l ? { scaleY: [0.25, 0.35, 1.15, 0.25], opacity: [0.7, 0.9, 1, 0.7] } : { scaleY: 0.6 }} transition={loop(7)} style={{ transformBox: 'fill-box' as const, transformOrigin: '50% 100%' }} />
+      {[54, 78, 102].map((x, k) => <motion.path key={x} d={`M${x} 148 q-9 -8 0 -20 q9 12 0 20 z`} fill="var(--glow)" stroke="none" animate={l ? { scaleY: [0.7, 1.15, 0.7] } : {}} transition={loop(1.6, k * 0.3)} style={{ transformBox: 'fill-box' as const, transformOrigin: '50% 100%' }} />)}
+      <path d="M22 150 h116" opacity=".5" />
+    </>
+  ),
+  // one still house, and a second, wavering outline of it that slowly comes back into line
+  real: (l) => (
+    <>
+      <path d="M22 130 h116" opacity=".5" /><path d="M52 130 V78 L80 52 L108 78 V130 Z" fill={C} fillOpacity=".2" /><rect x="71" y="96" width="18" height="34" rx="9" fill="var(--glow)" stroke="none" />
+      <motion.path d="M52 130 V78 L80 52 L108 78 V130 Z" strokeDasharray="3 8" animate={l ? { x: [0, 13, -11, 0], rotate: [0, 5, -4, 0], opacity: [0.2, 0.85, 0.85, 0.2] } : { opacity: 0.4 }} transition={loop(11)} style={mid} />
+      {[[26, 58], [132, 46], [120, 26], [40, 32]].map(([x, y], k) => <motion.circle key={k} cx={x} cy={y} r="3" fill={C} stroke="none" animate={l ? { opacity: [0.2, 0.9, 0.2] } : { opacity: 0.6 }} transition={loop(4.4, k * 0.7)} />)}
+    </>
+  ),
+  // two hands of different ages holding one small lamp
+  carer: (l) => (
+    <>
+      <motion.circle cx="80" cy="62" r="34" fill="var(--glow)" stroke="none" animate={l ? { opacity: [0.14, 0.34, 0.14], scale: [0.88, 1.1, 0.88] } : { opacity: 0.22 }} transition={loop(5)} style={mid} />
+      <path d="M58 84 q22 14 44 0 q-3 14 -22 14 t-22 -14 z" fill={C} fillOpacity=".35" />
+      <motion.path d="M80 82 q-12 -10 0 -28 q12 18 0 28 z" fill="var(--glow)" stroke="none" animate={l ? { scaleY: [1, 1.14, 0.96, 1] } : {}} transition={loop(2.6)} style={{ transformBox: 'fill-box' as const, transformOrigin: '50% 100%' }} />
+      <path d="M14 118 q20 -2 30 -14 q8 -9 18 -6 q8 3 2 10 l-8 9 q18 6 32 -2" /><path d="M146 118 q-20 -2 -30 -14 q-8 -9 -18 -6 q-8 3 -2 10 l8 9 q-10 5 -20 2" /><path d="M14 138 q34 8 66 -6 q32 14 66 6" opacity=".6" />
+    </>
+  ),
 }

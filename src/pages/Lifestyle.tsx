@@ -1,3 +1,4 @@
+import { Jump } from '../components/Jump'
 import { Ico } from '../components/Ico'
 import { useMemo, useState } from 'react'
 import { AnimatePresence, LayoutGroup } from 'motion/react'
@@ -199,6 +200,7 @@ export default function Lifestyle() {
     <>
       <RoomHero n="04" label="Daily Shifts" art="lifestyle" bg="#c9d3c6" fg="#1d2320" title="Small things, on hard days too"
         purpose="Habits sorted by how much energy you really have. No pressure to be productive. Something small still counts." />
+      <Jump className="pt-8" items={[['shifts', 'Small things'], ['ift-h', 'Make a plan'], ['values-h', 'What matters to you'], ['journal-h', 'Daily check-in'], ['wp-h', 'Staying well']]} />
       <section className="mx-auto grid max-w-[84rem] grid-cols-[minmax(0,1fr)] gap-10 px-5 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:items-center">
         <div><p className="label mb-5">how much energy do you have right now?</p><Dial e={e} set={setEnergy} /></div>
         <div className="card flex flex-col items-center gap-6 p-6 text-center sm:flex-row sm:text-start">
@@ -243,7 +245,7 @@ export default function Lifestyle() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[84rem] px-5 py-12">
+      <section id="shifts" className="mx-auto max-w-[84rem] px-5 py-12">
         <LayoutGroup>
           <motion.ul layout className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <AnimatePresence>

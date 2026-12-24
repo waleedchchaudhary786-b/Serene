@@ -1,7 +1,7 @@
-/* Nine deeper guides for things the four rooms in Understand do not cover. Plain words, no diagnosis, every claim sourced.
+/* Twelve deeper guides for things the four rooms in Understand do not cover. Plain words, no diagnosis, every claim sourced.
    The food guide never gives numbers, targets or eating advice, on purpose. */
-export type TopicId = 'grief' | 'trauma' | 'ocd' | 'baby' | 'online' | 'food' | 'men' | 'away' | 'habit'
-export type Step = { t: string; d: string; to?: string; state?: object; tel?: string; go?: string }
+export type TopicId = 'grief' | 'trauma' | 'ocd' | 'baby' | 'online' | 'food' | 'men' | 'away' | 'habit' | 'anger' | 'real' | 'carer'
+export type Step = { t: string; d: string; to?: string; state?: object; tel?: string; go?: string; sheet?: 'chai' }
 export type Topic = {
   id: TopicId; t: string; accent: string; bg: string; fg: string; short: string; lead: string
   notice: string[]; noticeSrc: string[]
@@ -9,7 +9,7 @@ export type Topic = {
   now: Step[]
   help: string[]; helpText: string; helpSrc: string[]
   urgent: string; urgentSrc?: string[]
-  other: string
+  other: string; otherSrc?: string[]
 }
 
 export const TOPICS: Topic[] = [
@@ -63,10 +63,11 @@ export const TOPICS: Topic[] = [
     short: 'Low mood in pregnancy or the first year.',
     lead: 'Many mothers cry easily in the first days after birth. That is the baby blues, and it usually passes within two weeks. If it stays, or starts later, it may be postnatal depression.',
     notice: ['Low mood most of the time', 'Finding it hard to enjoy anything', 'Feeling you cannot cope, or that you are a bad mother', 'Finding it hard to feel close to the baby', 'Frightening thoughts that you are afraid to say aloud'], noticeSrc: ['nhsPnd'],
-    know: 'It affects about 1 in 10 mothers, and fathers can have it too. One of the best known treatments, the Thinking Healthy Programme, was developed in Pakistan and is endorsed by WHO.', knowSrc: ['nhsBlues', 'thp'],
+    know: 'It affects about 1 in 10 mothers, and fathers can have it too. One of the best known treatments, the Thinking Healthy Programme, was developed in Pakistan and is endorsed by WHO.', knowSrc: ['nhsBlues', 'thp', 'uptcl'],
     now: [
       { t: 'Tell one person the real answer', d: 'When they ask how the baby is, tell them how you are.', to: '/family', go: 'Help with the words' },
       { t: 'Say yes to help', d: 'Let someone hold the baby while you sleep or eat. Rest is part of getting better.' },
+      { t: 'See a psychiatrist free, by phone', d: 'Since May 2026, PTCL and Ufone offer mothers a free online consultation through the UPTCL app. No referral is needed.', to: '/helplines', go: 'More free care' },
       { t: 'Two slow minutes', d: 'Feeding time can be breathing time.', to: '/toolkit', state: { tool: 'breathe' }, go: 'Breathe with me' },
     ],
     help: ['It has lasted more than two weeks', 'It began weeks or months after the birth', 'You dread the days'], helpText: 'Tell your doctor, or the lady health worker who visits you. Postnatal depression usually gets better with treatment.', helpSrc: ['nhsPnd'],
@@ -141,12 +142,57 @@ export const TOPICS: Topic[] = [
     know: 'You are not expected to do this on willpower. There is treatment, a doctor is a good place to start, and in Pakistan some of it is completely free.', knowSrc: ['nhsDrugs', 'anf'],
     now: [
       { t: 'Don’t stop suddenly on your own', d: 'If you use every day, or it is alcohol or sleeping pills, stopping overnight can be dangerous. Speak to a doctor first.', tel: '1123', go: 'Ask a doctor free on 1123' },
-      { t: 'Ride out one craving', d: 'A craving rises, peaks and falls. Breathe slowly until it passes. You only have to get through this one.', to: '/toolkit', state: { tool: 'breathe' }, go: 'Breathe with me' },
+      { t: 'Ride out one craving', d: 'A craving rises, peaks and falls. You only have to get through this one, about as long as it takes to make a cup of chai.', sheet: 'chai', go: 'Make one cup of chai' },
       { t: 'Call 1415', d: 'The Anti-Narcotics Force helpline. Ask for its free treatment centres. Its Islamabad centre takes people aged 18 to 48.', tel: '1415', go: 'Call 1415' },
     ],
     help: ['You need more of it to feel the same', 'You feel sick when you stop', 'You are mixing it with other things'], helpText: 'Before you pay a private centre, visit it. Ask who the doctor is and whether family can visit. Never let anyone chain, beat or lock up someone you love in the name of treatment.', helpSrc: ['nhsDrugs'],
     urgent: 'If someone can’t be woken, is breathing slowly, has a fit or has chest pain, call 1122 now. Tell them what was taken. Nobody needs to be in trouble for asking for help.', urgentSrc: ['nhsStop'],
     other: 'Shouting and searching their room rarely work. Choose a time when they are sober, say what you have seen, not what they are, and offer to go with them.',
+  },
+  {
+    id: 'anger', t: 'Anger that', accent: 'flares up', bg: '#7a3426', fg: '#fff0e4',
+    short: 'Shouting, breaking things, regret after.',
+    lead: 'Something small happens, and your whole body is on fire before you have thought. Then comes the regret. Anger is a normal feeling. What you do in the next few minutes is the part you can change.',
+    notice: ['Heart racing, fists tight, feeling hot', 'Shouting, sulking, or breaking things', 'Feeling humiliated, or that nobody respects you', 'Being irritated by almost everything', 'Not being able to relax'], noticeSrc: ['nhsAnger'],
+    know: '“Let it out” is poor advice. A review of 154 studies found that calming the body down eased anger. Hitting a bag or going for a run did not.', knowSrc: ['angerMeta'],
+    now: [
+      { t: 'Leave the room, not the person', d: 'Say, “I need ten minutes, then I’ll come back.” Go and make chai, and keep your word about coming back.', sheet: 'chai', go: 'Make one cup of chai' },
+      { t: 'Breathe out longer than in', d: 'It is the quickest way to turn the heat down.', to: '/toolkit', state: { tool: 'breathe' }, go: 'Breathe with me' },
+      { t: 'Look under the anger', d: 'Is there fear, shame, hurt or plain tiredness underneath? Finding the word makes the next talk easier.', to: '/toolkit', state: { tool: 'feel' }, go: 'Find the word' },
+    ],
+    help: ['You have hit, pushed or frightened someone', 'You use something to calm down', 'You have tried on your own and it keeps happening'], helpText: 'Ask a doctor or psychologist for help with anger. Talking therapy such as CBT is often used. Going protects the people you love.', helpSrc: ['nhsAnger'],
+    urgent: 'If you are about to hurt someone, or yourself, walk out now and call 1122. If someone is hurting you at home, call 15.',
+    other: 'Don’t match the volume. You can say, “I want to hear this, but not while we’re shouting.” If you are ever afraid of them, your safety comes first.',
+  },
+  {
+    id: 'real', t: 'When the world', accent: 'feels different', bg: '#463d66', fg: '#f1edf7',
+    short: 'Voices, or fears that others don’t share.',
+    lead: 'You may hear a voice nobody else hears, or feel certain that people are watching you or plotting against you. It feels completely real. Some families call it saya, jinn or jadoo. Doctors call it psychosis, and it can be treated.',
+    notice: ['Hearing or seeing things that others don’t', 'Being sure that someone wants to harm you', 'Thoughts racing so fast that others can’t follow you', 'Great distress, or acting very unlike yourself'], noticeSrc: ['nhsPsychosis'],
+    know: 'Stress, a terrible event, drugs, childbirth or another illness can set it off. Treatment tends to work better when it starts early. In one Karachi study, people had waited about 15 months on average before they got it.', knowSrc: ['nhsPsychosis', 'dupKarachi'],
+    now: [
+      { t: 'Tell one person today', d: 'Say only this: “I am hearing or thinking things that frighten me. I need a doctor.”', to: '/family', go: 'Help with the words' },
+      { t: 'See a psychiatrist soon', d: 'Government hospitals see people at low cost. Your family can keep praying for you too. One does not cancel the other.', to: '/helplines', go: 'Find care near you' },
+      { t: 'Stay away from charas, ice and alcohol', d: 'Drugs and alcohol can bring this on, or bring it back.', to: '/topics/habit', go: 'If that is hard' },
+    ],
+    help: ['This is happening for the first time', 'You are not sleeping, eating or leaving the room', 'You want to stop a medicine you were given'], helpText: 'Treatment is usually medicine together with talking therapy and support for the family. Don’t stop a medicine suddenly, because it can all come back. Ask the doctor first.', helpSrc: ['nhsPsychosis'],
+    urgent: 'If a voice tells you to hurt yourself or someone else, or you feel in danger, call 1122 or go to a hospital now.',
+    other: 'Don’t laugh, and don’t argue about whether it is real. Say, “That sounds frightening. I’m with you.” Ask how it makes them feel, not what the voice says. Never let anyone beat, chain or starve them to drive it out.', otherSrc: ['mindVoices'],
+  },
+  {
+    id: 'carer', t: 'When you are', accent: 'the carer', bg: '#3c5a4a', fg: '#f1efdf',
+    short: 'Looking after a parent, a child, someone ill.',
+    lead: 'You give the medicines, wait in hospital corridors, hide your own tears and tell the relatives that everything is fine. Somebody should ask how you are. So, how are you?',
+    notice: ['Feeling stressed, lonely or overwhelmed', 'Guilt when you rest, and anger when you can’t', 'Sleeping badly', 'No time left for friends, work or your own health', 'Feeling worn out all the way through'], noticeSrc: ['mindCarer'],
+    know: 'You are not weak, and you are not alone in this. In one Rawalpindi hospital, more than 6 in 10 people caring for someone with schizophrenia had signs of depression themselves.', knowSrc: ['carersPindi'],
+    now: [
+      { t: 'Hand over one thing', d: 'Choose one task and ask one person by name: “Can you sit with Abbu on Sunday, from four to six?”' },
+      { t: 'Keep one hour that is yours', d: 'Put it in the week like a doctor’s appointment. Looking after yourself is good for them as well.', to: '/lifestyle', go: 'Pick something small' },
+      { t: 'Say the hard part out loud', d: 'You can love someone and be tired of caring for them. A counsellor has heard it before and will not judge you.', to: '/helplines', go: 'Talk to someone' },
+    ],
+    help: ['You have felt low most days for two weeks', 'You are getting ill yourself', 'You are afraid of what you might say or do'], helpText: 'Tell your own doctor that you care for someone. It is part of your health, not a complaint.', helpSrc: ['mindCarerSelf'],
+    urgent: 'If you feel you can’t go on, or you are afraid you might hurt the person you care for, please reach a person now.',
+    other: 'Don’t say “you’re so strong.” Take a shift. Bring cooked food, sit with the patient, and send them out for an hour.',
   },
 ]
 export const topicById = (id?: string) => TOPICS.find((x) => x.id === id)

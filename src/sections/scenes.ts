@@ -7,7 +7,7 @@
    and four more for the answers on the home page: a night, one seedling, two lanterns side by side, two people under one umbrella.
    A scene is [top of the sky, foot of the sky, what is far away, what is near]. var(--rm) is the colour of the card or page it
    stands in, so the ground runs into it without an edge. */
-export type SceneKind = 'understand' | 'loop' | 'toolkit' | 'lifestyle' | 'community' | 'night' | 'seed' | 'near' | 'friend'
+export type SceneKind = 'understand' | 'loop' | 'toolkit' | 'lifestyle' | 'community' | 'night' | 'seed' | 'near' | 'friend' | 'chai'
 
 /** A group that slides a little with the pointer: the larger z, the nearer it is. */
 export const layer = (z: number, s: string) => `<g class="rm-l" style="--z:${z}">${s}</g>`
@@ -53,6 +53,10 @@ export const SCENES: Record<SceneKind, [string, string, string, string]> = {
     layer(12, hill('#26385a', 'M-40 232 C50 204 130 226 210 220 S350 200 440 222'))
     + layer(16, [[110, 0], [150, 0.7], [196, 1.3], [238, 0.4], [284, 1], [318, 1.6], [84, 1.2]].map(([x, d]) => `<path class="rm-drop" style="--d:${d}s" d="M${x} 96 l-4 13" stroke="#b9c9ea" stroke-width="2" stroke-linecap="round"/>`).join(''))
     + layer(24, `<path d="M146 270 V214 L186 184 L226 214 V270Z" fill="#182440"/><path d="M212 200 v-22 h11 v30Z" fill="#182440"/><rect class="rm-lamp" x="174" y="222" width="24" height="26" rx="4" fill="#ffc97e"/><path d="M186 222 v26 M174 235 h24" stroke="#182440" stroke-width="2.5"/>`) + ground],
+  // a cup of chai on the sill at dusk, still too hot to drink
+  chai: ['#6d2c1b', '#e39a6b', layer(6, `<g class="rm-sun"><circle cx="200" cy="196" r="62" fill="#ffd9a0" opacity=".25"/><circle cx="200" cy="196" r="38" fill="#f7cf95"/></g>`),
+    layer(12, hill('#a5472d', 'M-40 238 C60 212 140 234 220 228 S350 208 440 230')) + ground
+    + layer(26, `<ellipse cx="196" cy="274" rx="66" ry="10" fill="#f3d6b4"/><path d="M158 206h76l-9 58q-2 8-10 8h-38q-8 0-10-8z" fill="#fff8ea"/><path d="M231 218q27 0 23 20q-4 17-30 14" fill="none" stroke="#fff8ea" stroke-width="8"/><path d="M163 215h66l-2 9h-62z" fill="#c08552"/>${[178, 196, 214].map((x, k) => `<path class="rm-mote" style="--d:${k * 0.9}s" d="M${x} 200q-8-10 0-20t0-20" fill="none" stroke="#fff3e6" stroke-width="4" stroke-linecap="round"/>`).join('')}`)],
   // one seedling in a small pot: small is enough
   seed: ['#5f8776', '#cfd9b8', layer(6, `<g class="rm-sun"><circle cx="200" cy="206" r="58" fill="#ffe3b0" opacity=".3"/><circle cx="200" cy="206" r="36" fill="#f6c98d"/></g>`),
     layer(12, hill('#7c9d86', 'M-40 236 C60 210 140 232 220 226 S350 206 440 228')) + ground

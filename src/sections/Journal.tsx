@@ -53,7 +53,7 @@ export function Journal() {
   const avgSleep = logged ? (days.reduce((a, d) => a + (d.e?.sleep ?? 0), 0) / logged).toFixed(1) : '–'
 
   return (
-    <section className="zone py-20">
+    <section id="journal-h" className="zone py-20">
       <div className="mx-auto grid max-w-[84rem] gap-10 px-5 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
           <p className="label">daily check-in · private to this device</p>

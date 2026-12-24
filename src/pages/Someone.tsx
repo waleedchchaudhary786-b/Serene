@@ -1,3 +1,6 @@
+import { Jump } from '../components/Jump'
+import { useHashSpot } from '../utils/hash'
+import { KindForward } from '../sections/care/KindForward'
 import { Ico, type IcoName } from '../components/Ico'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -39,7 +42,7 @@ const OPENERS = [
 ]
 
 export default function Someone() {
-  const { t } = useLang()
+  const { t } = useLang(); useHashSpot()
   const [i, setI] = useState(0)
   const [dir, setDir] = useState(1)
   const [copied, setCopied] = useState(-1)
@@ -51,6 +54,7 @@ export default function Someone() {
     <div className="zone min-h-full">
       <PageHeader art="someone" label="For family and friends" title="Worried about someone?"
         purpose="Five steps you can take tonight. You don’t need training. Being the person who asks can make a real difference." />
+      <Jump className="pb-8" items={[['prac-h', 'Practise it'], ['open-h', 'A first message'], ['danger-h', 'If they are in danger'], ['fwd-h', 'Forward something kinder']]} />
       <div className="mx-auto max-w-[84rem] space-y-10 px-5 pb-20">
         <div className="card relative overflow-hidden p-5 sm:p-8" {...swipe}>
           {/* the path: five stones, the walked part glowing */}
@@ -123,6 +127,7 @@ export default function Someone() {
             </div>
           </section>
         </div>
+        <Reveal><KindForward /></Reveal>
       </div>
       <NextRoom from="/understand" />
     </div>

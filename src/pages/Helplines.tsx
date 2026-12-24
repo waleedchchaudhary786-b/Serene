@@ -1,3 +1,4 @@
+import { Jump } from '../components/Jump'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
@@ -23,11 +24,12 @@ export default function Helplines() {
     <div className="zone min-h-full">
       <PageHeader art="helplines" label="Directory" title="Helplines & care"
         purpose="Free, confidential lines you can call today, and places across Pakistan where you can be seen in person or online." />
+      <Jump className="pb-9" items={[['who-h', 'Who to call'], ['lines', 'All helplines'], ['mine-h', 'My people'], ['say-h', 'What to say'], ['cities-h', 'Care near you']]} />
       <div className="mx-auto max-w-[84rem] space-y-12 px-5 pb-16">
         <AwakeNow list={list} />
         <WhoToCall />
-        {groups.map(([title, kinds]) => (
-          <section key={title}>
+        {groups.map(([title, kinds], n) => (
+          <section key={title} id={n ? undefined : 'lines'}>
             <Reveal><h2 className="label mb-4 flex items-center gap-3"><span className="h-px w-8 origin-left bg-muted/50" aria-hidden="true" />{title}</h2></Reveal>
             <Reveal stagger={0.06} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {list.filter((h) => kinds.includes(h.kind)).map((h) => <HelplineCard key={h.id} h={h} />)}

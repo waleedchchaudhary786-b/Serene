@@ -58,9 +58,10 @@ const Understand = lazy(pages.Understand), Loop = lazy(pages.Loop), Toolkit = la
 const Community = lazy(pages.Community), Companion = lazy(pages.Companion), Evidence = lazy(pages.Evidence)
 // Overlays that open on demand load on first use, and are fetched quietly once the page is idle,
 // so the one-minute reset is still instant when someone reaches for it.
-const loadSearch = () => import('./components/Search'), loadReset = () => import('./components/Reset'), loadSpace = () => import('./components/YourSpace')
+const loadSearch = () => import('./components/Search'), loadReset = () => import('./components/Reset'), loadSpace = () => import('./components/YourSpace'), loadChai = () => import('./components/Chai')
 const SearchPalette = lazy(() => loadSearch().then((m) => ({ default: m.SearchPalette })))
 const Reset = lazy(() => loadReset().then((m) => ({ default: m.Reset })))
+const Chai = lazy(() => loadChai().then((m) => ({ default: m.Chai })))
 const YourSpace = lazy(() => loadSpace().then((m) => ({ default: m.YourSpace })))
 const Staff = lazy(pages.Staff), Progress = lazy(pages.Progress), Mirror = lazy(pages.Mirror), Programs = lazy(pages.Programs)
 const Sitting = lazy(pages.Sitting), Topics = lazy(pages.Topics), Care = lazy(pages.Care)
@@ -100,12 +101,13 @@ export default function App() {
   const [search, setSearch] = useState(false)
   const [reset, setReset] = useState(false)
   const [space, setSpace] = useState(false)
+  const [chai, setChai] = useState(false)
   // an overlay stays mounted once it has been opened, so its closing animation still plays
-  const [seen, setSeen] = useState({ search: false, reset: false, space: false })
-  useEffect(() => { if (search || reset || space) setSeen((x) => ({ search: x.search || search, reset: x.reset || reset, space: x.space || space })) }, [search, reset, space])
+  const [seen, setSeen] = useState({ search: false, reset: false, space: false, chai: false })
+  useEffect(() => { if (search || reset || space || chai) setSeen((x) => ({ search: x.search || search, reset: x.reset || reset, space: x.space || space, chai: x.chai || chai })) }, [search, reset, space, chai])
   useEffect(() => {
     const idle = (window as Window & { requestIdleCallback?: (f: () => void) => number }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 2500))
-    idle(() => { loadReset(); loadSearch(); loadSpace() })
+    idle(() => { loadReset(); loadSearch(); loadSpace(); loadChai() })
   }, [])
   const prefs = usePrefs()
   useEffect(prefetchAll, [])
@@ -122,7 +124,7 @@ export default function App() {
   useEffect(() => { initNative(() => nav(-1)) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <HelpCtx.Provider value={{ open: () => setHelp(true), search: () => setSearch(true), reset: () => setReset(true), space: () => setSpace(true) }}>
+    <HelpCtx.Provider value={{ open: () => setHelp(true), search: () => setSearch(true), reset: () => setReset(true), space: () => setSpace(true), chai: () => setChai(true) }}>
     <MotionConfig reducedMotion={prefs.calm ? 'always' : 'user'}>
       <div className="grain flex min-h-[100dvh] flex-col pt-[env(safe-area-inset-top)] pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0">
         <SmoothScroll /><FarRest /><Intro /><Cursor />
@@ -170,6 +172,7 @@ export default function App() {
         {(seen.search || search) && <Suspense fallback={null}><SearchPalette open={search} onClose={() => setSearch(false)} /></Suspense>}
         <HelpSheet open={help} onClose={() => setHelp(false)} />
         {(seen.reset || reset) && <Suspense fallback={null}><Reset open={reset} onClose={() => setReset(false)} /></Suspense>}
+        {(seen.chai || chai) && <Suspense fallback={null}><Chai open={chai} onClose={() => setChai(false)} /></Suspense>}
         {(seen.space || space) && <Suspense fallback={null}><YourSpace open={space} onClose={() => setSpace(false)} /></Suspense>}
         <OfflineNote />
       </div>

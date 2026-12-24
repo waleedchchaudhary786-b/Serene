@@ -974,3 +974,13 @@ html.calm .pw-boat { animation: none !important; offset-distance: 38%; }
 .vs-wave { transform-box: fill-box; transform-origin: 90% 95%; animation: vs-wave 2.6s ease-in-out infinite; } @keyframes vs-wave { 0%, 55%, 100% { transform: rotate(0); } 12%, 36% { transform: rotate(-9deg); } 24%, 46% { transform: rotate(7deg); } }
 .vs-draw { stroke-dasharray: 1 1; animation: vs-draw 7s ease-in-out infinite; } @keyframes vs-draw { 0% { stroke-dashoffset: 1; } 35%, 92% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .vs-float, .vs-wave, .vs-draw { animation: none; } }
+
+/* one cup of chai (components/Chai.tsx) */
+.ch-on .ch-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: ch-flame 1.1s ease-in-out infinite; } @keyframes ch-flame { 50% { transform: scale(0.9, 1.22); } }
+.ch-on .ch-steam { animation: ch-steam 4s ease-in-out infinite; } @keyframes ch-steam { 0% { opacity: 0; transform: translateY(10px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+
+/* "on this page": one row you can slide on a phone, fading at the edge so it is plain there is more; several rows on a computer */
+.jump-row { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; margin-inline: -1.25rem; padding-inline: 1.25rem 2.5rem; padding-block: 2px; -webkit-mask: linear-gradient(90deg, #000 86%, transparent); mask: linear-gradient(90deg, #000 86%, transparent); scroll-snap-type: x proximity; scroll-padding-inline: 1.25rem; }
+.jump-row > li { flex: none; scroll-snap-align: start; } .jump-row::-webkit-scrollbar { display: none; }
+html[dir='rtl'] .jump-row { -webkit-mask: linear-gradient(270deg, #000 86%, transparent); mask: linear-gradient(270deg, #000 86%, transparent); }
+@media (min-width: 64rem) { .jump-row, html[dir='rtl'] .jump-row { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; -webkit-mask: none; mask: none; } }

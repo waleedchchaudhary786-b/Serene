@@ -1,3 +1,4 @@
+import { ChaiBand } from '../sections/care/ChaiBand'
 import { Ico } from '../components/Ico'
 import { BuddyFace } from '../components/chat/Face'
 import type { Expression } from '../services/buddyMood'
@@ -330,6 +331,7 @@ export default function Toolkit() {
           </motion.div>
         </AnimatePresence>
       </section>
+      <ChaiBand className="mx-auto max-w-[84rem] px-5 pb-14 sm:pb-20" />
       <NextRoom from="/toolkit" />
     </>
   )

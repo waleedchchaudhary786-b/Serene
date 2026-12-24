@@ -12,7 +12,7 @@ import { pauseScroll } from './SmoothScroll'
 import { useHelp } from './HelpContext'
 import { detectCrisis } from '../utils/safety'
 
-export type Entry = { t: string; sub: string; g: IcoName; to?: string; state?: object; href?: string; kw?: string; act?: 'reset' | 'space' }
+export type Entry = { t: string; sub: string; g: IcoName; to?: string; state?: object; href?: string; kw?: string; act?: 'reset' | 'space' | 'chai'}
 export const INDEX: Entry[] = [
   { t: 'Understand', sub: 'Guides to suicidal thoughts, low mood, anxiety and insomnia', g: 'mind', to: '/understand' },
   { t: 'Suicidal thoughts guide', sub: 'Understand · warning signs, the next hour, safety plan', g: 'tunnel', to: '/understand', state: { guide: 'thoughts' }, kw: 'suicide die hopeless warning signs friend safety plan' },
@@ -21,6 +21,7 @@ export const INDEX: Entry[] = [
   { t: 'Insomnia guide', sub: 'Understand · bedtime builder, sleep resets', g: 'bed', to: '/understand', state: { guide: 'sleep' }, kw: 'sleep cant sleep night awake bedtime' },
   { t: 'The Loop', sub: 'How stress, worry and poor sleep feed each other', g: 'cycle', to: '/loop', kw: 'cycle quiz week' },
   { t: 'One-minute reset', sub: 'Breathe, ground, one kind line. Sixty seconds.', g: 'timer', act: 'reset', kw: 'calm now panic quick fast minute anxious heart racing' },
+  { t: 'One cup of chai', sub: 'Ten minutes to sit out an urge: a smoke, a message, a fight', g: 'coffee', act: 'chai', kw: 'urge craving smoke vape cigarette quit text ex regret impulse anger fight stop myself wait delay' },
   { t: 'Your space', sub: 'Text size, calmer motion, vibration, reminders, your data', g: 'settings', act: 'space', kw: 'settings text size font bigger motion animation vibration haptics reminder notification delete erase export data privacy' },
   { t: 'Calm Toolkit', sub: 'Six tools: breathe, ground, thought check, worry jar, unclench, sounds', g: 'lotus', to: '/toolkit', kw: 'urge craving wave surf calm' },
   { t: 'Breathing exercise', sub: 'Toolkit · cyclic sigh, box, long exhale, slow breathing', g: 'wind', to: '/toolkit', state: { tool: 'breathe' }, kw: 'breathe calm' },
@@ -47,7 +48,7 @@ export const INDEX: Entry[] = [
   { t: 'Hope box', sub: 'Your mirror · reasons, people and memories', g: 'hope', to: '/mirror#hope', kw: 'reasons live hope' },
   { t: 'One sitting', sub: 'Fifteen quiet minutes to feel a little lighter, and one small plan', g: 'quarter', to: '/sitting', kw: 'low mood fifteen minutes plan single session motivation stuck' },
   { t: 'Your first visit', sub: 'Who does what, questions to ask, and a note to take', g: 'care', to: '/care', kw: 'therapist psychiatrist psychologist doctor appointment first session what to say register pmdc fee note' },
-  { t: 'Deeper guides', sub: 'Grief, trauma, OCD, after a baby, online blackmail, food, men, homesickness, addiction', g: 'book', to: '/topics', kw: 'topics guides more' },
+  { t: 'Deeper guides', sub: 'Grief, trauma, OCD, anger, voices, caring for someone and more', g: 'book', to: '/topics', kw: 'topics guides more' },
   { t: 'Grief and loss', sub: 'Deeper guide · when someone, or something, is gone', g: 'loss', to: '/topics/grief', kw: 'death died bereavement breakup loss miss ghum' },
   { t: 'After something frightening', sub: 'Deeper guide · flashbacks, nightmares, being on guard', g: 'shock', to: '/topics/trauma', kw: 'trauma ptsd flashback nightmare accident assault abuse flood violence' },
   { t: 'Thoughts that get stuck', sub: 'Deeper guide · OCD and waswas', g: 'repeat', to: '/topics/ocd', kw: 'ocd waswas washing checking intrusive obsessive wudu' },
@@ -57,6 +58,10 @@ export const INDEX: Entry[] = [
   { t: 'Men who carry it quietly', sub: 'Deeper guide · when low mood looks like anger', g: 'men', to: '/topics/men', kw: 'men man boys mard anger husband father brother' },
   { t: 'Far from home', sub: 'Deeper guide · hostels, new cities, working abroad', g: 'away', to: '/topics/away', kw: 'homesick hostel abroad overseas university lonely pardes' },
   { t: 'When a habit takes over', sub: 'Deeper guide · vapes, pills, charas, ice, alcohol', g: 'habit', to: '/topics/habit', kw: 'addiction drugs smoking vape nasha ice charas alcohol pills rehab' },
+  { t: 'Anger that flares up', sub: 'Deeper guide · shouting, breaking things, regret after', g: 'flame', to: '/topics/anger', kw: 'anger angry rage temper shout hit gussa ghussa fight violent' },
+  { t: 'When the world feels different', sub: 'Deeper guide · voices, or fears others don’t share', g: 'mind', to: '/topics/real', kw: 'psychosis schizophrenia bipolar hearing voices jinn saya jadoo paranoid paranoia delusion hallucination watching me' },
+  { t: 'When you are the carer', sub: 'Deeper guide · looking after someone ill', g: 'giving', to: '/topics/carer', kw: 'caregiver carer looking after parent mother father sick burnout tired hospital' },
+  { t: 'Forward something kinder', sub: 'Worried about someone · a picture for the family group', g: 'photo', to: '/someone#forward', kw: 'whatsapp card picture good morning forward share status message image' },
   { t: 'Programs', sub: 'A small step each day for exams, Ramadan and results', g: 'calendar', to: '/programs', kw: 'exam ramadan results matric fsc' },
   { t: 'Your mirror', sub: 'Patterns in your days, and your hope box', g: 'mirror', to: '/mirror', kw: 'patterns recap mood insight' },
   { t: 'Your progress', sub: 'Your garden, streak and badges', g: 'pot', to: '/progress', kw: 'garden streak badges points flame' },
@@ -94,7 +99,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
   }, [q])
   useEffect(() => { setI(0) }, [q])
   useEffect(() => { if (!open) return; setQ(''); setTimeout(() => input.current?.focus(), 50); pauseScroll(true); return () => pauseScroll(false) }, [open])
-  const go = (e: Entry) => { onClose(); if (e.act) { setTimeout(e.act === 'reset' ? help.reset : help.space, 250); return } if (e.href) { location.href = e.href; return } nav(e.to!, { state: e.state }) }
+  const go = (e: Entry) => { onClose(); if (e.act) { setTimeout(e.act === 'reset' ? help.reset : e.act === 'chai' ? help.chai : help.space, 250); return } if (e.href) { location.href = e.href; return } nav(e.to!, { state: e.state }) }
   return (
     <AnimatePresence>
       {open && (

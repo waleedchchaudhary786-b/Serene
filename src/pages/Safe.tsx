@@ -18,7 +18,7 @@ import { buzz, holdAwake } from '../native'
    Built to be readable at a glance: numbers first, then people, then words, then the plan already made. */
 export default function Safe() {
   const reduce = useReducedMotion()
-  const { reset } = useHelp()
+  const { reset, chai } = useHelp()
   const plan = local.get<Record<string, string>>('safety-plan', {})
   const reasons = local.get<string[]>('reasons', [])
   const filled = PLAN.filter(([k]) => plan[k]?.trim())
@@ -113,6 +113,7 @@ export default function Safe() {
 
         <motion.div variants={item} className="mt-6 flex flex-wrap gap-2">
           <button type="button" onClick={reset} className="btn bg-[#e8955a] text-[#1b120c]"><Ico n="wind" size={17} />Breathe with me for a minute</button>
+          <button type="button" onClick={chai} className="btn border border-white/20 text-[#ece6d2]">Stay with me for ten</button>
           <Link to="/toolkit" state={{ tool: 'ground' }} className="btn border border-white/20 text-[#ece6d2] no-underline">Come back to the room <ArrowRight size={16} /></Link>
         </motion.div>
       </motion.div>

@@ -101,7 +101,7 @@ export function Navbar() {
         <nav aria-label="Main" data-tone-over={tone ?? undefined}
           style={!(solid || menu || loc.pathname === '/safe') && tone ? INK[tone] : undefined}
           className={`mx-auto flex max-w-[84rem] items-center gap-1 rounded-full py-1.5 pr-1.5 pl-3 transition-[background-color,border-color,box-shadow,color] duration-500 ease-[var(--ease-exhale)] sm:pl-5
-            ${solid || menu || loc.pathname === '/safe' ? 'border border-line bg-surface/75 shadow-[0_10px_40px_-18px_rgba(20,25,22,0.35)] backdrop-blur-xl' : 'border border-transparent'}`}>
+            ${solid || menu || loc.pathname === '/safe' ? 'border border-line bg-surface/82 shadow-[0_10px_40px_-18px_rgba(20,25,22,0.35)] backdrop-blur-md' : 'border border-transparent'}`}>
           <span className="shrink-0"><Wordmark /></span>
           <ul className="mx-auto hidden items-center lg:flex">
             {NAV.map((n) => (

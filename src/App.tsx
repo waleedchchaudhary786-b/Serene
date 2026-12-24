@@ -19,6 +19,7 @@ import { RouteCurtain } from './components/RouteCurtain'
 import { Island } from './components/Island'
 import { PullToBreathe } from './components/PullToBreathe'
 import { WhatsNew } from './components/WhatsNew'
+import { FarRest } from './components/FarRest'
 import { ReadingProgress } from './components/ReadingProgress'
 import { Celebrate } from './components/practice/Celebrate'
 import { useSearchShortcut } from './components/SearchButton'
@@ -124,7 +125,7 @@ export default function App() {
     <HelpCtx.Provider value={{ open: () => setHelp(true), search: () => setSearch(true), reset: () => setReset(true), space: () => setSpace(true) }}>
     <MotionConfig reducedMotion={prefs.calm ? 'always' : 'user'}>
       <div className="grain flex min-h-[100dvh] flex-col pt-[env(safe-area-inset-top)] pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0">
-        <SmoothScroll /><Intro /><Cursor />
+        <SmoothScroll /><FarRest /><Intro /><Cursor />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2">Skip to content</a>
         <Navbar />
         <main id="main" className="flex flex-1 flex-col">

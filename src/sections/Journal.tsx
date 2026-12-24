@@ -97,6 +97,10 @@ export function Journal() {
             <p className="font-mono text-[0.8rem] text-muted">{logged ? <>{logged} day{logged === 1 ? '' : 's'} logged · avg sleep {avgSleep} h</> : 'nothing logged yet · your first day starts the chart'}</p>
           </div>
           <svg viewBox={`0 0 ${W} ${H + 24}`} className="mt-4 w-full">
+            {logged === 0 && <g aria-hidden="true">{/* an empty field, and one seed in it */}
+              <circle cx={W * 0.72} cy={H * 0.42} r="30" fill="var(--glow)" opacity=".22" /><circle cx={W * 0.72} cy={H * 0.42} r="18" fill="var(--glow)" opacity=".5" />
+              <path d={`M0 ${H * 0.72}C${W * 0.2} ${H * 0.56} ${W * 0.42} ${H * 0.7} ${W * 0.6} ${H * 0.68}S${W * 0.9} ${H * 0.56} ${W} ${H * 0.62}V${H}H0Z`} fill="var(--accent)" opacity=".14" /><path d={`M0 ${H * 0.86}C${W * 0.25} ${H * 0.76} ${W * 0.5} ${H * 0.9} ${W * 0.7} ${H * 0.84}S${W * 0.95} ${H * 0.8} ${W} ${H * 0.82}V${H}H0Z`} fill="var(--accent)" opacity=".22" />
+              <path d={`M${W * 0.36} ${H * 0.84}v-26m0 8q-14 -1 -18 -13q15 -1 18 13m0 -6q14 -1 18 -13q-15 -1 -18 13`} fill="var(--accent)" fillOpacity=".55" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round" /></g>}
             {days.map((d, i) => d.e && (
               <motion.rect key={d.id} x={i * step + step / 2 - 9} width="18" rx="9" fill="var(--accent)" fillOpacity=".18"
                 initial={{ height: 0, y: H - 20 }} animate={{ height: d.e.sleep * 13, y: H - 20 - d.e.sleep * 13 }} transition={{ duration: 0.8, ease: EXHALE, delay: i * 0.03 }} />

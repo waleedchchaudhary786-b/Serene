@@ -1,3 +1,4 @@
+import { LandFoot, Sitter } from '../components/LandFoot'
 import { Jump } from '../components/Jump'
 import { Ico } from '../components/Ico'
 import { useMemo, useState } from 'react'
@@ -36,7 +37,8 @@ export default function Mirror() {
 
         {/* the monthly recap */}
         <Reveal>
-          <section className="relative overflow-hidden rounded-[2rem] bg-[#1d2b45] p-7 text-[#fbf6ee] sm:p-10" aria-labelledby="recap-h">
+          <section className="relative overflow-hidden rounded-[2rem] bg-[#1d2b45] p-7 pb-32 text-[#fbf6ee] sm:p-10 sm:pb-36" aria-labelledby="recap-h">
+            <LandFoot far="#2c3f63" mid="#24355a" near="#131f38" className="h-28 sm:h-32"><path d="M548 176C580 160 620 168 652 158" fill="none" stroke="#f7c27a" strokeOpacity=".5" strokeWidth="3" strokeDasharray="1 10" strokeLinecap="round" /><Sitter x={520} y={190} s={0.8} seat="#3a5080" /><path d="M702 44a17 17 0 1 0 14 26a14 14 0 0 1 -14 -26z" fill="#f3ead2" /></LandFoot>
             <motion.div aria-hidden className="pointer-events-none absolute -right-20 -top-24 size-80 rounded-full blur-3xl" style={{ background: 'radial-gradient(closest-side, rgba(247,170,80,.45), transparent)' }}
               animate={{ scale: [1, 1.12, 1] }} transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }} />
             <div className="relative flex flex-wrap items-end justify-between gap-6">

@@ -1,3 +1,4 @@
+import { LandFoot, Sitter } from '../../components/LandFoot'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, useReducedMotion } from 'motion/react'
 import { motion } from '../../utils/loop'
@@ -59,7 +60,11 @@ export function PractiseTalk() {
         <div className="flex min-h-[30rem] flex-col bg-ink/[0.03] p-4 sm:p-6">
           {!started ? (
             <div className="m-auto text-center">
-              <div className="mx-auto mb-5 flex w-24 justify-center gap-2" aria-hidden="true">{[0, 1, 2].map((k) => <motion.span key={k} className="size-3 rounded-full bg-accent" animate={reduce ? {} : { y: [0, -9, 0] }} transition={{ duration: 1.3, repeat: Infinity, delay: k * 0.16, ease: 'easeInOut' }} />)}</div>
+              {/* the friend, on the step outside, with the phone lighting their face */}
+              <div className="relative mx-auto mb-5 aspect-[5/4] w-[min(18rem,78vw)] overflow-hidden rounded-t-full rounded-b-[1.4rem] bg-[#3f5a78]" aria-hidden="true">
+                <LandFoot far="#4f6c8a" mid="#2f5d50" near="#1f3a33" className="h-[70%]"><circle cx="600" cy="150" r="64" fill="#f7cf95" opacity=".16" /><Sitter x={600} y={190} s={1.25} shirt="#e39f68" seat="#26493f" /></LandFoot>
+                <span className="absolute top-[24%] left-1/2 flex -translate-x-1/2 gap-2 rounded-full rounded-bl-md bg-[#fff8ea] px-4 py-3">{[0, 1, 2].map((k) => <motion.span key={k} className="size-3 rounded-full bg-accent" animate={reduce ? {} : { y: [0, -9, 0] }} transition={{ duration: 1.3, repeat: Infinity, delay: k * 0.16, ease: 'easeInOut' }} />)}</span>
+              </div>
               <p className="serif text-[1.5rem]">Your friend is typing.</p>
               <button type="button" onClick={start} className="btn btn-accent mt-4">Start the practice</button>
             </div>

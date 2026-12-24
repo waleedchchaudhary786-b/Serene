@@ -1,3 +1,4 @@
+import { buzz } from '../../native'
 import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
@@ -88,12 +89,12 @@ export function NextHour({ steps }: { steps: string[] }) {
   const [d, setD] = useState<number[]>([])
   const pct = d.length / steps.length
   return (
-    <div className="grid items-center gap-6 sm:grid-cols-[1fr_8rem]">
+    <div className="grid items-center gap-6 sm:grid-cols-[1fr_9rem]">
       <ol className="space-y-2">
         {steps.map((t, i) => {
           const on = d.includes(i)
           return (
-            <li key={t}><button onClick={() => setD((x) => (on ? x.filter((y) => y !== i) : [...x, i]))} aria-pressed={on}
+            <li key={t}><button onClick={() => { buzz(on ? 'tick' : 'latch'); setD((x) => (on ? x.filter((y) => y !== i) : [...x, i])) }} aria-pressed={on}
               className={`tap flex w-full items-start gap-4 rounded-2xl border px-4 py-3 text-start transition-colors duration-500 ${on ? 'border-accent bg-accent/10' : 'border-line bg-surface'}`}>
               <motion.span animate={{ backgroundColor: on ? 'var(--accent)' : 'rgba(0,0,0,0)', scale: on ? [1, 1.25, 1] : 1 }} transition={{ duration: 0.5 }}
                 className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-accent font-mono text-[0.8rem] text-on-accent">{on ? '✓' : <span className="text-accent">{i + 1}</span>}</motion.span>
@@ -102,10 +103,16 @@ export function NextHour({ steps }: { steps: string[] }) {
           )
         })}
       </ol>
-      <div className="mx-auto grid h-32 w-32 place-items-center">
-        <svg viewBox="0 0 100 100" className="absolute h-32 w-32 -rotate-90"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" strokeWidth="6" />
-          <motion.circle cx="50" cy="50" r="44" fill="none" stroke="var(--glow)" strokeWidth="6" strokeLinecap="round" animate={{ pathLength: pct }} transition={{ duration: 0.8, ease: EXHALE }} /></svg>
-        <span className="serif text-center text-[1rem] leading-tight">{pct === 1 ? <span className="ital text-accent">You did it.</span> : <>{d.length}/{steps.length}<br /><span className="label">steps</span></>}</span>
+      {/* the sun comes up a little with every step */}
+      <div className="mx-auto w-36 text-center">
+        <svg viewBox="0 0 120 120" className="block w-full" role="img" aria-label={`${d.length}/${steps.length}`}>
+          <clipPath id="nh-c"><circle cx="60" cy="60" r="47" /></clipPath>
+          <g clipPath="url(#nh-c)"><motion.rect width="120" height="120" initial={false} animate={{ fill: ['#33466b', '#7d6a80', '#c98a6b', '#efb98c', '#f6d3a8'][Math.round(pct * 4)] }} transition={{ duration: 1.2 }} />
+            <motion.g initial={false} animate={{ y: 58 - pct * 58 }} transition={{ duration: 1.4, ease: EXHALE }}><circle cx="60" cy="44" r="27" fill="#fbe6c2" opacity=".28" /><circle cx="60" cy="44" r="16" fill="#fbe6c2" /></motion.g>
+            <path d="M0 80C24 68 46 76 66 76S100 66 120 72V120H0Z" fill="#4e7565" /><path d="M0 96C30 88 60 98 84 92S110 90 120 92V120H0Z" fill="#2f5d50" /></g>
+          <g transform="rotate(-90 60 60)" fill="none" strokeWidth="6"><circle cx="60" cy="60" r="54" stroke="var(--line)" /><motion.circle cx="60" cy="60" r="54" stroke="var(--glow)" strokeLinecap="round" initial={false} animate={{ pathLength: pct, opacity: pct ? 1 : 0 }} transition={{ duration: 0.8, ease: EXHALE }} /></g>
+        </svg>
+        <p className="serif mt-2 text-[1.1rem]" aria-live="polite">{pct === 1 ? <span className="ital text-accent">You did it.</span> : <><span>{d.length}/{steps.length}</span> <span className="label">steps</span></>}</p>
       </div>
     </div>
   )

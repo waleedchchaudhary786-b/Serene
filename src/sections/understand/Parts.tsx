@@ -1,3 +1,4 @@
+import { CoverLand } from './CoverLand'
 import { Ico, type IcoName } from '../../components/Ico'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence } from 'motion/react'
@@ -57,8 +58,9 @@ export function GuideCover({ g, sections }: { g: Guide; sections: [string, strin
   const c = COVERS[g]
   return (
     <motion.div initial={{ opacity: 0, y: 30, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 1, ease: EXHALE }}
-      className="relative mt-8 overflow-hidden rounded-[2.25rem] p-7 sm:p-12" style={{ background: c.bg, color: c.fg }}>
+      className="relative mt-8 overflow-hidden rounded-[2.25rem] p-7 pb-44 sm:p-12 sm:pb-52" style={{ background: c.bg, color: c.fg }}>
       <CoverArt g={g} />
+      <CoverLand g={g} />
       <div className="relative grid gap-10 lg:grid-cols-[1.3fr_0.7fr]">
         <div>
           <p className="font-mono text-[0.72rem] tracking-[0.18em] uppercase opacity-70">{c.kicker} · {c.mins} min read</p>
@@ -106,10 +108,8 @@ export function CoverArt({ g }: { g: Guide }) {
   )
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
-      {Array.from({ length: 24 }).map((_, k) => <span key={k} className="twinkle absolute h-1 w-1 rounded-full bg-white" style={{ left: `${(k * 37) % 100}%`, top: `${(k * 53) % 70}%`, animationDelay: `${k * 0.3}s` }} />)}
-      <div className="absolute top-8 right-10 h-24 w-24 rounded-full bg-[#ece6d2] shadow-[0_0_60px_10px_rgba(236,230,210,0.3)]">
-        <div className="absolute top-[-8%] left-[28%] h-full w-full rounded-full" style={{ background: '#1d2b45' }} />
-      </div>
+      {Array.from({ length: 24 }).map((_, k) => <span key={k} className="twinkle absolute size-1 rounded-full bg-white max-sm:size-[3px]" style={{ left: `${(k * 37) % 100}%`, top: `${(k * 53) % 70}%`, animationDelay: `${k * 0.3}s` }} />)}
+      <svg viewBox="0 0 100 100" className="absolute top-8 right-8 size-24 overflow-visible"><circle cx="50" cy="50" r="62" fill="#ece6d2" opacity=".07" /><path d="M58 6a45 45 0 1 0 37 66a37 37 0 0 1 -37 -66z" fill="#ece6d2" /></svg>
     </div>
   )
 }

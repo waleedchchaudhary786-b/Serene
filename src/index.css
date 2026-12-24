@@ -984,3 +984,10 @@ html.calm .pw-boat { animation: none !important; offset-distance: 38%; }
 .jump-row > li { flex: none; scroll-snap-align: start; } .jump-row::-webkit-scrollbar { display: none; }
 html[dir='rtl'] .jump-row { -webkit-mask: linear-gradient(270deg, #000 86%, transparent); mask: linear-gradient(270deg, #000 86%, transparent); }
 @media (min-width: 64rem) { .jump-row, html[dir='rtl'] .jump-row { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; -webkit-mask: none; mask: none; } }
+
+/* small movements in the landscapes behind dark panels */
+.cl-glow { animation: cl-glow 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; } @keyframes cl-glow { 50% { filter: brightness(1.12); transform: scale(1.06); } }
+.cl-bell { transform-box: view-box; transform-origin: 640px 94px; animation: cl-bell 2.4s ease-in-out infinite; } @keyframes cl-bell { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+.cl-ring { animation: cl-ring 1.2s ease-out infinite; } @keyframes cl-ring { 0% { opacity: 0.1; } 40% { opacity: 0.85; } 100% { opacity: 0.1; } }
+.cl-brolly { transform-box: view-box; transform-origin: 560px 180px; animation: cl-brolly 7s ease-in-out infinite; } @keyframes cl-brolly { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2.5deg); } }
+@media (prefers-reduced-motion: reduce) { .cl-glow, .cl-bell, .cl-ring, .cl-brolly, .ch-on * { animation: none !important; } }

@@ -1,3 +1,4 @@
+import { LandFoot } from '../components/LandFoot'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useReducedMotion } from 'motion/react'
@@ -169,15 +170,16 @@ export default function Privacy() {
         </div>
 
         {/* what you can do right now */}
-        <Reveal className="relative overflow-hidden rounded-[2rem] bg-ink p-6 text-bg sm:p-9">
+        <Reveal className="relative overflow-hidden rounded-[2rem] bg-[#2f5d50] p-6 pb-28 text-[#f3ecdf] sm:p-9 sm:pb-32">
+          <LandFoot far="#3f6f60" mid="#28503f" near="#1f3f35" className="h-24 sm:h-28"><circle className="cl-glow" cx="640" cy="128" r="46" fill="#f7cf95" opacity=".25" /><path d="M612 184V140L640 116L668 140V184Z" fill="#1b352d" /><rect x="630" y="146" width="20" height="38" rx="10" fill="#f7c873" /></LandFoot>
           <motion.span aria-hidden="true" className="absolute -right-24 -bottom-24 size-80 rounded-full bg-[radial-gradient(circle,rgba(233,180,140,0.35),transparent_65%)]" animate={{ scale: [1, 1.12, 1] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }} />
-          <p className="relative font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-70">your controls</p>
+          <p className="relative font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-80">your controls</p>
           <h2 className="relative mt-2 text-[2rem] sm:text-[2.6rem]">Take it with you, or <span className="ital">wipe it clean</span></h2>
           <p className="relative mt-2 max-w-[56ch] opacity-80">Your space lets you download everything Serene keeps on this device as a file, or erase all of it and start fresh.</p>
           <div className="relative mt-6 flex flex-wrap gap-2">
-            <button type="button" onClick={help.space} className="btn bg-bg text-ink"><Download size={16} />Download my data</button>
-            <button type="button" onClick={help.space} className="btn border border-bg/30 text-bg"><Trash2 size={16} />Erase everything</button>
-            <a href={`mailto:${CONTACT_EMAIL}`} className="btn border border-bg/30 text-bg no-underline"><Mail size={16} />Email about privacy</a>
+            <button type="button" onClick={help.space} className="btn bg-[#f3ecdf] text-[#1d2320]"><Download size={16} />Download my data</button>
+            <button type="button" onClick={help.space} className="btn border border-[#f3ecdf]/50 text-[#f3ecdf]"><Trash2 size={16} />Erase everything</button>
+            <a href={`mailto:${CONTACT_EMAIL}`} className="btn border border-[#f3ecdf]/50 text-[#f3ecdf] no-underline"><Mail size={16} />Email about privacy</a>
           </div>
         </Reveal>
 

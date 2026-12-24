@@ -1,5 +1,5 @@
+import { buzz } from '../native'
 import { Jump } from '../components/Jump'
-import { Ico } from '../components/Ico'
 import { useMemo, useState } from 'react'
 import { AnimatePresence, LayoutGroup } from 'motion/react'
 import { motion } from '../utils/loop'
@@ -69,29 +69,21 @@ function Sprout({ n, on }: { n: number; on: boolean }) {
 }
 
 function Dial({ e, set }: { e: Energy; set: (e: Energy) => void }) {
-  const frac = [1 / 6, 0.5, 1][e]
-  const ang = -120 + frac * 240
+  // the sun stands as high as you do today: just over the hill, half way, or right up. It overshoots a little and settles
+  const [sx, sy] = ([[58, 118], [92, 74], [140, 48]] as const)[e]
   return (
-    <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-10">
-      <div className="relative h-52 w-52 shrink-0">
-        <svg viewBox="0 0 200 200" className="h-full w-full">
-          <path d="M30 140 A 80 80 0 1 1 170 140" fill="none" stroke="var(--line)" strokeWidth="14" strokeLinecap="round" />
-          <motion.path d="M30 140 A 80 80 0 1 1 170 140" fill="none" stroke={LEVELS[e].c} strokeWidth="14" strokeLinecap="round"
-            animate={{ pathLength: frac }} transition={{ duration: 1, ease: EXHALE }} />
-          {/* the needle swings round its pivot like a real gauge: it overshoots a little, wobbles and settles */}
-          <motion.g initial={false} animate={{ rotate: ang }} transition={{ type: 'spring', stiffness: 90, damping: 13 }}
-            style={{ originX: '100px', originY: '100px', transformBox: 'view-box' }}>
-            <path d="M100 38 L104 100 L100 112 L96 100 Z" fill="var(--ink)" />
-            <path d="M100 38 L101.2 70 L98.8 70 Z" fill={LEVELS[e].c} className="transition-[fill] duration-700" />
-          </motion.g>
-          <circle cx="100" cy="100" r="9" fill="var(--ink)" />
-          <circle cx="100" cy="100" r="3" fill="var(--surface)" />
-        </svg>
-        <p className="serif absolute inset-x-0 bottom-3 flex justify-center"><Ico n={(['low', 'half', 'full'] as const)[e]} size={26} /></p>
-      </div>
+    <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-9">
+      <svg viewBox="0 0 280 210" className="block w-full max-w-[19rem] shrink-0 rounded-t-full sm:w-64" aria-hidden="true">
+        <motion.rect width="280" height="210" initial={false} animate={{ fill: ['#c98a6b', '#efc39a', '#d9e6dc'][e] }} transition={{ duration: 1.4 }} />
+        <path d="M44 150A98 98 0 0 1 236 150" fill="none" stroke="#1d2320" strokeOpacity=".32" strokeWidth="2" strokeDasharray="1 8" strokeLinecap="round" />
+        <motion.g initial={false} animate={{ x: sx, y: sy }} transition={{ type: 'spring', stiffness: 60, damping: 9 }}><motion.circle r="40" fill="#fbe6c2" initial={false} animate={{ opacity: [0.2, 0.35, 0.5][e], scale: [0.8, 1, 1.2][e] }} transition={{ duration: 1.2 }} /><circle r="21" fill={['#d9743f', '#e8955a', '#f2b04e'][e]} className="transition-[fill] duration-1000" /></motion.g>
+        <path d="M0 138C44 112 96 130 142 134S232 110 280 124V210H0Z" fill="#8fae9c" /><path d="M0 164C60 146 122 166 176 160S244 148 280 154V210H0Z" fill="#5f8a78" />
+        {[0, 1, 2].map((k) => <motion.g key={k} initial={false} animate={{ scale: k <= e ? 1 : 0.35, opacity: k <= e ? 1 : 0.45 }} transition={{ type: 'spring', stiffness: 120, damping: 10, delay: k * 0.08 }} style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}><path d={`M${104 + k * 38} 178V${156 - k * 9}`} stroke="#26493f" strokeWidth="3.4" strokeLinecap="round" /><path d={`M${104 + k * 38} ${164 - k * 8}q-4 -12 -17 -12q2 12 17 12zM${104 + k * 38} ${160 - k * 9}q4 -12 17 -12q-2 12 -17 12z`} fill="#26493f" /></motion.g>)}
+        <path d="M0 184C70 170 140 188 200 180S262 174 280 178V210H0Z" fill="#2f5d50" />
+      </svg>
       <div className="grid w-full gap-2">
         {LEVELS.map((l, k) => (
-          <button key={l.t} onClick={() => set(k as Energy)} aria-pressed={e === k}
+          <button key={l.t} onClick={() => { set(k as Energy); buzz('snap') }} aria-pressed={e === k}
             className={`tap relative overflow-hidden rounded-2xl border px-5 py-3 text-start transition-colors duration-500 ${e === k ? 'border-transparent' : 'border-line bg-surface'}`} style={e === k ? { color: (l as { ink?: string }).ink ?? '#fff' } : undefined}>
             {e === k && <motion.span layoutId="lvl" className="absolute inset-0" style={{ background: l.c }} transition={LIQUID} />}
             <span className="relative flex items-center justify-between gap-3">
@@ -118,17 +110,23 @@ function Plant({ n }: { n: number }) {
   const g = Math.min(n, 6)
   const pop = { type: 'spring', stiffness: 110, damping: 11 } as const
   return (
-    <svg viewBox="0 0 160 200" className="h-48 w-40 overflow-visible" aria-label={`${n} small things done today`}>
-      <path d="M40 160 h80 l-10 36 h-60z" fill="var(--peach)" />
-      <rect x="34" y="150" width="92" height="14" rx="4" fill="#c98b6b" />
+    <svg viewBox="-20 -8 200 218" className="block w-full max-w-[14rem] shrink-0" role="img" aria-label={`${n} small things done today`}>
+      {/* the window it stands in: the morning outside gets a little brighter with every small thing */}
+      <clipPath id="pl-w"><path d="M-6 188V84a86 86 0 0 1 172 0V188Z" /></clipPath>
+      <g clipPath="url(#pl-w)"><motion.rect x="-6" y="-4" width="172" height="194" initial={false} animate={{ fill: ['#e4d3b8', '#ecd2ae', '#f2d5a8', '#f8dcae'][Math.min(3, Math.ceil(n / 2))] }} transition={{ duration: 1.4 }} />
+        <motion.g initial={false} animate={{ y: 64 - Math.min(n, 6) * 9 }} transition={{ duration: 1.6, ease: EXHALE }}><circle cx="122" cy="52" r="25" fill="#fff6e4" opacity=".5" /><circle cx="122" cy="52" r="14" fill="#f2b04e" opacity=".85" /></motion.g>
+        <path d="M-6 132C30 112 70 128 104 122S150 112 166 116V190H-6Z" fill="#a9c1ae" /><path d="M-6 158C40 144 86 158 126 150L166 146V190H-6Z" fill="#7fa08d" /></g>
+      <path d="M-18 188H178V198Q178 204 172 204H-12Q-18 204 -18 198Z" fill="#b98a55" />
+      <path d="M42 158 h76 l-10 32 h-56z" fill="#c9714a" /><path d="M42 158h76l-2 7H44z" fill="#a9532f" />
+      <rect x="35" y="149" width="90" height="12" rx="4" fill="#d9855a" />
       {/* the whole plant sways a little once it is in flower */}
       <motion.g animate={n >= 7 ? { rotate: [-1.5, 1.5, -1.5] } : { rotate: 0 }} transition={{ duration: 6, repeat: n >= 7 ? Infinity : 0, ease: 'easeInOut' }}
         style={{ originX: '80px', originY: '150px', transformBox: 'view-box' }}>
-        <motion.path d="M80 150 C 80 120 82 90 80 40" stroke="var(--accent)" strokeWidth="4" fill="none" strokeLinecap="round"
+        <motion.path d="M80 150 C 80 120 82 90 80 40" stroke="#2f5d50" strokeWidth="4" fill="none" strokeLinecap="round"
           animate={{ pathLength: 0.15 + g * 0.14 }} transition={{ duration: 1.2, ease: EXHALE }} />
         {LEAVES.map(([x, y, s], k) => (
           <g key={k}>
-            <motion.path d={`M${x} ${y} q ${s * 26} -6 ${s * 30} -24 q ${s * -22} 0 ${s * -30} 24z`} fill="var(--accent)"
+            <motion.path d={`M${x} ${y} q ${s * 26} -6 ${s * 30} -24 q ${s * -22} 0 ${s * -30} 24z`} fill="#2f5d50"
               initial={false} animate={{ scale: k < g ? 1 : 0, opacity: k < g ? 1 : 0 }} style={{ originX: s < 0 ? 1 : 0, originY: 1 }} transition={pop} />
             {/* a small blossom at the leaf's tip */}
             <motion.g initial={false} animate={{ scale: n >= 8 + k ? 1 : 0, opacity: n >= 8 + k ? 1 : 0 }} transition={pop}

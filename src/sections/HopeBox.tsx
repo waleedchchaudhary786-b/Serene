@@ -66,17 +66,31 @@ export function HopeBox() {
           {[2, 1].map((k) => <div key={k} className="absolute inset-0 rounded-[2rem] border border-line bg-surface" style={{ transform: `translate(${k * 8}px, ${k * 8}px) rotate(${k * 2}deg)`, opacity: 0.6 - k * 0.15 }} />)}
           <AnimatePresence mode="wait">
             <motion.div key={deal} initial={{ rotateY: -110, x: -60, opacity: 0 }} animate={{ rotateY: 0, x: 0, opacity: 1 }} exit={{ rotateY: 90, x: 60, opacity: 0 }} transition={{ duration: 0.8, ease: EXHALE }}
-              className="absolute inset-0 flex flex-col justify-between rounded-[2rem] p-7 text-[#fff6ec] shadow-[0_30px_60px_-30px_rgba(20,25,22,0.6)]"
+              className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[2rem] p-7 text-[#fff6ec] shadow-[0_30px_60px_-30px_rgba(20,25,22,0.6)]"
               style={{ background: shown ? `radial-gradient(circle at 30% 20%, ${K(shown.kind).c}dd, ${K(shown.kind).c})` : 'linear-gradient(160deg,#2f5d50,#1f3a33)' }}>
               <span className="font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-80">{shown ? K(shown.kind).t : 'your hope box'}</span>
               <p className="serif text-[1.8rem] leading-snug">{shown ? shown.text : items.length ? 'Ready when you are.' : 'Add a few things, then open the box.'}</p>
-              <Ico n={shown ? K(shown.kind).g : 'hope'} size={48} stroke={1.4} className="opacity-50" />
+              {shown ? <Ico n={K(shown.kind).g} size={48} stroke={1.4} className="opacity-50" /> : <Box full={items.length} />}
             </motion.div>
           </AnimatePresence>
         </div>
         <button onClick={draw} disabled={!items.length} className="btn btn-accent mt-8 h-14 px-8 text-base disabled:opacity-40"><Shuffle size={18} />{shown ? 'Another card' : 'Open the box'}</button>
       </div>
     </div>
+  )
+}
+
+/** A small wooden box with its lid up. What you put in it stands up out of it, and it glows a little more with each thing. */
+function Box({ full }: { full: number }) {
+  return (
+    <svg viewBox="0 0 260 150" aria-hidden="true" className="-mx-7 -mb-7 block w-[calc(100%+3.5rem)] max-w-none">
+      <path d="M0 112C60 96 130 114 180 106S240 98 260 102V150H0Z" fill="#173029" /><circle className="cl-glow" cx="130" cy="74" r="62" fill="#f7cf95" opacity={0.12 + Math.min(full, 5) * 0.05} />
+      <path d="M78 74L66 34H194L182 74Z" fill="#6d3a1f" /><path d="M86 70L77 41H183L174 70Z" fill="#4d2814" />
+      <g><motion.g initial={false} animate={{ y: full > 0 ? 0 : 16 }} transition={{ duration: 0.9, ease: EXHALE }}><rect x="92" y="46" width="30" height="40" rx="3" fill="#f3e2c4" transform="rotate(-8 107 66)" /><path d="M99 74l8 -11l6 7l4 -4l5 8z" fill="#5f8a78" transform="rotate(-8 107 66)" /></motion.g>
+        <motion.g initial={false} animate={{ y: full > 1 ? 0 : 20 }} transition={{ duration: 0.9, delay: 0.08, ease: EXHALE }}><rect x="122" y="42" width="34" height="44" rx="3" fill="#fff8ea" transform="rotate(5 139 64)" /><path d="M129 54h20M129 62h20M129 70h12" stroke="#b04a2e" strokeWidth="2.4" strokeLinecap="round" transform="rotate(5 139 64)" /></motion.g>
+        <motion.path d="M164 80C158 62 172 52 178 60C184 52 198 62 178 82Z" fill="#d9694c" initial={false} animate={{ y: full > 2 ? 0 : 20 }} transition={{ duration: 0.9, delay: 0.16, ease: EXHALE }} /></g>
+      <path d="M70 76H190L182 128H78Z" fill="#8a5a2b" /><path d="M66 72H194V82H66Z" fill="#a8723c" /><path d="M96 100h68M94 112h72" stroke="#6d3a1f" strokeWidth="2" opacity=".6" /><rect x="121" y="76" width="18" height="16" rx="3" fill="#e2b169" />
+    </svg>
   )
 }
 

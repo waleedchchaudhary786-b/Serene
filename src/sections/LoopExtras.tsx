@@ -1,3 +1,4 @@
+import { LandFoot } from '../components/LandFoot'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence } from 'motion/react'
 import { motion } from '../utils/loop'
@@ -19,8 +20,10 @@ export function InTheBody() {
       <Reveal stagger={0.12} className="mt-10 grid gap-4 md:grid-cols-3">
         {items.map((it) => (
           <div key={it.t} className="card h-full overflow-hidden p-6">
-            <LiveArt>{(live, turn) => <svg key={turn} viewBox="0 0 200 80" className="h-20 w-full">
-              {it.art === 'pulse' && <motion.path d="M0 40 H60 L72 14 L86 66 L98 30 L108 40 H200" fill="none" stroke={it.c} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
+            <div className="relative -mx-6 -mt-6 mb-5 overflow-hidden px-8 pt-7 pb-12" style={{ background: it.c }}>
+            <LandFoot far="rgb(0 0 0 / .1)" near="rgb(0 0 0 / .17)" className="h-20" />
+            <LiveArt>{(live, turn) => <svg key={turn} viewBox="0 0 200 80" className="relative h-20 w-full">
+              {it.art === 'pulse' && <motion.path d="M0 40 H60 L72 14 L86 66 L98 30 L108 40 H200" fill="none" stroke="#fff4e4" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
                 initial={{ pathLength: 0 }} animate={live ? { pathLength: 1 } : { pathLength: 1 }} transition={live ? { duration: 1.6, repeat: Infinity, repeatDelay: 0.6, ease: 'easeInOut' } : { duration: 0 }} />}
               {/* waves of alertness: they settle for a moment, a thought pops up, and they rise again */}
               {it.art === 'waves' && <>
@@ -30,19 +33,20 @@ export function InTheBody() {
                 </defs>
                 <g mask="url(#lp-wave-mask)">{[0, 1, 2].map((k) => {
                   const y = 36 + k * 7
-                  return <motion.path key={k} d={`M0 ${y} Q25 ${y - 38} 50 ${y} T100 ${y} T150 ${y} T200 ${y} T250 ${y} T300 ${y}`} fill="none" stroke={it.c} strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" opacity={1 - k * 0.3}
+                  return <motion.path key={k} d={`M0 ${y} Q25 ${y - 38} 50 ${y} T100 ${y} T150 ${y} T200 ${y} T250 ${y} T300 ${y}`} fill="none" stroke="#fff4e4" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" opacity={1 - k * 0.3}
                     initial={{ x: 0, scaleY: 1 }} animate={live ? { x: [0, -100], scaleY: [1, 0.18, 0.18, 1.2, 1] } : { x: 0, scaleY: 1 }}
                     transition={live ? { x: { duration: 5 + k * 2, repeat: Infinity, ease: 'linear' }, scaleY: { duration: 7, times: [0, 0.5, 0.6, 0.72, 1], repeat: Infinity, delay: k * 0.12, ease: 'easeInOut' } } : { duration: 0 }} />
                 })}</g>
-                {[[58, 14], [102, 8], [144, 15]].map(([x, y], k) => <motion.circle key={`th${k}`} cx={x} cy={y} r="3" fill={it.c} initial={{ opacity: 0, y: 8 }}
+                {[[58, 14], [102, 8], [144, 15]].map(([x, y], k) => <motion.circle key={`th${k}`} cx={x} cy={y} r="3" fill="#fff4e4" initial={{ opacity: 0, y: 8 }}
                   animate={live ? { opacity: [0, 0, 0.9, 0, 0], y: [8, 8, 0, -5, -5] } : { opacity: 0, y: 8 }}
                   transition={live ? { duration: 7, times: [0, 0.62, 0.72, 0.88, 1], repeat: Infinity, delay: k * 0.18, ease: 'easeInOut' } : { duration: 0 }} />)}
               </>}
-              {it.art === 'volume' && [0, 1, 2, 3, 4, 5, 6].map((k) => <motion.rect key={k} x={20 + k * 24} width="12" rx="6" fill={it.c}
+              {it.art === 'volume' && [0, 1, 2, 3, 4, 5, 6].map((k) => <motion.rect key={k} x={20 + k * 24} width="12" rx="6" fill="#fff4e4"
                 initial={{ height: 20 + k * 7, y: 30 - k * 3.5 }}
                 animate={live ? { height: [20 + k * 7, 10 + k * 2, 20 + k * 7], y: [30 - k * 3.5, 35 - k, 30 - k * 3.5] } : { height: 20 + k * 7, y: 30 - k * 3.5 }} transition={live ? { duration: 3.2, repeat: Infinity, delay: k * 0.16, ease: [0.37, 0, 0.63, 1] } : { duration: 0.8, ease: [0.37, 0, 0.63, 1] }} />)}
             </svg>}</LiveArt>
-            <h3 className="mt-4 text-[1.7rem]" style={{ color: it.c }}>{it.t}</h3>
+            </div>
+            <h3 className="text-[1.7rem]">{it.t}</h3>
             <p className="mt-2 text-[0.98rem] text-muted">{it.d}</p>
             <SourceTag ids={[...it.src]} className="mt-3" />
           </div>

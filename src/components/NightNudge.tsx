@@ -22,7 +22,7 @@ export function NightNudge() {
   return (
     <AnimatePresence>
       {show && theme === 'day' && (
-        <motion.div role="status" initial={{ opacity: 0, y: 30, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20 }} transition={{ duration: 0.7, ease: EXHALE }}
+        <motion.div role="status" data-nudge initial={{ opacity: 0, y: 30, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20 }} transition={{ duration: 0.7, ease: EXHALE }}
           className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-4 z-40 flex max-w-[22rem] items-center gap-3 rounded-2xl border border-line bg-surface/95 p-3 pl-4 shadow-[0_20px_50px_-24px_rgba(20,25,22,0.5)] backdrop-blur-md lg:bottom-6 lg:left-6">
           <motion.span animate={{ rotate: [0, -12, 0] }} transition={{ duration: 3, repeat: Infinity }}><Moon size={20} className="text-accent" /></motion.span>
           <p className="text-[0.92rem]">It’s late. Switch to the softer night theme?</p>

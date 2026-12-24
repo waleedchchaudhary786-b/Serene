@@ -19,15 +19,17 @@ import { Section, GuideCover, Tunnel, SafetyPlan, BodyMap, BedtimeBuilder, Sleep
 import { Expand, ChipReveal, SignsExplorer, NextHour, Stepper, PanicWave, VolumeDown } from '../sections/understand/Interactive'
 
 function Sources({ ids }: { ids: string[] }) {
+  const [all, setAll] = useState(false), fold = !all && ids.length > 5
   return (
     <div className="border-t border-line py-8">
       <p className="label mb-3">sources for this guide</p>
       <ul className="grid gap-2 sm:grid-cols-2">
-        {ids.map((id) => { const s = SOURCES[id]; return (
-          <li key={id}><a href={s.url} target="_blank" rel="noopener noreferrer" data-cursor="read ↗" className="tilt card relative flex h-full flex-col p-4 no-underline transition-colors duration-300 hover:border-accent">
+        {ids.map((id, i) => { const s = SOURCES[id]; return (
+          <li key={id} className={fold && i > 3 ? 'max-sm:hidden' : undefined}><a href={s.url} target="_blank" rel="noopener noreferrer" data-cursor="read ↗" className="tilt card relative flex h-full flex-col p-4 no-underline transition-colors duration-300 hover:border-accent">
             <span className="label">{s.org}</span><span className="mt-1 text-[0.95rem] text-exit-ink">{s.title} ↗</span></a></li>
         ) })}
       </ul>
+      {fold && <button type="button" onClick={() => setAll(true)} className="btn btn-ghost mt-3 w-full sm:hidden">Show every source for this guide</button>}
       <p className="mt-4 text-[0.85rem] text-muted">General information, not a diagnosis. <Link to="/evidence" className="text-exit-ink underline underline-offset-4">See all of our sources →</Link></p>
     </div>
   )

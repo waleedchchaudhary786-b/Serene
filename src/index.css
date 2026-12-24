@@ -991,3 +991,4 @@ html[dir='rtl'] .jump-row { -webkit-mask: linear-gradient(270deg, #000 86%, tran
 .cl-ring { animation: cl-ring 1.2s ease-out infinite; } @keyframes cl-ring { 0% { opacity: 0.1; } 40% { opacity: 0.85; } 100% { opacity: 0.1; } }
 .cl-brolly { transform-box: view-box; transform-origin: 560px 180px; animation: cl-brolly 7s ease-in-out infinite; } @keyframes cl-brolly { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2.5deg); } }
 @media (prefers-reduced-motion: reduce) { .cl-glow, .cl-bell, .cl-ring, .cl-brolly, .ch-on * { animation: none !important; } }
+[data-menu] [data-nudge] { visibility: hidden; }

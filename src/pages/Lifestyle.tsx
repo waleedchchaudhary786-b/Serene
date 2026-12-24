@@ -205,7 +205,7 @@ export default function Lifestyle() {
           <Plant n={done.length} />
           <div>
             <p className="label">today</p>
-            <p className="serif mt-2 text-[2.4rem] leading-none">{done.length} <span className="text-[1.2rem]">small thing{done.length === 1 ? '' : 's'}</span></p>
+            <p className="serif mt-2 text-[2.4rem] leading-none">{done.length} <span className="text-[1.2rem]">{done.length === 1 ? 'small thing' : 'small things'}</span></p>
             <div className="mt-4 flex items-end justify-center gap-2 sm:justify-start" aria-label="Last 7 days">
               {week.map((w, k) => (
                 <div key={w.key} className="flex flex-col items-center gap-1">

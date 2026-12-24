@@ -102,7 +102,7 @@ export function Chai({ open, onClose }: { open: boolean; onClose: () => void }) 
   const ghost = 'btn border border-[#ece6d2]/30 text-[#ece6d2]'
 
   return (
-    <Sheet open={open} onClose={onClose} id="chai" tone="night" bare label={<>Ten minutes, one urge</>} title={step === 'end' ? <>You <span className="ital">stayed.</span></> : <>One cup of <span className="ital">chai.</span></>}>
+    <Sheet open={open} onClose={onClose} id="chai" tone="night" bare label={<>Ten minutes, one urge</>} title={step === 'end' ? <span className="ital">You stayed.</span> : <>One cup of <span className="ital">chai.</span></>}>
       <AnimatePresence mode="wait" initial={false}>
         {step === 'ask' && (
           <motion.div key="ask" exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }}>

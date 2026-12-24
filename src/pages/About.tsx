@@ -10,7 +10,7 @@ import { REVIEWED } from '../components/Reviewed'
 
 /* Trust: who made this, how the content is checked, and what Serene is not. */
 const CHECKS = [
-  { g: BookOpen, t: 'Every claim has a source', d: 'Advice and practices link to a health authority (NHS, NIMH, WHO and others) or a peer-reviewed study. Tap any § tag to read it.' },
+  { g: BookOpen, t: 'Every claim has a source', d: 'Advice and practices link to a health authority (NHS, NIMH, WHO and others) or a peer-reviewed study. Tap any small book tag to read it.' },
   { g: PhoneCall, t: 'Helplines are re-checked', d: 'Each number shows the month it was last confirmed and where. Numbers and hours change, so we check them every few months.' },
   { g: ShieldCheck, t: 'Safe messaging', d: 'We follow suicide safe-messaging guidance: no methods, no detail about harm, and help is always one tap away.' },
   { g: Users, t: 'A moderated community', d: 'A moderator reads posts before others see them. Posts that sound like a crisis are held privately and the writer is shown help straight away.' },
@@ -27,7 +27,7 @@ export default function About() {
   const studies = Object.values(SOURCES).length
   return (
     <div className="zone min-h-full">
-      <PageHeader art="about" index="§" label="Site information" title="About & how we check"
+      <PageHeader art="about" label="Site information" title="About & how we check"
         purpose="Who made Serene, how the content is checked, what it is not, and how we keep this space safe." />
       <div className="mx-auto max-w-[84rem] space-y-16 px-5 pb-20">
         <section className="grid gap-8 lg:grid-cols-[1fr_1.2fr]" aria-labelledby="who-h">

@@ -21,7 +21,7 @@ export default function Helplines() {
   ]
   return (
     <div className="zone min-h-full">
-      <PageHeader art="helplines" index="§" label="Directory" title="Helplines & care"
+      <PageHeader art="helplines" label="Directory" title="Helplines & care"
         purpose="Free, confidential lines you can call today, and places across Pakistan where you can be seen in person or online." />
       <div className="mx-auto max-w-[84rem] space-y-12 px-5 pb-16">
         <AwakeNow list={list} />

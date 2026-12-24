@@ -1,3 +1,4 @@
+import { Ico } from '../Ico'
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { FAQ, type Faq } from '../../data/faq'
@@ -14,7 +15,7 @@ export function FaqBrowser({ onAsk, compact = false, start = 'feel' }: { onAsk: 
           <button key={x.k} type="button" role="tab" aria-selected={k === x.k} onClick={() => setK(x.k)}
             className={`relative min-h-10 shrink-0 rounded-full px-3.5 py-2 text-[0.86rem] whitespace-nowrap transition-colors duration-300 ${k === x.k ? (x.k === 'safe' ? 'text-on-alert' : 'text-on-accent') : x.k === 'safe' ? 'text-alert' : 'text-muted hover:text-ink'}`}>
             {k === x.k && <motion.span layoutId={compact ? 'faq-tab-mini' : 'faq-tab'} className={`absolute inset-0 rounded-full ${x.k === 'safe' ? 'bg-alert' : 'bg-accent'}`} transition={LIQUID} />}
-            <span className="relative"><span aria-hidden="true" className="mr-1 font-mono">{x.g}</span>{x.t}</span>
+            <span className="relative"><Ico n={x.g} lead />{x.t}</span>
           </button>
         ))}
       </div>

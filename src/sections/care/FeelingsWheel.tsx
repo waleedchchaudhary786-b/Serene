@@ -1,3 +1,4 @@
+import { Ico } from '../../components/Ico'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, useReducedMotion, useInView } from 'motion/react'
 import { motion } from '../../utils/loop'
@@ -11,12 +12,12 @@ import type { ToolKey } from '../../data/tools'
 /* Putting a feeling into words can turn its volume down.
    Six feelings float like petals. Tap one and it blooms in the middle, opening into the words that sit inside it. */
 const CORE = [
-  { k: 'sad', t: 'Sad', g: '◌', c: '#1d2b45', fg: '#eae5d8', words: ['Lonely', 'Hurt', 'Hopeless', 'Disappointed', 'Grieving'], tool: 'kind', why: 'Sadness is lighter when it is shared, so think of one person you could message. Until then, a kinder word helps.' },
-  { k: 'scared', t: 'Scared', g: '✺', c: '#e9b48c', fg: '#1d2320', words: ['Anxious', 'Panicky', 'Insecure', 'Worried', 'Overwhelmed'], tool: 'breathe', why: 'A long, slow breath out tells your body the danger has passed.' },
-  { k: 'angry', t: 'Angry', g: '≈', c: '#b04a2e', fg: '#fff6ec', words: ['Frustrated', 'Irritated', 'Resentful', 'Betrayed', 'Jealous'], tool: 'unclench', why: 'Anger lives in the body. Tensing and letting go burns some of it off safely.' },
-  { k: 'ashamed', t: 'Ashamed', g: '○', c: '#c98b6b', fg: '#1d2320', words: ['Guilty', 'Embarrassed', 'Worthless', 'Exposed', 'Regretful'], tool: 'thought', why: 'Shame often comes with a harsh thought about yourself. Check it as you would for a friend.' },
-  { k: 'numb', t: 'Numb', g: '·', c: '#c9d3c6', fg: '#1d2320', words: ['Empty', 'Flat', 'Tired', 'Disconnected', 'Bored'], tool: 'ground', why: 'When you feel far away, your senses are the quickest way back into the room.' },
-  { k: 'okay', t: 'Okay', g: '✦', c: '#2f5d50', fg: '#f3ecdf', words: ['Calm', 'Relieved', 'Hopeful', 'Grateful', 'Content'], tool: 'breathe', why: 'Worth staying with. Take one slow minute to enjoy it.' },
+  { k: 'sad', t: 'Sad', g: 'sad', c: '#1d2b45', fg: '#eae5d8', words: ['Lonely', 'Hurt', 'Hopeless', 'Disappointed', 'Grieving'], tool: 'kind', why: 'Sadness is lighter when it is shared, so think of one person you could message. Until then, a kinder word helps.' },
+  { k: 'scared', t: 'Scared', g: 'scared', c: '#e9b48c', fg: '#1d2320', words: ['Anxious', 'Panicky', 'Insecure', 'Worried', 'Overwhelmed'], tool: 'breathe', why: 'A long, slow breath out tells your body the danger has passed.' },
+  { k: 'angry', t: 'Angry', g: 'angry', c: '#b04a2e', fg: '#fff6ec', words: ['Frustrated', 'Irritated', 'Resentful', 'Betrayed', 'Jealous'], tool: 'unclench', why: 'Anger lives in the body. Tensing and letting go burns some of it off safely.' },
+  { k: 'ashamed', t: 'Ashamed', g: 'ashamed', c: '#c98b6b', fg: '#1d2320', words: ['Guilty', 'Embarrassed', 'Worthless', 'Exposed', 'Regretful'], tool: 'thought', why: 'Shame often comes with a harsh thought about yourself. Check it as you would for a friend.' },
+  { k: 'numb', t: 'Numb', g: 'numb', c: '#c9d3c6', fg: '#1d2320', words: ['Empty', 'Flat', 'Tired', 'Disconnected', 'Bored'], tool: 'ground', why: 'When you feel far away, your senses are the quickest way back into the room.' },
+  { k: 'okay', t: 'Okay', g: 'happy', c: '#2f5d50', fg: '#f3ecdf', words: ['Calm', 'Relieved', 'Hopeful', 'Grateful', 'Content'], tool: 'breathe', why: 'Worth staying with. Take one slow minute to enjoy it.' },
 ] as const
 const TOOL_NAME: Record<string, string> = { kind: 'Find kinder words', breathe: 'Breathe it down', unclench: 'Unclench', thought: 'Check the thought', ground: 'Ground yourself' }
 const at = (r: number, i: number, n: number, turn = 0) => { const a = (i / n) * Math.PI * 2 - Math.PI / 2 + turn; return { x: Math.cos(a) * r, y: Math.sin(a) * r } }
@@ -99,7 +100,7 @@ export function FeelingsWheel({ onTool }: { onTool: (t: ToolKey) => void }) {
                 <motion.span key={chosen && word ? word : c.t} className="serif relative flex flex-col items-center px-1 text-center leading-none"
                   initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: core !== null && !chosen ? 0 : 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} transition={{ duration: 0.3 }}
                   style={{ fontSize: chosen ? Math.max(15, size * 0.046) : Math.max(13, size * 0.037) }}>
-                  <span aria-hidden="true" className="mb-1 font-mono text-[0.6rem] tracking-[0.16em] uppercase opacity-70">{c.g} {String(i + 1).padStart(2, '0')}</span>
+                  <Ico n={c.g} size="1.7em" className="mb-1" />
                   <span className={chosen && word ? 'ital' : ''}>{chosen && word ? word : c.t}</span>
                 </motion.span>
               </AnimatePresence>
@@ -130,7 +131,7 @@ export function FeelingsWheel({ onTool }: { onTool: (t: ToolKey) => void }) {
       </div>
 
       <div>
-        <p className="label">◎ name it · step {core === null ? 1 : word ? 3 : 2} of 3</p>
+        <p className="label"><Ico n="happy" lead />name it · step {core === null ? 1 : word ? 3 : 2} of 3</p>
         <h3 className="mt-2 text-[2rem]">Name it to <span className="ital text-accent">tame it</span></h3>
         <p className="mt-2 text-[1.08rem]">Putting a feeling into words quietens the brain’s alarm a little. Tap the closest feeling, then the word that fits best. <SourceTag ids={['affectLabel']} /></p>
         <AnimatePresence mode="wait">

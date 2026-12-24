@@ -87,13 +87,26 @@ const ART: Record<TopicId, (l: boolean) => React.ReactNode> = {
       <motion.circle r="5" fill={C} stroke="none" style={{ offsetPath: "path('M32 66 Q80 -6 128 54')" } as React.CSSProperties} animate={l ? { offsetDistance: ['0%', '100%', '0%'] } : { offsetDistance: '50%' }} transition={l ? loop(9) : { duration: 0 }} />
     </>
   ),
-  // a ring that opens, and something small flying out of it
+  // a cage with its door open, and the bird that was in it on its way to the sun
   habit: (l) => (
-    <>
-      <motion.path d="M114 100 A42 42 0 1 1 104 54" strokeWidth="5" animate={l ? { rotate: [0, 10, 0] } : {}} transition={loop(8)} style={{ transformBox: 'view-box' as const, transformOrigin: '80px 82px' }} />
-      {[[70, 88, 1], [96, 62, 0.8], [124, 36, 0.62]].map(([x, y, q], k) => (
-        <motion.path key={k} d={`M${x - 10 * q} ${y - 4 * q} q${6 * q} ${-7 * q} ${10 * q} ${4 * q} q${4 * q} ${-11 * q} ${11 * q} ${-7 * q}`} animate={l ? { opacity: [0.15, 1, 0.15], y: [4, -4, 4] } : {}} transition={loop(4.5, k * 0.6)} />
-      ))}
-    </>
+    <g className="hb" data-on={l ? '' : undefined}>
+      <g className="hb-sun" fill={C} stroke="none"><circle className="hb-halo" cx="126" cy="50" r="35" fillOpacity=".09" /><circle cx="126" cy="50" r="25" fillOpacity=".2" /></g>
+      <path d="M2 17 C26 7 58 12 98 5" />
+      <path d="M26 11 q3 -10 13 -11 q-1 10 -13 11 z M84 8 q8 2 10 11 q-10 -1 -10 -11 z M14 13 q-1 9 6 14 q4 -9 -6 -14 z" fill={C} fillOpacity=".3" strokeWidth="2" />
+      <g className="hb-cage">
+        <path d="M62 10 V36" strokeWidth="2" /><circle cx="62" cy="42" r="6" strokeWidth="2.4" />
+        <path d="M32 124 V78 A30 30 0 0 1 92 78 V124 Z" fill={C} fillOpacity=".08" />
+        <path d="M62 48 V124 M62 48 C50 52 47 64 47 78 V124 M62 48 C74 52 77 64 77 78 V84 M32 84 H92" strokeWidth="2" opacity=".75" />
+        <rect x="26" y="124" width="72" height="9" rx="4.5" fill={C} fillOpacity=".28" />
+        <path className="hb-door" d="M92 84 H118 V124 H92 M105 84 V124 M92 104 H118" strokeWidth="2.2" />
+      </g>
+      {[[105.5, 99], [110, 90], [113.6, 81], [117, 72]].map(([x, y], k) => <circle key={x} className="hb-dot" cx={x} cy={y} r="1.5" fill={C} stroke="none" style={{ '--k': k } as React.CSSProperties} />)}
+      {[[92, 30, 1], [106, 17, 0.72]].map(([x, y, s], k) => <g key={x} transform={`translate(${x} ${y}) scale(${s})`}><g className="hb-far" style={{ '--k': k } as React.CSSProperties}><path className="hb-farwing" d="M-9 -3 Q-4 -7 0 0 Q4 -7 9 -3" strokeWidth="2.4" /></g></g>)}
+      <g className="hb-fly"><g className="hb-soar" fill="var(--glow)" stroke="none">
+        <path className="hb-wing" d="M6 -4 C8 -13 4 -20 -3 -23 C-5 -15 -3 -7 0 -1 Z" opacity=".6" />
+        <path d="M-15 7 L-9 0 C-5 -5 0 -7 5 -7 C7 -11 13 -11 14 -6 L18 -4.4 L14 -3 C13 4 5 8 -3 6 Z" /><circle cx="10.4" cy="-6.2" r="1.1" fill="var(--g)" />
+        <path className="hb-wing" d="M4 -2 C1 -13 -8 -19 -17 -19 C-14 -11 -9 -3 -4 1 Z" />
+      </g></g>
+    </g>
   ),
 }

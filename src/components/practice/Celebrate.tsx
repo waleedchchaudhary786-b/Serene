@@ -1,7 +1,8 @@
+import { BadgeIcon } from './BadgeIcon'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { Award, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { onPractice, CAP, type PracticeEvent, type Badge } from '../../services/practice'
 import { buzz } from '../../native'
 import { Flame } from './Flame'
@@ -104,7 +105,7 @@ export function Celebrate() {
               <motion.span className="mx-auto grid size-24 place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#ffe7a8,#f0a04b_55%,#c9672a)] text-white shadow-[0_14px_40px_-10px_rgba(240,140,60,0.7)]"
                 initial={{ transform: reduce ? 'scale(1) rotate(0deg)' : 'scale(0.4) rotate(-30deg)' }} animate={{ transform: 'scale(1) rotate(0deg)' }}
                 transition={{ type: 'spring', stiffness: 220, damping: 14, delay: 0.15 }}>
-                <Award size={44} strokeWidth={1.6} />
+                <BadgeIcon id={badge.id} size={46} />
               </motion.span>
               <p className="label mt-5">Badge earned</p>
               <h2 className="serif mt-1 text-[2rem] leading-tight">{badge.name}</h2>

@@ -47,7 +47,7 @@ export function TopicCard({ t, i, small = false }: { t: Topic; i: number; small?
 function Shelf() {
   return (
     <div className="zone min-h-full">
-      <PageHeader art="topics" index="❧" label="Deeper guides" title="When it has another name"
+      <PageHeader art="topics" label="Deeper guides" title="When it has another name"
         purpose="Nine short guides for things people here often carry quietly. What it can feel like, what helps today, and when to get help. Every claim links to its source." />
       <div className="mx-auto max-w-[84rem] px-5 pb-20">
         <Reveal stagger={0.08} className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">

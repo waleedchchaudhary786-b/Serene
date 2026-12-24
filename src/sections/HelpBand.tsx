@@ -1,3 +1,4 @@
+import { Ico } from '../components/Ico'
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { HELPLINES } from '../data/helplines'
@@ -12,7 +13,7 @@ export function HelpBand() {
       <div className="mx-auto max-w-[84rem] px-5">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="label">§ directory · free · confidential · no account</p>
+            <p className="label"><Ico n="call" lead />directory · free · confidential · no account</p>
             <SplitText as="h2" inView className="mt-4 block text-[2.8rem] sm:text-[4.2rem]" words={['If', 'today', 'is', ['heavy,', 'ital text-alert'], 'call.']} />
           </div>
           <Link to="/helplines" className="inline-block py-2.5 font-semibold text-exit-ink no-underline hover:underline">Every helpline, incl. outside Pakistan →</Link>

@@ -1,3 +1,4 @@
+import { Ico } from '../components/Ico'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Link, useLocation } from 'react-router-dom'
@@ -21,7 +22,7 @@ import { Expand, ChipReveal, SignsExplorer, NextHour, Stepper, PanicWave, Volume
 function Sources({ ids }: { ids: string[] }) {
   return (
     <div className="border-t border-line py-8">
-      <p className="label mb-3">§ sources for this guide</p>
+      <p className="label mb-3"><Ico n="sources" lead />sources for this guide</p>
       <ul className="grid gap-2 sm:grid-cols-2">
         {ids.map((id) => { const s = SOURCES[id]; return (
           <li key={id}><a href={s.url} target="_blank" rel="noopener noreferrer" data-cursor="read ↗" className="tilt card relative flex h-full flex-col p-4 no-underline transition-colors duration-300 hover:border-accent">
@@ -37,15 +38,15 @@ function Sources({ ids }: { ids: string[] }) {
 function Thoughts() {
   return (
     <>
-      <GuideCover g="thoughts" sections={[['✦ first', 'Start here'], ['◌ the tunnel', 'Why it feels hopeless'], ['§ what can contribute', 'What adds to the weight'], ['§ warning signs', 'Warning signs'], ['→ right now', 'The next hour'], ['♡ plan ahead', 'Your safety plan'], ['♡ for friends', 'Helping a friend'], ['↻ myth or fact', 'Myths and facts']]} />
-      <Section n={1} k="✦ first" title={<>If this is about you, <span className="ital text-accent">thank you for staying.</span></>}>
+      <GuideCover g="thoughts" sections={[['first', 'Start here'], ['the tunnel', 'Why it feels hopeless'], ['what can contribute', 'What adds to the weight'], ['warning signs', 'Warning signs'], ['right now', 'The next hour'], ['plan ahead', 'Your safety plan'], ['for friends', 'Helping a friend'], ['myth or fact', 'Myths and facts']]} />
+      <Section n={1} k="first" title={<>If this is about you, <span className="ital text-accent">thank you for staying.</span></>}>
         <Expand lead="These thoughts are a sign of how much pain you are carrying, not of who you are. They come in waves, and waves pass.">
           <p>Thoughts of not wanting to be alive are more common than people say out loud. They are not weakness. Right now the goal is not to fix your whole life, only to get through the next few hours safely and let someone help.</p>
         </Expand>
         <CrisisCard compact />
       </Section>
-      <Section n={2} k="◌ the tunnel" title="Why everything can feel hopeless"><Tunnel /></Section>
-      <Section n={3} k="§ what can contribute" title="Things that add to the weight">
+      <Section n={2} k="the tunnel" title="Why everything can feel hopeless"><Tunnel /></Section>
+      <Section n={3} k="what can contribute" title="Things that add to the weight">
         <p className="text-muted">Tap any of these to see why it matters.</p>
         <ChipReveal src={['nimhFaq']} items={[
           ['Depression or anxiety', 'Mental health conditions are among the main risk factors. They are treatable.'],
@@ -59,17 +60,17 @@ function Thoughts() {
         ]} />
         <p className="text-[0.95rem] text-muted">Most people with these risk factors never attempt suicide. They are reasons to reach out early, not a prediction.</p>
       </Section>
-      <Section n={4} k="§ warning signs" title="Signs to take seriously"><SignsExplorer /></Section>
-      <Section n={5} k="→ right now" title="Getting through the next hour">
+      <Section n={4} k="warning signs" title="Signs to take seriously"><SignsExplorer /></Section>
+      <Section n={5} k="right now" title="Getting through the next hour">
         <NextHour steps={['Move away from anything you could use to hurt yourself, or go where other people are.', 'Call or message someone. You can just say “I’m not okay and I don’t want to be alone.”', 'Breathe out slowly, longer than you breathe in.', 'Remind yourself: this is the peak of a wave. It will not stay this intense.']} />
         <Link to="/toolkit" state={{ tool: 'breathe' }} className="btn btn-ghost no-underline">Breathe with us →</Link>
       </Section>
-      <Section n={6} k="♡ plan ahead" title="A safety plan, ready for a hard day">
+      <Section n={6} k="plan ahead" title="A safety plan, ready for a hard day">
         <p className="text-muted">In a large study, making a safety plan with follow-up calls halved suicidal behaviour over six months. <SourceTag ids={['safetyPlan']} /></p>
         <SafetyPlan />
         <Reasons />
       </Section>
-      <Section n={7} k="♡ for friends" title="If you’re worried about someone">
+      <Section n={7} k="for friends" title="If you’re worried about someone">
         <Stepper steps={[
           ['Ask directly.', '“Are you thinking about suicide?” Research shows asking does not put the idea in their head.'],
           ['Listen without fixing.', 'You don’t need perfect words. Let them talk, and take them seriously.'],
@@ -80,7 +81,7 @@ function Thoughts() {
         <SourceTag ids={['askReview', 'nimhFaq']} />
         <Link to="/someone" className="btn btn-ghost no-underline">The full step-by-step guide, with words to use →</Link>
       </Section>
-      <Section n={8} k="↻ myth or fact" title="Things people get wrong">
+      <Section n={8} k="myth or fact" title="Things people get wrong">
         <FlipCards items={[
           ['Asking about suicide puts the idea in their head.', 'A review of 13 studies found asking did not increase suicidal thoughts, and talking about it may reduce them.', ['askReview']],
           ['People who talk about it won’t do it.', 'All talk of suicide should be taken seriously and needs attention right away.', ['nimhFaq']],
@@ -97,16 +98,16 @@ function Thoughts() {
 function Low() {
   return (
     <>
-      <GuideCover g="low" sections={[['✦ first', 'Start here'], ['◌ sad or depressed', 'Sadness or depression?'], ['§ how it shows', 'How it can show up'], ['↻ the spiral', 'Why it feeds itself'], ['♡ one small step', 'One small step today'], ['→ what helps', 'What helps it lift'], ['↻ myth or fact', 'Myths and facts']]} />
-      <Section n={1} k="✦ first" title={<>Not laziness. <span className="ital text-accent">Not your fault.</span></>}>
+      <GuideCover g="low" sections={[['first', 'Start here'], ['sad or depressed', 'Sadness or depression?'], ['how it shows', 'How it can show up'], ['the spiral', 'Why it feeds itself'], ['one small step', 'One small step today'], ['what helps', 'What helps it lift'], ['myth or fact', 'Myths and facts']]} />
+      <Section n={1} k="first" title={<>Not laziness. <span className="ital text-accent">Not your fault.</span></>}>
         <Expand lead="Depression is a health condition. It can happen to anyone, and there are treatments that work.">
           <p>The World Health Organization estimates that about 1 in 20 adults worldwide live with it. Among students in Pakistan, a 2025 review of 35 studies found about half reported symptoms. In all, about 32.4 million people in Pakistan need mental health care. If this is you, you are far from the only one. <SourceTag ids={['whoDep', 'pkStudents', 'whoPk2026']} /></p>
         </Expand>
       </Section>
-      <Section n={2} k="◌ sad or depressed" title="Is it sadness, or something heavier?"><SadOrLow />
+      <Section n={2} k="sad or depressed" title="Is it sadness, or something heavier?"><SadOrLow />
         <Link to="/check" className="btn btn-ghost no-underline">Take the two-minute mood check →</Link>
       </Section>
-      <Section n={3} k="§ how it shows" title="It doesn’t always look like crying">
+      <Section n={3} k="how it shows" title="It doesn’t always look like crying">
         <ChipReveal src={['whoDep']} items={[
           ['Always tired', 'Low energy, even after rest, is one of the common symptoms.'],
           ['Can’t concentrate', 'Reading the same line again and again is a symptom, not a lack of effort.'],
@@ -119,12 +120,12 @@ function Low() {
         ]} />
         <Link to="/safe" className="font-semibold text-alert">Having thoughts of ending your life? Open this page →</Link>
       </Section>
-      <Section n={4} k="↻ the spiral" title="Why low mood feeds itself"><LowSpiral /></Section>
-      <Section n={5} k="♡ one small step" title="Pick one. That is enough for today.">
+      <Section n={4} k="the spiral" title="Why low mood feeds itself"><LowSpiral /></Section>
+      <Section n={5} k="one small step" title="Pick one. That is enough for today.">
         <NextHour steps={['Open the curtains, or step outside for a few minutes.', 'Eat something and drink a glass of water.', 'Send one person a message, even just a salam.', 'Do ten minutes of something you used to enjoy, even if it feels flat.']} />
         <p className="text-[0.95rem] text-muted">Keeping up small activities, regular meals and sleep, and contact with people are the self-care steps WHO suggests. <SourceTag ids={['whoDep']} /></p>
       </Section>
-      <Section n={6} k="→ what helps" title="What helps it lift">
+      <Section n={6} k="what helps" title="What helps it lift">
         <ChipReveal src={['whoDep', 'exerciseDep', 'antidep', 'cbtNhs']} items={[
           ['Talking treatment', 'WHO recommends this first. It includes CBT, problem-solving, and planning small meaningful activities.'],
           ['Moving your body', 'A review of 218 trials found walking, jogging, yoga and strength training all helped. The authors rated the certainty of the evidence as low, so treat it as one support among several.'],
@@ -135,7 +136,7 @@ function Low() {
         <p>If this has lasted two weeks or more, or it is getting in the way of life, talk to a doctor or counsellor. You don’t need to wait until it is unbearable. <SourceTag ids={['depSigns']} /></p>
         <Link to="/helplines" className="btn btn-ghost no-underline">Find care near you →</Link>
       </Section>
-      <Section n={7} k="↻ myth or fact" title="Common myths about depression">
+      <Section n={7} k="myth or fact" title="Common myths about depression">
         <FlipCards items={[
           ['It’s just laziness.', 'Tiredness, poor concentration and losing interest are symptoms of the condition. People with depression are often trying very hard.', ['whoDep']],
           ['Strong people don’t get depressed.', 'Depression can happen to anyone. Asking for help is a sensible response to an illness.', ['whoDep']],
@@ -152,14 +153,14 @@ function Low() {
 function Anxiety() {
   return (
     <>
-      <GuideCover g="anxiety" sections={[['✦ first', 'Start here'], ['◌ in the body', 'In your body'], ['§ in the mind', 'In your mind'], ['§ panic', 'Panic attacks'], ['§ what feeds it', 'Turn the volume down'], ['→ what helps', 'What helps'], ['↻ myth or fact', 'Myths and facts']]} />
-      <Section n={1} k="✦ first" title={<>An alarm that <span className="ital text-accent">rings too easily.</span></>}>
+      <GuideCover g="anxiety" sections={[['first', 'Start here'], ['in the body', 'In your body'], ['in the mind', 'In your mind'], ['panic', 'Panic attacks'], ['what feeds it', 'Turn the volume down'], ['what helps', 'What helps'], ['myth or fact', 'Myths and facts']]} />
+      <Section n={1} k="first" title={<>An alarm that <span className="ital text-accent">rings too easily.</span></>}>
         <Expand lead="Anxiety is your body’s alarm system. With an anxiety problem it rings when there’s no fire, or keeps ringing after the danger has gone.">
           <p>The feelings are real even when the threat isn’t. When stress hormones like adrenaline and cortisol are released, they cause physical symptoms such as a faster heart and sweating. <SourceTag ids={['nidirectAnx']} /></p>
         </Expand>
       </Section>
-      <Section n={2} k="◌ in the body" title="Where you might feel it"><BodyMap /></Section>
-      <Section n={3} k="§ in the mind" title="How it can feel inside">
+      <Section n={2} k="in the body" title="Where you might feel it"><BodyMap /></Section>
+      <Section n={3} k="in the mind" title="How it can feel inside">
         <ChipReveal src={['nhsGad', 'hseGad']} items={[
           ['Worry you can’t control', 'The main sign of generalised anxiety: worry that affects daily life and is hard to switch off.'],
           ['Restless, on edge', 'A constant sense of being wound up or unable to settle.'],
@@ -171,14 +172,14 @@ function Anxiety() {
         ]} />
         <p className="text-[0.95rem] text-muted">If this happens most days for 6 months or more and gets in the way of life, it may be generalised anxiety disorder, a common and treatable condition.</p>
       </Section>
-      <Section n={4} k="§ panic" title="If it hits all at once"><PanicWave />
+      <Section n={4} k="panic" title="If it hits all at once"><PanicWave />
         <Link to="/toolkit" state={{ tool: 'ground' }} className="btn btn-ghost no-underline">Try 5-4-3-2-1 grounding →</Link>
       </Section>
-      <Section n={5} k="§ what feeds it" title="Turn the volume down">
+      <Section n={5} k="what feeds it" title="Turn the volume down">
         <p className="text-muted">Tap anything you could cut back on this week.</p>
         <VolumeDown items={[['Too little sleep', ['sleepEmotion']], ['Late caffeine', ['caffeine']], ['Alcohol', ['alcohol']], ['Avoiding what scares you', ['nhsPanic']], ['Late-night screens', ['light']], ['Sitting still all day', ['nhsActive']]]} />
       </Section>
-      <Section n={6} k="→ what helps" title="What actually helps">
+      <Section n={6} k="what helps" title="What actually helps">
         <ChipReveal items={[
           ['Talking therapy (CBT)', 'One of the main treatments the NHS offers for generalised anxiety.'],
           ['Moving your body', 'Being active releases feel-good hormones and can reduce anxiety and stress.'],
@@ -187,7 +188,7 @@ function Anxiety() {
           ['Seeing a doctor', 'If anxiety affects daily life or causes distress, it’s worth getting help. You don’t have to wait until it’s unbearable.'],
         ]} src={['nhsGadTreat', 'nhsActive', 'cyclicSigh', 'nhs5steps']} />
       </Section>
-      <Section n={7} k="↻ myth or fact" title="Common anxiety myths">
+      <Section n={7} k="myth or fact" title="Common anxiety myths">
         <FlipCards items={[
           ['A panic attack means something terrible is happening.', 'Panic feels frightening, but the wave passes. If you’re unsure about chest pain, get checked.', ['nhsPanic']],
           ['Avoiding what scares you keeps you safe.', 'Avoidance is itself a sign of anxiety. It brings quick relief, but therapy like CBT helps you face things in small steps.', ['nhsPanic', 'nhsGadTreat']],
@@ -204,15 +205,15 @@ function Anxiety() {
 function Sleep() {
   return (
     <>
-      <GuideCover g="sleep" sections={[['✦ first', 'Start here'], ['◌ check in', 'Is it insomnia?'], ['§ build a bedtime', 'Build a bedtime'], ['→ sleep resets', 'Sleep resets'], ['↻ myth or fact', 'Sleep myths']]} />
-      <Section n={1} k="✦ first" title={<>Tired minds <span className="ital text-accent">feel everything louder.</span></>}>
+      <GuideCover g="sleep" sections={[['first', 'Start here'], ['check in', 'Is it insomnia?'], ['build a bedtime', 'Build a bedtime'], ['sleep resets', 'Sleep resets'], ['myth or fact', 'Sleep myths']]} />
+      <Section n={1} k="first" title={<>Tired minds <span className="ital text-accent">feel everything louder.</span></>}>
         <Expand lead="After a sleepless night, the brain’s emotion centre reacts about 60% more strongly. Small problems really do feel bigger.">
           <p>That figure comes from a brain-imaging study at UC Berkeley. Poor sleep makes worry and low mood harder to manage, and they in turn make sleep harder. You can loosen the loop from the sleep side, and you don’t need pills to start. <SourceTag ids={['sleepEmotion', 'cbti']} /></p>
         </Expand>
       </Section>
-      <Section n={2} k="◌ check in" title="Is this insomnia?"><SleepCheck /></Section>
-      <Section n={3} k="§ build a bedtime" title="Work backwards from your alarm"><BedtimeBuilder /></Section>
-      <Section n={4} k="→ sleep resets" title="What sleep specialists suggest">
+      <Section n={2} k="check in" title="Is this insomnia?"><SleepCheck /></Section>
+      <Section n={3} k="build a bedtime" title="Work backwards from your alarm"><BedtimeBuilder /></Section>
+      <Section n={4} k="sleep resets" title="What sleep specialists suggest">
         <FlipCards labels={['reset', 'why it works']} items={[
           ['Same wake time, every day.', 'A fixed alarm, even after a bad night, is a core part of CBT-I, the treatment doctors’ guidelines recommend first for long-term insomnia.', ['acpCbti', 'cbti']],
           ['Can’t sleep? Get up.', 'If you are still awake after about 20 minutes, get up and do something relaxing. Go back when you feel sleepy.', ['healthGovSleep']],
@@ -223,7 +224,7 @@ function Sleep() {
         ]} />
         <p className="text-[0.95rem] text-muted">If sleep problems last for months, or you snore loudly or wake up gasping, see a doctor.</p>
       </Section>
-      <Section n={5} k="↻ myth or fact" title="Sleep myths">
+      <Section n={5} k="myth or fact" title="Sleep myths">
         <FlipCards items={[
           ['I can catch up at the weekend.', 'A steady wake time, every day, is what resets sleep. Big lie-ins work against it.', ['cbti']],
           ['If I can’t sleep, I should keep trying in bed.', 'Lying awake teaches your brain that bed means worrying. Getting up and coming back works better.', ['cbti']],

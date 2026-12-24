@@ -1,7 +1,9 @@
+import { Ico } from '../components/Ico'
+import { BadgeIcon } from '../components/practice/BadgeIcon'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react'
-import { Award, Lock, Moon, RefreshCw, Shuffle, Wind, NotebookPen, BedDouble, BookOpen, Check } from 'lucide-react'
+import { Lock, Moon, RefreshCw, Shuffle, Wind, NotebookPen, BedDouble, Check } from 'lucide-react'
 import { PageHeader } from '../components/PageHeader'
 import { Reveal, EXHALE } from '../utils/motion'
 import { Flame, tierOf } from '../components/practice/Flame'
@@ -37,7 +39,7 @@ export default function Progress() {
   const s = usePractice()
   return (
     <div className="zone min-h-full">
-      <PageHeader art="progress" index="✦" label="Your progress" title="Keep your flame lit"
+      <PageHeader art="progress" label="Your progress" title="Keep your flame lit"
         purpose="Every small practice counts. Keep a streak going, collect badges, and see how your week compares, under a nickname, if you like." />
       <div className="mx-auto max-w-[84rem] space-y-6 px-5 pb-24">
         <Hero s={s} />
@@ -120,11 +122,12 @@ function Hero({ s }: { s: Summary }) {
 }
 
 /* ── today's points and quick ways to earn ─────────────── */
-const WAYS: { g: Group; icon: typeof Wind; t: string; to?: string; reset?: boolean }[] = [
+const Lotus = ({ size }: { size?: number | string }) => <Ico n="lotus" size={size} />
+const WAYS: { g: Group; icon: typeof Wind | typeof Lotus; t: string; to?: string; reset?: boolean }[] = [
   { g: 'calm', icon: Wind, t: 'Breathe for a minute', reset: true },
   { g: 'mood', icon: NotebookPen, t: 'Write in your journal', to: '/lifestyle' },
   { g: 'rest', icon: BedDouble, t: 'Log last night’s sleep', to: '/lifestyle' },
-  { g: 'learn', icon: BookOpen, t: 'Try a toolkit exercise', to: '/toolkit' },
+  { g: 'learn', icon: Lotus, t: 'Try a toolkit exercise', to: '/toolkit' },
 ]
 function Today({ s }: { s: Summary }) {
   const { reset } = useHelp()
@@ -193,8 +196,9 @@ function Badges({ s }: { s: Summary }) {
               <motion.li key={b.id} initial={{ opacity: 0, transform: 'translateY(12px) scale(0.96)' }} whileInView={{ opacity: 1, transform: 'translateY(0px) scale(1)' }} viewport={{ once: true }}
                 transition={{ delay: (i % 5) * 0.06, duration: 0.5, ease: EXHALE }}
                 className={`flex flex-col items-center gap-2 rounded-2xl border p-4 text-center ${got ? 'border-[#f0a04b]/40 bg-[#f7aa50]/10' : 'border-line'}`}>
-                <span className={`grid size-14 place-items-center rounded-full ${got ? 'bg-[radial-gradient(circle_at_35%_30%,#ffe7a8,#f0a04b_55%,#c9672a)] text-white shadow-[0_10px_24px_-10px_rgba(240,140,60,0.7)]' : 'bg-ink/5 text-muted'}`}>
-                  {got ? <Award size={26} strokeWidth={1.7} /> : <Lock size={20} />}
+                <span className={`relative grid size-14 place-items-center rounded-full ${got ? 'bg-[radial-gradient(circle_at_35%_30%,#ffe7a8,#f0a04b_55%,#c9672a)] text-white shadow-[0_10px_24px_-10px_rgba(240,140,60,0.7)]' : 'bg-ink/5 text-muted'}`}>
+                  <BadgeIcon id={b.id} size={26} />
+                  {!got && <span className="absolute -top-1 -right-1 grid size-6 place-items-center rounded-full border border-line bg-surface"><Lock size={11} /></span>}
                 </span>
                 <span className="serif text-[1.05rem] leading-tight">{b.name}</span>
                 <span className="text-[0.78rem] leading-snug text-muted">{b.line}</span>

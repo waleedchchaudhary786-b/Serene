@@ -1,3 +1,4 @@
+import { Ico } from '../../components/Ico'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { X, CornerDownRight, Check, Flag } from 'lucide-react'
@@ -79,7 +80,7 @@ export function ThreadView({ link, thread, myId, pseudonym, onClose, onChanged, 
         <motion.div ref={panel} variants={content} role="dialog" aria-modal="true" aria-label={thread.title} data-lenis-prevent
           className="relative flex h-full w-full flex-col overflow-y-auto overscroll-contain sm:rounded-[2rem]">
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-bg px-5 py-3 sm:bg-bg/90 sm:px-7 sm:backdrop-blur">
-          <Pill c={space.c}>{space.g} {space.t}</Pill>
+          <Pill c={space.c}><Ico n={space.g} lead />{space.t}</Pill>
           <div className="flex items-center gap-1">
             {mine ? <Menu items={[{ label: 'Edit post', onClick: () => setEditing(true) }, { label: 'Delete post', onClick: () => onDelete(thread), danger: true }]} />
               : !thread.example && <button onClick={() => { report(thread.id); setToast({ msg: 'Thanks. A moderator will take a look.' }) }} className="tap inline-flex items-center justify-center rounded-full text-muted hover:text-ink" aria-label="Report post"><Flag size={16} /></button>}
@@ -182,7 +183,7 @@ function ReplyItem({ r, thread, myId, small, onReply, onDelete, onSaved, onHelpf
       ) : <div className="mt-2.5">{mine && <div className="mb-2"><StatusBadge status={r.status} /></div>}<CWBody cw={r.cw && !mine}><p className="leading-relaxed whitespace-pre-line">{r.body}</p></CWBody></div>}
       <div className="mt-3 flex flex-wrap items-center gap-1">
         <button onClick={async () => { if (await react(r.id, 'reply-heart')) setHearts((h) => h + 1) }} aria-pressed={hasReacted(r.id, 'reply-heart')}
-          className="tap inline-flex items-center gap-1.5 rounded-full px-3 text-[0.85rem] text-muted hover:text-ink">♡ <motion.span key={hearts} initial={{ y: -5, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="font-mono">{hearts}</motion.span></button>
+          className="tap inline-flex items-center gap-1.5 rounded-full px-3 text-[0.85rem] text-muted hover:text-ink"><Ico n="heart" size={15} /> <motion.span key={hearts} initial={{ y: -5, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="font-mono">{hearts}</motion.span></button>
         <button onClick={onReply} className="tap inline-flex items-center gap-1.5 rounded-full px-3 text-[0.85rem] text-muted hover:text-ink"><CornerDownRight size={14} />Reply</button>
         {thread.author === myId && !mine && (
           <button onClick={() => onHelpful(!r.helpful)} className={`tap inline-flex items-center gap-1.5 rounded-full px-3 text-[0.85rem] ${r.helpful ? 'text-accent' : 'text-muted hover:text-ink'}`}><Check size={14} />{r.helpful ? 'Helpful' : 'Mark helpful'}</button>

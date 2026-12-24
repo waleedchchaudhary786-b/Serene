@@ -1,3 +1,4 @@
+import { Ico } from '../components/Ico'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence } from 'motion/react'
@@ -27,7 +28,7 @@ export default function Mirror() {
 
   return (
     <div className="zone min-h-full">
-      <PageHeader art="mirror" index="◐" label="Your mirror" title="What your days are showing you"
+      <PageHeader art="mirror" label="Your mirror" title="What your days are showing you"
         purpose="Patterns from your check-ins, journal, sleep and practice, worked out on this device. Nothing you logged is sent anywhere." />
       <div className="mx-auto max-w-[84rem] space-y-8 px-5 pb-24">
 
@@ -217,7 +218,7 @@ function IntentionNote() {
     <Reveal>
       <section className="card relative flex flex-wrap items-center gap-5 overflow-hidden p-6 sm:p-7" aria-label="Your intention this month">
         <span aria-hidden className="pointer-events-none absolute -left-10 -top-10 size-40 rounded-full bg-[#f7c27a]/25 blur-2xl" />
-        <span className="relative grid size-12 place-items-center rounded-2xl bg-[#f7aa50]/18 text-[1.3rem] text-[#b4701f]" aria-hidden>✦</span>
+        <span className="relative grid size-12 place-items-center rounded-2xl bg-[#f7aa50]/18 text-[1.3rem] text-[#b4701f]" aria-hidden><Ico n="compass" size={22} /></span>
         <div className="relative flex-1">
           <p className="label">{`your intention for ${MONTHS[now.getMonth()]}`}</p>
           <p className="serif mt-1 text-[1.7rem] leading-snug">{text}</p>

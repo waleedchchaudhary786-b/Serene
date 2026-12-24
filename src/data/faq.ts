@@ -1,12 +1,14 @@
 /* Questions people often bring, answered ahead of time. Plain words, no diagnosis, sources where a claim needs one.
    Each answer can point to a tool on the site. Crisis questions always point to people first. */
+import type { IcoName } from '../components/Ico'
+
 export type Faq = { q: string; a: string; kw: string[]; src?: string[]; chips?: { label: string; to: string; state?: object }[] }
-export type FaqGroup = { k: string; t: string; g: string; items: Faq[] }
+export type FaqGroup = { k: string; t: string; g: IcoName; items: Faq[] }
 
 const T = (tool: string) => ({ to: '/toolkit', state: { tool } })
 
 export const FAQ: FaqGroup[] = [
-  { k: 'safe', t: 'Right now', g: '!', items: [
+  { k: 'safe', t: 'Right now', g: 'help', items: [
     { q: 'I’m thinking about ending my life. What do I do?', kw: ['suicide', 'end my life', 'kill myself', 'want to die', 'not safe'],
       a: 'Thank you for saying it. That takes courage. Please reach a person now: call 1122 or 115 if you might act on these thoughts, or a helpline if you can talk. Move away from anything you could use to hurt yourself, and stay near other people if you can. These feelings can pass, even when it doesn’t feel that way.',
       src: ['nimhSigns'], chips: [{ label: 'Open the I’m not safe page', to: '/safe' }, { label: 'All helplines', to: '/helplines' }] },
@@ -27,7 +29,7 @@ export const FAQ: FaqGroup[] = [
       a: 'Panic attacks feel frightening but they pass, usually within minutes. Breathe out slowly, longer than you breathe in. Name five things you can see. If you have chest pain and are not sure it is panic, call 1122.',
       src: ['nhsPanic', 'slowBreath'], chips: [{ label: 'Breathe with me', ...T('breathe') }, { label: 'Ground yourself', ...T('ground') }] },
   ] },
-  { k: 'feel', t: 'Feelings', g: '◎', items: [
+  { k: 'feel', t: 'Feelings', g: 'happy', items: [
     { q: 'What is anxiety?', kw: ['anxiety', 'anxious', 'what is anxiety', 'nervous'],
       a: 'Anxiety is your body’s alarm system: worry, tension and a racing heart that help in real danger. It becomes a problem when it is strong or constant even when you are safe. It is very common, and it is treatable.',
       src: ['nhsGad'], chips: [{ label: 'Anxiety guide', to: '/understand', state: { guide: 'anxiety' } }] },
@@ -68,7 +70,7 @@ export const FAQ: FaqGroup[] = [
       a: 'Many of us learn to push ourselves with criticism. It rarely works and often makes things heavier. Try speaking to yourself the way you would speak to a friend in the same spot. Self-compassion is linked to less anxiety and depression.',
       src: ['selfCompassion'], chips: [{ label: 'Thought check', ...T('thought') }] },
   ] },
-  { k: 'sleep', t: 'Sleep', g: '☾', items: [
+  { k: 'sleep', t: 'Sleep', g: 'asleep', items: [
     { q: 'Why can’t I fall asleep?', kw: ['can’t sleep', 'cant sleep', 'insomnia', 'fall asleep', 'awake'],
       a: 'Worry, screens, late caffeine and changing bedtimes are the usual suspects. Try a regular wake-up time, no tea or coffee in the evening, and a calm wind-down hour. If you have been awake a while, get up and do something dull in dim light, then come back.',
       src: ['nhsSleep', 'cbti'], chips: [{ label: 'Can’t sleep route', to: '/toolkit', state: { route: 'sleep' } }, { label: 'Sleep course', to: '/loop' }] },
@@ -85,7 +87,7 @@ export const FAQ: FaqGroup[] = [
       a: 'Coffee does. A review of 24 studies suggests having your last coffee about 9 hours before bed, and strong energy or pre-workout drinks even earlier. Tea has less caffeine, but if sleep is a struggle, try an earlier last cup.',
       src: ['caffeine', 'nhsSleep'] },
   ] },
-  { k: 'study', t: 'Studies & pressure', g: '§', items: [
+  { k: 'study', t: 'Studies & pressure', g: 'study', items: [
     { q: 'How do I handle exam stress?', kw: ['exam', 'exams', 'test', 'boards', 'study stress', 'mocks'],
       a: 'Break revision into short blocks with real breaks. Sleep is part of studying, not time stolen from it. Move a little each day. On the day, slow breathing calms the alarm so you can think. Doing your best is enough.',
       src: ['sleepEmotion', 'slowBreath'], chips: [{ label: 'How stress loops', to: '/loop' }] },
@@ -99,7 +101,7 @@ export const FAQ: FaqGroup[] = [
       a: 'Anxiety pulls attention towards threats. Try a two-minute slow breath, then a 25-minute timer for one task with your phone out of reach. Ground yourself if your mind drifts.',
       src: ['slowBreath'], chips: [{ label: 'Breathe', ...T('breathe') }] },
   ] },
-  { k: 'home', t: 'Family & people', g: '⌂', items: [
+  { k: 'home', t: 'Family & people', g: 'family', items: [
     { q: 'How do I tell my parents I’m struggling?', kw: ['tell my parents', 'tell my mom', 'tell my dad', 'ammi', 'abbu', 'tell family'],
       a: 'Pick a quiet time and start small: “I’ve been finding things really hard and I need you to listen.” A letter or message can be easier than talking. If they react badly at first, it is often fear; give it time, and try another trusted adult too.',
       chips: [{ label: 'Ready-made messages', to: '/helplines' }] },
@@ -118,7 +120,7 @@ export const FAQ: FaqGroup[] = [
       a: 'Bullying is never your fault. Save evidence if it is online, and tell a trusted adult or teacher. You do not have to deal with it alone. If you are in danger, call 15.',
       chips: [{ label: 'Talk to someone', to: '/helplines' }] },
   ] },
-  { k: 'help', t: 'Getting help', g: '✦', items: [
+  { k: 'help', t: 'Getting help', g: 'giving', items: [
     { q: 'When should I see a professional?', kw: ['see a doctor', 'professional', 'need help', 'therapist', 'when should i'],
       a: 'If low mood, worry or poor sleep has lasted more than two weeks, gets in the way of daily life, or you have thoughts of harming yourself, it is time to talk to a doctor or counsellor. You don’t have to wait until it is unbearable.',
       src: ['depSigns'], chips: [{ label: 'Find care near you', to: '/helplines' }] },
@@ -149,7 +151,7 @@ export const FAQ: FaqGroup[] = [
     { q: 'Is what I say to a helpline private?', kw: ['confidential', 'private', 'secret', 'will they tell'],
       a: 'The helplines listed here describe themselves as confidential. If someone’s life is in immediate danger, services may need to act to keep them safe. You can ask about privacy at the start of any call.' },
   ] },
-  { k: 'meds', t: 'Medicine', g: '℞', items: [
+  { k: 'meds', t: 'Medicine', g: 'pill', items: [
     { q: 'Can I stop my antidepressants?', kw: ['stop', 'antidepressant', 'medication', 'medicine', 'pills', 'tablets'],
       a: 'Please don’t stop suddenly. Talk to your doctor first; they can help you lower the dose gradually, which helps avoid withdrawal effects like dizziness and poor sleep.',
       src: ['antidep'] },
@@ -157,7 +159,7 @@ export const FAQ: FaqGroup[] = [
       a: 'Only with a doctor’s advice. For long-term sleep problems, doctors’ guidelines recommend a talking treatment called CBT-I first.',
       src: ['acpCbti'], chips: [{ label: 'Six-week sleep course', to: '/loop' }] },
   ] },
-  { k: 'well', t: 'Everyday', g: '◌', items: [
+  { k: 'well', t: 'Everyday', g: 'week', items: [
     { q: 'What small things help on a bad day?', kw: ['bad day', 'small things', 'what helps', 'feel better'],
       a: 'Drink water, step outside for a few minutes, eat something, message one person, and do one tiny thing you care about. Small still counts.',
       src: ['nhs5steps', 'activation'], chips: [{ label: 'Daily Shifts', to: '/lifestyle' }] },
@@ -171,7 +173,7 @@ export const FAQ: FaqGroup[] = [
       a: 'Notice the harsh voice, then answer it as you would a friend. Rest without earning it. Keep a few kind words in your hope box for hard days.',
       src: ['selfCompassion'], chips: [{ label: 'Hope box', to: '/mirror#hope' }] },
   ] },
-  { k: 'about', t: 'About this chat', g: '?', items: [
+  { k: 'about', t: 'About this chat', g: 'kiran', items: [
     { q: 'What’s your name?', kw: ['your name', 'who are you', 'kiran', 'mahtab', 'what are you called', 'naam'],
       a: 'By day I’m Kiran, which means a ray of sunlight. After dark, when the site turns to night, I become Mahtab, which means moonlight. Same companion, two faces. I’m automated, not a person.' },
     { q: 'Am I talking to a real person?', kw: ['real person', 'human', 'bot', 'ai', 'robot'],

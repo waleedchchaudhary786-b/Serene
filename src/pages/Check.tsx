@@ -86,7 +86,7 @@ export default function Check() {
 
   return (
     <div className="zone min-h-full">
-      <PageHeader art="check" index="◎" label="A private check-in" title="How have the last two weeks been?"
+      <PageHeader art="check" label="A private check-in" title="How have the last two weeks been?"
         purpose="Two short questionnaires doctors use for low mood and worry. Your answers stay on this page and are never saved or sent. It is a starting point, not a diagnosis." />
       <div className="mx-auto max-w-[84rem] space-y-10 px-5 pb-20">
         <div className="card relative overflow-hidden p-5 sm:p-8">

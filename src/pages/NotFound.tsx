@@ -1,3 +1,4 @@
+import { Ico, type IcoName } from '../components/Ico'
 import { useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useReducedMotion } from 'motion/react'
@@ -12,10 +13,10 @@ import type { Expression } from '../services/buddyMood'
 /* A page that isn't here. The companion is bobbing on still water, a little puzzled, and the 0 in 404 is
    Serene's own sun in its arch. It offers the closest real pages to what was typed, search, home and help. */
 
-const ROOMS = [
-  { to: '/understand', t: 'Understand', g: '◎' }, { to: '/loop', t: 'The Loop', g: '∞' }, { to: '/toolkit', t: 'Calm Toolkit', g: '◌' },
-  { to: '/lifestyle', t: 'Daily Shifts', g: '✦' }, { to: '/community', t: 'Community', g: '⌂' }, { to: '/companion', t: 'Companion', g: '☉' },
-  { to: '/helplines', t: 'Helplines', g: '☎' },
+const ROOMS: { to: string; t: string; g: IcoName }[] = [
+  { to: '/understand', t: 'Understand', g: 'mind' }, { to: '/loop', t: 'The Loop', g: 'cycle' }, { to: '/toolkit', t: 'Calm Toolkit', g: 'lotus' },
+  { to: '/lifestyle', t: 'Daily Shifts', g: 'sprout' }, { to: '/community', t: 'Community', g: 'people' }, { to: '/companion', t: 'Companion', g: 'kiran' },
+  { to: '/helplines', t: 'Helplines', g: 'call' },
 ]
 
 // how many single-letter edits turn one word into another, so a typo like "tookit" still finds "toolkit"
@@ -62,7 +63,7 @@ export default function NotFound() {
   return (
     <div className="zone relative min-h-full overflow-hidden">
       <section className="mx-auto max-w-[84rem] px-5 pt-32 pb-10 sm:pt-40">
-        <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease }} className="label">§ 404 · page not found</motion.p>
+        <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease }} className="label"><Ico n="compass" lead />404 · page not found</motion.p>
 
         {/* 4, the sun in its arch, 4 */}
         <h1 className="sr-only">Page not found</h1>
@@ -101,7 +102,7 @@ export default function NotFound() {
                   {near.map((e, i) => (
                     <motion.li key={e.t} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 + i * 0.08, duration: 0.6, ease }}>
                       <Link to={e.to!} state={e.state} className="tilt card group flex items-center gap-3 p-3.5 no-underline">
-                        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent/12 font-mono text-accent">{e.g}</span>
+                        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent/12 text-accent"><Ico n={e.g} size={17} /></span>
                         <span className="min-w-0 flex-1"><span className="block truncate font-semibold text-ink">{e.t}</span><span className="block truncate text-[0.85rem] text-muted">{e.sub}</span></span>
                         <ArrowRight size={16} className="shrink-0 text-muted transition-transform duration-500 group-hover:translate-x-1" />
                       </Link>
@@ -146,7 +147,7 @@ export default function NotFound() {
           <ul className="mt-3 flex flex-wrap gap-2">
             {ROOMS.map((r) => (
               <li key={r.to}><Link to={r.to} className="tap inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-4 no-underline hover:border-accent">
-                <span aria-hidden="true" className="font-mono text-accent">{r.g}</span><span className="text-ink">{r.t}</span></Link></li>
+                <Ico n={r.g} size={18} className="shrink-0 text-accent" /><span className="text-ink">{r.t}</span></Link></li>
             ))}
           </ul>
         </motion.nav>

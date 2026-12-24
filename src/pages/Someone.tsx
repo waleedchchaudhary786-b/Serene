@@ -1,7 +1,8 @@
+import { Ico, type IcoName } from '../components/Ico'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { MessageCircle, Phone, ChevronLeft, ChevronRight, Check, Copy } from 'lucide-react'
+import { Send, Phone, ChevronLeft, ChevronRight, Check, Copy } from 'lucide-react'
 import { PageHeader } from '../components/PageHeader'
 import { SourceTag } from '../components/SourceTag'
 import { NextRoom } from '../components/NextRoom'
@@ -14,20 +15,20 @@ import { buzz } from '../native'
 import { useLang } from '../i18n/lang'
 
 /* Worried about someone: the five steps public health bodies teach, each with words to try and words to avoid. */
-const STEPS = [
-  { t: 'Ask', g: '?', do: 'Ask directly and calmly. It will not put the idea in their head, and it shows them it is safe to talk.',
+const STEPS: { t: string; g: IcoName; do: string; say: string[]; avoid: string[] }[] = [
+  { t: 'Ask', g: 'ask', do: 'Ask directly and calmly. It will not put the idea in their head, and it shows them it is safe to talk.',
     say: ['Are you thinking about suicide?', 'Sometimes when people feel this low they think about ending their life. Is that happening for you?'],
     avoid: ['You’re not thinking of doing something stupid, are you?', 'Promising to keep it a secret'] },
-  { t: 'Be there', g: '◌', do: 'Listen more than you talk. You don’t need to fix it. Let them say the hard things without arguing.',
+  { t: 'Be there', g: 'listen', do: 'Listen more than you talk. You don’t need to fix it. Let them say the hard things without arguing.',
     say: ['I’m here. Take your time.', 'That sounds so painful. Thank you for telling me.'],
     avoid: ['Others have it worse.', 'Just think positive.'] },
-  { t: 'Help keep them safe', g: '⌂', do: 'Ask if they have thought about how. Help put distance between them and anything they could use to hurt themselves, together, with their agreement.',
+  { t: 'Help keep them safe', g: 'shield', do: 'Ask if they have thought about how. Help put distance between them and anything they could use to hurt themselves, together, with their agreement.',
     say: ['Can we put these things somewhere else for now, together?', 'Will you stay with me tonight?'],
     avoid: ['Leaving them alone if they are in danger right now'] },
-  { t: 'Help them connect', g: '✦', do: 'Help them reach a helpline, a doctor or someone they trust. Offer to sit with them while they call.',
+  { t: 'Help them connect', g: 'call', do: 'Help them reach a helpline, a doctor or someone they trust. Offer to sit with them while they call.',
     say: ['Shall we call together? I can stay on with you.', 'Who else would you want to know?'],
     avoid: ['Handing them a number and walking away'] },
-  { t: 'Follow up', g: '↻', do: 'Check in over the next days and weeks. A short message matters more than you think.',
+  { t: 'Follow up', g: 'weekly', do: 'Check in over the next days and weeks. A short message matters more than you think.',
     say: ['Thinking of you today. How are you holding up?', 'Want to get chai this week?'],
     avoid: ['Waiting for them to reach out first'] },
 ]
@@ -48,7 +49,7 @@ export default function Someone() {
   const s = STEPS[i]
   return (
     <div className="zone min-h-full">
-      <PageHeader art="someone" index="✦" label="For family and friends" title="Worried about someone?"
+      <PageHeader art="someone" label="For family and friends" title="Worried about someone?"
         purpose="Five steps you can take tonight. You don’t need training. Being the person who asks can make a real difference." />
       <div className="mx-auto max-w-[84rem] space-y-10 px-5 pb-20">
         <div className="card relative overflow-hidden p-5 sm:p-8" {...swipe}>
@@ -61,7 +62,7 @@ export default function Someone() {
               <button key={x.t} type="button" role="tab" aria-selected={k === i} aria-label={`Step ${k + 1}: ${x.t}`} onClick={() => go(k)}
                 className={`relative z-10 grid size-11 place-items-center rounded-full border-2 font-serif text-lg transition-colors duration-500 ${k <= i ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface text-muted'}`}>
                 {k === i && !reduce && <motion.span layoutId="step-ring" className="absolute -inset-1.5 rounded-full border-2 border-accent/40" transition={LIQUID} />}
-                {x.g}
+                <Ico n={x.g} size={19} />
               </button>
             ))}
           </div>
@@ -102,7 +103,7 @@ export default function Someone() {
                 <motion.li key={o} initial={{ opacity: 0, transform: 'translateY(10px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ delay: k * 0.08, duration: 0.6, ease: EXHALE }}
                   className="flex items-start gap-2 rounded-2xl border border-line bg-surface p-3">
                   <span className="flex-1">{o}</span>
-                  <a href={waHref(t(o))} target="_blank" rel="noopener noreferrer" aria-label="Send on WhatsApp" className="tap grid size-10 shrink-0 place-items-center rounded-full bg-accent text-on-accent"><MessageCircle size={16} /></a>
+                  <a href={waHref(t(o))} target="_blank" rel="noopener noreferrer" aria-label="Send on WhatsApp" className="tap grid size-10 shrink-0 place-items-center rounded-full bg-accent text-on-accent"><Send size={16} /></a>
                   <button type="button" aria-label="Copy" onClick={async () => { try { await navigator.clipboard.writeText(t(o)); setCopied(k); setTimeout(() => setCopied(-1), 1500) } catch { /* blocked */ } }} className="tap grid size-10 shrink-0 place-items-center rounded-full border border-line">
                     {copied === k ? <Check size={16} /> : <Copy size={16} />}
                   </button>

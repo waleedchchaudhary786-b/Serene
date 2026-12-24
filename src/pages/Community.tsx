@@ -1,3 +1,4 @@
+import { Ico } from '../components/Ico'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, LayoutGroup } from 'motion/react'
@@ -37,7 +38,7 @@ function ThreadCard({ t, i, link, shown, fresh, mine, onOpen }: { t: Thread; i: 
           <Avatar name={t.pseudonym} size={30} />
           <span className="text-[0.9rem] font-semibold">{t.pseudonym}</span>
           <span className="font-mono text-[0.72rem] text-muted">{since(t.created_at)}{t.edited_at ? ' · edited' : ''}{t.example ? ' · example' : ''}</span>
-          <span className="ml-auto"><Pill c={s.c}>{s.g} {s.t}</Pill></span>
+          <span className="ml-auto"><Pill c={s.c}><Ico n={s.g} lead />{s.t}</Pill></span>
         </div>
         <h3 className="mt-3 text-[1.45rem] leading-snug transition-colors duration-500 group-hover:text-accent sm:text-[1.65rem]">{t.title}</h3>
         {mine && t.status && t.status !== 'published' && <div className="mt-2"><StatusBadge status={t.status} /></div>}
@@ -45,7 +46,7 @@ function ThreadCard({ t, i, link, shown, fresh, mine, onOpen }: { t: Thread; i: 
           : <p className="mt-1.5 line-clamp-2 text-[0.98rem] text-muted">{t.body}</p>}
         <div className="mt-4 flex items-center gap-4 font-mono text-[0.78rem] text-muted">
           <span className="inline-flex items-center gap-1.5"><MessageCircle size={14} />{t.reply_count} {t.reply_count === 1 ? 'reply' : 'replies'}</span>
-          <span>♡ ✦ ◌ {total}</span>
+          <span className="inline-flex items-center gap-1.5" aria-label={`${total} kind reactions`}><Ico n="heart" size={14} />{total}</span>
           {t.reply_count === 0 && <span className="rounded-full bg-glow/20 px-2 text-glow-ink">waiting for a reply</span>}
           <span className="ml-auto translate-x-0 opacity-0 transition-all duration-500 group-hover:translate-x-1 group-hover:opacity-100">open →</span>
         </div>
@@ -114,11 +115,11 @@ export default function Community() {
           <motion.button onClick={() => setComposing(true)} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} className="btn btn-accent h-14 w-full text-base"><PenLine size={18} />Start a thread</motion.button>
           <LayoutGroup>
             <nav aria-label="Spaces" className="-mx-5 flex gap-1 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
-              {[{ key: 'all' as const, t: 'All spaces', g: '✺', c: '#1d2320' }, ...SPACES].map((s) => (
+              {[{ key: 'all' as const, t: 'All spaces', g: 'all' as const, c: '#1d2320' }, ...SPACES].map((s) => (
                 <button key={s.key} onClick={() => setSpace(s.key)} aria-pressed={space === s.key}
                   className={`tap relative flex shrink-0 items-center gap-3 rounded-2xl px-3 py-2 text-left text-[0.95rem] whitespace-nowrap transition-colors duration-500 ${space === s.key ? 'text-ink' : 'text-muted hover:text-ink'}`}>
                   {space === s.key && <motion.span layoutId="space" className="absolute inset-0 rounded-2xl border border-line bg-surface" transition={LIQUID} />}
-                  <span className="relative grid h-7 w-7 place-items-center rounded-full text-[0.8rem] text-[#fff6ec]" style={{ background: s.c }}>{s.g}</span>
+                  <span className="relative grid h-7 w-7 place-items-center rounded-full text-[0.8rem] text-[#fff6ec]" style={{ background: s.c }}><Ico n={s.g} size={15} /></span>
                   <span className="relative flex-1">{s.t}</span>
                   <span className="relative font-mono text-[0.72rem] text-muted">{s.key === 'all' ? threads.filter((t) => !hidden.has(t.id)).length : count(s.key)}</span>
                 </button>

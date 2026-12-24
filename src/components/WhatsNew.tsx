@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { Sparkles, X } from 'lucide-react'
+import { Megaphone, X } from 'lucide-react'
 import { supabase } from '../services/supabase'
 import { useFling } from '../utils/fling'
 import { local } from '../services/store'
@@ -38,7 +38,7 @@ export function WhatsNew() {
           transition={{ duration: 0.6, ease: [0.22, 0.9, 0.24, 1] }}
           className="fixed inset-x-3 top-[calc(5.25rem+env(safe-area-inset-top))] z-[45] mx-auto max-w-xl rounded-[1.4rem] border border-line bg-surface/95 p-3.5 pr-12 shadow-[0_18px_50px_-24px_rgba(20,25,22,0.5)] backdrop-blur-md sm:top-24">
           <div className="flex items-start gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent/12 text-accent"><Sparkles size={17} aria-hidden /></span>
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent/12 text-accent"><Megaphone size={17} aria-hidden /></span>
             <div className="min-w-0">
               <p className="font-mono text-[0.7rem] tracking-[0.14em] text-muted uppercase">What’s new</p>
               <p className="font-medium leading-snug">{u.title}</p>

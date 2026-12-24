@@ -1,22 +1,23 @@
 /* Serene forum. Shared and live through Supabase (anonymous sign-in, so only an author can edit or delete
    their own posts, enforced by row-level security). Without Supabase it runs on this device with example threads. */
+import type { IcoName } from '../components/Ico'
 import { supabase } from './supabase'
 import { local } from './store'
 
 export type Space = 'helped' | 'checkin' | 'sleep' | 'pressure' | 'home' | 'vent'
 export type ReactKind = 'heart' | 'alone' | 'calm'
-export const SPACES: { key: Space; t: string; g: string; d: string; c: string }[] = [
-  { key: 'helped', t: 'What helped today', g: '✦', d: 'Small things that made a hard day lighter.', c: '#d49a4a' },
-  { key: 'checkin', t: 'Weekly check-in', g: '◌', d: 'A new gentle question every Monday.', c: '#2f5d50' },
-  { key: 'sleep', t: 'Sleepless nights', g: '☾', d: 'For 3 AM thoughts and tired mornings.', c: '#1d2b45' },
-  { key: 'pressure', t: 'Exams & pressure', g: '§', d: 'Deadlines, results and expectations.', c: '#b04a2e' },
-  { key: 'home', t: 'Family & home', g: '⌂', d: 'When home is where it’s hardest.', c: '#87a08a' },
-  { key: 'vent', t: 'Just need to vent', g: '≈', d: 'No advice unless asked. Just listening.', c: '#c98b6b' },
+export const SPACES: { key: Space; t: string; g: IcoName; d: string; c: string }[] = [
+  { key: 'helped', t: 'What helped today', g: 'idea', d: 'Small things that made a hard day lighter.', c: '#d49a4a' },
+  { key: 'checkin', t: 'Weekly check-in', g: 'weekly', d: 'A new gentle question every Monday.', c: '#2f5d50' },
+  { key: 'sleep', t: 'Sleepless nights', g: 'asleep', d: 'For 3 AM thoughts and tired mornings.', c: '#1d2b45' },
+  { key: 'pressure', t: 'Exams & pressure', g: 'study', d: 'Deadlines, results and expectations.', c: '#b04a2e' },
+  { key: 'home', t: 'Family & home', g: 'family', d: 'When home is where it’s hardest.', c: '#87a08a' },
+  { key: 'vent', t: 'Just need to vent', g: 'vent', d: 'No advice unless asked. Just listening.', c: '#c98b6b' },
 ]
-export const REACTIONS: { k: ReactKind; g: string; t: string }[] = [
-  { k: 'heart', g: '♡', t: 'This helped' },
-  { k: 'alone', g: '✦', t: 'You’re not alone' },
-  { k: 'calm', g: '◌', t: 'Sending calm' },
+export const REACTIONS: { k: ReactKind; g: IcoName; t: string }[] = [
+  { k: 'heart', g: 'heart', t: 'This helped' },
+  { k: 'alone', g: 'people', t: 'You’re not alone' },
+  { k: 'calm', g: 'lotus', t: 'Sending calm' },
 ]
 
 export type Counts = Record<ReactKind, number>

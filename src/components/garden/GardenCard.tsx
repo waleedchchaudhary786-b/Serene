@@ -1,6 +1,7 @@
+import { Ico } from '../Ico'
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Sprout, Flower2, Trees, Sparkles, Play, Square, Eye, Droplets } from 'lucide-react'
+import { Sprout, Flower2, Trees, Play, Square, Eye, Droplets } from 'lucide-react'
 import { Reveal, EXHALE } from '../../utils/motion'
 import { EVERY, MAX_PLANTS, MAX_STAGE, SPECIES, SPECIES_T, exampleGarden, gardenFor, gardenSteps, type Feature, type Plant } from '../../services/garden'
 import { GROUPS, type Group, type Summary } from '../../services/practice'
@@ -67,7 +68,7 @@ export function GardenCard({ s }: { s: Summary }) {
       <section className="card relative overflow-hidden !p-0" aria-labelledby="garden-h">
         <div className="flex flex-wrap items-end justify-between gap-5 p-6 pb-5 sm:p-8 sm:pb-6">
           <div>
-            <p className="label flex items-center gap-2"><Sprout size={14} aria-hidden /> your garden</p>
+            <p className="label flex items-center gap-2"><Ico n="pot" size={16} /> your garden</p>
             <h2 id="garden-h" className="mt-2 text-[2.1rem] leading-tight sm:text-[2.6rem]">
               {g.days ? <motion.span key={g.days} initial={{ opacity: 0, transform: 'translateY(8px)' }} animate={{ opacity: 1, transform: 'translateY(0px)' }} transition={{ duration: 0.6, ease: EXHALE }} className="inline-block">
                 <Accented text={`${g.days} ${g.days === 1 ? 'day' : 'days'} of`} accent="care" />
@@ -98,7 +99,7 @@ export function GardenCard({ s }: { s: Summary }) {
           <AnimatePresence>
             {g.grewToday && !playing && (
               <motion.span initial={{ opacity: 0, transform: 'translateY(6px)' }} animate={{ opacity: 1, transform: 'translateY(0px)' }} exit={{ opacity: 0 }} transition={{ delay: 1.2 }}
-                className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-surface/95 px-3 py-1.5 text-[0.8rem] shadow-sm"><Sparkles size={13} className="text-glow" aria-hidden />grew today</motion.span>
+                className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-surface/95 px-3 py-1.5 text-[0.8rem] shadow-sm"><Sprout size={14} className="text-accent" aria-hidden />grew today</motion.span>
             )}
           </AnimatePresence>
           <AnimatePresence>

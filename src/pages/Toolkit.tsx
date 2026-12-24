@@ -1,3 +1,4 @@
+import { Ico } from '../components/Ico'
 import { BuddyFace } from '../components/chat/Face'
 import type { Expression } from '../services/buddyMood'
 import { useLang } from '../i18n/lang'
@@ -202,7 +203,7 @@ function Release() {
         <h3 className="text-[2.4rem]">Put it down <span className="ital text-accent">for a moment.</span></h3>
         <p className="mt-3 text-[1.05rem]">Getting worries out of your head and setting them aside is the idea behind worry postponement, which reduced daily worry in trials. Write them, then release them. <SourceTag ids={['worryPost']} /></p>
         <p className="mt-3 text-[0.92rem] text-muted">Nothing you type here is saved or sent anywhere. It only exists until you press release.</p>
-        <button onClick={go} disabled={!text.trim()} className="btn btn-accent mt-6 h-14 self-start px-8 text-base disabled:opacity-40">Release ◌</button>
+        <button onClick={go} disabled={!text.trim()} className="btn btn-accent mt-6 h-14 self-start px-8 text-base disabled:opacity-40">Release<Ico n="wind" size={18} /></button>
         <AnimatePresence>{floating && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="serif ital mt-5 text-[1.4rem] text-accent">Let it go up and out.</motion.p>}</AnimatePresence>
       </div>
     </div>
@@ -305,7 +306,7 @@ export default function Toolkit() {
       <div ref={top} className="mx-auto max-w-[84rem] scroll-mt-24 px-5">
         <ToolTiles value={tab} onPick={pick} />
         <button type="button" onClick={() => { setChoose((c) => !c); buzz('tick') }} aria-expanded={choose} aria-controls="choose" className="tap mt-3 inline-flex items-center gap-2 rounded-full px-2 text-[0.98rem] text-accent">
-          <span aria-hidden="true">◎</span><span className="underline decoration-accent/40 underline-offset-4">Not sure? Start from the feeling</span>
+          <Ico n="question" /><span className="underline decoration-accent/40 underline-offset-4">Not sure? Start from the feeling</span>
           <motion.span aria-hidden="true" animate={{ rotate: choose ? 180 : 0 }} transition={{ duration: 0.4, ease: EXHALE }}><ChevronDown size={17} /></motion.span>
         </button>
         <AnimatePresence initial={false}>

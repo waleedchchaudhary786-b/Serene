@@ -1,3 +1,4 @@
+import { Ico } from './Ico'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Pause, Play, RotateCcw } from 'lucide-react'
@@ -83,7 +84,7 @@ export function Reset({ open, onClose }: { open: boolean; onClose: () => void })
   const restart = () => { setT(0); setDone(false); setFelt(null); last.current = -1; setRunning(true) }
 
   return (
-    <Sheet open={open} onClose={onClose} id="reset" tone="night" bare label="◌ One-minute reset" title={done ? <>That was <span className="ital">one minute.</span></> : <>Just <span className="ital">this minute.</span></>}>
+    <Sheet open={open} onClose={onClose} id="reset" tone="night" bare label={<><Ico n="timer" lead />One-minute reset</>} title={done ? <>That was <span className="ital">one minute.</span></> : <>Just <span className="ital">this minute.</span></>}>
       <AnimatePresence mode="wait" initial={false}>
         {!done ? (
           <motion.div key="run" exit={{ opacity: 0 }} className="flex flex-col items-center">

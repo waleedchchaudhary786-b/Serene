@@ -1,7 +1,8 @@
+import { Ico } from '../components/Ico'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, useReducedMotion } from 'motion/react'
-import { ArrowRight, Check, ChevronLeft, Copy, Heart } from 'lucide-react'
+import { ArrowRight, Check, ChevronLeft, Copy } from 'lucide-react'
 import { motion } from '../utils/loop'
 import { EXHALE } from '../utils/motion'
 import { buzz } from '../native'
@@ -160,7 +161,7 @@ export default function Sitting() {
                 {MATTERS.map((m) => { const on = cares.includes(m.k); return (
                   <motion.button key={m.k} type="button" aria-pressed={on} whileTap={{ scale: 0.96 }} onClick={() => { setCares((c) => on ? c.filter((x) => x !== m.k) : [...c.slice(-1), m.k]); buzz('tick') }}
                     className={`flex min-h-[5.2rem] flex-col justify-between rounded-[1.4rem] border p-4 text-left transition-colors duration-300 ${on ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface hover:border-accent'}`}>
-                    <span aria-hidden="true" className="text-[1.3rem] leading-none">{m.g}</span><span className="font-semibold leading-tight">{m.t}</span>
+                    <Ico n={m.g} size={22} className="shrink-0" /><span className="font-semibold leading-tight">{m.t}</span>
                   </motion.button>) })}
               </div>
             </>)}
@@ -183,7 +184,7 @@ export default function Sitting() {
               <P>Somewhere in Pakistan, someone feels the way you did when you opened this page. What would you want them to know? Sometimes the words we give to others are the ones we needed.</P>
               <textarea value={note} onChange={(e) => { setNote(e.target.value); setKept(false) }} rows={5} maxLength={400} placeholder="You don’t have to write it well." aria-label="Your words for someone else" className="mt-5 w-full rounded-[1.5rem] border border-line bg-surface p-5 text-[16px] leading-relaxed focus:border-accent focus:outline-none" />
               {detectCrisis(note) ? <div className="mt-4"><CrisisCard /></div> : note.trim().length > 3 && (
-                <div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={keep} disabled={kept} className="btn btn-ghost disabled:opacity-70"><Heart size={16} />{kept ? 'In your hope box' : 'Keep it for my own hard days'}</button></div>
+                <div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={keep} disabled={kept} className="btn btn-ghost disabled:opacity-70"><Ico n="hope" size={17} />{kept ? 'In your hope box' : 'Keep it for my own hard days'}</button></div>
               )}
               <p className="mt-3 text-[0.92rem] text-muted">You can skip this. Whatever you write stays on this device.</p>
             </>)}

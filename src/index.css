@@ -157,6 +157,8 @@
     text-transform: uppercase;
     color: var(--muted);
   }
+  /* the icons (components/Ico.tsx) sit on the line of the words beside them */
+  .ico { display: inline-block; flex: none; vertical-align: -0.24em; } .ico-lead { margin-inline-end: 0.55em; } .label .ico { width: 1.5em; height: 1.5em; vertical-align: -0.42em; } .label .ico-lead { margin-inline-end: 0.7em; }
   .zone { background: var(--zone); border-top: 3px double var(--line); }
 
   .grain::after {
@@ -585,6 +587,7 @@ button[aria-pressed='true'], button[role='radio'][aria-checked='true'] { animati
 .trail-link { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding-top: 7px; text-align: center; font-size: 0.8rem; line-height: 1.2; color: var(--muted); border-radius: 1rem; }
 .trail-link svg { width: 2.7rem; transform-origin: 50% 0; animation: trail-sway 5.5s ease-in-out infinite; animation-delay: calc(var(--i) * -0.83s); overflow: visible; }
 .trail-link:active svg { scale: 0.94; }
+.trail-link svg.trail-ico { width: 1.15rem; height: 1.15rem; margin-top: 0.1rem; animation: none; } .trail-link.is-lit .trail-ico { color: var(--accent); }
 .is-lit { color: var(--ink); }
 .is-here span { font-weight: 600; text-decoration: underline; text-underline-offset: 0.25em; }
 .trail.is-asleep svg, .trail.is-asleep svg * { animation-play-state: paused; }
@@ -683,7 +686,7 @@ html.calm .tt-scene *{animation:none!important}
 /* on phones the menu is two short columns, so everything fits on about one screen */
 @media (max-width: 1023px) {
   .menu-rooms, .menu-helps { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; }
-  .menu-rooms .menu-num, .menu-panel .menu-note { display: none; }
+  .menu-panel .menu-note { display: none; } .menu-rooms a { gap: 0.6rem !important; } .menu-rooms .menu-num { width: 1.15rem; height: 1.15rem; }
   .menu-rooms .menu-room { font-size: 1.4rem; line-height: 1.15; }
   .menu-helps .menu-row { position: relative; padding-inline-end: 1.1rem; } .menu-helps .menu-new { position: absolute; top: 0.95rem; inset-inline-end: 0; }
   .menu-helps > li:nth-child(-n+1) { grid-column: 1 / -1; }
@@ -881,3 +884,38 @@ html.calm .rm-card *{transition-delay:0s!important;animation:none!important}
 .dg-card:hover .dg-go{background:var(--gf);color:var(--g)}}
 @media (prefers-reduced-motion:reduce){.dg-card,.dg-card:before,.dg-card *{transition:none}}
 .dg-hero .dg-land { height: 46%; bottom: 0; } @media (min-width: 64rem) { .dg-hero .dg-land { height: 58%; } }
+
+/* When a habit takes over (sections/TopicArt.tsx): a cage door swings open and the bird flies out towards the sun. */
+.hb-halo{transform-origin:126px 50px}
+.hb-cage{transform-origin:62px 10px}
+.hb-door{transform-origin:92px 104px;transform:scaleX(.42)skewY(-14deg)}
+.hb-dot{opacity:.5}
+.hb-far{opacity:.8}
+.hb-farwing{transform-origin:0 -3px}
+.hb-fly{offset-path:path("M64 116 C80 118 96 112 106 98 C114 86 116 66 128 52");offset-rotate:0deg;offset-distance:100%}
+.hb-soar{transform-origin:0 0}
+.hb-wing{transform-origin:0 -2px}
+.hb[data-on] .hb-sun{animation:5s cubic-bezier(.3,.1,.2,1) 2s backwards hb-rise}
+.hb[data-on] .hb-halo{animation:7s ease-in-out infinite hb-halo}
+.hb[data-on] .hb-cage{animation:7s ease-in-out 3s infinite hb-sway}
+.hb[data-on] .hb-door{animation:1.4s cubic-bezier(.4,0,.2,1) .8s backwards hb-door}
+.hb[data-on] .hb-dot{animation:.8s ease-out calc(3.7s + var(--k)*.28s) backwards hb-dot}
+.hb[data-on] .hb-far{animation:2.6s ease-out calc(5.6s + var(--k)*.6s) backwards hb-far}
+.hb[data-on] .hb-farwing{animation:1.7s ease-in-out infinite hb-beat}
+.hb[data-on] .hb-fly{animation:4.6s cubic-bezier(.45,.05,.35,1) 2.1s backwards hb-fly}
+.hb[data-on] .hb-soar{animation:4.6s ease-in-out 2.1s hb-tilt,10s ease-in-out 6.7s infinite hb-soar}
+.hb[data-on] .hb-wing{animation:.6s ease-in-out 1.9s 8 backwards hb-flap,4.4s ease-in-out 6.7s infinite hb-glide}
+@keyframes hb-rise{0%{opacity:.4;transform:translateY(18px)}}
+@keyframes hb-halo{0%,to{transform:none}50%{transform:scale(1.12)}}
+@keyframes hb-sway{0%,to{transform:rotate(0)}25%{transform:rotate(1.7deg)}75%{transform:rotate(-1.7deg)}}
+@keyframes hb-door{0%{transform:scaleX(-1.12)skewY(0deg)}}
+@keyframes hb-dot{0%{opacity:0}}
+@keyframes hb-far{0%{opacity:0;transform:translate(-16px,12px)}}
+@keyframes hb-beat{0%,to{transform:none}50%{transform:scaleY(.25)}}
+@keyframes hb-fly{0%{offset-distance:0%}}
+@keyframes hb-tilt{0%,to{transform:translate(0)rotate(0)}45%{transform:translate(0)rotate(-18deg)}}
+@keyframes hb-soar{0%,to{transform:translate(0)rotate(0)}25%{transform:translate(7px,-6px)rotate(-6deg)}50%{transform:translate(1px,-10px)rotate(0)}75%{transform:translate(-7px,-3px)rotate(5deg)}}
+@keyframes hb-flap{0%,to{transform:scaleY(.15)}30%{transform:scaleY(1)}70%{transform:scaleY(-.55)}}
+@keyframes hb-glide{0%,to{transform:scaleY(.15)}12%{transform:scaleY(1)}26%{transform:scaleY(-.5)}42%{transform:scaleY(.95)}88%{transform:scaleY(.75)}}
+html.calm .hb *{animation:none!important}
+@media (prefers-reduced-motion:reduce){.hb *{animation:none!important}}

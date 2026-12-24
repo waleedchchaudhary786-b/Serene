@@ -1,3 +1,4 @@
+import { Ico } from '../../components/Ico'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence } from 'motion/react'
@@ -21,7 +22,7 @@ export function ChatSafeTips({ typing }: { typing: number }) {
   useEffect(() => { if (typing > 0 && typing % 120 === 0) setI((x) => (x + 1) % TIPS.length) }, [typing])
   return (
     <div className="mt-3 flex items-start gap-2 rounded-2xl bg-accent/8 p-3 text-[0.88rem]">
-      <motion.span aria-hidden="true" animate={{ rotate: [0, 12, -8, 0] }} transition={{ duration: 1.2, repeat: Infinity, repeatDelay: 8 }} className="mt-0.5">✦</motion.span>
+      <motion.span aria-hidden="true" animate={{ rotate: [0, 12, -8, 0] }} transition={{ duration: 1.2, repeat: Infinity, repeatDelay: 8 }} className="mt-0.5"><Ico n="idea" size={16} className="text-accent" /></motion.span>
       <AnimatePresence mode="wait">
         <motion.p key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.45, ease: EXHALE }} className="flex-1">
           {TIPS[i]} <button type="button" onClick={() => setI((x) => (x + 1) % TIPS.length)} className="text-muted underline underline-offset-2">next tip</button> <SourceTag ids={['chatsafe']} />

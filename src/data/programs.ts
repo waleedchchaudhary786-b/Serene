@@ -1,3 +1,4 @@
+import type { IcoName } from '../components/Ico'
 /* Programs: a small step each day for the times of year that weigh most on people in Pakistan.
    One step opens each day, so there is always something waiting tomorrow. Nothing here replaces care from a professional. */
 
@@ -6,7 +7,7 @@ export type Try = { t: string; to?: string; tool?: Tool; reset?: boolean }
 export type Step = { t: string; why: string; do: string[]; try?: Try }
 export type ProgramId = 'exams' | 'ramadan' | 'results'
 export type Program = {
-  id: ProgramId; title: string; accent: string; glyph: string; colour: string
+  id: ProgramId; title: string; accent: string; glyph: IcoName; colour: string
   short: string; long: string; who: string
   steps: Step[]
   /** windows when it is offered first, as [month, day] to [month, day] (months 1 to 12) */
@@ -18,7 +19,7 @@ export type Program = {
 
 export const PROGRAMS: Program[] = [
   {
-    id: 'exams', title: 'Exam', accent: 'calm', glyph: '§', colour: '#b04a2e',
+    id: 'exams', title: 'Exam', accent: 'calm', glyph: 'exam', colour: '#b04a2e',
     short: 'Two weeks of small steps for exam season.',
     long: 'For Matric, FSc, O and A levels, IB, entry tests and university papers. One small step a day to keep your mind steady while you study, sleep and sit the papers.',
     who: 'Board and Cambridge exam seasons',
@@ -44,7 +45,7 @@ export const PROGRAMS: Program[] = [
     ],
   },
   {
-    id: 'ramadan', title: 'Ramadan', accent: 'with care', glyph: '☾', colour: '#1d2b45',
+    id: 'ramadan', title: 'Ramadan', accent: 'with care', glyph: 'ramadan', colour: '#1d2b45',
     short: 'Ten gentle steps through the holy month.',
     long: 'Fasting changes your sleep, energy and mood. These steps help you look after your mind through the month, at a pace that fits around sehri, iftar and taraweeh.',
     who: 'The month of Ramadan',
@@ -65,7 +66,7 @@ export const PROGRAMS: Program[] = [
     ],
   },
   {
-    id: 'results', title: 'Results', accent: 'week', glyph: '◎', colour: '#2f5d50',
+    id: 'results', title: 'Results', accent: 'week', glyph: 'results', colour: '#2f5d50',
     short: 'Seven steps around results day.',
     long: 'For the days before and after results come out. Whatever the number, you are more than it, and there is always a next step.',
     who: 'Results season',

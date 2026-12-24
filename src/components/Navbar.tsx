@@ -1,8 +1,9 @@
+import { Ico, PLACE_ICON } from './Ico'
 import { useEffect, useState } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, useMotionValueEvent, useScroll } from 'motion/react'
 import { motion } from '../utils/loop'
-import { LifeBuoy, Settings2, ShieldCheck } from 'lucide-react'
+import { LifeBuoy, Search as SearchIcon, Settings2, ShieldCheck } from 'lucide-react'
 import { useStaffRole } from '../services/staffSession'
 import { Wordmark } from './Wordmark'
 import { ThemeToggle } from './ThemeToggle'
@@ -161,7 +162,7 @@ export function Navbar() {
               // while the menu renders cannot make the disc stutter
               variants={{ shut: { transform: 'scale(0)', transition: { duration: 0.55, ease: [0.55, 0, 0.45, 1], delay: 0.12 } }, open: { transform: 'scale(1)', transition: { duration: 0.95, ease: [0.65, 0, 0.35, 1] } } }} />
             <motion.button variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.25, duration: 0.5 } } }} onClick={() => { setMenu(false); search() }} className="menu-search mb-4 flex h-12 w-full items-center gap-3 rounded-full border border-line bg-surface px-5 text-left text-muted">
-              <span aria-hidden>⌕</span><span className="truncate">Search guides, tools and helplines…</span>
+              <SearchIcon size={18} aria-hidden="true" className="shrink-0" /><span className="truncate">Search guides, tools and helplines…</span>
             </motion.button>
             <motion.div className="mb-2 flex sm:hidden" variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.25, duration: 0.5 } } }}><LangToggle wide /><span className="ml-2 inline-flex min-[360px]:hidden"><ThemeToggle /></span></motion.div>
             <ul className="menu-rooms">
@@ -169,7 +170,7 @@ export function Navbar() {
                 <motion.li key={n.to} variants={{ shut: { opacity: 0, y: 18, transition: { duration: 0.15 } }, open: { opacity: 1, y: 0, transition: { delay: 0.3 + i * 0.07, duration: 0.7, ease: EXHALE } } }}
                   className="border-b border-line">
                   <NavLink to={n.to} onClick={() => setMenu(false)} className={({ isActive }) => `flex items-baseline gap-4 py-3 no-underline ${isActive ? 'text-accent' : 'text-ink'}`}>
-                    <span className="menu-num font-mono text-xs text-muted">0{i + 1}</span>
+                    <Ico n={PLACE_ICON[n.to]} size={22} className="menu-num self-center text-accent" />
                     <span className="min-w-0"><span className="menu-room serif block">{n.label}<New to={n.to} seen={seen} /></span><span className="menu-note mt-1 block text-[0.88rem] text-muted">{ROOM_NOTE[n.to]}</span></span>
                   </NavLink>
                 </motion.li>
@@ -177,7 +178,7 @@ export function Navbar() {
               {seen.length < PLACES.length && <motion.li variants={later(0.75)} className="menu-key text-[0.85rem] text-muted"><span className="menu-new" aria-hidden="true" /> means you haven’t opened it yet</motion.li>}
             </ul>
             <motion.div className="menu-help" variants={later(0.5)}>
-              <p className="label mb-3">§ get help</p>
+              <p className="label mb-3"><Ico n="help" lead />get help</p>
               <div className="grid grid-cols-3 gap-2">
                 {HELPLINES.filter((h) => h.kind === 'emergency').map((h) => (
                   <a key={h.id} href={`tel:${h.tel}`} className="btn btn-alert flex-col gap-0 rounded-2xl py-2 no-underline">
@@ -189,31 +190,31 @@ export function Navbar() {
                 {HELP.map(([to, name, note, tone]) => (
                   <li key={to} className="border-b border-line">
                     <NavLink to={to} onClick={() => setMenu(false)} className={({ isActive }) => `menu-row no-underline ${tone ?? (isActive ? 'text-accent' : 'text-ink')}`}>
-                      <span className="block font-semibold">{name}{to !== '/safe' && <New to={to} seen={seen} />}</span><span className="menu-note block text-[0.85rem] text-muted">{note}</span>
+                      <span className="flex items-center gap-2 font-semibold"><Ico n={PLACE_ICON[to]} size={17} />{name}{to !== '/safe' && <New to={to} seen={seen} />}</span><span className="menu-note block text-[0.85rem] text-muted">{note}</span>
                     </NavLink>
                   </li>
                 ))}
               </ul>
             </motion.div>
             <motion.div className="menu-corner" variants={later(0.62)}>
-              <p className="label mb-3">§ your corner</p>
+              <p className="label mb-3"><Ico n="corner" lead />your corner</p>
               <Link to="/progress" onClick={() => setMenu(false)} className="mb-3 flex items-center gap-3 rounded-2xl border border-line px-4 py-3 no-underline">
                 <Flame size={24} streak={practice.streak} lit={practice.litToday} pending />
                 <span className="flex-1"><span className="block text-ink">Your progress</span><span className="block text-[0.8rem] text-muted">{practice.streak ? `${practice.streak} day streak · ${practice.todayPoints} of 50 today` : 'Light your first flame'}</span></span>
                 <span className="text-muted">→</span>
               </Link>
               <div className="mb-3 grid grid-cols-2 gap-2">
-                <Link to="/mirror" onClick={() => setMenu(false)} className="flex items-center gap-2.5 rounded-2xl border border-line px-4 py-3 text-ink no-underline"><span className="text-[1.1rem] text-accent" aria-hidden>◐</span><span>Your mirror<New to="/mirror" seen={seen} /></span></Link>
-                <Link to="/programs" onClick={() => setMenu(false)} className="flex items-center gap-2.5 rounded-2xl border border-line px-4 py-3 text-ink no-underline"><span className="text-[1.1rem] text-accent" aria-hidden>❖</span><span>Programs<New to="/programs" seen={seen} /></span></Link>
-                <Link to="/sitting" onClick={() => setMenu(false)} className="col-span-2 flex items-center gap-2.5 rounded-2xl border border-line px-4 py-3 text-ink no-underline"><span className="text-[1.1rem] text-accent" aria-hidden>◔</span><span className="min-w-0 flex-1">One sitting<New to="/sitting" seen={seen} /><span className="block text-[0.8rem] text-muted">Fifteen quiet minutes, and one small plan</span></span></Link>
+                <Link to="/mirror" onClick={() => setMenu(false)} className="flex items-center gap-2.5 rounded-2xl border border-line px-4 py-3 text-ink no-underline"><Ico n="mirror" size={20} className="text-accent" /><span>Your mirror<New to="/mirror" seen={seen} /></span></Link>
+                <Link to="/programs" onClick={() => setMenu(false)} className="flex items-center gap-2.5 rounded-2xl border border-line px-4 py-3 text-ink no-underline"><Ico n="calendar" size={20} className="text-accent" /><span>Programs<New to="/programs" seen={seen} /></span></Link>
+                <Link to="/sitting" onClick={() => setMenu(false)} className="col-span-2 flex items-center gap-2.5 rounded-2xl border border-line px-4 py-3 text-ink no-underline"><Ico n="quarter" size={20} className="text-accent" /><span className="min-w-0 flex-1">One sitting<New to="/sitting" seen={seen} /><span className="block text-[0.8rem] text-muted">Fifteen quiet minutes, and one small plan</span></span></Link>
               </div>
             </motion.div>
             <motion.div variants={later(0.7)} className="menu-reset grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => { setMenu(false); reset() }} className="btn btn-ghost">◌ One-minute reset</button>
+              <button type="button" onClick={() => { setMenu(false); reset() }} className="btn btn-ghost"><Ico n="timer" size={17} />One-minute reset</button>
               <button type="button" onClick={() => { setMenu(false); space() }} className="btn btn-ghost"><Settings2 size={16} aria-hidden="true" />Your space</button>
             </motion.div>
             <motion.div variants={later(0.78)} className="menu-about">
-              <p className="label mb-3">§ about serene</p>
+              <p className="label mb-3"><Ico n="info" lead />about serene</p>
               <ul className="mb-3">{ABOUT.map(([to, name]) => <li key={to}><Link to={to} onClick={() => setMenu(false)} className="foot-link tap inline-flex items-center text-ink no-underline hover:text-accent"><span>{name}</span></Link></li>)}</ul>
               <Link to="/staff" onClick={() => setMenu(false)} className="label inline-flex items-center gap-1.5 no-underline"><ShieldCheck size={13} aria-hidden="true" />{staff ? 'Staff room' : 'Staff sign in'} →</Link>
             </motion.div>

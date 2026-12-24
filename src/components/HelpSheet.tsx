@@ -1,10 +1,10 @@
+import { Ico } from './Ico'
 import { useReducedMotion, type Variants } from 'motion/react'
 import { motion } from '../utils/loop'
-import { X, Phone, ArrowRight, HeartHandshake, PenLine } from 'lucide-react'
+import { X, Phone, ArrowRight, PenLine } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { EMERGENCY, TALK } from '../data/helplines'
 import { HelplineCard } from './HelplineCard'
-import { Glyph } from './Glyph'
 import { QuickExitButton } from './QuickExit'
 import { EXHALE } from '../utils/motion'
 import { useAnimatedDialog } from './Sheet'
@@ -32,7 +32,7 @@ export function HelpSheet({ open, onClose }: { open: boolean; onClose: () => voi
           onAnimationComplete={() => { if (leaving) finish() }}
           data-lenis-prevent className="zone thin-scrollbar flex h-full max-h-[100dvh] flex-col overflow-y-auto overscroll-contain sm:max-h-[88dvh] sm:rounded-[1.75rem] sm:border sm:border-line">
           <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-zone/95 px-5 pt-[calc(1rem+env(safe-area-inset-top))] pb-3 backdrop-blur sm:px-8 sm:pt-4">
-            <p className="label">§ Help · right now</p>
+            <p className="label"><Ico n="help" lead />Help · right now</p>
             <button onClick={onClose} className="tap -mr-2 inline-flex items-center justify-center rounded-full text-muted hover:text-ink" aria-label="Close help">
               <motion.span whileHover={{ rotate: 90 }} transition={{ duration: 0.4, ease: EXHALE }} className="inline-flex"><X size={22} /></motion.span>
             </button>
@@ -66,11 +66,11 @@ export function HelpSheet({ open, onClose }: { open: boolean; onClose: () => voi
               <Link to="/safe" onClick={(e) => { morphFrom(e.currentTarget, '#0f1514'); onClose() }} className="group relative flex items-center justify-between gap-3 overflow-hidden rounded-2xl bg-[#0f1514] px-4 py-3.5 text-[#ece6d2] no-underline">
                 <motion.span aria-hidden="true" className="absolute -left-6 size-24 rounded-full bg-[radial-gradient(circle,#e8955a66,transparent_70%)]"
                   animate={reduce ? {} : { scale: [0.8, 1.25, 0.8], opacity: [0.6, 1, 0.6] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }} />
-                <span className="relative"><span className="block font-semibold">I’m not safe right now</span><span className="block text-[0.82rem] opacity-75">One calm page with everything you need</span></span>
+                <span className="relative"><span className="flex items-center gap-1.5 font-semibold"><Ico n="help" size={17} />I’m not safe right now</span><span className="block text-[0.82rem] opacity-75">One calm page with everything you need</span></span>
                 <ArrowRight size={18} className="relative transition-transform duration-500 group-hover:translate-x-1 rtl:rotate-180" />
               </Link>
               <Link to="/someone" onClick={onClose} className="group flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3.5 no-underline">
-                <span><span className="flex items-center gap-1.5 font-semibold"><HeartHandshake size={16} className="text-accent" />I’m worried about someone</span><span className="block text-[0.82rem] text-muted">Five steps you can take tonight</span></span>
+                <span><span className="flex items-center gap-1.5 font-semibold"><Ico n="support" size={17} className="text-accent" />I’m worried about someone</span><span className="block text-[0.82rem] text-muted">Five steps you can take tonight</span></span>
                 <ArrowRight size={18} className="transition-transform duration-500 group-hover:translate-x-1 rtl:rotate-180" />
               </Link>
             </motion.div>
@@ -84,12 +84,12 @@ export function HelpSheet({ open, onClose }: { open: boolean; onClose: () => voi
 
             <motion.p variants={item} className="mt-6 flex items-center gap-2 text-[0.95rem] text-muted">
               <motion.span className="inline-flex" animate={reduce ? {} : { scale: [1, 1.35, 1] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}>
-                <Glyph name="pause" tone="glow" className="text-lg" />
+                <Ico n="wind" size={18} className="text-glow-ink" />
               </motion.span>
               <span>While it rings, breathe out slowly, longer than you breathe in. <SourceTag ids={['slowBreath']} /></span>
             </motion.p>
 
-            <motion.h3 variants={item} className="label mt-8 mb-3">✦ Talk to someone trained to listen</motion.h3>
+            <motion.h3 variants={item} className="label mt-8 mb-3"><Ico n="call" lead />Talk to someone trained to listen</motion.h3>
             <motion.div variants={item} className="grid gap-3 sm:grid-cols-2">
               {TALK.map((h) => <HelplineCard key={h.id} h={h} dense />)}
             </motion.div>

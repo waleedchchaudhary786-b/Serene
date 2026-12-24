@@ -1,3 +1,4 @@
+import { Ico } from '../components/Ico'
 import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
 
@@ -98,7 +99,7 @@ export function Cairn() {
       <div className="sticky top-0 flex h-[100dvh] items-center overflow-hidden">
         <div className="mx-auto grid w-full max-w-[84rem] items-center gap-6 px-5 lg:grid-cols-2">
           <div className="relative h-[11rem] sm:h-[14rem] lg:h-[16rem]">
-            <p className="label mb-6">✦ a small exercise in letting go</p>
+            <p className="label mb-6"><Ico n="stones" lead />a small exercise in letting go</p>
             <div className="relative">{[0, 1, 2].map((i) => <Line key={i} i={i} p={p} />)}</div>
           </div>
           <div className="relative flex flex-col items-center justify-end pt-10 lg:pt-0">

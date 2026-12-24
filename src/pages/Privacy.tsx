@@ -1,3 +1,4 @@
+import { Ico } from '../components/Ico'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useReducedMotion } from 'motion/react'
@@ -39,7 +40,7 @@ function DataMap() {
   const reduce = useReducedMotion()
   return (
     <section aria-labelledby="map-h" className="relative overflow-hidden rounded-[2rem] border border-line bg-surface p-5 sm:p-8">
-      <p className="label">◌ where your words live</p>
+      <p className="label"><Ico n="device" lead />where your words live</p>
       <h2 id="map-h" className="mt-2 text-[2rem] sm:text-[2.6rem]">Almost everything stays <span className="ital text-accent">with you</span></h2>
       <div className="mt-8 grid items-stretch gap-6 lg:grid-cols-[1.25fr_auto_1fr]">
         {/* the phone */}
@@ -83,7 +84,7 @@ function DataMap() {
           </ul>
           <div className="mt-auto pt-5">
             <div className="rounded-2xl bg-ink/5 p-3 text-[0.88rem]">
-              <p className="flex items-center gap-2 font-semibold"><MessageCircle size={14} />The companion</p>
+              <p className="flex items-center gap-2 font-semibold"><Ico n="kiran" size={17} />The companion</p>
               <p className="mt-1 text-muted">Your messages pass through to write a reply, then are not kept.</p>
               {!reduce && (
                 <div className="relative mt-2 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
@@ -110,7 +111,7 @@ export default function Privacy() {
 
   return (
     <div className="zone min-h-full">
-      <PageHeader art="privacy" index="§" label="Site information" title="Privacy policy"
+      <PageHeader art="privacy" label="Site information" title="Privacy policy"
         purpose="What Serene stores, where it is kept, and how you can remove it.">
         <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.8, ease: EXHALE }}
           className="mt-6 inline-flex flex-wrap items-center gap-2 rounded-full border border-line bg-surface/70 px-4 py-2 font-mono text-[0.72rem] tracking-[0.1em] text-muted uppercase">
@@ -122,7 +123,7 @@ export default function Privacy() {
       <div className="mx-auto max-w-[84rem] space-y-14 px-5 pb-20">
         {/* the short version */}
         <section aria-label="The short version">
-          <p className="label mb-4">✦ the short version</p>
+          <p className="label mb-4"><Ico n="doc" lead />the short version</p>
           <Reveal stagger={0.08} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {PROMISES.map((p) => (
               <div key={p.t} className="tilt card group h-full p-4 sm:p-5">
@@ -158,7 +159,7 @@ export default function Privacy() {
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
                   <span className="grid size-11 shrink-0 place-items-center rounded-full border border-line text-accent"><s.g size={18} /></span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-mono text-[0.7rem] tracking-[0.14em] text-muted uppercase">§ {String(i + 1).padStart(2, '0')}</p>
+                    <p className="font-mono text-[0.7rem] tracking-[0.14em] text-muted uppercase">{String(i + 1).padStart(2, '0')}</p>
                     <h2 id={`${s.id}-h`} className="mt-1 text-[1.7rem] sm:text-[2rem]">{s.t}</h2>
                     <div className="measure mt-3 space-y-3 text-[1.02rem] leading-relaxed">{s.body}</div>
                   </div>

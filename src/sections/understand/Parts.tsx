@@ -1,3 +1,4 @@
+import { Ico, type IcoName } from '../../components/Ico'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence } from 'motion/react'
 import { motion } from '../../utils/loop'
@@ -12,6 +13,11 @@ export type Guide = 'thoughts' | 'low' | 'anxiety' | 'sleep'
 /* ── small building blocks ───────────────────────────────── */
 export const slug = (k: string) => k.replace(/[^a-z ]/gi, '').trim().replace(/\s+/g, '-').toLowerCase()
 
+/** What each part of a guide is about, by its short name. */
+const K_ICON: Record<string, IcoName> = {
+  first: 'heart', 'the-tunnel': 'tunnel', 'what-can-contribute': 'stones', 'warning-signs': 'warning', 'right-now': 'timer', 'plan-ahead': 'shield', 'for-friends': 'support', 'myth-or-fact': 'question', 'sad-or-depressed': 'sad', 'how-it-shows': 'rain',
+  'the-spiral': 'spiral', 'one-small-step': 'sprout', 'what-helps': 'idea', 'in-the-body': 'body', 'in-the-mind': 'mind', panic: 'panic', 'what-feeds-it': 'flame', 'check-in': 'checkin', 'build-a-bedtime': 'bed', 'sleep-resets': 'repeat',
+}
 export function Section({ k, n, title, children }: { k: string; n: number; title: ReactNode; children: ReactNode }) {
   return (
     <section id={slug(k)} className="relative grid scroll-mt-40 gap-6 py-14 lg:grid-cols-[13rem_1fr] lg:gap-14 lg:py-20">
@@ -20,7 +26,7 @@ export function Section({ k, n, title, children }: { k: string; n: number; title
         <motion.p dir="ltr" className="serif flex w-fit overflow-hidden text-[3.6rem] leading-none text-glow-ink/80 lg:text-[5.4rem]" initial="h" whileInView="s" viewport={{ once: true }} variants={{ h: {}, s: { transition: { staggerChildren: 0.12 } } }} aria-label={String(n)}>
           {String(n).padStart(2, '0').split('').map((d, k) => <motion.span key={k} className="inline-block" variants={{ h: { transform: 'translateY(105%)' }, s: { transform: 'translateY(0%)', transition: { duration: 1.1, ease: EXHALE } } }}>{d}</motion.span>)}
         </motion.p>
-        <p className="label mt-2">{k}</p>
+        <p className="label mt-2">{K_ICON[slug(k)] && <Ico n={K_ICON[slug(k)]} lead />}{k}</p>
       </div>
       <Reveal>
         <h3 className="max-w-[20ch] text-[2.1rem] leading-[1.05] sm:text-[3rem]">{title}</h3>
@@ -113,7 +119,7 @@ export function CoverArt({ g }: { g: Guide }) {
 export function Sources({ list }: { list: [string, string][] }) {
   return (
     <div className="border-t border-line py-8">
-      <p className="label mb-3">§ sources</p>
+      <p className="label mb-3"><Ico n="sources" lead />sources</p>
       <ul className="space-y-1 text-[0.92rem]">{list.map(([t, u]) => <li key={u}><a href={u} target="_blank" rel="noopener noreferrer" className="text-exit-ink underline-offset-4 hover:underline">{t}</a></li>)}</ul>
       <p className="mt-3 text-[0.85rem] text-muted">General information, not a diagnosis. If something here sounds like you, a doctor or counsellor can help you make sense of it.</p>
     </div>
@@ -146,7 +152,7 @@ export function Tunnel() {
             return (
               <motion.button key={w} whileTap={{ scale: 0.96 }} onClick={() => setOn((o) => (a ? o.filter((x) => x !== w) : [...o, w]))} aria-pressed={a}
                 className={`tap rounded-full border px-4 py-2 text-left text-[0.95rem] transition-colors duration-500 ${a ? 'border-glow bg-glow/20' : 'border-line bg-surface hover:border-ink/40'}`}>
-                {a ? '✦ ' : '+ '}{w}
+                {a ? '✓ ' : '+ '}{w}
               </motion.button>
             )
           })}
@@ -279,14 +285,14 @@ export function BedtimeBuilder() {
   const [wake, setWake] = useState(7 * 60)
   const [need, setNeed] = useState(8)
   const bed = wake - need * 60 - 15
-  const steps = useMemo(() => [
-    { at: bed - 9 * 60, t: 'Last coffee or energy drink', g: '☕', s: ['caffeine'] },
-    { at: bed - 4 * 60, t: 'No alcohol from here', g: '◌', s: ['alcohol'] },
-    { at: bed - 90, t: 'Dim the lights, slow things down', g: '☾', s: ['light'] },
-    { at: bed - 60, t: 'Screens away. Write tomorrow’s worries down', g: '✎', s: ['light', 'worryPost'] },
-    { at: bed - 30, t: 'Something calm: reading or slow breathing', g: '≈', s: ['slowBreath'] },
-    { at: bed, t: 'Into bed, lights off', g: '✦', s: [] as string[] },
-    { at: wake, t: 'Get up at the same time, even after a bad night. Open the curtains', g: '☀', s: ['cbti', 'light'] },
+  const steps = useMemo((): { at: number; t: string; g: IcoName; s: string[] }[] => [
+    { at: bed - 9 * 60, t: 'Last coffee or energy drink', g: 'coffee', s: ['caffeine'] },
+    { at: bed - 4 * 60, t: 'No alcohol from here', g: 'nodrink', s: ['alcohol'] },
+    { at: bed - 90, t: 'Dim the lights, slow things down', g: 'dim', s: ['light'] },
+    { at: bed - 60, t: 'Screens away. Write tomorrow’s worries down', g: 'phoneoff', s: ['light', 'worryPost'] },
+    { at: bed - 30, t: 'Something calm: reading or slow breathing', g: 'book', s: ['slowBreath'] },
+    { at: bed, t: 'Into bed, lights off', g: 'bed', s: [] },
+    { at: wake, t: 'Get up at the same time, even after a bad night. Open the curtains', g: 'morning', s: ['cbti', 'light'] },
   ], [bed, wake])
   return (
     <div className="card overflow-hidden">
@@ -303,7 +309,7 @@ export function BedtimeBuilder() {
         {steps.map((s, i) => (
           <motion.li key={s.t} layout initial={{ opacity: 0, transform: 'translateX(-10px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ delay: i * 0.06, duration: 0.6, ease: EXHALE }}
             className="relative grid grid-cols-[2.6rem_6.2rem_1fr] items-baseline gap-3 py-2.5">
-            <span className="relative z-10 grid h-9 w-9 place-items-center rounded-full border border-line bg-surface text-[0.95rem]">{s.g}</span>
+            <span className="relative z-10 grid h-9 w-9 place-items-center rounded-full border border-line bg-surface text-accent"><Ico n={s.g} size={17} /></span>
             <motion.span key={s.at} initial={{ opacity: 0.3 }} animate={{ opacity: 1 }} className="font-mono text-[0.9rem] whitespace-nowrap">{fmt(s.at)}</motion.span>
             <span className={i === 5 ? 'font-semibold' : ''}>{s.t} {s.s.length > 0 && <SourceTag ids={s.s} />}</span>
           </motion.li>

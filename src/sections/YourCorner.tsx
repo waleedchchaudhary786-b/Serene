@@ -1,5 +1,6 @@
 /* Your corner, on the home page: the little world that grows with you. The garden, the flame, the mirror and the
    program in season, each a door to its page. It reads like an invitation for someone new, and a welcome back for everyone else. */
+import { Ico } from '../components/Ico'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
@@ -28,7 +29,7 @@ export function YourCorner() {
   return (
     <section className="zone py-20 sm:py-28" aria-labelledby="corner-h">
       <div className="mx-auto max-w-[84rem] px-5">
-        <p className="label">✦ your corner</p>
+        <p className="label"><Ico n="corner" lead />your corner</p>
         <h2 id="corner-h" className="mt-3 max-w-[16ch] text-[2.6rem] leading-[1.02] sm:text-[3.8rem]">
           <SplitText inView words={['A', 'little', 'world', 'that', ['grows', 'ital text-accent'], ['with', 'ital text-accent'], ['you.', 'ital text-accent']]} />
         </h2>
@@ -66,7 +67,7 @@ export function YourCorner() {
             <Reveal delay={0.12}>
               <Link to="/mirror" className={tile}>
                 <div className="flex items-center gap-4 p-6">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#1d2b45] text-[1.3rem] text-[#f7c27a]" aria-hidden>◐</span>
+                  <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#1d2b45] text-[1.3rem] text-[#f7c27a]" aria-hidden><Ico n="mirror" size={24} /></span>
                   <div>
                     <p className="label">your mirror</p>
                     <p className="serif mt-1 text-[1.25rem] leading-snug">{offer ? `Your ${MONTHS[offer.month]} recap is ready` : res.list.length ? `${res.list.length} ${res.list.length === 1 ? 'pattern' : 'patterns'} in your days` : 'See what your days show you'}</p>

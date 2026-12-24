@@ -1,7 +1,8 @@
+import { Ico } from '../../components/Ico'
 import { useState } from 'react'
 import { AnimatePresence, useReducedMotion } from 'motion/react'
 import { motion } from '../../utils/loop'
-import { Heart, RotateCcw, Shuffle } from 'lucide-react'
+import { RotateCcw, Shuffle } from 'lucide-react'
 import { SourceTag } from '../../components/SourceTag'
 import { EXHALE } from '../../utils/motion'
 import { buzz } from '../../native'
@@ -70,7 +71,7 @@ export function KindWords() {
             {at === 3 && (
               <Done title="That was kind of you." line="It can feel strange at first. It gets easier with practice.">
                 <p className="serif w-full text-[1.3rem] text-accent">{reply}</p>
-                <button type="button" onClick={keep} disabled={saved} className="btn btn-accent disabled:opacity-60"><Heart size={16} />{saved ? 'In your hope box' : 'Keep it in my hope box'}</button>
+                <button type="button" onClick={keep} disabled={saved} className="btn btn-accent disabled:opacity-60"><Ico n="hope" size={17} />{saved ? 'In your hope box' : 'Keep it in my hope box'}</button>
                 <button type="button" onClick={reset} className="btn btn-ghost"><RotateCcw size={16} />Another line</button>
               </Done>
             )}

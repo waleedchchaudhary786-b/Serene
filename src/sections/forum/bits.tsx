@@ -1,3 +1,4 @@
+import { Ico } from '../../components/Ico'
 import { useEffect, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import type { TargetAndTransition, Transition } from 'motion/react'
@@ -14,13 +15,13 @@ export const since = (iso: string) => {
 /** The small character that belongs to a made-up name (creatures.tsx). */
 export const Avatar = Creature
 
-/* What each sign does when it is given: a heart beats twice, "not alone" spins and gathers, "calm" takes one slow breath. */
+/* What each sign does when it is given: a heart beats twice, "not alone" draws six others in around it, "calm" takes one slow breath. */
 const MOVES: Record<ReactKind, { animate: TargetAndTransition; transition: Transition }> = {
   heart: { animate: { scale: [1, 1.5, 0.95, 1.3, 1] }, transition: { duration: 0.95, times: [0, 0.2, 0.42, 0.62, 1], ease: 'easeInOut' } },
-  alone: { animate: { scale: [1, 0.8, 0.8, 1.45, 1], rotate: [0, 0, 0, 45, 90] }, transition: { duration: 1.7, times: [0, 0.2, 0.6, 0.76, 1], ease: 'easeInOut' } },
+  alone: { animate: { scale: [1, 0.8, 0.8, 1.45, 1], y: [0, 0, 0, -2, 0] }, transition: { duration: 1.7, times: [0, 0.2, 0.6, 0.76, 1], ease: 'easeInOut' } },
   calm: { animate: { scale: [1, 1.4, 1.4, 1], opacity: [1, 0.75, 0.75, 1] }, transition: { duration: 2.8, times: [0, 0.4, 0.55, 1], ease: 'easeInOut' } },
 }
-function Sign({ k, g, play }: { k: ReactKind; g: string; play: number }) {
+function Sign({ k, g, play }: { k: ReactKind; g: ReactNode; play: number }) {
   const still = useReducedMotion()
   if (!play || still) return <span className="relative">{g}</span>
   const mid = 'pointer-events-none absolute top-1/2 left-1/2'
@@ -36,7 +37,7 @@ function Sign({ k, g, play }: { k: ReactKind; g: string; play: number }) {
           <motion.span className={`${mid} h-0 w-0 text-glow`} initial={{ rotate: 0 }} animate={{ rotate: 220 }} transition={{ duration: 1.3, ease: 'easeInOut' }}>
             {[0, 1, 2, 3, 4, 5].map((n) => { const x = Math.cos((n * Math.PI) / 3), y = Math.sin((n * Math.PI) / 3); return (
               <motion.span key={n} className="absolute -top-[5px] -left-[5px] h-[10px] w-[10px] text-center text-[10px] leading-[10px]" initial={{ opacity: 0, x: x * 34, y: y * 34, scale: 0.5 }}
-                animate={{ opacity: [0, 1, 1, 0], x: [x * 34, x * 18, x * 16, 0], y: [y * 34, y * 18, y * 16, 0], scale: [0.5, 1, 1, 0.4] }} transition={{ duration: 1.3, times: [0, 0.35, 0.7, 1], ease: 'easeInOut' }}>{g}</motion.span>) })}
+                animate={{ opacity: [0, 1, 1, 0], x: [x * 34, x * 18, x * 16, 0], y: [y * 34, y * 18, y * 16, 0], scale: [0.5, 1, 1, 0.4] }} transition={{ duration: 1.3, times: [0, 0.35, 0.7, 1], ease: 'easeInOut' }}><span className="block size-[7px] rounded-full bg-glow" /></motion.span>) })}
           </motion.span>)}
         {k === 'calm' && [0, 1, 2].map((n) => <motion.span key={n} className={`${mid} -mt-2.5 -ml-2.5 h-5 w-5 rounded-full border border-current text-accent`} initial={{ opacity: 0, scale: 0.5 }}
           animate={{ opacity: [0, 0.65, 0], scale: [0.5, 1.5, 3.2] }} transition={{ duration: 2.2, delay: n * 0.5, times: [0, 0.3, 1], ease: 'easeOut' }} />)}
@@ -58,7 +59,7 @@ export function ReactionBar({ id, counts, compact = false }: { id: string; count
           <motion.button key={r.k} whileTap={{ scale: 0.9 }} title={r.t} aria-label={`${r.t} (${c[r.k]})`} aria-pressed={done}
             onClick={async () => { setPlays((x) => ({ ...x, [r.k]: (x[r.k] ?? 0) + 1 })); if (await react(id, r.k)) setC((x) => ({ ...x, [r.k]: x[r.k] + 1 })) }}
             className={`tap relative inline-flex items-center gap-1.5 rounded-full border px-3 text-[0.85rem] transition-colors duration-500 ${done ? 'border-accent bg-accent/12 text-accent' : 'border-line hover:border-ink/40'}`}>
-            <Sign k={r.k} g={r.g} play={plays[r.k] ?? 0} />
+            <Sign k={r.k} g={<Ico n={r.g} size={15} />} play={plays[r.k] ?? 0} />
             {!compact && <span className="hidden sm:inline">{r.t}</span>}
             <motion.span key={c[r.k]} initial={{ y: -6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="font-mono text-[0.78rem]">{c[r.k]}</motion.span>
           </motion.button>

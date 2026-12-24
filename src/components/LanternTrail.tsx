@@ -1,3 +1,4 @@
+import { Ico, PLACE_ICON } from './Ico'
 import { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { PLACES, justLit, useSeen } from '../data/places'
@@ -46,6 +47,7 @@ export function LanternTrail() {
                     {justLit() === p.to && [[13, -5, 0], [18, 3, 0.18], [23, -2, 0.34], [27, 6, 0.1]].map(([x, dx, d]) => <circle key={x} className="ln-ember" cx={x} cy="16" r="1.1" style={{ '--x': `${dx}px`, animationDelay: `${0.7 + d}s` } as React.CSSProperties} />)}
                   </g>
                 </svg>
+                <Ico n={PLACE_ICON[p.to]} size={17} className="trail-ico" />
                 <span>{p.short ?? p.t}</span>
               </Link>
             </li>

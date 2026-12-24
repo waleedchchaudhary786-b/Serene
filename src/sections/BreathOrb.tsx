@@ -1,3 +1,4 @@
+import { Ico } from '../components/Ico'
 import { useEffect, useRef, useState } from 'react'
 import { motion, useInView, useReducedMotion } from 'motion/react'
 import { Link } from 'react-router-dom'
@@ -39,7 +40,7 @@ export function BreathOrb() {
     <section ref={ref} className="relative overflow-hidden py-24 sm:py-32">
       <div className="mx-auto grid max-w-[84rem] items-center gap-14 px-5 lg:grid-cols-[1fr_1.1fr]">
         <div>
-          <p className="label">◌ try one with us</p>
+          <p className="label"><Ico n="wind" lead />try one with us</p>
           <SplitText as="h2" inView className="mt-4 block text-[2.6rem] sm:text-[3.8rem]"
             words={['One', 'slow', 'breath', 'can', ['change', 'ital text-accent'], ['the', 'ital text-accent'], ['room.', 'ital text-accent']]} />
           <p className="mt-6 max-w-[44ch] text-[1.1rem] text-muted">

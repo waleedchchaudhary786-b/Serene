@@ -1,3 +1,4 @@
+import { Ico } from '../../components/Ico'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { X, RefreshCw, ArrowLeft } from 'lucide-react'
@@ -51,7 +52,7 @@ export function NewThread({ initialSpace, pseudonym, setPseudonym, onClose, onPo
                 {SPACES.map((s, i) => (
                   <motion.button key={s.key} onClick={() => setSpace(s.key)} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} whileHover={{ y: -3 }}
                     className="tap flex items-start gap-3 rounded-2xl border border-line bg-surface p-4 text-left hover:border-accent">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#fff6ec]" style={{ background: s.c }}>{s.g}</span>
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#fff6ec]" style={{ background: s.c }}><Ico n={s.g} size={18} /></span>
                     <span><span className="block font-semibold">{s.t}</span><span className="block text-[0.85rem] text-muted">{s.d}</span></span>
                   </motion.button>
                 ))}
@@ -76,7 +77,7 @@ export function NewThread({ initialSpace, pseudonym, setPseudonym, onClose, onPo
               {state === 'error' && <p className="mt-3 text-[0.9rem] text-alert">That didn’t send. Please try again.</p>}
               <div className="mt-6 flex items-center justify-between gap-3">
                 <p className="max-w-[28ch] text-[0.8rem] text-muted">{isLive() ? 'A moderator reads each post before others see it. You’ll see yours straight away.' : 'Posts stay on this device until the shared forum is switched on.'}</p>
-                <button ref={btn} onClick={() => send()} disabled={title.trim().length < 3 || body.trim().length < 3 || state === 'sending'} className="btn btn-accent h-12 px-6 disabled:opacity-40">Release a lantern ✦</button>
+                <button ref={btn} onClick={() => send()} disabled={title.trim().length < 3 || body.trim().length < 3 || state === 'sending'} className="btn btn-accent h-12 px-6 disabled:opacity-40">Release a lantern<Ico n="lantern" size={18} /></button>
               </div>
             </motion.div>
           )}

@@ -1,6 +1,7 @@
+import { Ico } from './Ico'
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
-import { Download, Trash2, Type, Waves, Vibrate, Check } from 'lucide-react'
+import { Download, Trash2, Type, Vibrate, Check } from 'lucide-react'
 import { lastDays, faceFor } from '../services/moodLog'
 import { BuddyFace } from './chat/Face'
 import { InstallApp } from './InstallApp'
@@ -80,7 +81,7 @@ export function YourSpace({ open, onClose }: { open: boolean; onClose: () => voi
             ))}
           </div>
         </Row>
-        <Row icon={<Waves size={18} />} title="Calmer motion" note="Fewer moving parts, no drifting backgrounds.">
+        <Row icon={<Ico n="lotus" size={19} />} title="Calmer motion" note="Fewer moving parts, no drifting backgrounds.">
           <Toggle on={p.calm} onChange={(v) => setPrefs({ calm: v })} label="Calmer motion" />
         </Row>
         {(touch || isNative) && (

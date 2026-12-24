@@ -1,3 +1,4 @@
+import { Ico } from '../Ico'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
@@ -19,7 +20,7 @@ export function MoreToExplore() {
     <div className="grid gap-6 md:grid-cols-2">
       <Reveal>
         <Link to="/mirror" className="card group flex h-full items-center gap-5 p-6 text-ink no-underline sm:p-7">
-          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#1d2b45] text-[1.5rem] text-[#f7c27a]" aria-hidden>◐</span>
+          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#1d2b45] text-[1.5rem] text-[#f7c27a]" aria-hidden><Ico n="mirror" size={26} /></span>
           <span className="flex-1">
             <span className="label block">your mirror</span>
             <span className="serif mt-1 block text-[1.45rem] leading-snug">{offer ? `Your ${MONTHS[offer.month]} recap is ready` : res.list.length ? `${res.list.length} pattern${res.list.length === 1 ? '' : 's'} in your days` : 'See what your days are showing you'}</span>
@@ -29,7 +30,7 @@ export function MoreToExplore() {
       </Reveal>
       <Reveal delay={0.06}>
         <Link to={prog ? `/programs/${prog.id}` : '/programs'} className="card group flex h-full items-center gap-5 p-6 text-ink no-underline sm:p-7">
-          <span className="grid size-14 shrink-0 place-items-center rounded-2xl text-[1.5rem] text-white" style={{ background: prog?.colour ?? '#2f5d50' }} aria-hidden>{prog?.glyph ?? '❖'}</span>
+          <span className="grid size-14 shrink-0 place-items-center rounded-2xl text-[1.5rem] text-white" style={{ background: prog?.colour ?? '#2f5d50' }} aria-hidden><Ico n={prog?.glyph ?? 'calendar'} size={26} /></span>
           <span className="flex-1">
             <span className="label block">{going ? 'your program' : season ? 'in season now' : 'programs'}</span>
             <span className="serif mt-1 block text-[1.45rem] leading-snug">

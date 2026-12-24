@@ -60,7 +60,7 @@ export default function Evidence() {
   const n = groups.reduce((a, [, ids]) => a + ids.length, 0)
   return (
     <div className="zone min-h-full">
-      <PageHeader art="evidence" index="§" label="Site information" title="Where our advice comes from"
+      <PageHeader art="evidence" label="Site information" title="Where our advice comes from"
         purpose="The health facts and advice on Serene link to one of these. We prefer health authorities and published research, and we say plainly when evidence is limited.">
         <div className="mt-8 flex flex-wrap gap-8">
           {COUNTS.map(([n, label], i) => (

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, useReducedMotion } from 'motion/react'
 import { motion } from '../utils/loop'
-import { ArrowLeft, ArrowRight, Check, Clock, Lock, Phone, Sparkles, CalendarDays, Footprints, Leaf, Sprout } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Clock, Lock, Phone, PartyPopper, CalendarDays, Footprints, Leaf, Sprout } from 'lucide-react'
 import { PageHeader } from '../components/PageHeader'
 import { SourceTag } from '../components/SourceTag'
 import { Reveal, EXHALE, SplitText } from '../utils/motion'
@@ -31,7 +31,7 @@ function List() {
   const sorted = [...PROGRAMS].sort((a, b) => Number(now.includes(b)) - Number(now.includes(a)))
   return (
     <div className="zone min-h-full">
-      <PageHeader art="programs" index="❖" label="Programs" title="A small step each day"
+      <PageHeader art="programs" label="Programs" title="A small step each day"
         purpose="Short programs for the times of year that weigh the most. One new step opens each day you come back, and a missed day never locks anything." />
       <div className="mx-auto max-w-[84rem] space-y-10 px-5 pb-24">
         {/* for someone who will not come back tomorrow: everything in one go */}
@@ -207,7 +207,7 @@ function One({ p }: { p: Program }) {
             {s.finished && view === null ? (
               <motion.section key="fin" initial={{ opacity: 0, transform: 'translateY(16px)' }} animate={{ opacity: 1, transform: 'translateY(0px)' }} exit={{ opacity: 0 }} transition={{ duration: 0.6, ease: EXHALE }}
                 className="card relative overflow-hidden p-7 text-center sm:p-10">
-                <Sparkles className="mx-auto" style={{ color: p.colour }} size={30} aria-hidden />
+                <PartyPopper className="mx-auto" style={{ color: p.colour }} size={30} aria-hidden />
                 <h2 className="mt-4 text-[2.2rem]"><Accented text="You finished" accent={`${p.title.toLowerCase()} ${p.accent}`} /></h2>
                 <p className="mx-auto mt-3 max-w-[46ch] text-muted">Every step was a choice to look after yourself. Tap any stone on the path above to read a step again whenever you need it.</p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">

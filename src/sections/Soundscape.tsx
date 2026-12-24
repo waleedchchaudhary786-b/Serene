@@ -1,3 +1,4 @@
+import { Ico } from '../components/Ico'
 import { LIQUID } from '../utils/motion'
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
@@ -44,7 +45,7 @@ export function Soundscape() {
             <button key={m} onClick={() => pick(m)} aria-pressed={mode === m}
               className={`tap relative overflow-hidden rounded-2xl border px-5 py-3 text-left transition-colors duration-500 ${mode === m ? 'border-transparent text-on-accent' : 'border-line bg-surface'}`}>
               {mode === m && <motion.span layoutId="snd" className="absolute inset-0 bg-accent" transition={LIQUID} />}
-              <span className="relative block font-semibold">{MODES[m].t}</span><span className="relative block text-[0.9rem] opacity-80">{MODES[m].s}</span>
+              <span className="relative flex items-center gap-4"><Ico n={({ rain: 'rain', waves: 'waves', brown: 'wind' } as const)[m]} size={24} className="shrink-0" /><span><span className="block font-semibold">{MODES[m].t}</span><span className="block text-[0.9rem] opacity-80">{MODES[m].s}</span></span></span>
             </button>
           ))}
         </div>

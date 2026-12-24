@@ -54,7 +54,7 @@ export default function Care() {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="zone min-h-full" ref={read}>
-      <PageHeader art="care" index="⌂" label="Getting care" title="Your first visit"
+      <PageHeader art="care" label="Getting care" title="Your first visit"
         purpose="Seeing a doctor or counsellor for the first time can feel strange. Here is who does what, how to check them, what happens in the room, and a note you can take with you." />
       <div className="mx-auto max-w-[84rem] space-y-16 px-5 pb-20 sm:space-y-24">
         <Listen target={read} />

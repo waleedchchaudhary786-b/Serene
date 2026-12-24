@@ -48,7 +48,7 @@ export function useAnimatedDialog(open: boolean, onClose: () => void) {
 
 /** A bottom sheet on phones, a centred panel on wider screens. */
 export function Sheet({ open, onClose, label, title, id, children, tone = 'zone', wide, bare }: {
-  open: boolean; onClose: () => void; label: string; title: ReactNode; id: string; children: ReactNode; tone?: 'zone' | 'night'; wide?: boolean
+  open: boolean; onClose: () => void; label: ReactNode; title: ReactNode; id: string; children: ReactNode; tone?: 'zone' | 'night'; wide?: boolean
   /** No visible scrollbar (content still scrolls if a small screen needs it). */
   bare?: boolean
 }) {

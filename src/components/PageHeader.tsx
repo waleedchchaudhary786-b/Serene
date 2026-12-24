@@ -1,3 +1,4 @@
+import { Ico, PLACE_ICON } from './Ico'
 import { useRef, type ReactNode } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { SplitText, EXHALE } from '../utils/motion'
@@ -9,7 +10,7 @@ import { PLACES } from '../data/places'
 const QUIET: Partial<Record<PageArtKind, [string, string]>> = { evidence: ['#4e7565', '#f3ecdf'], about: ['#2f5d50', '#f3ecdf'], privacy: ['#3f3a34', '#f5ecdc'] }
 const dress = (art: PageArtKind): [string, string] => { const p = PLACES.find((x) => x.to === `/${art}`); return p ? [p.bg, p.fg] : QUIET[art] ?? ['#2f5d50', '#f3ecdf'] }
 
-export function PageHeader({ index, label, title, purpose, art, children }: { index?: string; label: string; title: string; purpose: string; art?: PageArtKind; children?: ReactNode }) {
+export function PageHeader({ label, title, purpose, art, children }: { label: string; title: string; purpose: string; art?: PageArtKind; children?: ReactNode }) {
   const words = title.split(' ')
   const ref = useRef<HTMLElement>(null)
   const reduce = useReducedMotion()
@@ -26,7 +27,7 @@ export function PageHeader({ index, label, title, purpose, art, children }: { in
         </motion.div>
       )}
       <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1 }} className="label relative flex items-center gap-3 pe-28 sm:pe-0">
-        <motion.span className="inline-block h-px w-10 shrink-0 origin-left bg-ink/40 rtl:origin-right" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.9, ease: EXHALE, delay: 0.1 }} />{index && <span className="text-glow-ink">{index}</span>}{label}
+        <motion.span className="inline-block h-px w-10 shrink-0 origin-left bg-ink/40 rtl:origin-right" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.9, ease: EXHALE, delay: 0.1 }} />{art && PLACE_ICON[`/${art}`] && <Ico n={PLACE_ICON[`/${art}`]} size={17} className="text-glow-ink" />}{label}
       </motion.p>
       <h1 className={`relative mt-5 max-w-[14ch] text-[3rem] leading-[0.98] sm:text-[5rem] lg:text-[6.4rem] ${art ? 'pt-6 sm:max-w-[11ch] sm:pt-0 lg:max-w-[13ch]' : ''}`}>
         <SplitText delay={0.15} words={words.map((w, i) => (i === words.length - 1 ? [w, 'ital text-accent'] : w))} />

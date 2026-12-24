@@ -1,3 +1,4 @@
+import { Ico } from '../components/Ico'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, animate, motion, useInView, useReducedMotion } from 'motion/react'
 import { BuddyFace } from '../components/chat/Face'
@@ -83,7 +84,7 @@ export function ExampleWeek() {
       <div className="mx-auto max-w-[84rem] px-5">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="label">◌ an example week</p>
+            <p className="label"><Ico n="week" lead />an example week</p>
             <h2 className="mt-3 max-w-[20ch] text-[2.4rem] sm:text-[3.2rem]">Watch one week <span className="ital text-accent">tighten, or loosen.</span></h2>
           </div>
           <div className="flex gap-1 rounded-full border border-line bg-surface p-1" role="radiogroup" aria-label="Which week">
@@ -185,7 +186,7 @@ export function ExampleWeek() {
               <span className="flex items-center gap-2"><span className="h-3 w-5 rounded bg-accent/75" />hours of sleep</span>
               <span className="flex items-center gap-2"><span className="h-1 w-5 rounded bg-alert" />how stressed it felt (0 to 10)</span>
               {!broken && <span className="flex items-center gap-2"><span className="w-5 border-t border-dashed border-alert" />stress spilling into the next night</span>}
-              {broken && <span className="flex items-center gap-2"><span className="grid size-4 place-items-center rounded-full bg-accent text-[0.6rem] text-on-accent">✦</span>a break point</span>}
+              {broken && <span className="flex items-center gap-2"><span className="grid size-4 place-items-center rounded-full bg-accent text-on-accent"><Ico n="breakpoint" size={11} stroke={2.2} /></span>a break point</span>}
               <span className="ml-auto font-mono text-[0.72rem] text-muted">illustrative example, not real data</span>
             </div>
           </div>
@@ -197,7 +198,7 @@ export function ExampleWeek() {
               <div className="flex items-center gap-4 sm:flex-col sm:items-start">
                 <BuddyFace size={76} level={Math.floor(sel.stress)} still />
                 <div>
-                  <p className="label">§ {sel.d} · {sel.sleep}h sleep · stress {sel.stress}/10</p>
+                  <p className="label"><Ico n="week" lead />{sel.d} · {sel.sleep}h sleep · stress {sel.stress}/10</p>
                   <p className="serif mt-2 max-w-[18ch] text-[1.6rem] leading-tight">{sel.ev}</p>
                 </div>
               </div>
@@ -209,7 +210,7 @@ export function ExampleWeek() {
                 ].map((s, k) => (
                   <motion.li key={s.k} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 + k * 0.12, duration: 0.5, ease: EXHALE }}
                     className={`relative rounded-[1.25rem] border p-4 ${s.hi ? 'border-accent bg-accent/10' : 'border-line bg-surface'}`}>
-                    <p className={`font-mono text-[0.68rem] tracking-[0.14em] uppercase ${s.hi ? 'text-accent' : 'text-muted'}`}>{s.hi && '✦ '}{s.k}</p>
+                    <p className={`font-mono text-[0.68rem] tracking-[0.14em] uppercase ${s.hi ? 'text-accent' : 'text-muted'}`}>{s.hi && <Ico n="breakpoint" lead />}{s.k}</p>
                     <p className={`mt-2 ${s.cls}`}>{s.v}</p>
                     {k < 2 && <span className="absolute top-1/2 -right-3 z-[1] hidden size-6 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface text-[0.8rem] text-muted md:grid" aria-hidden="true">→</span>}
                   </motion.li>

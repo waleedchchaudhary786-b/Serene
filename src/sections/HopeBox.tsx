@@ -1,3 +1,4 @@
+import { Ico, type IcoName } from '../components/Ico'
 import { useState } from 'react'
 import { AnimatePresence, motion, type Variants } from 'motion/react'
 import { Link } from 'react-router-dom'
@@ -8,11 +9,11 @@ import { SourceTag } from '../components/SourceTag'
 
 type Kind = 'reason' | 'person' | 'memory' | 'words'
 type Item = { id: string; kind: Kind; text: string }
-const KINDS: { k: Kind; t: string; hint: string; c: string; g: string }[] = [
-  { k: 'reason', t: 'A reason to stay', hint: 'Something I want to see, do or finish…', c: '#2f5d50', g: '✦' },
-  { k: 'person', t: 'Someone who cares', hint: 'A person, or a pet, who would miss me…', c: '#b04a2e', g: '♡' },
-  { k: 'memory', t: 'A good memory', hint: 'A moment I felt safe, proud or happy…', c: '#d49a4a', g: '◌' },
-  { k: 'words', t: 'Words that help', hint: 'A line, a prayer, something someone said…', c: '#1d2b45', g: '“' },
+const KINDS: { k: Kind; t: string; hint: string; c: string; g: IcoName }[] = [
+  { k: 'reason', t: 'A reason to stay', hint: 'Something I want to see, do or finish…', c: '#2f5d50', g: 'morning' },
+  { k: 'person', t: 'Someone who cares', hint: 'A person, or a pet, who would miss me…', c: '#b04a2e', g: 'heart' },
+  { k: 'memory', t: 'A good memory', hint: 'A moment I felt safe, proud or happy…', c: '#d49a4a', g: 'photo' },
+  { k: 'words', t: 'Words that help', hint: 'A line, a prayer, something someone said…', c: '#1d2b45', g: 'quote' },
 ]
 
 /** A private box of reasons, people and memories, dealt out one card at a time. Stays on this device. */
@@ -36,7 +37,7 @@ export function HopeBox() {
           {KINDS.map((x) => (
             <button key={x.k} onClick={() => setKind(x.k)} aria-pressed={kind === x.k} className={`tap relative rounded-full border px-4 text-[0.9rem] transition-colors duration-500 ${kind === x.k ? 'border-transparent text-[#fff6ec]' : 'border-line'}`}>
               {kind === x.k && <motion.span layoutId="hk" className="absolute inset-0 rounded-full" style={{ background: x.c }} transition={LIQUID} />}
-              <span className="relative">{x.g} {x.t}</span>
+              <span className="relative"><Ico n={x.g} lead />{x.t}</span>
             </button>
           ))}
         </div>
@@ -50,7 +51,7 @@ export function HopeBox() {
             {items.map((it) => (
               <motion.li key={it.id} layout initial={{ opacity: 0, x: -12, height: 0 }} animate={{ opacity: 1, x: 0, height: 'auto' }} exit={{ opacity: 0, x: 20, height: 0 }} transition={{ duration: 0.45, ease: EXHALE }}
                 className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-2.5">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[0.8rem] text-[#fff6ec]" style={{ background: K(it.kind).c }}>{K(it.kind).g}</span>
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[0.8rem] text-[#fff6ec]" style={{ background: K(it.kind).c }}><Ico n={K(it.kind).g} size={15} /></span>
                 <span dir="auto" data-no-tr className="flex-1 text-[0.95rem]">{it.text}</span>
                 <button onClick={() => save(items.filter((x) => x.id !== it.id))} className="tap inline-flex items-center justify-center text-muted hover:text-alert" aria-label="Remove"><Trash2 size={15} /></button>
               </motion.li>
@@ -69,7 +70,7 @@ export function HopeBox() {
               style={{ background: shown ? `radial-gradient(circle at 30% 20%, ${K(shown.kind).c}dd, ${K(shown.kind).c})` : 'linear-gradient(160deg,#2f5d50,#1f3a33)' }}>
               <span className="font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-80">{shown ? K(shown.kind).t : 'your hope box'}</span>
               <p className="serif text-[1.8rem] leading-snug">{shown ? shown.text : items.length ? 'Ready when you are.' : 'Add a few things, then open the box.'}</p>
-              <span className="serif text-[3rem] leading-none opacity-40">{shown ? K(shown.kind).g : '✦'}</span>
+              <Ico n={shown ? K(shown.kind).g : 'hope'} size={48} stroke={1.4} className="opacity-50" />
             </motion.div>
           </AnimatePresence>
         </div>

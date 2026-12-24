@@ -1,4 +1,3 @@
-import { Ico } from '../components/Ico'
 import { useRef } from 'react'
 import { useRest } from '../utils/loop'
 
@@ -9,7 +8,7 @@ export function Marquee() {
   useRest(ref)
   const row = LINES.flatMap((l, i) => [
     <span key={`t${i}`} className="serif ital text-[2rem] sm:text-[3.2rem]">{l}</span>,
-    <span key={`g${i}`} aria-hidden className="mx-8 text-glow text-2xl sm:mx-12"><Ico n={i % 2 ? 'lotus' : 'heart'} size="1em" /></span>,
+    <span key={`g${i}`} aria-hidden className="mx-8 text-glow text-2xl sm:mx-12"><span className="inline-block size-2 rounded-full bg-current align-middle" /></span>,
   ])
   return (
     <section ref={ref} className="marquee edge-fade overflow-hidden border-y border-line py-6 sm:py-8" aria-label="Gentle reminders">

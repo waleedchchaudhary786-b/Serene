@@ -32,7 +32,7 @@ export default function Safe() {
       <motion.div aria-hidden className="pointer-events-none absolute top-24 left-1/2 size-[46rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(232,149,90,0.22),transparent_62%)]"
         animate={reduce ? {} : { scale: [0.9, 1.08, 0.9], opacity: [0.7, 1, 0.7] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }} />
       <motion.div className="relative mx-auto max-w-3xl px-5 pt-32 pb-24 sm:pt-40" initial="hidden" animate="show" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.12 } } }}>
-        <motion.p variants={item} className="label !text-[#ece6d2]/60"><Ico n="help" lead />Right now</motion.p>
+        <motion.p variants={item} className="label !text-[#ece6d2]/60">Right now</motion.p>
         <motion.h1 variants={item} className="mt-4 text-[2.8rem] leading-[1.02] sm:text-[4.2rem]">You don’t have to get through this <span className="ital text-[#f6c08f]">alone.</span></motion.h1>
         <motion.p variants={item} className="mt-5 max-w-[46ch] text-[1.1rem] text-[#ece6d2]/75">Stay on this page as long as you need. If you might act on thoughts of ending your life, call one of these now. You can just say <q>I need help</q>.</motion.p>
 

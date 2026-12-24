@@ -63,7 +63,7 @@ export default function NotFound() {
   return (
     <div className="zone relative min-h-full overflow-hidden">
       <section className="mx-auto max-w-[84rem] px-5 pt-32 pb-10 sm:pt-40">
-        <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease }} className="label"><Ico n="compass" lead />404 · page not found</motion.p>
+        <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease }} className="label">404 · page not found</motion.p>
 
         {/* 4, the sun in its arch, 4 */}
         <h1 className="sr-only">Page not found</h1>

@@ -10,7 +10,7 @@ import { REVIEWED } from '../components/Reviewed'
 
 /* Trust: who made this, how the content is checked, and what Serene is not. */
 const CHECKS = [
-  { g: BookOpen, t: 'Every claim has a source', d: 'Advice and practices link to a health authority (NHS, NIMH, WHO and others) or a peer-reviewed study. Tap any small book tag to read it.' },
+  { g: BookOpen, t: 'Every claim has a source', d: 'Advice and practices link to a health authority (NHS, NIMH, WHO and others) or a peer-reviewed study. Tap any source tag to read it.' },
   { g: PhoneCall, t: 'Helplines are re-checked', d: 'Each number shows the month it was last confirmed and where. Numbers and hours change, so we check them every few months.' },
   { g: ShieldCheck, t: 'Safe messaging', d: 'We follow suicide safe-messaging guidance: no methods, no detail about harm, and help is always one tap away.' },
   { g: Users, t: 'A moderated community', d: 'A moderator reads posts before others see them. Posts that sound like a crisis are held privately and the writer is shown help straight away.' },

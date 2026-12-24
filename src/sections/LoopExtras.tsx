@@ -1,4 +1,3 @@
-import { Ico } from '../components/Ico'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence } from 'motion/react'
 import { motion } from '../utils/loop'
@@ -15,7 +14,7 @@ export function InTheBody() {
   ] as const
   return (
     <section className="mx-auto max-w-[84rem] px-5 py-20">
-      <p className="label"><Ico n="mind" lead />what is going on inside</p>
+      <p className="label">what is going on inside</p>
       <SplitText as="h2" inView className="mt-3 block max-w-[18ch] text-[2.6rem] sm:text-[3.6rem]" words={['Why', 'the', 'loop', 'is', ['so', 'ital text-alert'], ['hard', 'ital text-alert'], ['to', 'ital text-alert'], ['leave.', 'ital text-alert']]} />
       <Reveal stagger={0.12} className="mt-10 grid gap-4 md:grid-cols-3">
         {items.map((it) => (
@@ -82,7 +81,7 @@ export function LinkQuiz() {
     <section className="mx-auto max-w-[84rem] px-5 py-20">
       <div className="grid gap-10 lg:grid-cols-[1fr_0.9fr]">
         <div>
-          <p className="label"><Ico n="timer" lead />a 30-second check</p>
+          <p className="label">a 30-second check</p>
           <h2 className="mt-3 text-[2.4rem] sm:text-[3.2rem]">Which link is <span className="ital text-accent">strongest for you?</span></h2>
           <ol className="mt-8 space-y-4">
             {QS.map((q, i) => (
@@ -188,7 +187,7 @@ export function Feeders() {
     <section className="overflow-hidden bg-[#121a18] py-24 text-[#eae5d8]">
       <div className="mx-auto grid max-w-[84rem] items-center gap-12 px-5 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
-          <p className="font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-70"><Ico n="flame" lead />small things that add fuel</p>
+          <p className="font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-70">small things that add fuel</p>
           <h2 className="mt-3 text-[2.6rem] sm:text-[3.4rem]">What keeps the <span className="ital text-glow">wheel turning.</span></h2>
           <AnimatePresence mode="wait">
             <motion.p key={hover ?? -1} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-6 min-h-[4.5rem] max-w-[44ch] text-[1.1rem] opacity-90">

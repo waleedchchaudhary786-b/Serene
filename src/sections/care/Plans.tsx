@@ -1,4 +1,3 @@
-import { Ico } from '../../components/Ico'
 import { useState } from 'react'
 import { AnimatePresence, useReducedMotion } from 'motion/react'
 import { motion } from '../../utils/loop'
@@ -26,7 +25,7 @@ export function Reasons() {
             <motion.li key={r + i} layout initial={{ opacity: 0, scale: 0.6, y: 10 }} animate={{ opacity: 1, scale: 1, y: reduce ? 0 : [0, -3, 0] }} exit={{ opacity: 0, scale: 0.6 }}
               transition={{ opacity: { duration: 0.4 }, scale: { type: 'spring', stiffness: 300, damping: 18 }, y: { duration: 6 + (i % 3), repeat: Infinity, ease: 'easeInOut', delay: i * 0.4 } }}
               className="inline-flex items-center gap-2 rounded-full bg-glow/20 py-1.5 pr-1.5 pl-4 text-ink">
-              <span><Ico n="heart" lead /><span>{r}</span></span>
+              <span><span>{r}</span></span>
               <button type="button" aria-label={`Remove ${r}`} onClick={() => save(list.filter((_, k) => k !== i))} className="tap grid size-8 place-items-center rounded-full text-muted hover:text-ink"><X size={14} /></button>
             </motion.li>
           ))}
@@ -71,7 +70,7 @@ export function WellnessPlan() {
     <section className="mx-auto max-w-[84rem] px-5 py-14" aria-labelledby="wp-h">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
         <div>
-          <p className="label"><Ico n="shield" lead />staying-well plan</p>
+          <p className="label">staying-well plan</p>
           <h2 id="wp-h" className="mt-3 text-[2.4rem] sm:text-[3rem]">Know your own <span className="ital text-accent">early signs</span></h2>
           <p className="mt-3 text-muted">Five short answers, written on a good day, so you notice sooner when things start to slip, and know what to do. Share it with someone you trust if you like.</p>
           <div className="mt-6 flex items-center gap-3">

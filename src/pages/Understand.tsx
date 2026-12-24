@@ -1,4 +1,3 @@
-import { Ico } from '../components/Ico'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Link, useLocation } from 'react-router-dom'
@@ -22,7 +21,7 @@ import { Expand, ChipReveal, SignsExplorer, NextHour, Stepper, PanicWave, Volume
 function Sources({ ids }: { ids: string[] }) {
   return (
     <div className="border-t border-line py-8">
-      <p className="label mb-3"><Ico n="sources" lead />sources for this guide</p>
+      <p className="label mb-3">sources for this guide</p>
       <ul className="grid gap-2 sm:grid-cols-2">
         {ids.map((id) => { const s = SOURCES[id]; return (
           <li key={id}><a href={s.url} target="_blank" rel="noopener noreferrer" data-cursor="read ↗" className="tilt card relative flex h-full flex-col p-4 no-underline transition-colors duration-300 hover:border-accent">

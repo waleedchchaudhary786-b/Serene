@@ -179,7 +179,7 @@ export function Navbar() {
               {seen.length < PLACES.length && <motion.li variants={later(0.75)} className="menu-key text-[0.85rem] text-muted"><span className="menu-new" aria-hidden="true" /> means you haven’t opened it yet</motion.li>}
             </ul>
             <motion.div className="menu-help" variants={later(0.5)}>
-              <p className="label mb-3"><Ico n="help" lead />get help</p>
+              <p className="label mb-3">get help</p>
               <div className="grid grid-cols-3 gap-2">
                 {HELPLINES.filter((h) => h.kind === 'emergency').map((h) => (
                   <a key={h.id} href={`tel:${h.tel}`} className="btn btn-alert flex-col gap-0 rounded-2xl py-2 no-underline">
@@ -191,14 +191,14 @@ export function Navbar() {
                 {HELP.map(([to, name, note, tone]) => (
                   <li key={to} className="border-b border-line">
                     <NavLink to={to} onClick={() => setMenu(false)} className={({ isActive }) => `menu-row no-underline ${tone ?? (isActive ? 'text-accent' : 'text-ink')}`}>
-                      <span className="flex items-center gap-2 font-semibold"><Ico n={PLACE_ICON[to]} size={17} />{name}{to !== '/safe' && <New to={to} seen={seen} />}</span><span className="menu-note block text-[0.85rem] text-muted">{note}</span>
+                      <span className="flex items-center gap-2 font-semibold">{name}{to !== '/safe' && <New to={to} seen={seen} />}</span><span className="menu-note block text-[0.85rem] text-muted">{note}</span>
                     </NavLink>
                   </li>
                 ))}
               </ul>
             </motion.div>
             <motion.div className="menu-corner" variants={later(0.62)}>
-              <p className="label mb-3"><Ico n="corner" lead />your corner</p>
+              <p className="label mb-3">your corner</p>
               <Link to="/progress" onClick={() => setMenu(false)} className="mb-3 flex items-center gap-3 rounded-2xl border border-line px-4 py-3 no-underline">
                 <Flame size={24} streak={practice.streak} lit={practice.litToday} pending />
                 <span className="flex-1"><span className="block text-ink">Your progress</span><span className="block text-[0.8rem] text-muted">{practice.streak ? `${practice.streak} day streak · ${practice.todayPoints} of 50 today` : 'Light your first flame'}</span></span>
@@ -215,7 +215,7 @@ export function Navbar() {
               <button type="button" onClick={() => { setMenu(false); space() }} className="btn btn-ghost"><Settings2 size={16} aria-hidden="true" />Your space</button>
             </motion.div>
             <motion.div variants={later(0.78)} className="menu-about">
-              <p className="label mb-3"><Ico n="info" lead />about serene</p>
+              <p className="label mb-3">about serene</p>
               <ul className="mb-3">{ABOUT.map(([to, name]) => <li key={to}><Link to={to} onClick={() => setMenu(false)} className="foot-link tap inline-flex items-center text-ink no-underline hover:text-accent"><span>{name}</span></Link></li>)}</ul>
               <Link to="/staff" onClick={() => setMenu(false)} className="label inline-flex items-center gap-1.5 no-underline"><ShieldCheck size={13} aria-hidden="true" />{staff ? 'Staff room' : 'Staff sign in'} →</Link>
             </motion.div>

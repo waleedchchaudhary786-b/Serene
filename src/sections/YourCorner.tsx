@@ -29,7 +29,7 @@ export function YourCorner() {
   return (
     <section className="zone py-20 sm:py-28" aria-labelledby="corner-h">
       <div className="mx-auto max-w-[84rem] px-5">
-        <p className="label"><Ico n="corner" lead />your corner</p>
+        <p className="label">your corner</p>
         <h2 id="corner-h" className="mt-3 max-w-[16ch] text-[2.6rem] leading-[1.02] sm:text-[3.8rem]">
           <SplitText inView words={['A', 'little', 'world', 'that', ['grows', 'ital text-accent'], ['with', 'ital text-accent'], ['you.', 'ital text-accent']]} />
         </h2>

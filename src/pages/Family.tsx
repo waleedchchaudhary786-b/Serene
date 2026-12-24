@@ -1,4 +1,3 @@
-import { Ico } from '../components/Ico'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
@@ -88,15 +87,15 @@ export default function Family() {
           <div className="grid gap-8 p-5 sm:p-8 lg:grid-cols-[1fr_1.1fr]">
             <div className="space-y-6">
               <div>
-                <p className="label"><Ico n="people" lead />1 · who do you want to tell</p>
+                <p className="label">1 · who do you want to tell</p>
                 <div className="mt-3 flex flex-wrap gap-2">{WHO.map((w) => <button key={w.k} type="button" onClick={() => setWho(w)} className={chip(who.k === w.k)}>{w.en}</button>)}</div>
               </div>
               <div>
-                <p className="label"><Ico n="rain" lead />2 · what’s been happening · pick any</p>
+                <p className="label">2 · what’s been happening · pick any</p>
                 <div className="mt-3 flex flex-wrap gap-2">{FEEL.map((f) => <button key={f.k} type="button" aria-pressed={feel.includes(f.k)} onClick={() => toggle(f.k)} className={chip(feel.includes(f.k))}>{f.t}</button>)}</div>
               </div>
               <div>
-                <p className="label"><Ico n="giving" lead />3 · what would help</p>
+                <p className="label">3 · what would help</p>
                 <div className="mt-3 flex flex-wrap gap-2">{NEED.map((n) => <button key={n.k} type="button" onClick={() => setNeed(n.k)} className={chip(need === n.k)}>{n.t}</button>)}</div>
               </div>
               <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -146,7 +145,7 @@ export default function Family() {
 
         {/* what people may say */}
         <section>
-          <Reveal><p className="label"><Ico n="listen" lead />what you might hear</p></Reveal>
+          <Reveal><p className="label">what you might hear</p></Reveal>
           <Reveal delay={0.08}><h2 className="mt-3 max-w-[22ch] text-[2.2rem] sm:text-[3rem]">Things people say, and <span className="ital text-accent">what is true.</span></h2></Reveal>
           <p className="mt-4 max-w-[60ch] text-muted">In Pakistan, stigma is often tied to the family’s name and to beliefs about what causes mental illness. Knowing this can help you not take every reaction to heart. <SourceTag ids={['pkStigma', 'pkAttrib']} /></p>
           <div className="mt-6"><FlipCards items={MYTHS} labels={['what you might hear', 'what is true']} /></div>

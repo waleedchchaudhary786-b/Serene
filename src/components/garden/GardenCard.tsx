@@ -1,4 +1,3 @@
-import { Ico } from '../Ico'
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Sprout, Flower2, Trees, Play, Square, Eye, Droplets } from 'lucide-react'
@@ -68,7 +67,7 @@ export function GardenCard({ s }: { s: Summary }) {
       <section className="card relative overflow-hidden !p-0" aria-labelledby="garden-h">
         <div className="flex flex-wrap items-end justify-between gap-5 p-6 pb-5 sm:p-8 sm:pb-6">
           <div>
-            <p className="label flex items-center gap-2"><Ico n="pot" size={16} /> your garden</p>
+            <p className="label flex items-center gap-2">your garden</p>
             <h2 id="garden-h" className="mt-2 text-[2.1rem] leading-tight sm:text-[2.6rem]">
               {g.days ? <motion.span key={g.days} initial={{ opacity: 0, transform: 'translateY(8px)' }} animate={{ opacity: 1, transform: 'translateY(0px)' }} transition={{ duration: 0.6, ease: EXHALE }} className="inline-block">
                 <Accented text={`${g.days} ${g.days === 1 ? 'day' : 'days'} of`} accent="care" />

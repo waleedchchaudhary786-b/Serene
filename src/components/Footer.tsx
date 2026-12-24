@@ -1,4 +1,4 @@
-import { Ico, type IcoName } from './Ico'
+import { Ico } from './Ico'
 import { useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { buzz } from '../native'
@@ -14,14 +14,14 @@ import { Reveal } from '../utils/motion'
 import { LanternTrail } from './LanternTrail'
 import { Skyline } from '../sections/Skyline'
 
-const COLS: [string, string, IcoName, [string, string, string?][]][] = [
-  ['read & regulate', 'Sections', 'book', [...NAV.map((n): [string, string] => [n.to, n.label]), ['/topics', 'Deeper guides']]],
-  ['get help', 'Get help', 'help', [
+const COLS: [string, string, [string, string, string?][]][] = [
+  ['read & regulate', 'Sections', [...NAV.map((n): [string, string] => [n.to, n.label]), ['/topics', 'Deeper guides']]],
+  ['get help', 'Get help', [
     ['/helplines', 'Crisis helplines', 'font-semibold text-exit-ink'], ['/safe', 'I’m not safe right now', 'font-semibold text-alert'],
     ['/someone', 'Worried about someone'], ['/family', 'Talking with family'], ['/care', 'Your first visit'], ['/check', 'Mood and worry check'], ['/companion', 'Support companion'],
   ]],
-  ['your corner', 'Your corner', 'corner', [['/progress', 'Your progress'], ['/mirror', 'Your mirror'], ['/sitting', 'One sitting'], ['/programs', 'Programs']]],
-  ['about serene', 'Site information', 'info', [['/evidence', 'Our sources'], ['/about', 'About & safety policy'], ['/privacy', 'Privacy policy']]],
+  ['your corner', 'Your corner', [['/progress', 'Your progress'], ['/mirror', 'Your mirror'], ['/sitting', 'One sitting'], ['/programs', 'Programs']]],
+  ['about serene', 'Site information', [['/evidence', 'Our sources'], ['/about', 'About & safety policy'], ['/privacy', 'Privacy policy']]],
 ]
 
 /** The logo, large: a sun rising in its arch over still water, then the name in English and Urdu. */
@@ -62,12 +62,12 @@ function Lockup() {
 
 /** One list of links. On phones only its name shows until it is tapped, because the lanterns above already lead everywhere;
     "Get help" is always open. On wider screens every list is open. */
-function FootCol({ title, name, icon, children }: { title: string; name: string; icon: IcoName; children: React.ReactNode }) {
+function FootCol({ title, name, children }: { title: string; name: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(name === 'Get help')
   return (
     <nav aria-label={name} className="foot-col" data-open={open || undefined}>
-      <button type="button" onClick={() => { setOpen((o) => !o); buzz('snap') }} aria-expanded={open} className="foot-head label sm:hidden"><span><Ico n={icon} lead /><span>{title}</span></span><ChevronDown size={18} aria-hidden="true" /></button>
-      <p className="label mb-3 hidden sm:block"><Ico n={icon} lead />{title}</p>
+      <button type="button" onClick={() => { setOpen((o) => !o); buzz('snap') }} aria-expanded={open} className="foot-head label sm:hidden"><span><span>{title}</span></span><ChevronDown size={18} aria-hidden="true" /></button>
+      <p className="label mb-3 hidden sm:block">{title}</p>
       <div className="foot-fold"><ul>{children}</ul></div>
     </nav>
   )
@@ -93,8 +93,8 @@ export function Footer() {
         </Reveal>
         {/* four short lists instead of one long one: two across on phones, four on wide screens */}
         <Reveal stagger={0.08} className="grid grid-cols-1 gap-x-5 sm:grid-cols-4 sm:gap-y-9">
-          {COLS.map(([title, name, icon, links]) => (
-            <FootCol key={title} title={title} name={name} icon={icon}>
+          {COLS.map(([title, name, links]) => (
+            <FootCol key={title} title={title} name={name}>
                 {links.map(([to, t, tone]) => <li key={to}><Link to={to} className={`foot-link tap inline-flex items-center no-underline ${tone ?? 'text-ink hover:text-accent'}`}><span>{t}</span></Link></li>)}
                 {name === 'Your corner' && <>
                   <li><button type="button" onClick={space} className="foot-link tap inline-flex items-center text-left text-ink hover:text-accent"><span>Your space · settings</span></button></li>

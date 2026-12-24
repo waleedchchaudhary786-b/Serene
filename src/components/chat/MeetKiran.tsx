@@ -1,6 +1,5 @@
 /* Meet Kiran: who the companion is, in a sheet. Tap the face to see its expressions, read what the names mean,
    and a few small things Kiran does around the site, along with what it is not. */
-import { Ico } from '../Ico'
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Sheet } from '../Sheet'
@@ -28,7 +27,7 @@ export function MeetKiran({ open, onClose }: { open: boolean; onClose: () => voi
   const [k, setK] = useState(0)
   const f = FACES[k]
   return (
-    <Sheet open={open} onClose={onClose} id="meet-kiran" label={<><Ico n="kiran" lead />The companion</>} title={<Accented text="Meet" accent="Kiran." className="ital" />}>
+    <Sheet open={open} onClose={onClose} id="meet-kiran" label={<>The companion</>} title={<Accented text="Meet" accent="Kiran." className="ital" />}>
       <div className="grid items-center gap-6 sm:grid-cols-[auto_1fr]">
         <LivelyFace size={150} force={f.e} onTap={() => setK((x) => (x + 1) % FACES.length)} className="mx-auto size-48 bg-[radial-gradient(closest-side,rgba(249,181,46,0.25),transparent)]" />
         <div>

@@ -4,20 +4,17 @@ import { AnimatePresence } from 'motion/react'
 import { motion } from '../../utils/loop'
 import { Copy, Check, Share2 } from 'lucide-react'
 import { isNative, shareText } from '../../native'
-import { Reveal, EXHALE, LIQUID } from '../../utils/motion'
+import { Reveal, EXHALE } from '../../utils/motion'
 import { local } from '../../services/store'
 import { SourceTag } from '../../components/SourceTag'
+import { BodyFigure } from './BodyFigure'
+import { SPOTS, type SpotId } from './spots'
 
 export type Guide = 'thoughts' | 'low' | 'anxiety' | 'sleep'
 
 /* ── small building blocks ───────────────────────────────── */
 export const slug = (k: string) => k.replace(/[^a-z ]/gi, '').trim().replace(/\s+/g, '-').toLowerCase()
 
-/** What each part of a guide is about, by its short name. */
-const K_ICON: Record<string, IcoName> = {
-  first: 'heart', 'the-tunnel': 'tunnel', 'what-can-contribute': 'stones', 'warning-signs': 'warning', 'right-now': 'timer', 'plan-ahead': 'shield', 'for-friends': 'support', 'myth-or-fact': 'question', 'sad-or-depressed': 'sad', 'how-it-shows': 'rain',
-  'the-spiral': 'spiral', 'one-small-step': 'sprout', 'what-helps': 'idea', 'in-the-body': 'body', 'in-the-mind': 'mind', panic: 'panic', 'what-feeds-it': 'flame', 'check-in': 'checkin', 'build-a-bedtime': 'bed', 'sleep-resets': 'repeat',
-}
 export function Section({ k, n, title, children }: { k: string; n: number; title: ReactNode; children: ReactNode }) {
   return (
     <section id={slug(k)} className="relative grid scroll-mt-40 gap-6 py-14 lg:grid-cols-[13rem_1fr] lg:gap-14 lg:py-20">
@@ -26,7 +23,7 @@ export function Section({ k, n, title, children }: { k: string; n: number; title
         <motion.p dir="ltr" className="serif flex w-fit overflow-hidden text-[3.6rem] leading-none text-glow-ink/80 lg:text-[5.4rem]" initial="h" whileInView="s" viewport={{ once: true }} variants={{ h: {}, s: { transition: { staggerChildren: 0.12 } } }} aria-label={String(n)}>
           {String(n).padStart(2, '0').split('').map((d, k) => <motion.span key={k} className="inline-block" variants={{ h: { transform: 'translateY(105%)' }, s: { transform: 'translateY(0%)', transition: { duration: 1.1, ease: EXHALE } } }}>{d}</motion.span>)}
         </motion.p>
-        <p className="label mt-2">{K_ICON[slug(k)] && <Ico n={K_ICON[slug(k)]} lead />}{k}</p>
+        <p className="label mt-2">{k}</p>
       </div>
       <Reveal>
         <h3 className="max-w-[20ch] text-[2.1rem] leading-[1.05] sm:text-[3rem]">{title}</h3>
@@ -119,7 +116,7 @@ export function CoverArt({ g }: { g: Guide }) {
 export function Sources({ list }: { list: [string, string][] }) {
   return (
     <div className="border-t border-line py-8">
-      <p className="label mb-3"><Ico n="sources" lead />sources</p>
+      <p className="label mb-3">sources</p>
       <ul className="space-y-1 text-[0.92rem]">{list.map(([t, u]) => <li key={u}><a href={u} target="_blank" rel="noopener noreferrer" className="text-exit-ink underline-offset-4 hover:underline">{t}</a></li>)}</ul>
       <p className="mt-3 text-[0.85rem] text-muted">General information, not a diagnosis. If something here sounds like you, a doctor or counsellor can help you make sense of it.</p>
     </div>
@@ -234,37 +231,13 @@ export function SafetyPlan() {
   )
 }
 
-export const SPOTS = [
-  { id: 'head', x: 100, y: 46, t: 'Head', s: ['Racing or looping thoughts', 'Feeling dizzy or light-headed', 'Headaches', 'Hard to concentrate'], why: 'Stress hormones put your brain on high alert, scanning for danger, so it keeps jumping to “what if”.' },
-  { id: 'chest', x: 100, y: 128, t: 'Chest', s: ['Racing or pounding heart', 'Tight chest', 'Short, shallow breaths'], why: 'Adrenaline speeds up your heart and breathing to get oxygen to your muscles, as if you needed to run.' },
-  { id: 'gut', x: 100, y: 182, t: 'Stomach', s: ['Butterflies or knots', 'Nausea', 'Needing the toilet more'], why: 'Stress hormones reach your whole body, and many people feel anxiety in their stomach first.' },
-  { id: 'hands', x: 40, y: 196, t: 'Hands', s: ['Shaking or trembling', 'Sweaty palms', 'Pins and needles'], why: 'Blood moves towards big muscles and you sweat to cool down, getting ready for action.' },
-  { id: 'body', x: 128, y: 268, t: 'Muscles', s: ['Tense shoulders, jaw or legs', 'Restlessness', 'Feeling tired out'], why: 'Muscles stay braced for a threat. Staying braced for hours is exhausting.' },
-] as const
-
 export function BodyMap() {
-  const [sel, setSel] = useState<(typeof SPOTS)[number]['id']>('chest')
+  const [sel, setSel] = useState<SpotId>('chest')
   const s = SPOTS.find((x) => x.id === sel)!
   return (
     <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,0.8fr)_1fr]">
-      <div className="relative mx-auto w-full max-w-[20rem]">
-        <svg viewBox="0 0 200 340" className="w-full">
-          <defs><radialGradient id="aura"><stop offset="0" stopColor="var(--alert)" stopOpacity=".35" /><stop offset="1" stopColor="var(--alert)" stopOpacity="0" /></radialGradient></defs>
-          <g fill="var(--mist)" stroke="var(--line)" strokeWidth="1.5">
-            <circle cx="100" cy="46" r="30" />
-            <path d="M58 92 Q100 78 142 92 L150 220 Q100 236 50 220 Z" />
-            <path d="M58 96 Q36 140 36 210 l12 2 Q52 150 68 116Z" /><path d="M142 96 Q164 140 164 210 l-12 2 Q148 150 132 116Z" />
-            <path d="M62 222 L70 330 H94 L100 238 L106 330 H130 L138 222 Q100 236 62 222Z" />
-          </g>
-          {SPOTS.map((p) => (
-            <g key={p.id} onClick={() => setSel(p.id)} className="cursor-pointer" role="button" tabIndex={0} aria-label={p.t} onKeyDown={(e) => e.key === 'Enter' && setSel(p.id)}>
-              {sel === p.id && <motion.circle layoutId="aura" cx={p.x} cy={p.y} r="40" fill="url(#aura)" transition={LIQUID} />}
-              <motion.circle cx={p.x} cy={p.y} r="16" fill="none" stroke="var(--alert)" animate={{ r: [8, 20], opacity: [0.8, 0] }} transition={{ duration: 2.2, repeat: Infinity, delay: SPOTS.indexOf(p) * 0.3 }} />
-              <circle cx={p.x} cy={p.y} r={sel === p.id ? 8 : 6} fill={sel === p.id ? 'var(--alert)' : 'var(--ink)'} />
-              <circle cx={p.x} cy={p.y} r="22" fill="transparent" />
-            </g>
-          ))}
-        </svg>
+      <div className="relative mx-auto w-full max-w-[24rem]">
+        <div className="card overflow-hidden"><BodyFigure at={sel} pick={setSel} /></div>
         <p className="label mt-2 text-center">tap a point on the body</p>
       </div>
       <AnimatePresence mode="wait">

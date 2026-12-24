@@ -172,7 +172,7 @@ export default function Loop() {
             <AnimatePresence mode="wait">
               <motion.div key={sel} initial={{ opacity: 0, y: 16, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.6, ease: EXHALE }}>
                 {node && (<>
-                  <p className="label" style={{ color: `color-mix(in oklab, ${node.c} 72%, var(--ink))` }}><Ico n="cycle" lead />part of the loop</p>
+                  <p className="label" style={{ color: `color-mix(in oklab, ${node.c} 72%, var(--ink))` }}>part of the loop</p>
                   <h2 className="mt-3 text-[3rem]">{node.t}</h2>
                   <p className="mt-4 text-[1.1rem]">{node.does} <SourceTag ids={node.src} /></p>
                   <ul className="mt-5 flex flex-wrap gap-2">{node.feels.map((f) => <li key={f} className="rounded-full border border-line bg-surface px-4 py-2 text-[0.95rem]">{f}</li>)}</ul>
@@ -181,7 +181,7 @@ export default function Loop() {
                   <p className="label">{`→ ${NODES[edge.from].t} to ${NODES[edge.to].t.toLowerCase()}`}</p>
                   <h2 className="mt-3 text-[2.6rem] leading-tight">{edge.label[0].toUpperCase() + edge.label.slice(1)}</h2>
                   <div className="card mt-5 p-5">
-                    <p className="label mb-2"><Ico n="breakpoint" lead />a way to step out</p>
+                    <p className="label mb-2">a way to step out</p>
                     <p className="serif text-[1.5rem]">{edge.fix}</p>
                     <p className="mt-2">{edge.how} <SourceTag ids={edge.src} /></p>
                     <button onClick={() => setBroken((b) => (b.includes(edge.id) ? b.filter((x) => x !== edge.id) : [...b, edge.id]))}
@@ -202,7 +202,7 @@ export default function Loop() {
               <button key={e.id} onClick={() => { setSel(e.id); setBroken((x) => (b ? x.filter((y) => y !== e.id) : [...x, e.id])) }}
                 className={`tilt card group relative overflow-hidden p-5 text-left transition-colors duration-500 ${b ? 'border-accent' : ''}`}>
                 <motion.span className="absolute inset-0 origin-left bg-accent/10" animate={{ scaleX: b ? 1 : 0 }} transition={{ duration: 0.8, ease: EXHALE }} />
-                <span className="relative label"><Ico n={b ? 'breakpoint' : 'cycle'} lead />{b ? 'switched on' : 'break point'}</span>
+                <span className="relative label">{b ? 'switched on' : 'break point'}</span>
                 <span className="relative serif mt-2 block text-[1.5rem]">{e.fix}</span>
                 <span className="relative mt-1 block text-[0.95rem] text-muted">{e.label}</span>
               </button>

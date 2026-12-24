@@ -38,7 +38,7 @@ function ThreadCard({ t, i, link, shown, fresh, mine, onOpen }: { t: Thread; i: 
           <Avatar name={t.pseudonym} size={30} />
           <span className="text-[0.9rem] font-semibold">{t.pseudonym}</span>
           <span className="font-mono text-[0.72rem] text-muted">{since(t.created_at)}{t.edited_at ? ' · edited' : ''}{t.example ? ' · example' : ''}</span>
-          <span className="ml-auto"><Pill c={s.c}><Ico n={s.g} lead />{s.t}</Pill></span>
+          <span className="ml-auto"><Pill c={s.c}>{s.t}</Pill></span>
         </div>
         <h3 className="mt-3 text-[1.45rem] leading-snug transition-colors duration-500 group-hover:text-accent sm:text-[1.65rem]">{t.title}</h3>
         {mine && t.status && t.status !== 'published' && <div className="mt-2"><StatusBadge status={t.status} /></div>}

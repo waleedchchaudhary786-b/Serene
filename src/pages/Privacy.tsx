@@ -1,4 +1,3 @@
-import { Ico } from '../components/Ico'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useReducedMotion } from 'motion/react'
@@ -40,7 +39,7 @@ function DataMap() {
   const reduce = useReducedMotion()
   return (
     <section aria-labelledby="map-h" className="relative overflow-hidden rounded-[2rem] border border-line bg-surface p-5 sm:p-8">
-      <p className="label"><Ico n="device" lead />where your words live</p>
+      <p className="label">where your words live</p>
       <h2 id="map-h" className="mt-2 text-[2rem] sm:text-[2.6rem]">Almost everything stays <span className="ital text-accent">with you</span></h2>
       <div className="mt-8 grid items-stretch gap-6 lg:grid-cols-[1.25fr_auto_1fr]">
         {/* the phone */}
@@ -84,7 +83,7 @@ function DataMap() {
           </ul>
           <div className="mt-auto pt-5">
             <div className="rounded-2xl bg-ink/5 p-3 text-[0.88rem]">
-              <p className="flex items-center gap-2 font-semibold"><Ico n="kiran" size={17} />The companion</p>
+              <p className="flex items-center gap-2 font-semibold">The companion</p>
               <p className="mt-1 text-muted">Your messages pass through to write a reply, then are not kept.</p>
               {!reduce && (
                 <div className="relative mt-2 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
@@ -123,7 +122,7 @@ export default function Privacy() {
       <div className="mx-auto max-w-[84rem] space-y-14 px-5 pb-20">
         {/* the short version */}
         <section aria-label="The short version">
-          <p className="label mb-4"><Ico n="doc" lead />the short version</p>
+          <p className="label mb-4">the short version</p>
           <Reveal stagger={0.08} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {PROMISES.map((p) => (
               <div key={p.t} className="tilt card group h-full p-4 sm:p-5">

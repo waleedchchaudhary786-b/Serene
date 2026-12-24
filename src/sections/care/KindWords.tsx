@@ -10,6 +10,7 @@ import { local } from '../../services/store'
 import { detectCrisis } from '../../utils/safety'
 import { CrisisCard } from '../../components/CrisisCard'
 import { Done } from './Done'
+import { KindScene } from './KindScene'
 
 /* Self-compassion in three small moves: notice it is hard, remember others feel it too, and answer the harsh voice
    the way you would answer a friend. The kinder line can go into the hope box. */
@@ -38,7 +39,6 @@ export function KindWords() {
     const box = local.get<{ id: string; kind: string; text: string }[]>('hope-box', [])
     local.set('hope-box', [{ id: crypto.randomUUID?.() ?? String(Date.now()), kind: 'words', text: reply.slice(0, 200) }, ...box]); setSaved(true); buzz('done')
   }
-  const warm = at / 3
   return (
     <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
       <div className="min-h-[24rem]">
@@ -78,15 +78,7 @@ export function KindWords() {
           </motion.div>
         </AnimatePresence>
       </div>
-      {/* a heart that warms from grey to gold as you go */}
-      <div className="relative mx-auto grid aspect-square w-full max-w-[20rem] place-items-center" aria-hidden="true">
-        <motion.div className="absolute inset-[8%] rounded-full bg-[radial-gradient(circle,#f2b47e,transparent_68%)]" initial={false} animate={{ opacity: 0.1 + warm * 0.65, scale: 0.75 + warm * 0.3 }} transition={{ duration: 1.6, ease: EXHALE }} />
-        <motion.svg viewBox="0 0 100 100" className="relative w-3/5" animate={reduce ? {} : { scale: [1, 1.045, 1, 1.025, 1] }} transition={{ duration: 3.4 - warm, repeat: Infinity, ease: 'easeInOut' }}>
-          <defs><clipPath id="kw-h"><path d="M50 88 C 6 58 8 20 32 18 C 42 17 48 24 50 31 C 52 24 58 17 68 18 C 92 20 94 58 50 88 Z" /></clipPath></defs>
-          <g clipPath="url(#kw-h)"><rect width="100" height="100" fill="var(--mist)" /><motion.rect width="100" height="100" fill="#e8955a" initial={false} animate={{ y: 100 - warm * 88 }} transition={{ duration: 1.8, ease: EXHALE }} /></g>
-          <path d="M50 88 C 6 58 8 20 32 18 C 42 17 48 24 50 31 C 52 24 58 17 68 18 C 92 20 94 58 50 88 Z" fill="none" stroke="var(--accent)" strokeWidth="2.5" />
-        </motion.svg>
-      </div>
+      <KindScene step={at} chosen={sel !== null} still={!!reduce} />
     </div>
   )
 }

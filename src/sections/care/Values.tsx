@@ -1,4 +1,3 @@
-import { Ico } from '../../components/Ico'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, useReducedMotion, useSpring } from 'motion/react'
 import { motion, watch } from '../../utils/loop'
@@ -128,7 +127,7 @@ export function ValuesCompass() {
         </svg>
       </div>
       <div>
-        <p className="label"><Ico n="compass" lead />values compass</p>
+        <p className="label">values compass</p>
         <h2 id="values-h" className="mt-3 text-[2.4rem] sm:text-[3rem]">What matters to <span className="ital text-accent">you?</span></h2>
         <p className="mt-3 text-[1.05rem] text-muted">When you feel flat, waiting to feel motivated rarely works. Doing one small thing that matters to you, first, often lifts the feeling after. <SourceTag ids={['activation']} /></p>
         <AnimatePresence mode="wait">

@@ -131,7 +131,7 @@ export function FeelingsWheel({ onTool }: { onTool: (t: ToolKey) => void }) {
       </div>
 
       <div>
-        <p className="label"><Ico n="happy" lead />name it · step {core === null ? 1 : word ? 3 : 2} of 3</p>
+        <p className="label">name it · step {core === null ? 1 : word ? 3 : 2} of 3</p>
         <h3 className="mt-2 text-[2rem]">Name it to <span className="ital text-accent">tame it</span></h3>
         <p className="mt-2 text-[1.08rem]">Putting a feeling into words quietens the brain’s alarm a little. Tap the closest feeling, then the word that fits best. <SourceTag ids={['affectLabel']} /></p>
         <AnimatePresence mode="wait">

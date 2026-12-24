@@ -1,4 +1,3 @@
-import { Ico, PLACE_ICON } from './Ico'
 import { useRef, type ReactNode } from 'react'
 import { motion, useReducedMotion, useTransform } from 'motion/react'
 import { useScroll } from '../utils/scroll'
@@ -28,7 +27,7 @@ export function PageHeader({ label, title, purpose, art, children }: { label: st
         </motion.div>
       )}
       <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1 }} className="label relative flex items-center gap-3 pe-28 sm:pe-0">
-        <motion.span className="inline-block h-px w-10 shrink-0 origin-left bg-ink/40 rtl:origin-right" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.9, ease: EXHALE, delay: 0.1 }} />{art && PLACE_ICON[`/${art}`] && <Ico n={PLACE_ICON[`/${art}`]} size={17} className="text-glow-ink" />}{label}
+        <motion.span className="inline-block h-px w-10 shrink-0 origin-left bg-ink/40 rtl:origin-right" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.9, ease: EXHALE, delay: 0.1 }} />{label}
       </motion.p>
       <h1 className={`relative mt-5 max-w-[14ch] text-[3rem] leading-[0.98] sm:text-[5rem] lg:text-[6.4rem] ${art ? 'pt-6 sm:max-w-[11ch] sm:pt-0 lg:max-w-[13ch]' : ''}`}>
         <SplitText delay={0.15} words={words.map((w, i) => (i === words.length - 1 ? [w, 'ital text-accent'] : w))} />

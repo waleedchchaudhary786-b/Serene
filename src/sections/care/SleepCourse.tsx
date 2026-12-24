@@ -1,4 +1,3 @@
-import { Ico } from '../../components/Ico'
 import { useMemo, useState } from 'react'
 import { AnimatePresence, useReducedMotion } from 'motion/react'
 import { motion } from '../../utils/loop'
@@ -47,7 +46,7 @@ export function SleepCourse() {
   return (
     <section className="zone py-16" aria-labelledby="course-h">
       <div className="mx-auto max-w-[84rem] px-5">
-        <p className="label"><Ico n="asleep" lead />six-week sleep course</p>
+        <p className="label">six-week sleep course</p>
         <h2 id="course-h" className="mt-3 text-[2.4rem] sm:text-[3.2rem]">Sleep better, <span className="ital text-accent">one week at a time</span></h2>
         <p className="mt-3 max-w-[60ch] text-muted">Based on CBT-I, the treatment sleep experts recommend first for long-term insomnia, before sleeping pills. One small change each week. <SourceTag ids={['cbti', 'aasmDcbti']} /></p>
 

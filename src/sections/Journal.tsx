@@ -1,4 +1,3 @@
-import { Ico } from '../components/Ico'
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { local } from '../services/store'
@@ -57,7 +56,7 @@ export function Journal() {
     <section className="zone py-20">
       <div className="mx-auto grid max-w-[84rem] gap-10 px-5 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
-          <p className="label"><Ico n="journal" lead />daily check-in · private to this device</p>
+          <p className="label">daily check-in · private to this device</p>
           <div className="mt-3 flex items-center justify-between gap-4">
             <SplitText as="h2" inView className="block text-[2.4rem] sm:text-[3.2rem]" words={['How', 'was', ['today?', 'ital text-accent']]} />
             <MoodSky mood={mood} />

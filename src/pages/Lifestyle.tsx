@@ -188,7 +188,7 @@ export default function Lifestyle() {
       <RoomHero n="04" label="Daily Shifts" art="lifestyle" bg="#c9d3c6" fg="#1d2320" title="Small things, on hard days too"
         purpose="Habits sorted by how much energy you really have. No pressure to be productive. Something small still counts." />
       <section className="mx-auto grid max-w-[84rem] grid-cols-[minmax(0,1fr)] gap-10 px-5 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:items-center">
-        <div><p className="label mb-5"><Ico n="half" lead />how much energy do you have right now?</p><Dial e={e} set={setEnergy} /></div>
+        <div><p className="label mb-5">how much energy do you have right now?</p><Dial e={e} set={setEnergy} /></div>
         <div className="card flex flex-col items-center gap-6 p-6 text-center sm:flex-row sm:text-left">
           <Plant n={done.length} />
           <div>

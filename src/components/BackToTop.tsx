@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from 'motion/react'
+import { AnimatePresence, motion, useMotionValueEvent, useSpring } from 'motion/react'
+import { useScroll } from '../utils/scroll'
 import { ArrowUp } from 'lucide-react'
 import { scrollToTop } from './SmoothScroll'
 import { EXHALE, useMedia } from '../utils/motion'

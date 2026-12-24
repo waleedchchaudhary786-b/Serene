@@ -1,6 +1,7 @@
 import { Ico } from '../components/Ico'
 import { useRef } from 'react'
-import { motion, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
+import { motion, useReducedMotion, useSpring, useTransform, type MotionValue } from 'motion/react'
+import { useScroll } from '../utils/scroll'
 
 /* A stack of stones, the things people carry. Scroll lifts them away one by one until only "you" is left. */
 const STONES = [ // top → bottom

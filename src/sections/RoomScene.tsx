@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, type CSSProperties } from 'react'
 import { SCENES, layer, type SceneKind } from './scenes'
 import { PageArt, type PageArtKind } from './PageArt'
+import { whenStill } from '../utils/scroll'
 import { BuddyFace } from '../components/chat/Face'
 
 /* One idea runs through every card and page: each place on Serene is a landscape behind an arched window. On a card the
@@ -12,9 +13,12 @@ function useAwake(open = 0.68) {
   useEffect(() => {
     const card = ref.current?.closest<HTMLElement>('.rm-card')
     if (!card) return
+    let later = () => {}
     const seen = new IntersectionObserver((e) => {
       const r = e[e.length - 1].intersectionRatio
-      if (r >= open) card.dataset.awake = '1'
+      later()
+      // a window standing on a page opens once you stop, not under your moving finger; the sliding cards open as they pass
+      if (r >= open) later = open < 0.5 ? whenStill(() => { card.dataset.awake = '1' }) : (card.dataset.awake = '1', () => {})
       else if (r < 0.25) delete card.dataset.awake
     }, { threshold: [0, 0.24, open, 0.7] })
     seen.observe(card)
@@ -26,7 +30,7 @@ function useAwake(open = 0.68) {
     }
     const rest = () => { card.style.setProperty('--rx', '0'); card.style.setProperty('--ry', '0') }
     card.addEventListener('pointermove', move); card.addEventListener('pointerleave', rest)
-    return () => { seen.disconnect(); card.removeEventListener('pointermove', move); card.removeEventListener('pointerleave', rest) }
+    return () => { later(); seen.disconnect(); card.removeEventListener('pointermove', move); card.removeEventListener('pointerleave', rest) }
   }, [open])
   return ref
 }

@@ -1,7 +1,8 @@
 import { Ico } from './Ico'
 import { useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { useMotionValueEvent, useScroll } from 'motion/react'
+import { useMotionValueEvent } from 'motion/react'
+import { pageEnd, useScroll } from '../utils/scroll'
 import { motion } from '../utils/loop'
 import { LayoutGrid, MessageCircleHeart } from 'lucide-react'
 import { useHelp } from './HelpContext'
@@ -17,7 +18,7 @@ export function MobileSafetyBar() {
   const { scrollY } = useScroll()
   useMotionValueEvent(scrollY, 'change', (y) => {
     const prev = scrollY.getPrevious() ?? 0
-    const nearEnd = y + innerHeight > document.documentElement.scrollHeight - 160
+    const nearEnd = y > pageEnd() - 160
     // reading on down the page: the companion leans out of the way of the words, and leans back in when you scroll up
     if (y < 120 || y < prev - 6) document.documentElement.removeAttribute('data-reading')
     else if (y > prev + 6) document.documentElement.setAttribute('data-reading', '')

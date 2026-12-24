@@ -1,12 +1,16 @@
+import { useRef } from 'react'
 import { motion } from 'motion/react'
+import { useRest } from '../../utils/loop'
 import { LIQUID } from '../../utils/motion'
 import { TOOLS, type ToolKey } from '../../data/tools'
 import { TOOL_SCENES } from './toolScenes'
 
 /** All six tools, seen at once: three across on a phone, six on a computer. Nothing hides off the side of the screen. */
 export function ToolTiles({ value, onPick }: { value: ToolKey; onPick: (t: ToolKey) => void }) {
+  const box = useRef<HTMLDivElement>(null)
+  useRest(box) // the little scenes rest while the tiles are off screen
   return (
-    <div role="tablist" aria-label="Tools" className="grid grid-cols-3 gap-2 lg:grid-cols-6 lg:gap-3">
+    <div ref={box} role="tablist" aria-label="Tools" className="grid grid-cols-3 gap-2 lg:grid-cols-6 lg:gap-3">
       {TOOLS.map((t, i) => {
         const on = t.key === value
         return (

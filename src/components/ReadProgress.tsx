@@ -1,4 +1,5 @@
-import { motion, useScroll, useSpring } from 'motion/react'
+import { motion, useSpring } from 'motion/react'
+import { useScroll } from '../utils/scroll'
 
 /** Thin line under the navbar that fills as you read. */
 export function ReadProgress() {

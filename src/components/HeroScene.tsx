@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
+import { useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from 'motion/react'
+import { useScroll } from '../utils/scroll'
 import { motion, useRest } from '../utils/loop'
 import { useTheme } from '../theme/ThemeProvider'
 import { EXHALE, useMedia } from '../utils/motion'

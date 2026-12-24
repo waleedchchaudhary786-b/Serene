@@ -10,7 +10,7 @@ export function glow(e: React.PointerEvent<HTMLElement>) {
 
 export function GlowLight({ color, size = '28rem' }: { color: string; size?: string }) {
   return (
-    <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-100 group-focus-visible:opacity-100"
+    <span aria-hidden="true" className="glow-light pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-100 group-focus-visible:opacity-100"
       style={{ background: `radial-gradient(${size} circle at var(--mx, 70%) var(--my, 50%), color-mix(in oklab, ${color} 16%, transparent), transparent 70%)` }} />
   )
 }

@@ -1,6 +1,7 @@
 import { Ico, PLACE_ICON } from './Ico'
 import { useRef, type ReactNode } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { motion, useReducedMotion, useTransform } from 'motion/react'
+import { useScroll } from '../utils/scroll'
 import { SplitText, EXHALE } from '../utils/motion'
 import type { PageArtKind } from '../sections/PageArt'
 import { ArtWindow } from '../sections/RoomScene'

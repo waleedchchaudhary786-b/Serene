@@ -1,4 +1,5 @@
-import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from 'motion/react'
+import { motion, useMotionValueEvent, useReducedMotion, useSpring } from 'motion/react'
+import { pageEnd, useScroll } from '../utils/scroll'
 import { practise } from '../services/practice'
 import { useLocation } from 'react-router-dom'
 
@@ -12,7 +13,7 @@ export function ReadingProgress() {
   // reaching the end of a long guide counts as practice ("Reading a page"), once a day
   const READ = ['/understand', '/loop', '/lifestyle', '/family', '/someone', '/evidence', '/toolkit', '/care']
   useMotionValueEvent(scrollYProgress, 'change', (v) => {
-    if (v > 0.92 && (READ.includes(pathname) || pathname.startsWith('/topics/')) && document.documentElement.scrollHeight > innerHeight * 3) practise('read')
+    if (v > 0.92 && (READ.includes(pathname) || pathname.startsWith('/topics/')) && pageEnd() > innerHeight * 2) practise('read')
   })
   // Understand already has its own progress line
   if (pathname === '/' || pathname === '/safe' || pathname === '/understand') return null

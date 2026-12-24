@@ -164,7 +164,7 @@
   .grain::after {
     content: '';
     position: fixed;
-    inset: -50%;
+    inset: -5rem;
     pointer-events: none;
     z-index: 90;
     opacity: var(--grain-opacity);
@@ -243,9 +243,9 @@
 
 @keyframes grain {
   0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(-3%, 2%); }
-  50% { transform: translate(2%, -3%); }
-  75% { transform: translate(-1%, 3%); }
+  25% { transform: translate(-54px, 32px); }
+  50% { transform: translate(36px, -48px); }
+  75% { transform: translate(-18px, 48px); }
 }
 @keyframes marquee { to { transform: translateX(-50%); } }
 @keyframes mist { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
@@ -587,7 +587,6 @@ button[aria-pressed='true'], button[role='radio'][aria-checked='true'] { animati
 .trail-link { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding-top: 7px; text-align: center; font-size: 0.8rem; line-height: 1.2; color: var(--muted); border-radius: 1rem; }
 .trail-link svg { width: 2.7rem; transform-origin: 50% 0; animation: trail-sway 5.5s ease-in-out infinite; animation-delay: calc(var(--i) * -0.83s); overflow: visible; }
 .trail-link:active svg { scale: 0.94; }
-.trail-link svg.trail-ico { width: 1.15rem; height: 1.15rem; margin-top: 0.1rem; animation: none; } .trail-link.is-lit .trail-ico { color: var(--accent); }
 .is-lit { color: var(--ink); }
 .is-here span { font-weight: 600; text-decoration: underline; text-underline-offset: 0.25em; }
 .trail.is-asleep svg, .trail.is-asleep svg * { animation-play-state: paused; }
@@ -630,6 +629,9 @@ button[aria-pressed='true'], button[role='radio'][aria-checked='true'] { animati
 @keyframes ln-ember{0%{opacity:0;transform:none}25%{opacity:1}to{opacity:0;transform:translate(var(--x),-26px)}}
 @media (hover:hover){.trail-link:hover .ln-body{animation:1.9s ease-in-out ln-nudge}.trail-link:not(.is-lit):hover .ln-light{opacity:.55}}
 html.kbd .trail-link:not(.is-lit):focus-visible .ln-light{opacity:.55}
+.trail:not(.is-swaying) :is(.trail-link svg,.ln-tassel,.ln-halo,.ln-flame){animation:none!important}
+.trail:not(.is-swaying) .trail-link svg{transform:rotate(var(--lean))}
+.trail:not(.is-swaying) .ln-tassel{transform:rotate(var(--lean2))}
 @media (prefers-reduced-motion:reduce){.trail-link svg,.trail-link svg *,.trail-link:hover .ln-body{animation:none!important;transition:none!important}}
 
 /* Each tool tile (sections/care/ToolTiles.tsx) has a small window onto what the tool does. The chosen one opens and moves. */
@@ -919,3 +921,10 @@ html.calm .rm-card *{transition-delay:0s!important;animation:none!important}
 @keyframes hb-glide{0%,to{transform:scaleY(.15)}12%{transform:scaleY(1)}26%{transform:scaleY(-.5)}42%{transform:scaleY(.95)}88%{transform:scaleY(.75)}}
 html.calm .hb *{animation:none!important}
 @media (prefers-reduced-motion:reduce){.hb *{animation:none!important}}
+
+/* Drawings that are off screen are not drawn at all. Every moving part of a drawing holds a place on the graphics chip, and
+   so does whatever lies over it, even while it is paused; near the end of a page that came to well over a hundred of them.
+   Each of these sits in a box whose size does not depend on its contents, so letting go of them moves nothing. */
+.rm-scene, .tt-scene, .arch-in, .bento-art, .skyline > svg { content-visibility: auto; }
+/* the light that follows the pointer: nothing to follow on a phone */
+html.touch .glow-light { display: none; }

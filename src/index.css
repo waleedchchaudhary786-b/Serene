@@ -930,6 +930,8 @@ html.calm .hb *{animation:none!important}
 html.touch .glow-light { display: none; }
 
 /* the seated figure in the anxiety guide (sections/understand/BodyFigure.tsx) */
+.bx{--bx-fig:color-mix(in oklab,var(--accent) 62%,var(--hill-5));--bx-leg:color-mix(in oklab,var(--bx-fig) 84%,#0f1c18);--bx-edge:color-mix(in oklab,var(--bx-fig) 64%,#0f1c18);--bx-line:color-mix(in oklab,var(--bx-fig) 50%,#0f1c18)}
+.bx-breath{transform-origin:160px 346px}
 .bx-c{transform-box:fill-box;transform-origin:center}
 .bx-ring,.bx-wave{opacity:0}
 .bx-t{transition:stroke .6s ease,fill .6s ease,stroke-opacity .6s ease}
@@ -937,8 +939,7 @@ html.touch .glow-light { display: none; }
 .bx-on .bx-in{animation:bx-in .6s ease both}
 .bx-on .bx-sun{animation:bx-sun 8s ease-in-out infinite}
 .bx-on .bx-breath{animation:bx-breath 5.5s ease-in-out infinite}
-.bx-on .bx-lung{animation:bx-lung 5.5s ease-in-out infinite}
-.bx-on .bx-lung.bx-quick{animation-duration:1.4s}
+.bx-on .bx-breath.bx-quick{animation-duration:2.6s}
 .bx-on .bx-ring{animation:bx-ring 3s ease-out infinite}
 .bx-on .bx-beat{animation:bx-beat .95s ease-in-out infinite}
 .bx-on .bx-wave{animation:bx-wave 1.9s ease-out infinite}
@@ -949,7 +950,7 @@ html.touch .glow-light { display: none; }
 .bx-on .bx-arc{animation:bx-arc .9s ease-in-out infinite alternate}
 @keyframes bx-in{from{opacity:0}}
 @keyframes bx-sun{50%{transform:scale(1.04)}}
-@keyframes bx-breath{50%{transform:translateY(-2.5px)}}
+@keyframes bx-breath{50%{transform:scale(1.006,1.012)}}
 @keyframes bx-lung{50%{transform:scale(1.08)}}
 @keyframes bx-ring{0%{transform:scale(.5);opacity:.7}100%{transform:scale(1.3);opacity:0}}
 @keyframes bx-beat{0%,55%,100%{transform:scale(1)}14%{transform:scale(1.22)}28%{transform:scale(1.02)}40%{transform:scale(1.14)}}

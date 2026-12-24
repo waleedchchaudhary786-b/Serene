@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react'
 import { buzz } from '../native'
 import { WaterEdge } from './WaterEdge'
 import { InstallApp } from './InstallApp'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { ShareSerene } from './ShareSerene'
 import { useHelp } from './HelpContext'
 import { motion, useScroll, useTransform } from 'motion/react'
@@ -72,6 +72,7 @@ function FootCol({ title, name, children }: { title: string; name: string; child
 }
 
 export function Footer() {
+  const { pathname } = useLocation() // the home page has the old city further up, under the garden
   const { reset, space } = useHelp()
   // "tonight" only after dark, "today" in the day
   const h = new Date().getHours(), night = h >= 18 || h < 5
@@ -101,7 +102,7 @@ export function Footer() {
           ))}
         </Reveal>
       </div>
-      <div className="relative border-t border-line"><Lockup /><Skyline /></div>
+      <div className="relative border-t border-line"><Lockup />{pathname !== '/' && <Skyline />}</div>
       {/* the water the sun rises over */}
       <WaterEdge color="color-mix(in oklab, var(--accent) 16%, var(--zone))" className="-mt-4 h-12 sm:h-16" />
       <div className="bg-[color-mix(in_oklab,var(--accent)_16%,var(--zone))]">

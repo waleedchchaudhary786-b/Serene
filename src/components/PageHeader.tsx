@@ -1,7 +1,13 @@
 import { useRef, type ReactNode } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { SplitText, EXHALE } from '../utils/motion'
-import { PageArt, type PageArtKind } from '../sections/PageArt'
+import type { PageArtKind } from '../sections/PageArt'
+import { ArtWindow } from '../sections/RoomScene'
+import { PLACES } from '../data/places'
+
+/* The page wears the colour its card has; the three information pages, which have no card, wear quiet house colours. */
+const QUIET: Partial<Record<PageArtKind, [string, string]>> = { evidence: ['#4e7565', '#f3ecdf'], about: ['#2f5d50', '#f3ecdf'], privacy: ['#3f3a34', '#f5ecdc'] }
+const dress = (art: PageArtKind): [string, string] => { const p = PLACES.find((x) => x.to === `/${art}`); return p ? [p.bg, p.fg] : QUIET[art] ?? ['#2f5d50', '#f3ecdf'] }
 
 export function PageHeader({ index, label, title, purpose, art, children }: { index?: string; label: string; title: string; purpose: string; art?: PageArtKind; children?: ReactNode }) {
   const words = title.split(' ')
@@ -15,8 +21,8 @@ export function PageHeader({ index, label, title, purpose, art, children }: { in
       {/* a faint star lattice, like light through a carved screen, gathered round the drawing */}
       <span aria-hidden="true" className="jaali" />
       {art && (
-        <motion.div style={reduce ? undefined : { y }} className="pointer-events-none absolute top-[5.6rem] end-5 size-24 sm:top-36 sm:size-48 lg:top-32 lg:end-12 lg:size-80">
-          <motion.div className="art-stage h-full w-full" initial={{ opacity: 0, scale: reduce ? 1 : 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.4, ease: EXHALE, delay: 0.25 }}><PageArt kind={art} /></motion.div>
+        <motion.div style={reduce ? undefined : { y }} className="pointer-events-none absolute top-[5.4rem] end-5 h-[6.4rem] w-[5.6rem] sm:top-32 sm:h-56 sm:w-44 lg:top-28 lg:bottom-8 lg:end-12 lg:h-auto lg:max-h-[24rem] lg:w-[19rem]">
+          <motion.div className="h-full w-full" initial={{ opacity: 0, scale: reduce ? 1 : 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.4, ease: EXHALE, delay: 0.25 }}><ArtWindow art={art} bg={dress(art)[0]} fg={dress(art)[1]} className="h-full w-full" /><span className="absolute -inset-x-2 -bottom-1.5 h-1.5 rounded-full sm:-inset-x-4 sm:-bottom-2 sm:h-2" style={{ background: `color-mix(in oklab, ${dress(art)[0]} 80%, var(--ink))` }} /></motion.div>
         </motion.div>
       )}
       <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1 }} className="label relative flex items-center gap-3 pe-28 sm:pe-0">

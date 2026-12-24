@@ -43,7 +43,7 @@ function List() {
               <span className="mt-3 block max-w-[46ch] text-[1.05rem]">No days to keep up with. Read a little, choose one small thing, and leave with a plan.</span>
               <span className="mt-5 inline-flex items-center gap-2 font-semibold">Begin <ArrowRight size={17} className="transition-transform group-hover:translate-x-1 rtl:rotate-180" /></span>
             </span>
-            <span aria-hidden="true" className="sit-lamp hidden sm:block"><i /><b /></span>
+            <span aria-hidden="true" className="sit-lamp max-sm:-order-1 max-sm:mx-auto"><i /><b /></span>
           </Link>
         </Reveal>
         <div className="grid gap-6 md:grid-cols-3">
@@ -169,7 +169,7 @@ function One({ p }: { p: Program }) {
             </motion.div>
           </div>
           <motion.div initial={{ opacity: 0, scale: 0.9, rotate: -6 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 1.4, ease: EXHALE, delay: 0.2 }}
-            className="mx-auto hidden h-72 w-72 lg:block"><ProgramArt id={p.id} className="h-full w-full" /></motion.div>
+            className="mx-auto size-52 sm:size-64 lg:size-72"><ProgramArt id={p.id} className="h-full w-full" /></motion.div>
         </div>
         <svg viewBox="0 0 1440 60" preserveAspectRatio="none" className="block h-10 w-full sm:h-14" aria-hidden="true">
           <path d="M0 60 V30 C 240 0 480 0 720 26 S 1200 56 1440 22 V60 Z" fill="var(--bg)" />

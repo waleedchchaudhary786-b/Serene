@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import type { TargetAndTransition, Transition } from 'motion/react'
 import { MoreHorizontal } from 'lucide-react'
 import { EXHALE } from '../../utils/motion'
 import { Creature } from './creatures'
@@ -13,10 +14,41 @@ export const since = (iso: string) => {
 /** The small character that belongs to a made-up name (creatures.tsx). */
 export const Avatar = Creature
 
-/** Three gentle reactions. Each can be given once. Bursts on tap. */
+/* What each sign does when it is given: a heart beats twice, "not alone" spins and gathers, "calm" takes one slow breath. */
+const MOVES: Record<ReactKind, { animate: TargetAndTransition; transition: Transition }> = {
+  heart: { animate: { scale: [1, 1.5, 0.95, 1.3, 1] }, transition: { duration: 0.95, times: [0, 0.2, 0.42, 0.62, 1], ease: 'easeInOut' } },
+  alone: { animate: { scale: [1, 0.8, 0.8, 1.45, 1], rotate: [0, 0, 0, 45, 90] }, transition: { duration: 1.7, times: [0, 0.2, 0.6, 0.76, 1], ease: 'easeInOut' } },
+  calm: { animate: { scale: [1, 1.4, 1.4, 1], opacity: [1, 0.75, 0.75, 1] }, transition: { duration: 2.8, times: [0, 0.4, 0.55, 1], ease: 'easeInOut' } },
+}
+function Sign({ k, g, play }: { k: ReactKind; g: string; play: number }) {
+  const still = useReducedMotion()
+  if (!play || still) return <span className="relative">{g}</span>
+  const mid = 'pointer-events-none absolute top-1/2 left-1/2'
+  return (
+    <span key={play} className="relative">
+      <motion.span className="inline-block" initial={false} animate={MOVES[k].animate} transition={MOVES[k].transition}>{g}</motion.span>
+      <span aria-hidden="true">
+        {k === 'heart' && [0, 1, 2, 3, 4].map((n) => { const s = n % 2 ? 1 : -1; return (
+          <motion.span key={n} className="pointer-events-none absolute top-0 left-0 text-[#e2674f]" initial={{ opacity: 0, x: 0, y: 0, scale: 0.4 }}
+            animate={{ opacity: [0, 1, 0.9, 0], x: [0, s * (5 + n * 2), s * (1 + n), s * (9 + n * 2)], y: [0, -14, -28, -42 - n * 4], scale: [0.4, 0.9, 0.8, 0.5], rotate: [0, s * 14, s * -8, s * 10] }}
+            transition={{ duration: 1.5, delay: 0.12 + n * 0.13, ease: 'easeOut' }}>{g}</motion.span>) })}
+        {k === 'alone' && (
+          <motion.span className={`${mid} h-0 w-0 text-glow`} initial={{ rotate: 0 }} animate={{ rotate: 220 }} transition={{ duration: 1.3, ease: 'easeInOut' }}>
+            {[0, 1, 2, 3, 4, 5].map((n) => { const x = Math.cos((n * Math.PI) / 3), y = Math.sin((n * Math.PI) / 3); return (
+              <motion.span key={n} className="absolute -top-[5px] -left-[5px] h-[10px] w-[10px] text-center text-[10px] leading-[10px]" initial={{ opacity: 0, x: x * 34, y: y * 34, scale: 0.5 }}
+                animate={{ opacity: [0, 1, 1, 0], x: [x * 34, x * 18, x * 16, 0], y: [y * 34, y * 18, y * 16, 0], scale: [0.5, 1, 1, 0.4] }} transition={{ duration: 1.3, times: [0, 0.35, 0.7, 1], ease: 'easeInOut' }}>{g}</motion.span>) })}
+          </motion.span>)}
+        {k === 'calm' && [0, 1, 2].map((n) => <motion.span key={n} className={`${mid} -mt-2.5 -ml-2.5 h-5 w-5 rounded-full border border-current text-accent`} initial={{ opacity: 0, scale: 0.5 }}
+          animate={{ opacity: [0, 0.65, 0], scale: [0.5, 1.5, 3.2] }} transition={{ duration: 2.2, delay: n * 0.5, times: [0, 0.3, 1], ease: 'easeOut' }} />)}
+      </span>
+    </span>
+  )
+}
+
+/** Three gentle reactions. Each can be given once. The sign plays its own small movement on every tap. */
 export function ReactionBar({ id, counts, compact = false }: { id: string; counts: Counts; compact?: boolean }) {
   const [c, setC] = useState(counts)
-  const [burst, setBurst] = useState<ReactKind | null>(null)
+  const [plays, setPlays] = useState<Partial<Record<ReactKind, number>>>({})
   useEffect(() => setC(counts), [counts])
   return (
     <div className="flex flex-wrap gap-1.5" onClick={(e) => e.stopPropagation()}>
@@ -24,14 +56,9 @@ export function ReactionBar({ id, counts, compact = false }: { id: string; count
         const done = hasReacted(id, r.k)
         return (
           <motion.button key={r.k} whileTap={{ scale: 0.9 }} title={r.t} aria-label={`${r.t} (${c[r.k]})`} aria-pressed={done}
-            onClick={async () => { if (await react(id, r.k)) { setC((x) => ({ ...x, [r.k]: x[r.k] + 1 })); setBurst(r.k); setTimeout(() => setBurst(null), 900) } }}
+            onClick={async () => { setPlays((x) => ({ ...x, [r.k]: (x[r.k] ?? 0) + 1 })); if (await react(id, r.k)) setC((x) => ({ ...x, [r.k]: x[r.k] + 1 })) }}
             className={`tap relative inline-flex items-center gap-1.5 rounded-full border px-3 text-[0.85rem] transition-colors duration-500 ${done ? 'border-accent bg-accent/12 text-accent' : 'border-line hover:border-ink/40'}`}>
-            <span className="relative">{r.g}
-              <AnimatePresence>{burst === r.k && [0, 1, 2, 3, 4, 5].map((k) => (
-                <motion.span key={k} className="absolute top-0 left-0 text-glow" initial={{ opacity: 1, x: 0, y: 0, scale: 0.6 }}
-                  animate={{ opacity: 0, x: Math.cos(k * 1.05) * 24, y: Math.sin(k * 1.05) * 24 - 8, scale: 1.3 }} exit={{ opacity: 0 }} transition={{ duration: 0.8 }}>{r.g}</motion.span>
-              ))}</AnimatePresence>
-            </span>
+            <Sign k={r.k} g={r.g} play={plays[r.k] ?? 0} />
             {!compact && <span className="hidden sm:inline">{r.t}</span>}
             <motion.span key={c[r.k]} initial={{ y: -6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="font-mono text-[0.78rem]">{c[r.k]}</motion.span>
           </motion.button>

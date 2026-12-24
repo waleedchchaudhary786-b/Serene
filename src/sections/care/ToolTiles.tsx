@@ -1,17 +1,7 @@
 import { motion } from 'motion/react'
-import type { ReactNode } from 'react'
 import { LIQUID } from '../../utils/motion'
 import { TOOLS, type ToolKey } from '../../data/tools'
-
-/* Each tool's own small drawing. The one you are using moves the way the tool does: rings widen, a hand lets go, sound rises. */
-const ICON: Record<string, ReactNode> = {
-  breathe: <><circle className="ti-ring" cx="16" cy="16" r="5" /><circle className="ti-ring ti-2" cx="16" cy="16" r="9" /><circle className="ti-ring ti-3" cx="16" cy="16" r="13" /></>,
-  ground: <><path d="M4 26h24" /><path className="ti-grow" d="M16 26V12" /><path className="ti-grow" d="M16 17c-1-6-6-7-9-6 0 5 4 8 9 6ZM16 14c0-6 5-8 9-7 1 5-4 9-9 7Z" /></>,
-  thought: <><path d="M6 6h20a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H15l-6 5v-5H6a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3Z" /><path className="ti-draw" pathLength="1" d="m10.5 14 4 4 7-8" /></>,
-  worry: <><path d="M10 4h12M11 4v4c-4 2-5 5-5 8v8a4 4 0 0 0 4 4h12a4 4 0 0 0 4-4v-8c0-3-1-6-5-8V4" /><path className="ti-drop" d="M12 23h4M17 20h4" /></>,
-  unclench: <><circle cx="16" cy="6.5" r="3.5" /><path className="ti-drop" d="M6 17c1-4 4-6 10-6s9 2 10 6" /><path d="M11 14v14M21 14v14" /></>,
-  sound: <><path className="ti-bar" d="M5 13v6" /><path className="ti-bar ti-2" d="M10.5 9v14" /><path className="ti-bar ti-3" d="M16 5v22" /><path className="ti-bar ti-2" d="M21.5 9v14" /><path className="ti-bar" d="M27 13v6" /></>,
-}
+import { TOOL_SCENES } from './toolScenes'
 
 /** All six tools, seen at once: three across on a phone, six on a computer. Nothing hides off the side of the screen. */
 export function ToolTiles({ value, onPick }: { value: ToolKey; onPick: (t: ToolKey) => void }) {
@@ -22,11 +12,14 @@ export function ToolTiles({ value, onPick }: { value: ToolKey; onPick: (t: ToolK
         return (
           <motion.button key={t.key} type="button" role="tab" aria-selected={on} onClick={() => onPick(t.key)} whileTap={{ scale: 0.95 }}
             initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 + i * 0.05, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className={`tool-tile relative flex min-h-[6.6rem] flex-col items-start justify-between rounded-[1.4rem] border p-3 text-left transition-colors duration-500 sm:p-4 lg:min-h-[9.5rem] ${on ? 'is-on border-transparent text-on-accent' : 'border-line bg-surface hover:border-accent'}`}>
+            className={`tool-tile relative flex min-h-[6.6rem] flex-col items-start rounded-[1.4rem] border p-3 text-left transition-colors duration-500 sm:p-4 lg:min-h-[9.5rem] ${on ? 'is-on border-transparent text-on-accent' : 'border-line bg-surface hover:border-accent'}`}>
             {on && <motion.span layoutId="tool-tile" className="absolute inset-0 rounded-[1.4rem] bg-accent" transition={LIQUID} />}
-            <svg viewBox="0 0 32 32" className="relative size-7 lg:size-9" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICON[t.key]}</svg>
-            <span className="relative">
-              <span className="block text-[0.95rem] font-semibold leading-tight lg:text-[1.05rem]">{t.t}</span>
+            <span className="tt-view" aria-hidden="true">
+              <span className="tt-rim" />
+              <span className="tt-scene"><svg viewBox="0 0 210 120" preserveAspectRatio="xMidYMid slice" dangerouslySetInnerHTML={TOOL_SCENES[t.key]} /></span>
+            </span>
+            <span className="tt-words relative">
+              <span className="tt-name serif block">{t.t}</span>
               <span className={`mt-1 hidden text-[0.88rem] leading-snug lg:block ${on ? 'opacity-85' : 'text-muted'}`}>{t.when}</span>
               <span className={`mt-1 block font-mono text-[0.68rem] lg:mt-2 ${on ? 'opacity-80' : 'text-muted'}`}>{t.mins}</span>
             </span>

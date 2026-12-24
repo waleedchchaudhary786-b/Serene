@@ -10,6 +10,7 @@ import { TOOLS, resolve, tabOf, type ToolKey } from '../data/tools'
 import { ToolTiles, Ways } from '../sections/care/ToolTiles'
 import { WorryTime } from '../sections/care/WorryTime'
 import { Untangle } from '../sections/care/Untangle'
+import { UnclenchBody } from '../sections/care/UnclenchBody'
 import { KindWords } from '../sections/care/KindWords'
 import { Guide, ROUTES, Starts, type RouteKey } from '../sections/care/Routes'
 import { useSwipe } from '../utils/swipe'
@@ -210,13 +211,13 @@ function Release() {
 
 /* ── Unclench: progressive muscle relaxation ─────────────── */
 const AREAS = [
-  { id: 'hands', t: 'Hands', tense: 'Make tight fists', y: 196, x: [42, 158] },
-  { id: 'arms', t: 'Arms', tense: 'Bend your elbows and tighten your upper arms', y: 140, x: [52, 148] },
-  { id: 'shoulders', t: 'Shoulders', tense: 'Lift your shoulders up towards your ears', y: 98, x: [70, 130] },
-  { id: 'face', t: 'Face', tense: 'Scrunch your eyes and clench your jaw gently', y: 46, x: [100] },
-  { id: 'stomach', t: 'Stomach', tense: 'Pull your stomach in tight', y: 175, x: [100] },
-  { id: 'legs', t: 'Legs', tense: 'Press your knees together and tighten your thighs', y: 260, x: [82, 118] },
-  { id: 'feet', t: 'Feet', tense: 'Curl your toes down', y: 322, x: [82, 118] },
+  { id: 'hands', t: 'Hands', tense: 'Make tight fists', x: [42, 158] },
+  { id: 'arms', t: 'Arms', tense: 'Bend your elbows and tighten your upper arms', x: [52, 148] },
+  { id: 'shoulders', t: 'Shoulders', tense: 'Lift your shoulders up towards your ears', x: [70, 130] },
+  { id: 'face', t: 'Face', tense: 'Scrunch your eyes and clench your jaw gently', x: [100] },
+  { id: 'stomach', t: 'Stomach', tense: 'Pull your stomach in tight', x: [100] },
+  { id: 'legs', t: 'Legs', tense: 'Press your knees together and tighten your thighs', x: [82, 118] },
+  { id: 'feet', t: 'Feet', tense: 'Curl your toes down', x: [82, 118] },
 ]
 const TENSE = 5, RELAX = 10
 
@@ -243,18 +244,7 @@ function Unclench() {
   useEffect(() => { if (done) { markShowedUp('relax'); buzz('done') } }, [done])
   return (
     <div className="grid items-center gap-10 lg:grid-cols-[0.8fr_1fr]">
-      <svg viewBox="0 0 200 340" className="mx-auto w-full max-w-[16rem]">
-        <g fill="var(--mist)" stroke="var(--line)" strokeWidth="1.5">
-          <circle cx="100" cy="46" r="30" /><path d="M58 92 Q100 78 142 92 L150 220 Q100 236 50 220 Z" />
-          <path d="M58 96 Q36 140 36 210 l12 2 Q52 150 68 116Z" /><path d="M142 96 Q164 140 164 210 l-12 2 Q148 150 132 116Z" />
-          <path d="M62 222 L70 330 H94 L100 238 L106 330 H130 L138 222 Q100 236 62 222Z" />
-        </g>
-        {AREAS.map((ar, k) => ar.x.map((x) => (
-          <motion.circle key={`${ar.id}${x}`} cx={x} cy={ar.y} fill={k === i ? (phase === 'tense' ? 'var(--alert)' : 'var(--accent)') : k < i || done ? 'var(--accent)' : 'transparent'}
-            animate={{ r: k === i ? (phase === 'tense' ? 13 : 22) : 9, opacity: k === i ? (phase === 'tense' ? 0.9 : 0.35) : k < i || done ? 0.35 : 0 }}
-            transition={{ duration: k === i && phase === 'relax' ? RELAX * 0.6 : 0.6, ease: EXHALE }} />
-        )))}
-      </svg>
+      <UnclenchBody areas={AREAS} step={i} phase={phase} done={done} tense={TENSE} relax={RELAX} />
       <div aria-live="polite">
         {i < 0 && (<>
           <h3 className="text-[2.4rem]">Tense, then <span className="ital text-accent">let go.</span></h3>

@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, type CSSProperties } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { motion, useReducedMotion } from 'motion/react'
 import { ArrowLeft, ArrowRight, Phone } from 'lucide-react'
@@ -22,16 +22,24 @@ export default function Topics() {
   return t ? <One key={t.id} t={t} /> : <NotFound />
 }
 
+/** The two dark hills every deeper guide stands on, on its card and again at the top of its page. */
+const Land = () => (
+  <svg aria-hidden="true" viewBox="0 0 400 200" preserveAspectRatio="none" className="dg-land">
+    <path className="dg-back" d="M0 70 C80 78 150 40 240 22 C300 10 350 14 400 26 V200 H0 Z" /><path className="dg-front" d="M0 104 C90 124 170 76 260 74 C325 73 365 96 400 90 V200 H0 Z" />
+  </svg>
+)
+
 export function TopicCard({ t, i, small = false }: { t: Topic; i: number; small?: boolean }) {
   return (
     <Link to={`/topics/${t.id}`} onClick={(e) => morphFrom(e.currentTarget, t.bg)} data-cursor="enter"
-      className={`topic-card group relative flex overflow-hidden rounded-[1.75rem] no-underline ${small ? 'items-center gap-4 p-4' : 'items-center gap-4 p-5 sm:min-h-[19rem] sm:flex-col sm:items-start sm:justify-between sm:p-7'}`} style={{ background: t.bg, color: t.fg, ['--i' as string]: i }}>
-      <span className={`shrink-0 transition-transform duration-[900ms] ease-[var(--ease-exhale)] group-hover:scale-110 ${small ? 'size-16' : 'size-[5.2rem] sm:size-32 sm:self-end'}`}><TopicArt id={t.id} /></span>
+      className={`dg-card group no-underline ${small ? 'dg-sm' : 'dg-lg'}`} style={{ background: t.bg, color: t.fg, '--g': t.bg, '--gf': t.fg, '--i': i } as CSSProperties}>
+      <Land />
+      <span className="dg-art"><TopicArt id={t.id} /></span>
       <span className={`min-w-0 flex-1 ${small ? '' : 'sm:flex-none'}`}>
         <span className={`serif block leading-[1.08] ${small ? 'text-[1.35rem]' : 'text-[1.7rem] sm:text-[2.1rem]'}`}><span>{t.t}</span> <span className="ital">{t.accent}</span></span>
         <span className="mt-1.5 block text-[0.95rem] leading-snug opacity-85">{t.short}</span>
       </span>
-      {!small && <ArrowRight size={20} aria-hidden="true" className="absolute top-6 left-7 hidden opacity-60 transition-transform duration-500 group-hover:translate-x-1.5 sm:block rtl:right-7 rtl:left-auto rtl:rotate-180 rtl:group-hover:-translate-x-1.5" />}
+      {!small && <span aria-hidden="true" className="dg-go"><ArrowRight size={19} className="rtl:rotate-180" /></span>}
     </Link>
   )
 }
@@ -61,7 +69,8 @@ function One({ t }: { t: Topic }) {
   const rise = (d = 0) => ({ initial: { opacity: 0, transform: 'translateY(22px)' }, whileInView: { opacity: 1, transform: 'translateY(0px)' }, viewport: { once: true, margin: '-40px' }, transition: { duration: 0.9, delay: d, ease: EXHALE } })
   return (
     <div ref={read} {...swipe}>
-      <section data-tone="dark" className="relative overflow-hidden" style={{ background: t.bg, color: t.fg }}>
+      <section data-tone="dark" className="dg-hero relative isolate overflow-hidden" style={{ background: t.bg, color: t.fg, '--g': t.bg, '--gf': t.fg } as CSSProperties}>
+        <Land />
         <div className="mx-auto grid max-w-[84rem] items-end gap-6 px-5 pt-28 pb-12 sm:pt-40 lg:grid-cols-[1.4fr_0.6fr] lg:pb-16">
           <div className="drift-fast">
             <Link to="/topics" data-silent className="tap -ms-2 inline-flex items-center gap-2 rounded-full px-2 text-[0.95rem] no-underline opacity-85 hover:opacity-100" style={{ color: 'inherit' }}><ArrowLeft size={17} aria-hidden="true" className="rtl:rotate-180" />All guides</Link>

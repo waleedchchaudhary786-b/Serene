@@ -39,7 +39,8 @@ export function InTheBody() {
                   transition={live ? { duration: 7, times: [0, 0.62, 0.72, 0.88, 1], repeat: Infinity, delay: k * 0.18, ease: 'easeInOut' } : { duration: 0 }} />)}
               </>}
               {it.art === 'volume' && [0, 1, 2, 3, 4, 5, 6].map((k) => <motion.rect key={k} x={20 + k * 24} width="12" rx="6" fill={it.c}
-                animate={live ? { height: [10, 20 + k * 7, 14], y: [35, 40 - (20 + k * 7) / 2, 33] } : { height: 20 + k * 4, y: 40 - (20 + k * 4) / 2 }} transition={live ? { duration: 1.4, repeat: Infinity, delay: k * 0.1, ease: 'easeInOut' } : { duration: 0 }} />)}
+                initial={{ height: 20 + k * 7, y: 30 - k * 3.5 }}
+                animate={live ? { height: [20 + k * 7, 10 + k * 2, 20 + k * 7], y: [30 - k * 3.5, 35 - k, 30 - k * 3.5] } : { height: 20 + k * 7, y: 30 - k * 3.5 }} transition={live ? { duration: 3.2, repeat: Infinity, delay: k * 0.16, ease: [0.37, 0, 0.63, 1] } : { duration: 0.8, ease: [0.37, 0, 0.63, 1] }} />)}
             </svg>}</LiveArt>
             <h3 className="mt-4 text-[1.7rem]" style={{ color: it.c }}>{it.t}</h3>
             <p className="mt-2 text-[0.98rem] text-muted">{it.d}</p>

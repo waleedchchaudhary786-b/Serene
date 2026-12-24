@@ -6,6 +6,7 @@ import { RoomHero } from '../components/RoomHero'
 import { SourceTag } from '../components/SourceTag'
 import { NextRoom } from '../components/NextRoom'
 import { Reveal, EXHALE, useLive, useMedia, PHONE } from '../utils/motion'
+import { Count } from '../sections/ExampleWeek'
 import { InTheBody, ExampleWeek, LinkQuiz, Feeders } from '../sections/LoopExtras'
 import { SleepCourse } from '../sections/care/SleepCourse'
 
@@ -16,6 +17,8 @@ const NODES: Record<NodeId, { x: number; y: number; t: string; c: string; feels:
   sleep: { x: 170, y: 560, t: 'Poor sleep', c: '#4e7565', feels: ['Lying awake for hours', 'Waking at 3 AM', 'Exhausted all day'], does: 'A tired brain copes less well. Small problems feel bigger, patience runs out, and things start to slip.', src: ['sleepEmotion'] },
 }
 type EdgeId = 'sa' | 'ai' | 'is'
+/* the three signs from the room's card: a bolt for stress, a cloud for worry, a moon for sleep */
+const SIGN: Record<NodeId, string> = { stress: 'M2 -11 l-7 12 h5 l-2 10 l8 -13 h-5Z', anxiety: 'M-8 6 a5 5 0 0 1 1 -10 a7 7 0 0 1 13 -1 a5.5 5.5 0 0 1 2 11Z', sleep: 'M4 -9 a10 10 0 1 0 6 14 a8 8 0 0 1 -6 -14Z' }
 /* On a phone the whole diagram is about 320 px wide, so its circles and words are drawn larger there, and the arrows meet the larger circles. */
 const PHONE_PATH: Record<EdgeId, string> = { sa: 'M622 168 Q 800 256 826 434', ai: 'M704 604 Q 500 690 296 604', is: 'M174 434 Q 200 256 378 168' }
 const EDGES: { id: EdgeId; from: NodeId; to: NodeId; d: string; label: string; fix: string; how: string; src: string[] }[] = [
@@ -28,31 +31,61 @@ const EDGES: { id: EdgeId; from: NodeId; to: NodeId; d: string; label: string; f
    Inside the drawing they made the browser repaint all of it, soft glow included, on every frame. */
 const W = 1000, H = 700
 const at = (x: number, y: number) => `translate(${((x / W) * 100).toFixed(3)}%, ${((y / H) * 100).toFixed(3)}%)`
-/** Steps along a curve ("M x y Q cx cy x y"), evenly spaced, so a dot travels it at a steady pace. */
-function steps(d: string, n = 40): Keyframe[] {
-  const [x0, y0, cx, cy, x1, y1] = d.match(/-?[\d.]+/g)!.map(Number)
-  const pt = (t: number) => [(1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1, (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y1]
-  const pts = Array.from({ length: 401 }, (_, i) => pt(i / 400)), run = [0]
-  for (let i = 1; i < pts.length; i++) run.push(run[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
-  let j = 0
-  return Array.from({ length: n + 1 }, (_, i) => { const want = (run[400] * i) / n; while (j < 400 && run[j] < want) j++; return { transform: at(pts[j][0], pts[j][1]) } })
+const LAP = 7200
+/** One lap of the whole circle: along each arrow in turn, easing a little near each circle. A broken arrow fades the light as it crosses. */
+function lap(paths: string[], broken: boolean[]): Keyframe[] {
+  const out: Keyframe[] = []
+  EDGES.forEach((edge, i) => {
+    const a = NODES[edge.from], b = NODES[edge.to], [x0, y0, cx, cy, x1, y1] = paths[i].match(/-?[\d.]+/g)!.map(Number)
+    const pts = [[a.x, a.y]]
+    for (let k = 0; k <= 160; k++) { const t = k / 160; pts.push([(1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1, (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y1]) }
+    pts.push([b.x, b.y])
+    const run = [0]
+    for (let k = 1; k < pts.length; k++) run.push(run[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]))
+    const total = run[run.length - 1]
+    let j = 1
+    for (let k = 0; k < (i === 2 ? 33 : 32); k++) {
+      const u = k / 32, want = (u - (0.35 * Math.sin(u * 2 * Math.PI)) / (2 * Math.PI)) * total
+      while (j < run.length - 1 && run[j] < want) j++
+      const f = Math.min(1, (want - run[j - 1]) / (run[j] - run[j - 1] || 1)), s = Math.min(1, u * 2)
+      out.push({ transform: at(pts[j - 1][0] + (pts[j][0] - pts[j - 1][0]) * f, pts[j - 1][1] + (pts[j][1] - pts[j - 1][1]) * f), opacity: broken[i] ? 1 - 0.82 * s * s * (3 - 2 * s) : 1 })
+    }
+  })
+  return out
 }
 
-function Flow({ d, broken, color, i, live }: { d: string; broken: boolean; color: string; i: number; live: boolean }) {
-  const ref = useRef<HTMLDivElement>(null), runs = useRef<Animation[]>([])
-  const dur = broken ? 9 : 2.6
-  const slots = document.documentElement.classList.contains('touch') ? [0, 2] : [0, 1, 2, 3]
+/** Two lights with tails travel the circle, and each circle swells as one arrives. The weaker the loop, the slower they go. */
+function Flow({ paths, broken, strength, size, live }: { paths: string[]; broken: boolean[]; strength: number; size: number; live: boolean }) {
+  const ref = useRef<HTMLDivElement>(null), runs = useRef<Animation[]>([]), clock = useRef<CSSNumberish>(0)
+  const tail = document.documentElement.classList.contains('touch') ? 7 : 12, key = `${paths.join()}|${broken.join()}`
   useLayoutEffect(() => {
-    const frames = steps(d)
-    runs.current = [...ref.current!.children].map((el, n) => el.animate(frames, { duration: dur * 1000, iterations: Infinity, delay: ((-(slots[n] * dur) / 4 - i * 0.3) * 1000) }))
-    return () => runs.current.forEach((r) => r.cancel())
-  }, [d, dur]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { runs.current.forEach((r) => (live ? r.play() : r.pause())) }, [live, dur])
+    const el = ref.current!, frames = lap(paths, broken), soft = 'cubic-bezier(.37,0,.63,1)'
+    const tints: Keyframe[] = [...EDGES.flatMap((e, i) => [{ color: NODES[e.from].c, offset: i / 3 }, { color: NODES[e.from].c, offset: (i + 1) / 3 - 0.004 }]), { color: NODES.stress.c, offset: 1 }]
+    const all: Animation[] = [], go = (n: Element, k: Keyframe[], duration: number, delay: number) => all.push(n.animate(k, { duration, iterations: Infinity, delay }))
+    el.querySelectorAll('[data-bead]').forEach((n, i) => { const d = (i % tail) * (540 / tail) - (Math.floor(i / tail) * LAP) / 2 - LAP; go(n, frames, LAP, d); go(n.firstElementChild!, tints, LAP, d) })
+    el.querySelectorAll('[data-node]').forEach((n, i) => {
+      const d = (i * LAP) / 3 - LAP - 350
+      go(n.children[0], [{ transform: 'scale(1)', easing: soft }, { transform: `scale(${1.08 + 0.16 * strength})`, offset: 0.16, easing: soft }, { transform: 'scale(1)', offset: 0.72 }, { transform: 'scale(1)' }], LAP / 2, d)
+      go(n.children[1], [{ transform: 'scale(.95)', opacity: 0 }, { transform: 'scale(1.04)', opacity: 0.2 + 0.4 * strength, offset: 0.07, easing: 'cubic-bezier(.22,.61,.36,1)' }, { transform: 'scale(1.6)', opacity: 0, offset: 0.75 }, { transform: 'scale(1.6)', opacity: 0 }], LAP / 2, d)
+    })
+    all.forEach((r) => { r.playbackRate = 0.4 + 0.6 * strength; r.currentTime = clock.current })
+    runs.current = all
+    return () => { clock.current = all[0]?.currentTime ?? 0; all.forEach((r) => r.cancel()) }
+  }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { runs.current.forEach((r) => (live ? r.play() : r.pause())) }, [live, key])
   return (
-    <div ref={ref}>
-      {slots.map((k) => (
-        <span key={k} className="absolute inset-0">
-          <span className="absolute top-0 left-0 block aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ width: `${(broken ? 0.8 : 1.2) * (PHONE ? 1.8 : 1)}%`, background: color, opacity: broken ? 0.35 : 0.95 }} />
+    <div ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0">
+      {/* each light rides a layer as wide as the drawing; clipped here so they never make the page wider than the phone */}
+      <div className="absolute inset-0 overflow-hidden">
+        {Array.from({ length: tail * 2 }, (_, i) => { const k = (i % tail) / tail; return (
+          <span key={i} data-bead className="absolute inset-0">
+            <span className="absolute top-0 left-0 block aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ width: `${((1.8 - 1.25 * k) * (PHONE ? 1.7 : 1)).toFixed(2)}%`, background: 'currentColor', opacity: (0.95 * (1 - k) ** 1.5).toFixed(3), boxShadow: k ? undefined : '0 0 16px 3px currentColor' }} />
+          </span>) })}
+      </div>
+      {Object.values(NODES).map((n) => (
+        <span key={n.t} data-node className="absolute aspect-square -translate-x-1/2 -translate-y-1/2" style={{ width: `${size / 5}%`, left: `${(n.x / W) * 100}%`, top: `${(n.y / H) * 100}%` }}>
+          <span className="absolute inset-0 rounded-full" style={{ background: n.c, opacity: 0.22 }} />
+          <span className="absolute inset-0 rounded-full" style={{ border: `2px solid ${n.c}`, opacity: 0 }} />
         </span>
       ))}
     </div>
@@ -101,15 +134,7 @@ export default function Loop() {
                 )
               })}
             </svg>
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-              {/* each dot rides a layer as wide as the drawing; clipped here so they never make the page wider than the phone */}
-              <div className="absolute inset-0 overflow-hidden">{EDGES.map((e, i) => { const b = broken.includes(e.id); return <Flow key={`${e.id}-${b}-${phone}`} d={path(e)} broken={b} color={NODES[e.from].c} i={i} live={live} /> })}</div>
-              {Object.values(NODES).map((n, i) => (
-                <span key={n.t} className="absolute aspect-square -translate-x-1/2 -translate-y-1/2" style={{ width: `${ring / 5}%`, left: `${(n.x / W) * 100}%`, top: `${(n.y / H) * 100}%` }}>
-                  <motion.span className="absolute inset-0 rounded-full opacity-[0.18]" style={{ background: n.c }} animate={live ? { scale: [1, (ring + 18 * heat) / ring, 1] } : { scale: 1 }} transition={live ? { duration: 2.4 - heat, repeat: Infinity, delay: i * 0.4 } : { duration: 0 }} />
-                </span>
-              ))}
-            </div>
+            <Flow paths={EDGES.map(path)} broken={EDGES.map((e) => broken.includes(e.id))} strength={heat} size={ring} live={live} />
             <svg viewBox="0 0 1000 700" className="pointer-events-none absolute inset-0 h-full w-full">
               {EDGES.map((e, i) => {
                 const b = broken.includes(e.id)
@@ -129,13 +154,14 @@ export default function Loop() {
                 return (
                   <g key={k} onClick={() => setSel(k)} className="pointer-events-auto cursor-pointer" role="button" tabIndex={0} aria-label={n.t} onKeyDown={(e) => e.key === 'Enter' && setSel(k)}>
                     <motion.circle cx={n.x} cy={n.y} r={R} fill={n.c} animate={{ scale: sel === k ? 1.08 : 1 }} style={{ transformOrigin: '50% 50%' }} transition={{ duration: 0.6, ease: EXHALE }} />
-                    <text x={n.x} y={n.y + (phone ? 12 : 7)} textAnchor="middle" fontSize={phone ? 38 : 23} fontFamily="Fraunces Variable, serif" fill="#fff8ee">{n.t}</text>
+                    <path transform={`translate(${n.x} ${n.y - (phone ? 40 : 22)}) scale(${phone ? 2.6 : 1.55})`} d={SIGN[k]} fill="#fff8ee" />
+                    <text x={n.x} y={n.y + (phone ? 28 : 18)} textAnchor="middle" fontSize={phone ? 38 : 23} fontFamily="Fraunces Variable, serif" fill="#fff8ee">{n.t}</text>
                   </g>
                 )
               })}
               <text x="500" y={phone ? 372 : 400} textAnchor="middle" fontSize={phone ? 31 : 16} fontFamily="JetBrains Mono Variable, monospace" letterSpacing={phone ? 1 : 3} fill="var(--muted)">LOOP STRENGTH</text>
-              <motion.text x="500" y={phone ? 462 : 452} textAnchor="middle" fontSize={phone ? 88 : 54} fontFamily="Fraunces Variable, serif" fill="var(--ink)" key={heat}
-                initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>{Math.round(heat * 100)}%</motion.text>
+              <motion.text x="500" y={phone ? 462 : 452} textAnchor="middle" fontSize={phone ? 88 : 54} fontFamily="Fraunces Variable, serif" fill="var(--ink)"
+                initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}><Count v={Math.round(heat * 100)} dp={0} inside />%</motion.text>
             </svg>
             </div>
             <p className="label text-center">tap a circle or an arrow</p>

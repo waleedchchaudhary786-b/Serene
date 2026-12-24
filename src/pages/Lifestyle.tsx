@@ -39,6 +39,21 @@ const HABITS: { id: string; e: Energy; cat: string; t: string; why: string; src:
   { id: 'wake', e: 2, cat: 'Light', t: 'Same wake-up time as yesterday', why: 'A fixed wake time is a core part of CBT-I for insomnia.', src: ['cbti'] },
 ]
 
+/** The three sprouts from this room's card, one for each amount of energy. The one you pick stands up. */
+function Sprout({ n, on }: { n: number; on: boolean }) {
+  const h = [13, 22, 32][n]
+  return (
+    <svg viewBox="0 0 44 48" className="h-12 w-11 shrink-0" aria-hidden="true" fill="currentColor">
+      <path d="M8 45 q14 -5 28 0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity=".45" />
+      <motion.g initial={false} animate={{ scale: on ? 1 : 0.82, opacity: on ? 1 : 0.6 }} transition={{ type: 'spring', stiffness: 160, damping: 11 }} style={{ transformBox: 'view-box', transformOrigin: '22px 44px' }}>
+        <path d={`M22 44 V${44 - h}`} stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+        {Array.from({ length: n + 1 }, (_, i) => { const y = 44 - (h * (i + 1)) / (n + 1.35), s = 1 - i * 0.14; return <path key={i} d={`M22 ${y} q${-9 * s} -1 ${-12 * s} ${-8 * s} q${10 * s} -1 ${12 * s} ${8 * s}Z M22 ${y} q${9 * s} -1 ${12 * s} ${-8 * s} q${-10 * s} -1 ${-12 * s} ${8 * s}Z`} /> })}
+        {n === 2 && <circle cx="22" cy={44 - h - 2} r="4.6" />}
+      </motion.g>
+    </svg>
+  )
+}
+
 function Dial({ e, set }: { e: Energy; set: (e: Energy) => void }) {
   const frac = [1 / 6, 0.5, 1][e]
   const ang = -120 + frac * 240
@@ -65,7 +80,10 @@ function Dial({ e, set }: { e: Energy; set: (e: Energy) => void }) {
           <button key={l.t} onClick={() => set(k as Energy)} aria-pressed={e === k}
             className={`tap relative overflow-hidden rounded-2xl border px-5 py-3 text-left transition-colors duration-500 ${e === k ? 'border-transparent' : 'border-line bg-surface'}`} style={e === k ? { color: (l as { ink?: string }).ink ?? '#fff' } : undefined}>
             {e === k && <motion.span layoutId="lvl" className="absolute inset-0" style={{ background: l.c }} transition={LIQUID} />}
-            <span className="relative block font-semibold">{l.t}</span><span className="relative block text-[0.9rem] opacity-80">{l.s}</span>
+            <span className="relative flex items-center justify-between gap-3">
+              <span><span className="block font-semibold">{l.t}</span><span className="block text-[0.9rem] opacity-80">{l.s}</span></span>
+              <Sprout n={k} on={e === k} />
+            </span>
           </button>
         ))}
       </div>

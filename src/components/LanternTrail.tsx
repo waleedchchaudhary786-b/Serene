@@ -27,12 +27,24 @@ export function LanternTrail() {
           return (
             <li key={p.to} style={{ '--i': i, '--tint': TINT[i % TINT.length] } as React.CSSProperties}>
               <Link to={p.to} aria-current={at ? 'page' : undefined} aria-label={`${p.t}${lit ? '' : ', not opened yet'}`} title={p.s} className={`trail-link no-underline ${lit ? 'is-lit' : ''} ${justLit() === p.to ? 'is-new' : ''} ${at ? 'is-here' : ''}`}>
-                <svg viewBox="0 0 40 58" aria-hidden="true">
-                  <path d="M20 0 V12" stroke="var(--cord)" strokeWidth="1.2" />
-                  <circle className="tr-glow" cx="20" cy="33" r="20" />
-                  <path className="tr-paper" d="M20 12 C38 16 38 48 20 52 C2 48 2 16 20 12Z" />
-                  <path className="tr-fold" d="M20 12 C28 20 28 44 20 52 C12 44 12 20 20 12Z" />
-                  <path d="M15 12h10M15 52h10" stroke="var(--cord)" strokeWidth="2" strokeLinecap="round" />
+                <svg viewBox="0 0 40 70" aria-hidden="true">
+                  <defs>
+                    <radialGradient id={`ln-h${i}`}><stop offset="0" stopColor="var(--tint)" stopOpacity=".75" /><stop offset=".5" stopColor="var(--tint)" stopOpacity=".28" /><stop offset="1" stopColor="var(--tint)" stopOpacity="0" /></radialGradient>
+                    <radialGradient id={`ln-b${i}`} gradientUnits="userSpaceOnUse" cx="20" cy="33" r="21"><stop offset="0" stopColor="#fff3da" /><stop offset=".42" style={{ stopColor: 'color-mix(in oklab, var(--tint) 55%, #ffe2a8)' }} /><stop offset="1" stopColor="var(--tint)" /></radialGradient>
+                  </defs>
+                  <g className="ln-body">
+                    <path d="M20 0 V10" stroke="var(--cord)" strokeWidth="1.2" />
+                    <path className="ln-paper" d="M13 13 C3 17 3 43 13 47 H27 C37 43 37 17 27 13Z" />
+                    <g className="ln-light">
+                      <circle className="ln-halo" cx="20" cy="31" r="31" fill={`url(#ln-h${i})`} />
+                      <path d="M13 13 C3 17 3 43 13 47 H27 C37 43 37 17 27 13Z" fill={`url(#ln-b${i})`} />
+                      <path className="ln-flame" d="M20 25 C24.6 31 24.4 37 20 38.5 C15.6 37 15.4 31 20 25Z" />
+                    </g>
+                    <path className="ln-rib" d="M8.2 17.7 Q20 20.7 31.8 17.7 M6.2 23.4 Q20 27 33.8 23.4 M5.5 30 Q20 34 34.5 30 M6.2 36.6 Q20 40.4 33.8 36.6 M8.2 42.3 Q20 45.5 31.8 42.3" />
+                    <path className="ln-cap" d="M15 9.5 H25 L27.4 13.4 H12.6 Z M12.6 46.6 H27.4 L25 50.5 H15 Z" />
+                    <g className="ln-tassel"><path d="M20 50.5 V55 M18.8 57.5 L17.2 66 M20 57.5 V67.5 M21.2 57.5 L22.8 66" /><circle cx="20" cy="56.4" r="1.9" /></g>
+                    {justLit() === p.to && [[13, -5, 0], [18, 3, 0.18], [23, -2, 0.34], [27, 6, 0.1]].map(([x, dx, d]) => <circle key={x} className="ln-ember" cx={x} cy="16" r="1.1" style={{ '--x': `${dx}px`, animationDelay: `${0.7 + d}s` } as React.CSSProperties} />)}
+                  </g>
                 </svg>
                 <span>{p.short ?? p.t}</span>
               </Link>

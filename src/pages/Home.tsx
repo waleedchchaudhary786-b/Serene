@@ -13,6 +13,7 @@ import { Cairn } from '../sections/Cairn'
 import { BreathOrb } from '../sections/BreathOrb'
 import { TodayThing } from '../sections/TodayThing'
 import { Rooms } from '../sections/Rooms'
+import { Skyline } from '../sections/Skyline'
 import { HelpBand } from '../sections/HelpBand'
 import { touch } from '../services/prefs'
 
@@ -102,5 +103,5 @@ function Hero() {
 const YourCorner = lazy(() => import('../sections/YourCorner').then((m) => ({ default: m.YourCorner })))
 
 export default function Home() {
-  return (<><Hero /><Marquee /><Cairn /><Wayfinder /><BreathOrb /><TodayThing /><Rooms /><Suspense fallback={<div className="min-h-[60rem] lg:min-h-[46rem]" />}><YourCorner /></Suspense><HelpBand /></>)
+  return (<><Hero /><Marquee /><Cairn /><Wayfinder /><BreathOrb /><TodayThing /><Rooms /><Suspense fallback={<div className="min-h-[60rem] lg:min-h-[46rem]" />}><YourCorner /></Suspense><div className="zone relative overflow-hidden"><Skyline /></div><HelpBand /></>)
 }

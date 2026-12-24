@@ -44,13 +44,15 @@ function smooth(pts: [number, number][]) {
   return d
 }
 
-function Count({ v, dp = 1 }: { v: number; dp?: number }) {
-  const ref = useRef<HTMLSpanElement>(null), last = useRef(v)
+/** A number that counts to its new value. `inside` is for a number that stands in an SVG text. */
+export function Count({ v, dp = 1, inside = false }: { v: number; dp?: number; inside?: boolean }) {
+  const ref = useRef<HTMLElement & SVGTSpanElement>(null), last = useRef(v)
   useEffect(() => {
+    if (ref.current) ref.current.textContent = last.current.toFixed(dp)
     const c = animate(last.current, v, { duration: 1, ease: EXHALE, onUpdate: (x) => { if (ref.current) ref.current.textContent = x.toFixed(dp) } })
     last.current = v; return () => c.stop()
   }, [v, dp])
-  return <span ref={ref}>{v.toFixed(dp)}</span>
+  return inside ? <tspan ref={ref}>{v.toFixed(dp)}</tspan> : <span ref={ref}>{v.toFixed(dp)}</span>
 }
 
 export function ExampleWeek() {

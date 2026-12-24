@@ -3,7 +3,7 @@ import { EXHALE, useTurns } from '../utils/motion'
 
 /* A small living drawing for each of the quieter pages, the same family as the room drawings: one idea per page,
    slow movement, still when it is off screen or when motion is turned down. */
-export type PageArtKind = 'helplines' | 'evidence' | 'about' | 'privacy' | 'check' | 'someone' | 'family' | 'mirror' | 'programs' | 'progress' | 'care' | 'topics'
+export type PageArtKind = 'helplines' | 'evidence' | 'about' | 'privacy' | 'check' | 'someone' | 'family' | 'mirror' | 'programs' | 'progress' | 'care' | 'topics' | 'sitting'
 
 const A = 'var(--accent)', G = 'var(--glow)', P = 'var(--peach)', D = 'var(--disc)', S = 'var(--surface)', I = 'var(--ink)'
 const ease = 'easeInOut' as const
@@ -108,6 +108,16 @@ const ART: Record<PageArtKind, (l: boolean) => React.ReactNode> = {
         </g>
       ))}
       <path d="M24 196 H196" stroke={A} strokeWidth="5" strokeLinecap="round" />
+    </>
+  ),
+  // the little clay lamp that burns brighter through the session
+  sitting: (l) => (
+    <>
+      <motion.circle cx="110" cy="112" r="62" fill={G} animate={l ? { opacity: [0.14, 0.34, 0.14], scale: [0.9, 1.08, 0.9] } : { opacity: 0.24 }} transition={loop(6)} style={{ originX: '50%', originY: '50%', ...box }} />
+      <motion.g animate={l ? { rotate: [-3, 4, -2, 3, -3], scaleY: [1, 1.08, 0.96, 1.05, 1] } : {}} transition={loop(3.4)} style={{ transformBox: 'view-box', transformOrigin: '110px 146px' }}>
+        <path d="M110 66 C136 100 134 134 110 146 C86 134 84 100 110 66Z" fill="#e8955a" /><path d="M110 94 C124 114 122 134 110 142 C98 134 96 114 110 94Z" fill="#ffe2ae" />
+      </motion.g>
+      <path d="M36 142 C52 204 168 204 184 142 C166 156 54 156 36 142Z" fill="#b04a2e" /><path d="M36 142 C60 126 160 126 184 142 C166 157 54 157 36 142Z" fill="#8d3a23" /><path d="M78 188 h64 l10 14 H68Z" fill="#8d3a23" /><path d="M106 148 h8 v-14 h-8z" fill="#4a2f1c" />
     </>
   ),
   // six leaves on one stem, opening in turn

@@ -4,6 +4,7 @@ import { getSeen, nextPlace } from '../data/places'
 import { WaterEdge } from './WaterEdge'
 import { Reviewed } from './Reviewed'
 import { morphFrom } from './RouteCurtain'
+import { PlaceWindow } from '../sections/RoomScene'
 import { ArrowCircle, GlowLight, Underline, glow } from './ArrowCircle'
 
 /** Big band at the end of each room that leads on to a place they have not opened yet, or to the next one.
@@ -20,8 +21,8 @@ export function NextRoom({ from }: { from: string }) {
       <WaterEdge top className="h-8 sm:h-12" />
       {/* a soft light that follows the pointer */}
       <GlowLight color={n.fg} />
-      <span className="relative mx-auto flex max-w-[84rem] flex-wrap items-end justify-between gap-6 px-5 pt-10 pb-14 sm:pt-14 sm:pb-20">
-        <span>
+      <span className="relative mx-auto flex max-w-[84rem] flex-wrap items-end gap-6 px-5 pt-10 pb-14 sm:pt-14 sm:pb-20">
+        <span className="w-full sm:w-auto sm:flex-1">
           <span className="block font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-75">{fresh ? 'you haven’t been here yet' : 'next room'}</span>
           <span className="serif relative mt-3 inline-block text-[3rem] leading-none sm:text-[4.6rem]">
             {n.t}
@@ -29,7 +30,9 @@ export function NextRoom({ from }: { from: string }) {
           </span>
           <span className="mt-4 block max-w-[40ch] opacity-85">{n.s}</span>
         </span>
-        <ArrowCircle fg={n.fg} bg={n.bg} />
+        <ArrowCircle fg={n.fg} bg={n.bg} className="sm:order-last" />
+        {/* the window of the place it leads to: the same one waits at the top of that page */}
+        <PlaceWindow to={n.to} bg={n.bg} fg={n.fg} className="-mb-14 ms-auto h-44 w-36 sm:-mb-20 sm:h-60 sm:w-48" />
       </span>
     </Link>
     </>

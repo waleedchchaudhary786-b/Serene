@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, LayoutGroup } from 'motion/react'
 import { motion } from '../utils/loop'
@@ -17,15 +17,15 @@ import { Avatar, Pill, Toast, since } from '../sections/forum/bits'
 
 type Sort = 'latest' | 'support' | 'unanswered'
 
-function ThreadCard({ t, i, fresh, mine, onOpen }: { t: Thread; i: number; fresh: boolean; mine: boolean; onOpen: () => void }) {
+function ThreadCard({ t, shown, fresh, mine, onOpen }: { t: Thread; shown: boolean; fresh: boolean; mine: boolean; onOpen: () => void }) {
   const s = SPACES.find((x) => x.key === t.space)!
   const total = t.counts.heart + t.counts.alone + t.counts.calm
   return (
-    <motion.li layout initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, height: 0, marginBottom: 0 }} transition={{ duration: 0.6, ease: EXHALE, delay: Math.min(i, 8) * 0.04 }}>
+    <motion.li initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35, ease: 'easeOut' }}>
       <motion.button onClick={onOpen} whileHover={{ y: -3 }} whileTap={{ scale: 0.985 }} transition={{ duration: 0.5, ease: EXHALE }}
         data-cursor="read" className="tilt group relative isolate block w-full rounded-[1.6rem] p-5 text-left sm:p-6">
         {/* the card's background is its own shape, so it alone can grow into the open thread */}
-        <motion.span aria-hidden layoutId={`thread-${t.id}`} transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
+        <motion.span aria-hidden layoutId={`thread-${t.id}`} layoutDependency={shown} transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
           className="absolute inset-0 -z-10 border border-line bg-surface transition-colors duration-500 group-hover:border-ink/25" style={{ borderRadius: 25.6 }} />
         <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[1.6rem]"><span className="absolute inset-y-0 left-0 w-1 origin-top scale-y-0 transition-transform duration-700 ease-[var(--ease-exhale)] group-hover:scale-y-100" style={{ background: s.c }} /></span>
         {fresh && <motion.span aria-hidden className="pointer-events-none absolute inset-0 rounded-[1.6rem] border-2 border-glow" initial={{ opacity: 1 }} animate={{ opacity: [1, 0.3, 1, 0] }} transition={{ duration: 3 }} />}
@@ -72,6 +72,13 @@ export default function Community() {
   const setPseudonym = (n: string) => { setPseudonymState(n); local.set('pseudonym', n) }
   const refresh = useCallback(() => listThreads().then((t) => { setThreads(t); setLoaded(true) }), [])
   useEffect(() => { me().then(setMyId); refresh(); return subscribe(refresh) }, [refresh])
+  // another space or order: the list fades in again as one piece, so no card slides over another
+  const list = useRef<HTMLUListElement>(null), first = useRef(true)
+  useLayoutEffect(() => {
+    if (first.current) { first.current = false; return }
+    const a = list.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' })
+    return () => a?.cancel()
+  }, [space, sort])
 
   const rep = reported()
   const visible = useMemo(() => {
@@ -163,7 +170,7 @@ export default function Community() {
           </div>
 
           {(space === 'all' || space === 'checkin') && !q && (
-            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EXHALE }}
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.38, ease: 'easeOut' }}
               className="relative mt-6 overflow-hidden rounded-[1.8rem] bg-accent p-6 text-on-accent sm:p-7">
               <motion.span aria-hidden className="absolute -top-16 -right-16 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(233,180,140,0.5),transparent_65%)]" animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 6, repeat: Infinity }} />
               <p className="relative font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-80">pinned · this week’s check-in · new every monday</p>
@@ -172,11 +179,9 @@ export default function Community() {
             </motion.div>
           )}
 
-          <ul className="mt-6 space-y-3">
+          <ul ref={list} className="mt-6 space-y-3">
             {!loaded && [0, 1, 2].map((k) => <li key={k} className="h-36 animate-pulse rounded-[1.6rem] bg-surface" />)}
-            <AnimatePresence mode="popLayout">
-              {visible.map((t, i) => <ThreadCard mine={t.author === myId} key={t.id} t={t} i={i} fresh={t.id === fresh} onOpen={() => setOpen(t.id)} />)}
-            </AnimatePresence>
+            {visible.map((t) => <ThreadCard mine={t.author === myId} key={t.id} t={t} shown={open === t.id} fresh={t.id === fresh} onOpen={() => setOpen(t.id)} />)}
           </ul>
           {loaded && visible.length === 0 && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-6 rounded-[1.6rem] border border-dashed border-line p-10 text-center">

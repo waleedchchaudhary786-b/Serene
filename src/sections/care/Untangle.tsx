@@ -78,7 +78,7 @@ export function Untangle({ onTool }: { onTool: (t: ToolKey) => void }) {
             <p className="serif text-[1.5rem]">Is there any part of it you can change?</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-3">
               {([['yes', 'Yes, most of it'], ['part', 'Only a part'], ['no', 'No, it’s out of my hands']] as const).map(([k, t]) => (
-                <button key={k} type="button" aria-pressed={can === k} onClick={() => { setCan(k); buzz('tick') }} className={`tap rounded-2xl border px-4 py-4 text-left transition-colors duration-300 ${can === k ? 'border-accent bg-accent/10' : 'border-line bg-surface hover:border-ink/30'}`}>{t}</button>
+                <button key={k} type="button" aria-pressed={can === k} onClick={() => { setCan(k); buzz('tick') }} className={`tap rounded-2xl border px-4 py-4 text-start transition-colors duration-300 ${can === k ? 'border-accent bg-accent/10' : 'border-line bg-surface hover:border-ink/30'}`}>{t}</button>
               ))}
             </div>
             <AnimatePresence mode="wait">
@@ -116,7 +116,7 @@ export function Untangle({ onTool }: { onTool: (t: ToolKey) => void }) {
             <div className="mt-3 grid gap-2">
               {ideas.map((x, i) => (
                 <motion.button key={x + i} type="button" aria-pressed={pick === i} onClick={() => { setPick(i); buzz('tick') }} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.06, ease: EXHALE, duration: 0.5 }}
-                  className={`tap flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors duration-300 ${pick === i ? 'border-accent bg-accent/10' : 'border-line bg-surface hover:border-ink/30'}`}>
+                  className={`tap flex items-center gap-3 rounded-2xl border px-4 py-3 text-start transition-colors duration-300 ${pick === i ? 'border-accent bg-accent/10' : 'border-line bg-surface hover:border-ink/30'}`}>
                   <span className={`grid size-7 shrink-0 place-items-center rounded-full border ${pick === i ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}>{pick === i && <Check size={15} className="pop-in" />}</span><span data-no-tr>{x}</span>
                 </motion.button>
               ))}

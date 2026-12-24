@@ -55,7 +55,7 @@ export function Celebrate() {
             initial={{ opacity: 0, transform: reduce ? 'translate(-50%, 0px) scale(1)' : 'translate(-50%, -24px) scale(0.85)' }}
             animate={{ opacity: 1, transform: 'translate(-50%, 0px) scale(1)', transition: { duration: 0.55, ease: SOFT } }}
             exit={{ opacity: 0, transform: reduce ? 'translate(-50%, 0px) scale(1)' : 'translate(-50%, -14px) scale(0.96)', transition: { duration: 0.3, ease: 'easeIn' } }}
-            className="fixed top-[calc(5.4rem+env(safe-area-inset-top))] left-1/2 z-[70] flex items-center gap-3 rounded-full border border-line bg-surface/95 py-2 pr-5 pl-3 text-left shadow-[0_18px_40px_-18px_rgba(30,30,20,0.5)] backdrop-blur-md"
+            className="fixed top-[calc(5.4rem+env(safe-area-inset-top))] left-1/2 z-[70] flex items-center gap-3 rounded-full border border-line bg-surface/95 py-2 pr-5 pl-3 text-start shadow-[0_18px_40px_-18px_rgba(30,30,20,0.5)] backdrop-blur-md"
             style={{ transform: 'translateX(-50%)' }}>
             <span className="relative grid place-items-center">
               <Flame size={26} streak={s.streak} lit />

@@ -20,6 +20,8 @@ const LEVELS = [
   { t: 'Low energy', s: 'I have about five minutes.', c: '#d49a4a', ink: '#24170a' },
   { t: 'Steady energy', s: 'I can do a bit more today.', c: '#2f5d50' },
 ]
+/** Each kind of habit has its own ground colour; ticking one lets it rise and fill the card. */
+const GROUND: Record<string, string> = { Light: '#e0a24c', Move: '#c4603f', Mind: '#5f8a78', Connect: '#e39f68', Body: '#7f9c6a', Rest: '#7a7fa8', 'Wind-down': '#5d6a94' }
 const HABITS: { id: string; e: Energy; cat: string; t: string; why: string; src: string[] }[] = [
   { id: 'water', e: 0, cat: 'Body', t: 'Drink a glass of water', why: 'Tiredness and light-headedness can be early signs of dehydration.', src: ['dehydration'] },
   { id: 'curtain', e: 0, cat: 'Light', t: 'Open the curtains', why: 'Morning light moves your body clock earlier, helping tonight’s sleep.', src: ['light'] },
@@ -39,6 +41,16 @@ const HABITS: { id: string; e: Energy; cat: string; t: string; why: string; src:
   { id: 'worry', e: 2, cat: 'Mind', t: '10 minutes of worry time, then close the notebook', why: 'Postponing worry to a set time reduced daily worry in trials.', src: ['worryPost'] },
   { id: 'wake', e: 2, cat: 'Light', t: 'Same wake-up time as yesterday', why: 'A fixed wake time is a core part of CBT-I for insomnia.', src: ['cbti'] },
 ]
+
+/** Two low hills along the foot of a card, a little different on each. */
+function Ground({ c, k }: { c: string; k: number }) {
+  const a = 20 + (k * 7) % 12, b = 34 - (k * 5) % 10
+  return (
+    <svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-10 w-full">
+      <path d={`M0 ${b} C90 ${a - 12} 170 ${b + 6} 250 ${a} S360 ${b - 12} 400 ${a - 4} V60 H0Z`} fill={c} opacity=".28" /><path d={`M0 ${b + 14} C110 ${a + 8} 210 ${b + 20} 290 ${a + 18} S370 ${b + 6} 400 ${b + 8} V60 H0Z`} fill={c} opacity=".5" />
+    </svg>
+  )
+}
 
 /** The three sprouts from this room's card, one for each amount of energy. The one you pick stands up. */
 function Sprout({ n, on }: { n: number; on: boolean }) {
@@ -79,7 +91,7 @@ function Dial({ e, set }: { e: Energy; set: (e: Energy) => void }) {
       <div className="grid w-full gap-2">
         {LEVELS.map((l, k) => (
           <button key={l.t} onClick={() => set(k as Energy)} aria-pressed={e === k}
-            className={`tap relative overflow-hidden rounded-2xl border px-5 py-3 text-left transition-colors duration-500 ${e === k ? 'border-transparent' : 'border-line bg-surface'}`} style={e === k ? { color: (l as { ink?: string }).ink ?? '#fff' } : undefined}>
+            className={`tap relative overflow-hidden rounded-2xl border px-5 py-3 text-start transition-colors duration-500 ${e === k ? 'border-transparent' : 'border-line bg-surface'}`} style={e === k ? { color: (l as { ink?: string }).ink ?? '#fff' } : undefined}>
             {e === k && <motion.span layoutId="lvl" className="absolute inset-0" style={{ background: l.c }} transition={LIQUID} />}
             <span className="relative flex items-center justify-between gap-3">
               <span><span className="block font-semibold">{l.t}</span><span className="block text-[0.9rem] opacity-80">{l.s}</span></span>
@@ -189,7 +201,7 @@ export default function Lifestyle() {
         purpose="Habits sorted by how much energy you really have. No pressure to be productive. Something small still counts." />
       <section className="mx-auto grid max-w-[84rem] grid-cols-[minmax(0,1fr)] gap-10 px-5 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:items-center">
         <div><p className="label mb-5">how much energy do you have right now?</p><Dial e={e} set={setEnergy} /></div>
-        <div className="card flex flex-col items-center gap-6 p-6 text-center sm:flex-row sm:text-left">
+        <div className="card flex flex-col items-center gap-6 p-6 text-center sm:flex-row sm:text-start">
           <Plant n={done.length} />
           <div>
             <p className="label">today</p>
@@ -209,17 +221,24 @@ export default function Lifestyle() {
       </section>
 
       <section className="mx-auto max-w-[84rem] px-5">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[2rem] bg-ink p-6 text-bg sm:p-8">
-          <div className="min-h-[4.5rem]">
-            <p className="font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-70">can’t choose? let us pick one</p>
+        <div className="relative flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-[2rem] bg-[#2f5d50] p-6 pb-20 text-[#f3ecdf] sm:p-8 sm:pb-16">
+          {/* the sun comes up over the hill when something has been picked */}
+          <svg viewBox="0 0 900 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true" className="absolute inset-x-0 bottom-0 h-32 w-full sm:h-full">
+            <motion.g initial={false} animate={{ y: picked ? 0 : 58 }} transition={{ duration: 1.4, ease: EXHALE }}><circle cx="610" cy="74" r="56" fill="#f2b47e" opacity=".18" /><circle cx="610" cy="74" r="33" fill="#f2b47e" /></motion.g>
+            <path d="M0 104 C130 66 270 84 420 100 S740 66 900 88 V150 H0Z" fill="#3f6f60" />
+            {[452, 486, 520].map((x, i) => <g key={x} transform={`translate(${x} ${102 - i})`}><motion.g initial={false} animate={{ scale: picked ? 1 : 0.55 }} transition={{ type: 'spring', stiffness: 120, damping: 10, delay: i * 0.12 }} style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}><path d={`M0 4V${-16 - i * 5}`} stroke="#c9d3c6" strokeWidth="2.6" strokeLinecap="round" /><path d={`M0 ${-10 - i * 4} c-3 -10 -12 -12 -16 -11 c1 8 8 13 16 11z M0 ${-14 - i * 4} c3 -10 12 -12 16 -11 c-1 8 -8 13 -16 11z`} fill="#c9d3c6" /></motion.g></g>)}
+            <path d="M0 128 C160 108 330 126 500 120 S780 108 900 118 V150 H0Z" fill="#26493f" />
+          </svg>
+          <div className="relative min-h-[4.5rem]">
+            <p className="font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-80">can’t choose? let us pick one</p>
             <AnimatePresence mode="wait">
               <motion.p key={pick ?? 'none'} initial={{ opacity: 0, rotateX: 90 }} animate={{ opacity: 1, rotateX: 0 }} exit={{ opacity: 0, rotateX: -90 }} transition={{ duration: 0.5, ease: EXHALE }}
                 className="serif mt-2 text-[1.8rem] sm:text-[2.2rem]">{picked ? picked.t : 'One tiny thing, coming up.'}</motion.p>
             </AnimatePresence>
           </div>
-          <div className="flex gap-2">
-            <button onClick={shuffle} className="btn bg-bg text-ink"><Shuffle size={17} />Pick for me</button>
-            {picked && <button onClick={() => { toggle(picked.id); setPick(null) }} className="btn border border-bg/40 text-bg">Done ✓</button>}
+          <div className="relative flex gap-2">
+            <button onClick={shuffle} className="btn bg-[#f3ecdf] text-[#1d2320]"><Shuffle size={17} />Pick for me</button>
+            {picked && <button onClick={() => { toggle(picked.id); setPick(null) }} className="btn border border-[#f3ecdf]/50 bg-[#2f5d50] text-[#f3ecdf]">Done ✓</button>}
           </div>
         </div>
       </section>
@@ -233,15 +252,16 @@ export default function Lifestyle() {
                 return (
                   <motion.li key={h.id} layout initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.5, ease: EXHALE }}>
                     <div data-cursor={d ? "undo" : "done"} className={`tilt card group relative flex h-full w-full flex-col overflow-hidden transition-colors duration-500 ${d ? 'border-accent' : 'hover:border-ink/30'}`}>
-                      <motion.span className="pointer-events-none absolute inset-0 origin-bottom bg-accent/12" animate={{ scaleY: d ? 1 : 0 }} transition={{ duration: 0.7, ease: EXHALE }} />
+                      <motion.span className="pointer-events-none absolute inset-0 origin-bottom" style={{ background: `color-mix(in oklab, ${GROUND[h.cat]} 24%, transparent)` }} animate={{ scaleY: d ? 1 : 0 }} transition={{ duration: 0.7, ease: EXHALE }} />
+                      <Ground c={GROUND[h.cat]} k={h.id.length} />
                       {/* the card's own button; the source links sit beside it, since a link inside a button is not allowed */}
-                      <button onClick={() => toggle(h.id)} aria-pressed={d} className="relative block w-full flex-1 p-5 pb-2 text-left">
+                      <button onClick={() => toggle(h.id)} aria-pressed={d} className="relative flex w-full flex-1 flex-col p-5 pb-2 text-start">
                         <span className="relative flex items-center justify-between"><span className="label">{h.cat} · {LEVELS[h.e].t.split(' ')[0].toLowerCase()}</span>
                           <motion.span animate={{ scale: d ? 1 : 0.7, rotate: d ? 0 : -90 }} className={`grid h-8 w-8 place-items-center rounded-full border ${d ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}>{d ? '✓' : ''}</motion.span></span>
                         <span className={`serif relative mt-3 block text-[1.45rem] leading-tight ${d ? 'line-through decoration-accent/60' : ''}`}>{h.t}</span>
                         <span className="relative mt-2 block text-[0.92rem] text-muted">{h.why}</span>
                       </button>
-                      <SourceTag ids={h.src} className="relative mx-5 mb-5 mt-1" />
+                      <SourceTag ids={h.src} className="relative mx-5 mb-12 mt-1" />
                     </div>
                   </motion.li>
                 )

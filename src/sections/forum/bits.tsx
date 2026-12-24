@@ -81,7 +81,7 @@ export function Menu({ items }: { items: { label: string; onClick: () => void; d
           <motion.ul initial={{ opacity: 0, scale: 0.92, y: -6 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.25, ease: EXHALE }}
             className="absolute right-0 z-20 mt-1 min-w-[10rem] origin-top-right overflow-hidden rounded-2xl border border-line bg-surface py-1 shadow-[0_20px_40px_-20px_rgba(20,25,22,0.45)]">
             {items.map((it) => (
-              <li key={it.label}><button onClick={() => { setO(false); it.onClick() }} className={`tap w-full px-4 text-left text-[0.92rem] hover:bg-bg ${it.danger ? 'text-alert' : ''}`}>{it.label}</button></li>
+              <li key={it.label}><button onClick={() => { setO(false); it.onClick() }} className={`tap w-full px-4 text-start text-[0.92rem] hover:bg-bg ${it.danger ? 'text-alert' : ''}`}>{it.label}</button></li>
             ))}
           </motion.ul>
         </>)}

@@ -162,7 +162,7 @@ export function Navbar() {
               // a whole transform string (not 'scale') lets the browser run this on the graphics chip, so a busy moment
               // while the menu renders cannot make the disc stutter
               variants={{ shut: { transform: 'scale(0)', transition: { duration: 0.55, ease: [0.55, 0, 0.45, 1], delay: 0.12 } }, open: { transform: 'scale(1)', transition: { duration: 0.95, ease: [0.65, 0, 0.35, 1] } } }} />
-            <motion.button variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.25, duration: 0.5 } } }} onClick={() => { setMenu(false); search() }} className="menu-search mb-4 flex h-12 w-full items-center gap-3 rounded-full border border-line bg-surface px-5 text-left text-muted">
+            <motion.button variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.25, duration: 0.5 } } }} onClick={() => { setMenu(false); search() }} className="menu-search mb-4 flex h-12 w-full items-center gap-3 rounded-full border border-line bg-surface px-5 text-start text-muted">
               <SearchIcon size={18} aria-hidden="true" className="shrink-0" /><span className="truncate">Search guides, tools and helplines…</span>
             </motion.button>
             <motion.div className="mb-2 flex sm:hidden" variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.25, duration: 0.5 } } }}><LangToggle wide /><span className="ml-2 inline-flex min-[360px]:hidden"><ThemeToggle /></span></motion.div>

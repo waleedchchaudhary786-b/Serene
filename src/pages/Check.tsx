@@ -102,7 +102,7 @@ export default function Check() {
               {!T && (
                 <motion.div key="pick" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.45, ease: EXHALE }} className="grid gap-4 sm:grid-cols-2">
                   {(Object.keys(TESTS) as Test[]).map((k) => (
-                    <button key={k} type="button" onClick={() => reset(k)} className="tilt card group p-6 text-left hover:border-accent">
+                    <button key={k} type="button" onClick={() => reset(k)} className="tilt card group p-6 text-start hover:border-accent">
                       <p className="label">{TESTS[k].tool} · {TESTS[k].qs.length} questions · about 2 minutes</p>
                       <p className="serif mt-3 text-[1.8rem] leading-none">{TESTS[k].name}</p>
                       <p className="mt-3 text-muted">{TESTS[k].blurb}</p>
@@ -128,7 +128,7 @@ export default function Check() {
                   <div className="mt-6 grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={T.qs[i]}>
                     {OPTIONS.map((o, v) => (
                       <button key={o} type="button" role="radio" aria-checked={ans[i] === v} onClick={() => pick(v)}
-                        className={`tap flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors duration-300 ${ans[i] === v ? 'border-accent bg-accent/10' : 'border-line bg-surface hover:border-ink/30'}`}>
+                        className={`tap flex items-center gap-3 rounded-2xl border px-4 py-3 text-start transition-colors duration-300 ${ans[i] === v ? 'border-accent bg-accent/10' : 'border-line bg-surface hover:border-ink/30'}`}>
                         <span className={`grid size-7 shrink-0 place-items-center rounded-full border font-mono text-[0.8rem] ${ans[i] === v ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}>{v}</span>{o}
                       </button>
                     ))}

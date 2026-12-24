@@ -169,7 +169,7 @@ function Today({ s }: { s: Summary }) {
                 <span className="min-w-0"><span className="block text-[0.95rem] leading-snug">{w.t}</span><span className="block text-[0.78rem] text-muted">{GROUPS[w.g]}</span></span>
               </>
             )
-            const cls = `flex min-h-[3.75rem] w-full items-center gap-3 rounded-2xl border px-3 py-2 text-left no-underline transition-colors ${done ? 'border-accent/30 bg-accent/5' : 'border-line hover:border-ink/30'}`
+            const cls = `flex min-h-[3.75rem] w-full items-center gap-3 rounded-2xl border px-3 py-2 text-start no-underline transition-colors ${done ? 'border-accent/30 bg-accent/5' : 'border-line hover:border-ink/30'}`
             return <li key={w.t}>{w.reset ? <button type="button" onClick={reset} className={cls}>{inner}</button> : <Link to={w.to!} className={cls}>{inner}</Link>}</li>
           })}
         </ul>

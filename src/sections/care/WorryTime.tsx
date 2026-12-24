@@ -63,8 +63,16 @@ export function WorryTime({ onPlan }: { onPlan?: () => void }) {
       </div>
 
       <div className="flex flex-col items-center">
-        {/* the jar */}
-        <div className="relative h-[22rem] w-[16rem]">
+        {/* the jar on its shelf, as on this tool's tile: worries go in as folded notes, and the lamp behind it warms as they do */}
+        <div className="relative flex h-[23.5rem] w-full max-w-[21rem] items-end justify-center">
+        <svg viewBox="0 0 336 376" preserveAspectRatio="xMidYMax slice" aria-hidden="true" className="absolute inset-0 h-full w-full rounded-t-full rounded-b-[1.5rem]">
+          <rect width="336" height="376" fill="#d49a4a" />
+          <motion.circle cx="168" cy="196" r="132" fill="#e6bb78" initial={false} animate={{ opacity: 0.55 + Math.min(list.length, 8) * 0.055 }} transition={{ duration: 1.2, ease: EXHALE }} />
+          <rect y="336" width="336" height="40" fill="#8a5a2b" /><rect y="336" width="336" height="6" fill="#a8723c" />
+          <rect x="14" y="238" width="17" height="98" rx="2" fill="#2f5d50" /><rect x="33" y="216" width="14" height="120" rx="2" fill="#b04a2e" /><rect x="14" y="258" width="17" height="5" fill="#f3ecdf" opacity=".5" />
+          <path d="M284 296h40l-6 40h-28z" fill="#b04a2e" /><path d="M304 298C302 262 282 252 268 252C270 276 286 292 304 298C306 258 320 242 334 240C334 268 322 288 304 298Z" fill="#2f5d50" />
+        </svg>
+        <div className="relative mb-[1.9rem] h-[18.6rem] w-[13.5rem]">
           <AnimatePresence>
             {flying && (
               <motion.div key="fly" className="absolute left-1/2 z-20 w-44 -translate-x-1/2 rounded-lg bg-[#f3e2c4] p-2 text-[0.8rem] text-[#1d2320] shadow-lg"
@@ -73,10 +81,10 @@ export function WorryTime({ onPlan }: { onPlan?: () => void }) {
             )}
           </AnimatePresence>
           <svg viewBox="0 0 160 220" className="absolute inset-0 h-full w-full" aria-hidden="true">
-            <rect x="38" y="6" width="84" height="18" rx="5" fill="var(--glow)" />
-            <rect x="44" y="22" width="72" height="10" rx="3" fill="var(--glow)" opacity=".6" />
-            <path d="M44 32 Q20 44 20 80 L20 190 Q20 214 50 214 L110 214 Q140 214 140 190 L140 80 Q140 44 116 32 Z" fill="var(--surface)" fillOpacity=".55" stroke="var(--line)" strokeWidth="2.5" />
-            <path d="M32 70 Q30 120 34 180" stroke="#fff" strokeOpacity=".5" strokeWidth="5" strokeLinecap="round" fill="none" />
+            <rect x="38" y="6" width="84" height="18" rx="5" fill="#8f3f27" />
+            <rect x="44" y="22" width="72" height="10" rx="3" fill="#b04a2e" />
+            <path d="M44 32 Q20 44 20 80 L20 190 Q20 214 50 214 L110 214 Q140 214 140 190 L140 80 Q140 44 116 32 Z" fill="#fff6e4" fillOpacity=".5" stroke="#fff6e4" strokeWidth="3" />
+            <path d="M32 70 Q30 120 34 180" stroke="#fff" strokeOpacity=".7" strokeWidth="5" strokeLinecap="round" fill="none" />
           </svg>
           <div className="absolute inset-x-[16%] bottom-[5%] top-[28%] flex flex-col-reverse flex-wrap-reverse content-center items-center gap-1 overflow-hidden">
             <AnimatePresence>
@@ -88,7 +96,8 @@ export function WorryTime({ onPlan }: { onPlan?: () => void }) {
           </div>
           {!reduce && list.length > 0 && <motion.span aria-hidden="true" className="absolute inset-x-[20%] bottom-[8%] h-10 rounded-full bg-glow/30 blur-xl" animate={{ opacity: [0.3, 0.7, 0.3] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }} />}
         </div>
-        <p className="label mt-2">{list.length === 0 ? 'the jar is empty' : `${list.length} parked`}</p>
+        </div>
+        <p className="label mt-3">{list.length === 0 ? 'the jar is empty' : `${list.length} parked`}</p>
         {list.length > 0 && <button type="button" onClick={() => { setOpen((o) => !o); buzz('tick') }} className="btn btn-ghost mt-3">{open ? 'Close the jar' : 'It’s worry time: open the jar'}</button>}
       </div>
 

@@ -139,7 +139,7 @@ export function ValuesCompass() {
                   {V.acts.map((a, i) => (
                     <motion.li key={a} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.08 }}>
                       <button type="button" onClick={() => complete(a)} aria-pressed={done === a}
-                        className={`tilt flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors duration-500 ${done === a ? 'border-accent bg-accent/10' : 'border-line bg-surface hover:border-accent'}`}>
+                        className={`tilt flex w-full items-center gap-3 rounded-2xl border p-3 text-start transition-colors duration-500 ${done === a ? 'border-accent bg-accent/10' : 'border-line bg-surface hover:border-accent'}`}>
                         <motion.span className={`grid size-7 shrink-0 place-items-center rounded-full border ${done === a ? 'border-accent bg-accent text-on-accent' : 'border-line'}`} animate={{ scale: done === a ? [1, 1.3, 1] : 1 }}>{done === a && <Check size={14} />}</motion.span>
                         {a}
                       </button>

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { EXHALE, LIQUID } from '../../utils/motion'
 import { SourceTag } from '../../components/SourceTag'
@@ -94,7 +94,7 @@ export function NextHour({ steps }: { steps: string[] }) {
           const on = d.includes(i)
           return (
             <li key={t}><button onClick={() => setD((x) => (on ? x.filter((y) => y !== i) : [...x, i]))} aria-pressed={on}
-              className={`tap flex w-full items-start gap-4 rounded-2xl border px-4 py-3 text-left transition-colors duration-500 ${on ? 'border-accent bg-accent/10' : 'border-line bg-surface'}`}>
+              className={`tap flex w-full items-start gap-4 rounded-2xl border px-4 py-3 text-start transition-colors duration-500 ${on ? 'border-accent bg-accent/10' : 'border-line bg-surface'}`}>
               <motion.span animate={{ backgroundColor: on ? 'var(--accent)' : 'rgba(0,0,0,0)', scale: on ? [1, 1.25, 1] : 1 }} transition={{ duration: 0.5 }}
                 className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-accent font-mono text-[0.8rem] text-on-accent">{on ? '✓' : <span className="text-accent">{i + 1}</span>}</motion.span>
               <span>{t}</span>
@@ -139,21 +139,28 @@ export function Stepper({ steps }: { steps: [string, string][] }) {
 }
 
 /** Panic as a wave: it rises, peaks and passes. */
+const SWELL = 'M-20 150 C60 150 106 140 140 112 C174 84 190 50 222 50 C258 50 288 96 336 122 C384 148 450 150 620 150'
 export function PanicWave() {
-  const reduce = useReducedMotion()
-  const path = 'M0 150 C 60 150 90 140 120 110 C 160 60 180 20 210 20 C 250 20 280 90 330 125 C 380 150 450 150 600 150'
   return (
-    <div className="card overflow-hidden p-5 sm:p-7">
-      <svg viewBox="0 0 600 180" className="w-full">
-        <defs><linearGradient id="pw" x1="0" x2="1"><stop offset="0" stopColor="var(--accent)" /><stop offset=".35" stopColor="var(--alert)" /><stop offset=".7" stopColor="var(--glow)" /><stop offset="1" stopColor="var(--accent)" /></linearGradient></defs>
-        <path d={`${path} V180 H0 Z`} fill="url(#pw)" opacity=".15" />
-        <motion.path d={path} fill="none" stroke="url(#pw)" strokeWidth="4" strokeLinecap="round" initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 2.4, ease: 'easeInOut' }} />
-        {!reduce && <circle r="9" fill="var(--alert)"><animateMotion dur="7s" repeatCount="indefinite" path={path} /></circle>}
-        {[[110, 'it builds'], [210, 'the peak'], [340, 'it eases'], [520, 'it passes']].map(([x, l]) => (
-          <text key={l as string} x={x as number} y="172" textAnchor="middle" fontSize="15" fill="var(--muted)" fontFamily="JetBrains Mono Variable, monospace">{l}</text>
+    <div className="card overflow-hidden">
+      {/* a small boat goes up the wave, over the top and down into calm water, again and again */}
+      <div dir="ltr" className="cut-art relative aspect-[600/290] w-full overflow-hidden bg-[#efc9a2] text-[#f3ecdf]">
+        <svg viewBox="0 -60 600 290" className="absolute inset-0 h-full w-full" aria-hidden="true">
+          <circle cx="462" cy="70" r="78" fill="#f9dcae" opacity=".45" /><circle cx="462" cy="70" r="46" fill="#fbe6c2" />
+          <path d="M40 -8q8 -8 15 0q7 -8 15 0M84 -26q6 -6 11 0q5 -6 11 0" fill="none" stroke="#8a5a45" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M-20 128 C80 112 150 104 214 78 C262 60 300 104 380 118 S520 124 620 116 V240 H-20Z" fill="#8fae9c" />
+          <path className="pw-back" d="M-60 150 C40 142 120 128 176 92 C214 66 250 72 286 104 C330 138 440 138 660 134 V240 H-60Z" fill="#5f8a78" />
+          <g className="pw-boat"><path d="M-17 -9 H17 L11 1 H-11Z" fill="#b04a2e" /><path d="M-1 -11 V-37 L-16 -12Z" fill="#fff6e4" /><path d="M2 -11 V-32 L14 -12Z" fill="#f3e2c4" /></g>
+          <path d={`${SWELL} V240 H-20Z`} fill="#2f5d50" />
+          <motion.path d={SWELL} fill="none" stroke="#f3ecdf" strokeWidth="4" strokeLinecap="round" initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 2.4, ease: 'easeInOut' }} />
+          <path d="M150 128 C178 104 196 74 222 72 C246 72 268 100 296 122" fill="none" stroke="#f3ecdf" strokeOpacity=".28" strokeWidth="3" strokeLinecap="round" />
+          <path d="M-20 196 C80 184 170 200 280 192 S500 184 620 194 V240 H-20Z" fill="#1f3a33" />
+        </svg>
+        {[[15, 'it builds'], [38, 'the peak'], [61, 'it eases'], [86, 'it passes']].map(([x, l]) => (
+          <span key={l as string} className="absolute bottom-[5%] -translate-x-1/2 whitespace-nowrap font-mono text-[0.68rem] sm:bottom-[4%] sm:text-[0.85rem]" style={{ left: `${x}%` }}>{l}</span>
         ))}
-      </svg>
-      <p className="mt-3 text-[1rem]">Panic feels like it will keep rising forever. It doesn’t. Breathe out slowly and let the wave pass. If you have chest pain and aren’t sure what it is, get medical help. <SourceTag ids={['nhsPanic', 'cyclicSigh']} /></p>
+      </div>
+      <p className="p-5 text-[1rem] sm:p-7">Panic feels like it will keep rising forever. It doesn’t. Breathe out slowly and let the wave pass. If you have chest pain and aren’t sure what it is, get medical help. <SourceTag ids={['nhsPanic', 'cyclicSigh']} /></p>
     </div>
   )
 }

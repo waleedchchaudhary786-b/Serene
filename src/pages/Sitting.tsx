@@ -63,7 +63,7 @@ function Turn() {
 }
 
 const Chip = ({ on, set, children }: { on: boolean; set: () => void; children: ReactNode }) => (
-  <button type="button" aria-pressed={on} onClick={() => { set(); buzz('tick') }} className={`tap rounded-[1.3rem] border px-4 py-2 text-left leading-snug transition-colors duration-300 ${on ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface hover:border-accent'}`}>{children}</button>
+  <button type="button" aria-pressed={on} onClick={() => { set(); buzz('tick') }} className={`tap rounded-[1.3rem] border px-4 py-2 text-start leading-snug transition-colors duration-300 ${on ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface hover:border-accent'}`}>{children}</button>
 )
 const H = ({ children }: { children: ReactNode }) => <h2 className="text-[1.9rem] leading-tight sm:text-[2.4rem]">{children}</h2>
 const P = ({ children }: { children: ReactNode }) => <p className="mt-3 text-[1.08rem]">{children}</p>
@@ -160,7 +160,7 @@ export default function Sitting() {
               <div className="mt-6 grid grid-cols-2 gap-2 sm:gap-3">
                 {MATTERS.map((m) => { const on = cares.includes(m.k); return (
                   <motion.button key={m.k} type="button" aria-pressed={on} whileTap={{ scale: 0.96 }} onClick={() => { setCares((c) => on ? c.filter((x) => x !== m.k) : [...c.slice(-1), m.k]); buzz('tick') }}
-                    className={`flex min-h-[5.2rem] flex-col justify-between rounded-[1.4rem] border p-4 text-left transition-colors duration-300 ${on ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface hover:border-accent'}`}>
+                    className={`flex min-h-[5.2rem] flex-col justify-between rounded-[1.4rem] border p-4 text-start transition-colors duration-300 ${on ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface hover:border-accent'}`}>
                     <Ico n={m.g} size={22} className="shrink-0" /><span className="font-semibold leading-tight">{m.t}</span>
                   </motion.button>) })}
               </div>
@@ -191,7 +191,7 @@ export default function Sitting() {
 
             {step > STEPS && (
               <Done title="You have a plan." line="Do it before you feel ready. If it doesn’t happen, make it smaller and try again.">
-                <div className="w-full space-y-5 text-left">
+                <div className="w-full space-y-5 text-start">
                   <div className="rounded-[1.5rem] bg-accent p-6 text-on-accent"><p className="opacity-80">{when}</p><p className="serif mt-1 text-[1.7rem] leading-snug">{thing}</p>{block >= 0 && <p className="mt-3 text-[0.97rem] opacity-90">{BLOCKS[block].plan}</p>}</div>
                   <div>
                     <p>And how heavy does it feel now?</p>

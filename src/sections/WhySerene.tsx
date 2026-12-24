@@ -23,8 +23,8 @@ export function WhySerene() {
           <motion.li key={r.here} initial="off" whileInView="on" viewport={{ once: true, margin: '-70px' }} className="grid overflow-hidden rounded-[1.5rem] border border-line bg-surface md:grid-cols-[0.85fr_1fr]">
             <div className="p-5 sm:p-6"><p className="text-muted">{r.usual}</p><SourceTag ids={r.src} className="mt-3" /></div>
             <div className="relative overflow-hidden p-5 sm:p-6">
-              <motion.span aria-hidden="true" className="sweep absolute inset-0 bg-accent" variants={{ off: { scaleX: reduce ? 1 : 0 }, on: { scaleX: 1, transition: { duration: 1.1, delay: 0.1 + (i % 2) * 0.08, ease: EXHALE } } }} />
-              <motion.p className="serif relative text-[1.3rem] leading-[1.3] text-on-accent sm:text-[1.5rem]" variants={{ off: { opacity: 0, transform: 'translateY(14px)' }, on: { opacity: 1, transform: 'translateY(0px)', transition: { duration: 0.8, delay: 0.4, ease: EXHALE } } }}>{r.here}</motion.p>
+              <motion.span aria-hidden="true" className="sweep absolute inset-0 bg-[color-mix(in_oklab,var(--accent)_13%,var(--surface))]" variants={{ off: { scaleX: reduce ? 1 : 0 }, on: { scaleX: 1, transition: { duration: 1.1, delay: 0.1 + (i % 2) * 0.08, ease: EXHALE } } }} />
+              <motion.p className="serif relative text-[1.3rem] leading-[1.3] text-ink sm:text-[1.5rem]" variants={{ off: { opacity: 0, transform: 'translateY(14px)' }, on: { opacity: 1, transform: 'translateY(0px)', transition: { duration: 0.8, delay: 0.4, ease: EXHALE } } }}>{r.here}</motion.p>
             </div>
           </motion.li>
         ))}

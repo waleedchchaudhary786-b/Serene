@@ -87,7 +87,7 @@ export function WellnessPlan() {
             const open = step === i
             return (
               <motion.div key={f.k} layout className={`overflow-hidden rounded-[1.4rem] border transition-colors duration-500 ${open ? 'border-accent bg-surface' : 'border-line'}`}>
-                <button type="button" onClick={() => setStep(i)} aria-expanded={open} className="flex w-full items-center gap-3 p-4 text-left">
+                <button type="button" onClick={() => setStep(i)} aria-expanded={open} className="flex w-full items-center gap-3 p-4 text-start">
                   <span className={`grid size-8 shrink-0 place-items-center rounded-full font-mono text-[0.8rem] transition-colors duration-500 ${p[f.k].trim() ? 'bg-accent text-on-accent' : 'border border-line text-muted'}`}>{p[f.k].trim() ? '✓' : i + 1}</span>
                   <span className="flex-1 font-semibold">{f.t}</span>
                   {!open && p[f.k] && <span className="hidden max-w-[40%] truncate text-[0.88rem] text-muted sm:block">{p[f.k]}</span>}

@@ -84,7 +84,7 @@ export function PractiseTalk() {
               {done ? <button type="button" onClick={start} className="btn btn-ghost"><RotateCcw size={16} />Practise again</button>
                 : chosen ? <button type="button" onClick={chosen.ok ? next : () => setChosen(null)} className={`btn ${chosen.ok ? 'btn-accent' : 'btn-ghost'}`}>{chosen.ok ? (n === TURNS.length - 1 ? 'Finish' : 'Keep going') : 'Try another reply'}</button>
                   : <div className={`grid gap-2 transition-opacity duration-300 ${typing ? 'pointer-events-none opacity-30' : ''}`}>{TURNS[n].replies.map((r) => (
-                    <button key={r.t} type="button" disabled={typing} onClick={() => { setChosen(r); buzz(r.ok ? 'done' : 'tick') }} className="tap rounded-2xl border border-line bg-surface px-4 py-3 text-left transition-colors duration-300 hover:border-accent">{r.t}</button>
+                    <button key={r.t} type="button" disabled={typing} onClick={() => { setChosen(r); buzz(r.ok ? 'done' : 'tick') }} className="tap rounded-2xl border border-line bg-surface px-4 py-3 text-start transition-colors duration-300 hover:border-accent">{r.t}</button>
                   ))}</div>}
             </div>
           </>)}

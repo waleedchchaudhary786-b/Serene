@@ -28,7 +28,7 @@ export function Bedtime() {
         {STORIES.map((s) => (
           <li key={s.id}>
             <motion.button type="button" whileTap={{ scale: 0.97 }} onClick={() => { setStory(s); play(s.sound); setTimer(30); buzz('latch') }}
-              className="group relative block aspect-[16/9] w-full overflow-hidden rounded-[1.6rem] text-left text-[#f3ecdf] sm:aspect-[4/5]">
+              className="group relative block aspect-[16/9] w-full overflow-hidden rounded-[1.6rem] text-start text-[#f3ecdf] sm:aspect-[4/5]">
               <span className="absolute inset-0 block transition-transform duration-1000 ease-[var(--ease-exhale)] group-hover:scale-105"><StoryScene id={s.id} live={live && !story} /></span>
               <span className="absolute inset-0 bg-gradient-to-t from-[#080d16]/85 via-transparent" />
               <span className="absolute inset-x-5 bottom-4"><span className="serif block text-[1.5rem] leading-tight">{s.t}</span><span className="mt-1 block text-[0.9rem] opacity-80">{s.place}</span></span>

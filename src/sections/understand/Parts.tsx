@@ -7,6 +7,7 @@ import { isNative, shareText } from '../../native'
 import { Reveal, EXHALE } from '../../utils/motion'
 import { local } from '../../services/store'
 import { SourceTag } from '../../components/SourceTag'
+import { TunnelScene } from './TunnelScene'
 import { BodyFigure } from './BodyFigure'
 import { SPOTS, type SpotId } from './spots'
 
@@ -128,16 +129,11 @@ const WIDEN = ['Telling one person', 'Getting through tonight', 'Putting distanc
 
 export function Tunnel() {
   const [on, setOn] = useState<string[]>([])
-  const open = on.length / WIDEN.length
   return (
     <div className="grid items-center gap-8 lg:grid-cols-[1fr_1fr]">
-      <div className="relative aspect-square w-full overflow-hidden rounded-[2rem] bg-[#0d1312]">
-        <motion.div className="absolute inset-0" animate={{ background: `radial-gradient(circle at 50% 55%, rgba(233,180,140,${0.35 + open * 0.6}) 0%, rgba(212,154,74,${0.15 + open * 0.3}) ${10 + open * 40}%, rgba(13,19,18,1) ${22 + open * 62}%)` }} transition={{ duration: 1.4, ease: EXHALE }} />
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <motion.div key={i} className="absolute top-1/2 left-1/2 rounded-full border border-[#e9b48c]/20" style={{ translateX: '-50%', translateY: '-50%' }}
-            animate={{ width: `${(20 + i * 14) * (0.5 + open * 0.8)}%`, height: `${(20 + i * 14) * (0.5 + open * 0.8)}%`, opacity: 0.6 - i * 0.08 }} transition={{ duration: 1.4, ease: EXHALE }} />
-        ))}
-        <motion.p className="serif ital absolute inset-x-0 bottom-6 text-center text-[1.3rem] text-[#f3ecdf]" key={on.length} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
+      <div className="cut-art relative aspect-square w-full overflow-hidden rounded-[2rem] bg-[#101a18]">
+        <TunnelScene on={WIDEN.map((w) => on.includes(w))} />
+        <motion.p className="serif ital absolute inset-x-0 bottom-3 px-5 text-center text-[1.12rem] leading-tight text-[#f3ecdf] sm:bottom-6 sm:text-[1.3rem]" key={on.length} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
           {on.length === 0 ? 'It can feel like there is only one way out.' : on.length < 4 ? 'The walls move back a little.' : 'There is more here than it seemed.'}
         </motion.p>
       </div>
@@ -148,7 +144,7 @@ export function Tunnel() {
             const a = on.includes(w)
             return (
               <motion.button key={w} whileTap={{ scale: 0.96 }} onClick={() => setOn((o) => (a ? o.filter((x) => x !== w) : [...o, w]))} aria-pressed={a}
-                className={`tap rounded-full border px-4 py-2 text-left text-[0.95rem] transition-colors duration-500 ${a ? 'border-glow bg-glow/20' : 'border-line bg-surface hover:border-ink/40'}`}>
+                className={`tap rounded-full border px-4 py-2 text-start text-[0.95rem] transition-colors duration-500 ${a ? 'border-glow bg-glow/20' : 'border-line bg-surface hover:border-ink/40'}`}>
                 {a ? '✓ ' : '+ '}{w}
               </motion.button>
             )
@@ -302,7 +298,7 @@ export function SleepCheck() {
         const a = c.includes(i)
         return (
           <button key={t} onClick={() => setC((x) => (a ? x.filter((y) => y !== i) : [...x, i]))} aria-pressed={a}
-            className={`tap flex w-full items-center gap-4 rounded-2xl border px-4 py-3 text-left transition-colors duration-500 ${a ? 'border-accent bg-accent/10' : 'border-line bg-surface'}`}>
+            className={`tap flex w-full items-center gap-4 rounded-2xl border px-4 py-3 text-start transition-colors duration-500 ${a ? 'border-accent bg-accent/10' : 'border-line bg-surface'}`}>
             <motion.span animate={{ scale: a ? 1 : 0.8, backgroundColor: a ? 'var(--accent)' : 'rgba(0,0,0,0)' }} className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-accent text-[0.8rem] text-on-accent">{a ? '✓' : ''}</motion.span>{t}
           </button>
         )

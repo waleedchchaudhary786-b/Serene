@@ -69,6 +69,38 @@ const RESULT = {
   is: { t: 'Tiredness making stress bigger', fix: 'Anchor your mornings', how: 'Same wake-up time every day, daylight within an hour of waking, and no long naps. Your sleep pressure rebuilds and nights get easier.' },
 }
 
+/* The loop itself, filling in as you answer: each link is drawn from its own two questions, thicker the more often it happens to you. */
+const RING = {
+  sa: { d: 'M150 58 C190 66 214 96 218 132', c: '#b04a2e' }, ai: { d: 'M190 186 C160 206 100 206 70 186', c: '#d49a4a' }, is: { d: 'M42 132 C46 96 70 66 110 58', c: '#4e7565' },
+} as const
+const SPOTS: [number, number, string, string, string][] = [
+  [130, 46, '#b04a2e', 'Life stress', 'M3 -13 L-8 3 H-1 L-4 13 L8 -4 H1 Z'], [216, 168, '#d49a4a', 'Anxiety', 'M-11 7 a6 6 0 0 1 1 -12 a8 8 0 0 1 15 -2 a6.5 6.5 0 0 1 5 14 Z'], [44, 168, '#4e7565', 'Poor sleep', 'M4 -12 A12 12 0 1 0 12 5 A9.5 9.5 0 0 1 4 -12 Z'],
+]
+function Ring({ a, best, className = '' }: { a: Record<number, number>; best?: keyof typeof RING; className?: string }) {
+  return (
+    <svg viewBox="0 0 260 240" className={className} role="img" aria-label={`${Object.keys(a).length}/${QS.length}`}>
+      {(Object.keys(RING) as (keyof typeof RING)[]).map((k) => {
+        const mine = QS.map((q, i) => (q.e === k ? a[i] : undefined)).filter((v) => v !== undefined), sum = mine.reduce((x, y) => x + y, 0)
+        return (
+          <g key={k} fill="none" strokeLinecap="round" opacity={best && best !== k ? 0.45 : 1}>
+            <path d={RING[k].d} stroke="currentColor" strokeOpacity=".16" strokeWidth="6" />
+            <motion.path d={RING[k].d} stroke={best ? 'currentColor' : RING[k].c} initial={false} animate={{ pathLength: mine.length / 2, strokeWidth: 6 + sum * 2.2, opacity: mine.length ? 1 : 0 }} transition={{ duration: 0.8, ease: EXHALE }} />
+          </g>
+        )
+      })}
+      {SPOTS.map(([x, y, c, t, d]) => (
+        <g key={t} transform={`translate(${x} ${y})`}>
+          <circle r="27" fill={best ? 'currentColor' : c} fillOpacity={best ? 0.16 : 1} /><path d={d} fill={best ? 'currentColor' : '#fff6ec'} />
+          {!best && <text y="46" textAnchor="middle" fontSize="13.5" fill="currentColor">{t}</text>}
+        </g>
+      ))}
+      {!best && <text x="130" y="140" textAnchor="middle" fontSize="30" fill="currentColor" className="serif">{Object.keys(a).length}/{QS.length}</text>}
+    </svg>
+  )
+}
+/** The result wears the colour of the part of the loop its link starts from. */
+const WEAR = { sa: ['#a5472d', '#fff3e6'], ai: ['#dba65a', '#24170a'], is: ['#2f5d50', '#f3ecdf'] } as const
+
 export function LinkQuiz() {
   const [a, setA] = useState<Record<number, number>>({})
   const done = Object.keys(a).length === QS.length
@@ -104,26 +136,22 @@ export function LinkQuiz() {
           <AnimatePresence mode="wait">
             {done ? (
               <motion.div key={top} initial={{ opacity: 0, scale: 0.96, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.8, ease: EXHALE }}
-                className="rounded-[2rem] bg-ink p-8 text-bg">
-                <p className="font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-70">your strongest link</p>
+                className="relative overflow-hidden rounded-[2rem] p-6 sm:p-8" style={{ background: WEAR[top][0], color: WEAR[top][1] }}>
+                <Ring a={a} best={top} className="ms-auto mb-2 block w-36 sm:float-right sm:mb-0 sm:w-44 rtl:sm:float-left" />
+                <p className="font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-80">your strongest link</p>
                 <p className="serif mt-3 text-[2.2rem] leading-tight">{RESULT[top].t}</p>
-                <div className="mt-6 rounded-2xl bg-bg/10 p-5">
+                <div className="clear-both mt-6 rounded-2xl bg-[color-mix(in_oklab,currentColor_11%,transparent)] p-5">
                   <p className="font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-70">try this first</p>
-                  <p className="serif ital mt-2 text-[1.6rem] text-glow">{RESULT[top].fix}</p>
+                  <p className="serif ital mt-2 text-[1.6rem]">{RESULT[top].fix}</p>
                   <p className="mt-2 opacity-85">{RESULT[top].how}</p>
                 </div>
-                <div className="mt-6 flex flex-wrap gap-2"><Link to="/lifestyle" className="btn bg-bg text-ink no-underline">Daily shifts →</Link><button onClick={() => setA({})} className="btn border border-bg/30">Start again</button></div>
-                <p className="mt-4 text-[0.8rem] opacity-60">A reflection tool, not a test or diagnosis.</p>
+                <div className="mt-6 flex flex-wrap gap-2"><Link to="/lifestyle" className="btn no-underline" style={{ background: WEAR[top][1], color: WEAR[top][0] === '#dba65a' ? '#f7e3c3' : WEAR[top][0] }}>Daily shifts →</Link><button onClick={() => setA({})} className="btn border border-current">Start again</button></div>
+                <p className="mt-4 text-[0.85rem] opacity-80">A reflection tool, not a test or diagnosis.</p>
               </motion.div>
             ) : (
               <motion.div key="wait" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="card grid min-h-[20rem] place-items-center p-8 text-center">
                 <div>
-                  <svg viewBox="0 0 120 120" className="mx-auto h-28 w-28">
-                    <circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" strokeWidth="6" />
-                    <motion.circle cx="60" cy="60" r="50" fill="none" stroke="var(--accent)" strokeWidth="6" strokeLinecap="round" transform="rotate(-90 60 60)"
-                      animate={{ pathLength: Object.keys(a).length / QS.length }} transition={{ duration: 0.6, ease: EXHALE }} />
-                    <text x="60" y="68" textAnchor="middle" fontSize="24" fill="var(--ink)" fontFamily="Fraunces Variable, serif">{Object.keys(a).length}/{QS.length}</text>
-                  </svg>
+                  <Ring a={a} className="mx-auto block w-full max-w-[19rem]" />
                   <p className="mt-4 text-muted">Answer all six and your result appears here.</p>
                 </div>
               </motion.div>
@@ -170,13 +198,14 @@ export function Feeders() {
   const [hover, setHover] = useState<number | null>(null)
   const chips = useRef<(HTMLButtonElement | null)[]>([])
   const turn = useRef(0)
-  const [ring, live] = useLive<HTMLDivElement>()
+  const [ring, live] = useLive<HTMLDivElement>(), wheel = useRef<SVGSVGElement>(null)
   const turning = hover === null && live
   useEffect(() => {
     if (!turning) return
     let raf = 0, last = performance.now()
     const step = (now: number) => {
       turn.current += Math.min(40, Math.max(0, now - last)) * 0.00009; last = now // a long pause does not make it jump
+      if (wheel.current) wheel.current.style.transform = `rotate(${turn.current.toFixed(4)}rad)`
       chips.current.forEach((el, i) => { if (el) el.style.transform = placeChip(i, turn.current) })
       raf = requestAnimationFrame(step)
     }
@@ -184,8 +213,14 @@ export function Feeders() {
     return () => cancelAnimationFrame(raf)
   }, [turning])
   return (
-    <section className="overflow-hidden bg-[#121a18] py-24 text-[#eae5d8]">
-      <div className="mx-auto grid max-w-[84rem] items-center gap-12 px-5 lg:grid-cols-[0.9fr_1.1fr]">
+    <section className="relative overflow-hidden bg-[#1c3a33] pt-20 pb-28 text-[#f3ecdf]">
+      {/* the river the wheel stands in, at dusk */}
+      <svg viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true" className="absolute inset-x-0 bottom-0 h-64 w-full">
+        <circle cx="1250" cy="70" r="70" fill="#f2b47e" opacity=".1" /><circle cx="1250" cy="70" r="42" fill="#f2b47e" opacity=".55" />
+        <path d="M0 120 C220 60 420 90 640 118 S1120 60 1440 104 V260 H0Z" fill="#244a41" /><path d="M0 176 C260 140 520 170 760 166 S1220 142 1440 160 V260 H0Z" fill="#2f5d50" /><path d="M0 204 C240 194 480 212 720 204 S1200 194 1440 206 V260 H0Z" fill="#5f8a78" />
+        <g fill="#f3ecdf" opacity=".4">{[[180, 224, 90], [420, 240, 60], [760, 226, 110], [1010, 242, 70], [1240, 228, 90]].map(([x, y, w]) => <rect key={x} className="st-glint" x={x} y={y} width={w} height="3" rx="1.5" />)}</g>
+      </svg>
+      <div className="relative mx-auto grid max-w-[84rem] items-center gap-12 px-5 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
           <p className="font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-70">small things that add fuel</p>
           <h2 className="mt-3 text-[2.6rem] sm:text-[3.4rem]">What keeps the <span className="ital text-glow">wheel turning.</span></h2>
@@ -196,14 +231,22 @@ export function Feeders() {
           </AnimatePresence>
         </div>
         <div ref={ring} className="relative mx-auto aspect-square w-full max-w-[32rem] [container-type:inline-size]">
-          <div className="absolute inset-[10%] rounded-full border border-dashed border-[#eae5d8]/15" />
+          {/* a water wheel, the kind that lifted wells across Punjab: each clay pot is one of the things that keeps it going */}
+          <svg ref={wheel} viewBox="0 0 200 200" aria-hidden="true" className="absolute inset-[14%] h-[72%] w-[72%] overflow-visible sm:inset-[13%] sm:h-[74%] sm:w-[74%]">
+            <g fill="none" stroke="#8a5a2b"><circle cx="100" cy="100" r="86" strokeWidth="7" /><circle cx="100" cy="100" r="70" strokeWidth="3.5" stroke="#a8723c" />{[0, 30, 60, 90, 120, 150].map((r) => <path key={r} d="M100 12 V188" strokeWidth={r % 60 ? 3 : 5.5} transform={`rotate(${r} 100 100)`} />)}</g>
+            {FEEDERS.map(([t], i) => (
+              <g key={t} transform={`rotate(${i * 60 + 90} 100 100)`}><g className="transition-transform duration-500" style={{ transform: hover === i ? 'scale(1.22)' : 'none', transformBox: 'fill-box', transformOrigin: '50% 50%' }}>
+                <path d="M90 6 h20 l-3 5 c8 5 8 19 -2 23 h-10 c-10 -4 -10 -18 -2 -23z" fill={hover === i ? '#f2b47e' : '#c4603f'} className="transition-[fill] duration-500" /><path d="M89 4 h22 v4 h-22z" fill="#8f3f27" />
+              </g></g>
+            ))}
+          </svg>
           {FEEDERS.map(([t], i) => (
             <button key={t} ref={(el) => { chips.current[i] = el }} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onClick={() => setHover(i)}
-              className={`absolute top-1/2 left-1/2 rounded-full border px-3 py-1.5 text-[0.8rem] before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] whitespace-nowrap sm:px-4 sm:py-2 sm:text-[0.9rem] transition-colors duration-500 ${hover === i ? 'border-glow bg-glow text-[#1d2320]' : 'border-[#eae5d8]/25 bg-[#1d2a27] text-[#eae5d8]'}`}
+              className={`absolute top-1/2 left-1/2 rounded-full border px-3 py-1.5 text-[0.8rem] before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] whitespace-nowrap sm:px-4 sm:py-2 sm:text-[0.9rem] transition-colors duration-500 ${hover === i ? 'border-glow bg-glow text-[#1d2320]' : 'border-[#f3ecdf]/25 bg-[#17302a] text-[#f3ecdf]'}`}
               style={{ transform: placeChip(i, 0), willChange: turning ? 'transform' : undefined }}>{t}</button>
           ))}
-          <div className="absolute inset-[35%] grid place-items-center rounded-full border border-[#eae5d8]/20 sm:inset-[30%]">
-            <motion.div className="h-full w-full rounded-full bg-[radial-gradient(circle,rgba(176,74,46,0.6),transparent_70%)]" animate={live ? { scale: [1, 1.08, 1] } : {}} transition={{ duration: 3, repeat: Infinity }} />
+          <div className="absolute inset-[35%] grid place-items-center sm:inset-[33%]">
+            <motion.div className="h-full w-full rounded-full bg-[#b04a2e] shadow-[0_0_0_7px_#8a5a2b]" animate={live ? { scale: [1, 1.08, 1] } : {}} transition={{ duration: 3, repeat: Infinity }} />
             <span className="serif ital absolute text-[1.15rem] sm:text-[1.4rem]">the loop</span>
           </div>
         </div>

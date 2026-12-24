@@ -97,7 +97,7 @@ export function Footer() {
             <FootCol key={title} title={title} name={name}>
                 {links.map(([to, t, tone]) => <li key={to}><Link to={to} className={`foot-link tap inline-flex items-center no-underline ${tone ?? 'text-ink hover:text-accent'}`}><span>{t}</span></Link></li>)}
                 {name === 'Your corner' && <>
-                  <li><button type="button" onClick={space} className="foot-link tap inline-flex items-center text-left text-ink hover:text-accent"><span>Your space · settings</span></button></li>
+                  <li><button type="button" onClick={space} className="foot-link tap inline-flex items-center text-start text-ink hover:text-accent"><span>Your space · settings</span></button></li>
                   <InstallApp look="link" />
                 </>}
             </FootCol>

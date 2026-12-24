@@ -58,7 +58,7 @@ export function CrisisRoute({ onPrivate, onEdit, sending }: { onPrivate: () => v
           <Link to="/safe" className="btn border border-white/25 text-[#ece6d2] no-underline">I’m not safe</Link>
           <button type="button" onClick={onEdit} className="btn border border-white/25 text-[#ece6d2]"><PenLine size={16} />Change my words</button>
         </div>
-        <button type="button" onClick={onPrivate} disabled={sending} className="mt-4 inline-flex items-start gap-2 text-left text-[0.9rem] underline-offset-4 opacity-90 hover:underline disabled:opacity-50">
+        <button type="button" onClick={onPrivate} disabled={sending} className="mt-4 inline-flex items-start gap-2 text-start text-[0.9rem] underline-offset-4 opacity-90 hover:underline disabled:opacity-50">
           <Lock size={15} className="mt-0.5 shrink-0" />
           <span>{isLive() ? 'Post it privately instead. Only you and our moderators will see it, and a moderator may reply with support.' : 'Keep it privately on this device. Nobody else will see it.'}</span>
         </button>

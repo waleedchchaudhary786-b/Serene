@@ -26,7 +26,7 @@ export function InstallApp({ look = 'card' }: { look?: 'card' | 'link' }) {
   return (
     <Wrap>
       {look === 'link' ? (
-        <button type="button" onClick={go} className="tap inline-flex items-center gap-2 text-left text-ink hover:text-accent">
+        <button type="button" onClick={go} className="tap inline-flex items-center gap-2 text-start text-ink hover:text-accent">
           Install the app <Download size={15} aria-hidden />
         </button>
       ) : (

@@ -118,7 +118,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
               {res.length === 0 && <li className="px-4 py-8 text-center text-muted">Nothing found. Try “sleep”, “panic” or “helpline”.</li>}
               {res.map((e, k) => (
                 <li key={e.t + k}>
-                  <button onMouseEnter={() => setI(k)} onClick={() => go(e)} className="relative flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left">
+                  <button onMouseEnter={() => setI(k)} onClick={() => go(e)} className="relative flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-start">
                     {k === i && <motion.span layoutId="sr" className="absolute inset-0 rounded-2xl bg-surface" transition={LIQUID} />}
                     <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-accent"><Ico n={e.g} size={17} /></span>
                     <span className="relative flex-1"><span className="block font-semibold">{e.t}</span><span className="block text-[0.85rem] text-muted">{e.sub}</span></span>

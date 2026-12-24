@@ -242,7 +242,7 @@ function One({ p }: { p: Program }) {
                           return (
                             <motion.li key={k} initial={{ opacity: 0, transform: 'translateX(-10px)' }} animate={{ opacity: 1, transform: 'translateX(0px)' }} transition={{ delay: 0.2 + k * 0.1, duration: 0.5, ease: EXHALE }}>
                               <button type="button" role="checkbox" aria-checked={on} onClick={() => { setTicks((t) => (on ? t.filter((x) => x !== k) : [...t, k])); buzz('tick') }}
-                                className="flex w-full items-start gap-3 rounded-2xl px-3 py-2.5 text-left text-[1.04rem] transition-colors hover:bg-bg/60">
+                                className="flex w-full items-start gap-3 rounded-2xl px-3 py-2.5 text-start text-[1.04rem] transition-colors hover:bg-bg/60">
                                 <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border-2 transition-colors duration-300" style={{ borderColor: p.colour, background: on ? p.colour : 'transparent' }}>
                                   <AnimatePresence>{on && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}><Check size={14} color="#fff" strokeWidth={3} /></motion.span>}</AnimatePresence>
                                 </span>

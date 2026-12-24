@@ -248,7 +248,7 @@ function Daily({ rows }: { rows: Day[] }) {
       )}
       <details className="mt-3 text-[0.82rem] text-muted">
         <summary className="cursor-pointer">Show as a table</summary>
-        <table className="mt-2 w-full text-left tabular-nums">
+        <table className="mt-2 w-full text-start tabular-nums">
           <thead><tr><th className="py-1 font-normal">Day</th><th className="font-normal">Visitors</th><th className="font-normal">Visits</th><th className="font-normal">Views</th></tr></thead>
           <tbody>{[...rows].reverse().map((r) => <tr key={r.day} className="border-t border-line"><td className="py-1">{dayLabel(r.day, true)}</td><td>{r.visitors}</td><td>{r.visits}</td><td>{r.views}</td></tr>)}</tbody>
         </table>

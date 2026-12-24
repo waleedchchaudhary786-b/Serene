@@ -960,3 +960,16 @@ html.touch .glow-light { display: none; }
 @keyframes bx-shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-1.8px,.8px)}50%{transform:translate(1.4px,-1px)}75%{transform:translate(-1px,-.6px)}}
 @keyframes bx-arc{from{opacity:.25}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.bx *{animation:none!important;transition:none!important}}
+
+/* ── Drawings for the sections that used to be plain boxes ── */
+.cut-art { content-visibility: auto; }
+.fc-cloud { animation: fc-cloud 9s ease-in-out infinite alternate; } @keyframes fc-cloud { from { transform: translateX(-7px); } to { transform: translateX(9px); } }
+.pw-boat { offset-path: path('M-20 150 C60 150 106 140 140 112 C174 84 190 50 222 50 C258 50 288 96 336 122 C384 148 450 150 620 150'); animation: pw-boat 11s linear infinite; }
+@keyframes pw-boat { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+.pw-back { animation: pw-back 7s ease-in-out infinite alternate; } @keyframes pw-back { to { transform: translateX(26px); } }
+@media (prefers-reduced-motion: reduce) { .fc-cloud, .pw-back { animation: none; } .pw-boat { animation: none; offset-distance: 38%; } }
+html.calm .pw-boat { animation: none !important; offset-distance: 38%; }
+.vs-float { animation: fc-cloud 6s ease-in-out infinite alternate; }
+.vs-wave { transform-box: fill-box; transform-origin: 90% 95%; animation: vs-wave 2.6s ease-in-out infinite; } @keyframes vs-wave { 0%, 55%, 100% { transform: rotate(0); } 12%, 36% { transform: rotate(-9deg); } 24%, 46% { transform: rotate(7deg); } }
+.vs-draw { stroke-dasharray: 1 1; animation: vs-draw 7s ease-in-out infinite; } @keyframes vs-draw { 0% { stroke-dashoffset: 1; } 35%, 92% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .vs-float, .vs-wave, .vs-draw { animation: none; } }

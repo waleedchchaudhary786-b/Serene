@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Check, Copy, MessageCircle, RotateCcw, ArrowRight } from 'lucide-react'
 import { PageHeader } from '../components/PageHeader'
 import { SourceTag } from '../components/SourceTag'
+import { VisitScene } from '../sections/care/VisitScene'
 import { NextRoom } from '../components/NextRoom'
 import { Listen } from '../components/Listen'
 import { waHref } from '../services/care'
@@ -157,11 +158,13 @@ function Room() {
         <span aria-hidden="true" className="grow-line absolute top-3 bottom-3 start-[1.4rem] w-[3px] rounded-full bg-accent lg:start-1/2 lg:-ms-[1.5px]" />
         {ROOM.map((r, i) => (
           <motion.li key={r.t} initial="off" whileInView="on" viewport={{ once: true, margin: '-60px' }} variants={{ off: { opacity: 0, transform: 'translateY(26px)' }, on: { opacity: 1, transform: 'translateY(0px)', transition: { duration: 0.9, ease: EXHALE } } }}
-            className={`relative ps-16 lg:w-1/2 ${i % 2 ? 'lg:ms-auto lg:ps-14' : 'lg:ps-0 lg:pe-14 lg:text-end'}`}>
+            className={`relative ps-16 lg:flex lg:min-h-[14.5rem] lg:w-1/2 lg:flex-col lg:justify-start ${i % 2 ? 'lg:ms-auto lg:ps-14' : 'lg:ps-0 lg:pe-14 lg:text-end'}`}>
             <motion.span aria-hidden="true" variants={{ off: { scale: 0.4 }, on: { scale: 1, transition: { type: 'spring', stiffness: 240, damping: 13, delay: 0.1 } } }}
               className={`serif absolute top-0 start-0 grid size-12 place-items-center rounded-full bg-accent text-[1.2rem] text-on-accent ring-8 ring-[var(--zone)] ${i % 2 ? 'lg:-start-6' : 'lg:start-auto lg:-end-6'}`}>{i + 1}</motion.span>
             <h3 className="pt-2 text-[1.45rem] leading-[1.2] sm:text-[1.7rem]">{r.t}</h3>
             <p className={`mt-1.5 max-w-[46ch] text-muted ${i % 2 ? '' : 'lg:ms-auto'}`}>{r.d}</p>
+            {/* on a computer the picture stands across the line from its words */}
+            <VisitScene k={i} className={`mt-4 w-full max-w-[20rem] lg:absolute lg:top-0 lg:mt-0 lg:w-[21rem] lg:max-w-none ${i % 2 ? 'lg:end-[calc(100%+3.5rem)]' : 'lg:start-[calc(100%+3.5rem)]'}`} />
           </motion.li>
         ))}
       </ol>

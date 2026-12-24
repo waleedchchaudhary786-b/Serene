@@ -36,7 +36,7 @@ export function Wayfinder() {
             <motion.button key={x.t} onClick={() => setSel(i)} aria-pressed={sel === i}
               onPointerEnter={() => setPeek(i)} onPointerLeave={() => setPeek(null)} onFocus={() => setPeek(i)} onBlur={() => setPeek(null)}
               initial={{ opacity: 0, transform: 'translateY(14px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ delay: i * 0.06, duration: 0.6, ease: EXHALE }}
-              className={`tap relative rounded-full border px-5 py-3 text-left text-[1rem] transition-colors duration-500 ${sel === i ? 'border-transparent' : 'border-line bg-surface hover:border-ink/40'}`}
+              className={`tap relative rounded-full border px-5 py-3 text-start text-[1rem] transition-colors duration-500 ${sel === i ? 'border-transparent' : 'border-line bg-surface hover:border-ink/40'}`}
               style={sel === i ? { color: x.fg, zIndex: 1, animation: 'none' } : undefined}>
               {sel === i && <motion.span layoutId="way" className="absolute inset-0" transition={LIQUID}><span className="drop block h-full w-full rounded-full" style={{ background: x.bg }} /></motion.span>}
               <span className="relative">{x.t}</span>

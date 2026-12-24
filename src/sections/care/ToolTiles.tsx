@@ -16,7 +16,7 @@ export function ToolTiles({ value, onPick }: { value: ToolKey; onPick: (t: ToolK
         return (
           <motion.button key={t.key} type="button" role="tab" aria-selected={on} onClick={() => onPick(t.key)} whileTap={{ scale: 0.95 }}
             initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 + i * 0.05, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className={`tool-tile relative flex min-h-[6.6rem] flex-col items-start rounded-[1.4rem] border p-3 text-left transition-colors duration-500 sm:p-4 lg:min-h-[9.5rem] ${on ? 'is-on border-transparent text-on-accent' : 'border-line bg-surface hover:border-accent'}`}>
+            className={`tool-tile relative flex min-h-[6.6rem] flex-col items-start rounded-[1.4rem] border p-3 text-start transition-colors duration-500 sm:p-4 lg:min-h-[9.5rem] ${on ? 'is-on border-transparent text-on-accent' : 'border-line bg-surface hover:border-accent'}`}>
             {on && <motion.span layoutId="tool-tile" className="absolute inset-0 rounded-[1.4rem] bg-accent" transition={LIQUID} />}
             <span className="tt-view" aria-hidden="true">
               <span className="tt-rim" />

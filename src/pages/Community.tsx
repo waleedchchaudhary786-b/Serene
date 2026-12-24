@@ -28,7 +28,7 @@ function ThreadCard({ t, i, link, shown, fresh, mine, onOpen }: { t: Thread; i: 
   return (
     <motion.li initial={{ opacity: 0, y: 44, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.75, ease: EXHALE, delay: wait, opacity: { duration: 0.45, ease: 'easeOut', delay: wait } }}>
       <motion.button onClick={onOpen} whileHover={{ y: -3 }} whileTap={{ scale: 0.985 }} transition={{ duration: 0.5, ease: EXHALE }}
-        data-cursor="read" className="tilt group relative isolate block w-full rounded-[1.6rem] p-5 text-left sm:p-6">
+        data-cursor="read" className="tilt group relative isolate block w-full rounded-[1.6rem] p-5 text-start sm:p-6">
         {/* the card's background is its own shape, so it alone can grow into the open thread */}
         <motion.span aria-hidden layoutId={link} layoutDependency={shown} transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
           className="absolute inset-0 -z-10 border border-line bg-surface transition-colors duration-500 group-hover:border-ink/25" style={{ borderRadius: 25.6 }} />
@@ -117,7 +117,7 @@ export default function Community() {
             <nav aria-label="Spaces" className="-mx-5 flex gap-1 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
               {[{ key: 'all' as const, t: 'All spaces', g: 'all' as const, c: '#1d2320' }, ...SPACES].map((s) => (
                 <button key={s.key} onClick={() => setSpace(s.key)} aria-pressed={space === s.key}
-                  className={`tap relative flex shrink-0 items-center gap-3 rounded-2xl px-3 py-2 text-left text-[0.95rem] whitespace-nowrap transition-colors duration-500 ${space === s.key ? 'text-ink' : 'text-muted hover:text-ink'}`}>
+                  className={`tap relative flex shrink-0 items-center gap-3 rounded-2xl px-3 py-2 text-start text-[0.95rem] whitespace-nowrap transition-colors duration-500 ${space === s.key ? 'text-ink' : 'text-muted hover:text-ink'}`}>
                   {space === s.key && <motion.span layoutId="space" className="absolute inset-0 rounded-2xl border border-line bg-surface" transition={LIQUID} />}
                   <span className="relative grid h-7 w-7 place-items-center rounded-full text-[0.8rem] text-[#fff6ec]" style={{ background: s.c }}><Ico n={s.g} size={15} /></span>
                   <span className="relative flex-1">{s.t}</span>

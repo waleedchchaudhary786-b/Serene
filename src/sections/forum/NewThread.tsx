@@ -51,7 +51,7 @@ export function NewThread({ initialSpace, pseudonym, setPseudonym, onClose, onPo
               <div className="mt-6 grid gap-2 sm:grid-cols-2">
                 {SPACES.map((s, i) => (
                   <motion.button key={s.key} onClick={() => setSpace(s.key)} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} whileHover={{ y: -3 }}
-                    className="tap flex items-start gap-3 rounded-2xl border border-line bg-surface p-4 text-left hover:border-accent">
+                    className="tap flex items-start gap-3 rounded-2xl border border-line bg-surface p-4 text-start hover:border-accent">
                     <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#fff6ec]" style={{ background: s.c }}><Ico n={s.g} size={18} /></span>
                     <span><span className="block font-semibold">{s.t}</span><span className="block text-[0.85rem] text-muted">{s.d}</span></span>
                   </motion.button>

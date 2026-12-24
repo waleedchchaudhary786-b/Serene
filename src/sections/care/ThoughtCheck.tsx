@@ -105,7 +105,7 @@ export function ThoughtCheck() {
                   const on = traps.includes(t.k)
                   return (
                     <motion.button key={t.k} type="button" whileTap={{ scale: 0.97 }} aria-pressed={on} onClick={() => { setTraps((x) => on ? x.filter((y) => y !== t.k) : [...x, t.k]); buzz('tick'); if (!on) { setCaught(true); setTimeout(() => setCaught(false), 700) } }}
-                      className={`relative overflow-hidden rounded-2xl border p-3 text-left transition-colors duration-500 ${on ? 'border-accent' : 'border-line'}`}>
+                      className={`relative overflow-hidden rounded-2xl border p-3 text-start transition-colors duration-500 ${on ? 'border-accent' : 'border-line'}`}>
                       <motion.span className="absolute inset-0 origin-left bg-accent/12" initial={false} animate={{ scaleX: on ? 1 : 0 }} transition={{ duration: 0.5, ease: EXHALE }} />
                       <span className="relative block font-semibold">{on ? '✓ ' : ''}{t.t}</span>
                       <span className="relative block text-[0.88rem] text-muted">{t.e}</span>
@@ -137,7 +137,7 @@ export function ThoughtCheck() {
           )}
           {step === 3 && (
             <Done title="You looked at it from another side." line={`“${balanced}”`}>
-              <div className="w-full max-w-md space-y-2 text-left">
+              <div className="w-full max-w-md space-y-2 text-start">
                 {[['before', before], ['after', after]].map(([l, v], k) => (
                   <div key={l as string}>
                     <span className="label">{l} · {v}%</span>

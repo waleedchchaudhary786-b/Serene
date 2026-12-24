@@ -23,7 +23,7 @@ export function FaqBrowser({ onAsk, compact = false, start = 'feel' }: { onAsk: 
           {g.items.map((f) => (
             <motion.li key={f.q} variants={{ h: { opacity: 0, y: 6 }, s: { opacity: 1, y: 0 } }}>
               <button type="button" onClick={() => onAsk(f)}
-                className={`rounded-2xl border border-line bg-surface px-3 py-2 text-left leading-snug transition-colors duration-300 hover:border-accent ${compact ? 'text-[0.82rem]' : 'text-[0.9rem]'}`}>{f.q}</button>
+                className={`rounded-2xl border border-line bg-surface px-3 py-2 text-start leading-snug transition-colors duration-300 hover:border-accent ${compact ? 'text-[0.82rem]' : 'text-[0.9rem]'}`}>{f.q}</button>
             </motion.li>
           ))}
         </motion.ul>

@@ -8,9 +8,9 @@ import { needsCW, isLive, SPACES, createReply, deleteReply, editReply, editThrea
 import { Avatar, Edited, GrowArea, Menu, Pill, ReactionBar, Toast, since } from './bits'
 import { ChatSafeTips, CWBody, CWToggle, CrisisRoute, StatusBadge } from './care'
 
-type Props = { thread: Thread; myId: string; pseudonym: string; onClose: () => void; onChanged: (t: Thread) => void; onDelete: (t: Thread) => void }
+type Props = { /** the name this panel shares with its card in the list, so the card grows into it */ link: string; thread: Thread; myId: string; pseudonym: string; onClose: () => void; onChanged: (t: Thread) => void; onDelete: (t: Thread) => void }
 
-export function ThreadView({ thread, myId, pseudonym, onClose, onChanged, onDelete }: Props) {
+export function ThreadView({ link, thread, myId, pseudonym, onClose, onChanged, onDelete }: Props) {
   const [replies, setReplies] = useState<Reply[]>([])
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState(false)
@@ -74,7 +74,7 @@ export function ThreadView({ thread, myId, pseudonym, onClose, onChanged, onDele
       <motion.div className="absolute inset-0 bg-[#070a09]/45 sm:backdrop-blur-[3px]" onClick={onClose}
         variants={{ shut: { opacity: 0 }, gone: { opacity: 0, transition: { duration: 0.45, ease: 'easeIn' } }, open: { opacity: 1, transition: { duration: 0.45, ease: 'easeOut' } } }} />
       <div className="relative h-full w-full max-w-[46rem] sm:m-3 sm:h-[calc(100%-1.5rem)]">
-        <motion.div aria-hidden layoutId={reduce ? undefined : `thread-${thread.id}`} transition={grow}
+        <motion.div aria-hidden layoutId={reduce ? undefined : link} transition={grow}
           className="absolute inset-0 border-line bg-bg sm:border" style={{ borderRadius: wide ? 32 : 0, willChange: 'transform' }} />
         <motion.div ref={panel} variants={content} role="dialog" aria-modal="true" aria-label={thread.title} data-lenis-prevent
           className="relative flex h-full w-full flex-col overflow-y-auto overscroll-contain sm:rounded-[2rem]">

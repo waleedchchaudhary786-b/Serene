@@ -27,12 +27,14 @@ export function ChipReveal({ items, src }: { items: [string, string][]; src?: st
   const [sel, setSel] = useState<number | null>(null)
   return (
     <div>
-      <motion.ul className="flex flex-wrap gap-2" initial="h" whileInView="s" viewport={{ once: true }} variants={{ h: {}, s: { transition: { staggerChildren: 0.04 } } }}>
+      <motion.ul className="isolate flex flex-wrap gap-2" initial="h" whileInView="s" viewport={{ once: true }} variants={{ h: {}, s: { transition: { staggerChildren: 0.04 } } }}>
         {items.map(([t], i) => (
-          <motion.li key={t} variants={{ h: { opacity: 0, y: 10, scale: 0.95 }, s: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.5, ease: EXHALE } } }}>
-            <button onClick={() => setSel(sel === i ? null : i)} aria-expanded={sel === i}
-              className={`tap relative flex items-center gap-2 rounded-full border px-4 py-2 text-[0.95rem] transition-colors duration-500 ${sel === i ? 'border-transparent text-on-accent' : 'border-line bg-surface hover:border-accent'}`}>
-              {sel === i && <motion.span layoutId={`chip-${items[0][0]}`} className="absolute inset-0 rounded-full bg-accent" transition={LIQUID} />}
+          <motion.li key={t} className="relative" variants={{ h: { opacity: 0, y: 10, scale: 0.95 }, s: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.5, ease: EXHALE } } }}>
+            {/* plain ground, then the moving green, then the words: the green slides under every word on its way */}
+            <span aria-hidden="true" className="absolute inset-0 rounded-full bg-surface" />
+            {sel === i && <motion.span aria-hidden="true" layoutId={`chip-${items[0][0]}`} className="absolute inset-0" style={{ zIndex: 1 }} transition={LIQUID}><span className="drop block h-full w-full rounded-full bg-accent" /></motion.span>}
+            <button onClick={() => setSel(sel === i ? null : i)} aria-expanded={sel === i} style={{ zIndex: 2 }}
+              className={`tap relative flex items-center gap-2 rounded-full border px-4 py-2 text-[0.95rem] transition-colors duration-500 ${sel === i ? 'border-transparent text-on-accent' : 'border-line hover:border-accent'}`}>
               <span className={`relative h-1.5 w-1.5 rounded-full ${sel === i ? 'bg-on-accent' : 'bg-glow'}`} /><span className="relative">{t}</span>
             </button>
           </motion.li>

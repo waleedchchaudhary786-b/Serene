@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, LayoutGroup } from 'motion/react'
 import { motion } from '../utils/loop'
@@ -17,17 +17,21 @@ import { Avatar, Pill, Toast, since } from '../sections/forum/bits'
 
 type Sort = 'latest' | 'support' | 'unanswered'
 
-function ThreadCard({ t, shown, fresh, mine, onOpen }: { t: Thread; shown: boolean; fresh: boolean; mine: boolean; onOpen: () => void }) {
+/* A post rises into place a moment after the one above it, and a line in its topic's colour runs down its edge as it lands.
+   `link` ties the card to its open panel. It belongs to this visit to the list only: with one name for every visit, a post that
+   appears in two lists would fly from its old place to its new one, over the others. */
+function ThreadCard({ t, i, link, shown, fresh, mine, onOpen }: { t: Thread; i: number; link: string; shown: boolean; fresh: boolean; mine: boolean; onOpen: () => void }) {
   const s = SPACES.find((x) => x.key === t.space)!
+  const wait = Math.min(i, 7) * 0.085
   const total = t.counts.heart + t.counts.alone + t.counts.calm
   return (
-    <motion.li initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35, ease: 'easeOut' }}>
+    <motion.li initial={{ opacity: 0, y: 44, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.75, ease: EXHALE, delay: wait, opacity: { duration: 0.45, ease: 'easeOut', delay: wait } }}>
       <motion.button onClick={onOpen} whileHover={{ y: -3 }} whileTap={{ scale: 0.985 }} transition={{ duration: 0.5, ease: EXHALE }}
         data-cursor="read" className="tilt group relative isolate block w-full rounded-[1.6rem] p-5 text-left sm:p-6">
         {/* the card's background is its own shape, so it alone can grow into the open thread */}
-        <motion.span aria-hidden layoutId={`thread-${t.id}`} layoutDependency={shown} transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
+        <motion.span aria-hidden layoutId={link} layoutDependency={shown} transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
           className="absolute inset-0 -z-10 border border-line bg-surface transition-colors duration-500 group-hover:border-ink/25" style={{ borderRadius: 25.6 }} />
-        <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[1.6rem]"><span className="absolute inset-y-0 left-0 w-1 origin-top scale-y-0 transition-transform duration-700 ease-[var(--ease-exhale)] group-hover:scale-y-100" style={{ background: s.c }} /></span>
+        <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[1.6rem]"><span className="absolute inset-y-0 left-0 w-1 origin-top scale-y-0 transition-transform duration-700 ease-[var(--ease-exhale)] group-hover:scale-y-100" style={{ background: s.c }} /><span className="post-edge" style={{ background: s.c, animationDelay: `${wait + 0.18}s` }} /></span>
         {fresh && <motion.span aria-hidden className="pointer-events-none absolute inset-0 rounded-[1.6rem] border-2 border-glow" initial={{ opacity: 1 }} animate={{ opacity: [1, 0.3, 1, 0] }} transition={{ duration: 3 }} />}
         <div className="flex flex-wrap items-center gap-2.5">
           <Avatar name={t.pseudonym} size={30} />
@@ -72,13 +76,11 @@ export default function Community() {
   const setPseudonym = (n: string) => { setPseudonymState(n); local.set('pseudonym', n) }
   const refresh = useCallback(() => listThreads().then((t) => { setThreads(t); setLoaded(true) }), [])
   useEffect(() => { me().then(setMyId); refresh(); return subscribe(refresh) }, [refresh])
-  // another space or order: the list fades in again as one piece, so no card slides over another
-  const list = useRef<HTMLUListElement>(null), first = useRef(true)
-  useLayoutEffect(() => {
-    if (first.current) { first.current = false; return }
-    const a = list.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' })
-    return () => a?.cancel()
-  }, [space, sort])
+  /* Another space or order is a new visit: the old list fades out whole, then the new one arrives post by post.
+     In the gap between them, a page that was scrolled far down a long list goes back to where the list starts. */
+  const visit = `${space}-${sort}`, link = (id: string) => `thread-${visit}-${id}`
+  const col = useRef<HTMLDivElement>(null)
+  const settle = () => { const top = col.current?.getBoundingClientRect().top ?? 112; if (top < 96) scrollTo({ top: scrollY + top - 112, behavior: 'instant' }) }
 
   const rep = reported()
   const visible = useMemo(() => {
@@ -90,6 +92,7 @@ export default function Community() {
     if (sort === 'unanswered') l = [...l].sort((a, b) => a.reply_count - b.reply_count)
     return l
   }, [threads, hidden, space, q, sort, rep, hideSp])
+  const pinned = (space === 'all' || space === 'checkin') && !q
   const count = (s: Space) => threads.filter((t) => t.space === s && !hidden.has(t.id)).length
   const current = threads.find((t) => t.id === open) ?? null
 
@@ -152,7 +155,8 @@ export default function Community() {
           </div>
         </aside>
 
-        <div className="min-w-0">
+        {/* never shorter than the screen on a computer, so the topics beside it stay where they are when a list is short */}
+        <div ref={col} className="min-w-0 lg:min-h-[calc(100svh-9rem)]">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <label className="relative flex-1">
               <Search size={17} className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted" />
@@ -169,8 +173,10 @@ export default function Community() {
             </div>
           </div>
 
-          {(space === 'all' || space === 'checkin') && !q && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.38, ease: 'easeOut' }}
+          <AnimatePresence mode="wait" onExitComplete={settle}>
+          <motion.div key={visit} exit={{ opacity: 0, y: -8, transition: { duration: 0.18, ease: 'easeIn' } }}>
+          {pinned && (
+            <motion.div initial={{ opacity: 0, y: 30, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.7, ease: EXHALE }}
               className="relative mt-6 overflow-hidden rounded-[1.8rem] bg-accent p-6 text-on-accent sm:p-7">
               <motion.span aria-hidden className="absolute -top-16 -right-16 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(233,180,140,0.5),transparent_65%)]" animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 6, repeat: Infinity }} />
               <p className="relative font-mono text-[0.72rem] tracking-[0.16em] uppercase opacity-80">pinned · this week’s check-in · new every monday</p>
@@ -179,23 +185,25 @@ export default function Community() {
             </motion.div>
           )}
 
-          <ul ref={list} className="mt-6 space-y-3">
+          <ul className="mt-6 space-y-3">
             {!loaded && [0, 1, 2].map((k) => <li key={k} className="h-36 animate-pulse rounded-[1.6rem] bg-surface" />)}
-            {visible.map((t) => <ThreadCard mine={t.author === myId} key={t.id} t={t} shown={open === t.id} fresh={t.id === fresh} onOpen={() => setOpen(t.id)} />)}
+            {visible.map((t, i) => <ThreadCard mine={t.author === myId} key={t.id} t={t} i={pinned ? i + 1 : i} link={link(t.id)} shown={open === t.id} fresh={t.id === fresh} onOpen={() => setOpen(t.id)} />)}
           </ul>
           {loaded && visible.length === 0 && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-6 rounded-[1.6rem] border border-dashed border-line p-10 text-center">
+            <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EXHALE, delay: pinned ? 0.085 : 0 }} className="mt-6 rounded-[1.6rem] border border-dashed border-line p-10 text-center">
               <p className="serif ital text-[1.6rem]">{q ? 'Nothing matches that yet.' : 'This space is quiet for now.'}</p>
               <button onClick={() => setComposing(true)} className="btn btn-ghost mt-4">Start the first thread</button>
             </motion.div>
           )}
+          </motion.div>
+          </AnimatePresence>
         </div>
       </section>
 
       {/* the post panel, the composer and the toast live on the page body, so they are placed against the screen and sit above the top bar */}
       {createPortal(<>
       <AnimatePresence>
-        {current && myId && <ThreadView key={current.id} thread={current} myId={myId} pseudonym={pseudonym} onClose={() => setOpen(null)}
+        {current && myId && <ThreadView key={current.id} link={link(current.id)} thread={current} myId={myId} pseudonym={pseudonym} onClose={() => setOpen(null)}
           onChanged={(t) => setThreads((x) => x.map((y) => (y.id === t.id ? t : y)))} onDelete={removeThread} />}
       </AnimatePresence>
       <AnimatePresence>

@@ -78,7 +78,7 @@ export function ChatBuddy() {
     const { reply } = await loadReply()
     const r = await reply(msgs, t, crisis, (p) => { setThinking(false); setStream(p) })
     if (r.crisis) setCrisis(true)
-    if (/i.?m (safe|okay|ok now)/i.test(t)) setCrisis(false)
+    if (/i.?m (safe|okay|ok now)|(main|mein|mai) (ab )?(mehfooz|mehfuz) h/i.test(t)) setCrisis(false)
     if (r.mode === 'local') await new Promise((res) => setTimeout(res, r.crisis ? 300 : 700))
     setThinking(false); setStream(null); setMsgs((m) => [...m, r]); buzz('tick'); if (!r.crisis) flashFace('surprised', 900)
   }

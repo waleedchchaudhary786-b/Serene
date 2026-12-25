@@ -1,6 +1,8 @@
 /* Crisis-language detection and community moderation. Client-side first line only:
    the database repeats the moderation check (supabase/schema.sql). */
 
+import { fold } from './roman'
+
 const norm = (s: string) => s.toLowerCase().normalize('NFKC').replace(/[’'`]/g, '').replace(/\s+/g, ' ')
 
 // Phrases that suggest suicidal intent, self-harm or acute crisis. English, Roman Urdu, Urdu.
@@ -16,9 +18,23 @@ const CRISIS = [
   'خودکشی', 'خود کشی', 'مرنا چاہتا', 'مرنا چاہتی', 'مر جاؤں', 'زندگی ختم', 'جینا نہیں', 'جینے کا دل نہیں', 'اپنی جان',
 ]
 
+// The same thoughts in the spellings people really type. These run on the folded text (see roman.ts), where aa = a, ee = i, oo = u,
+// q = k, doubled letters are one, and a final e or ay reads as i. They lean towards showing help too often rather than too rarely.
+const NO = '(?:na?hi?n?|nai|nahin|ni)'
+const CRISIS_LIKE = [
+  /\bs[uo]+[ie]?[cs]+[ie]*d(?:e|i|al)?\b/, /\bunal[ie]v[ei]/, /\bkil+(?:ing)? mi ?s[ei]lf/, /\bkil+(?:ing)? mys[ei]l/, /\bdont (?:va?na|vant to) (?:l[ie]v[ei]|bi hir)/, /\btir[ei]?d of (?:l[ie]ving|biing aliv[ei])/, /\bno (?:point|r[ie]a?son) (?:in|to) l[ie]v/,
+  /\bkh?u?dk[hu]*[uoa]?s?hi\b/, // khudkushi, khudkhushi, khudkashi
+  /\bm[ai]?r(?:na|ni| ?ja?na| ?ja?ni) (?:ka |ko )?(?:hi )?(?:ch?a|dil|man|ji)/, // marna chahta, mrna chahti, mar jana chahti, marne ka dil
+  /\b(?:muj\w*|main?|mi|mai|mein|ab|bas) (?:ab |bas |bhi )?m[ai]?rna\b/, // mujhe marna hai
+  /\bm[ai]?r ?ja(?:u|o|v|un|on|an|unga|ungi|onga|ongi|uga|ugi)\b/, // mar jaun, mar jaungi
+  new RegExp(`\\bji+n[aie]?\\w? (?:ka |ki |ko )?(?:dil |man |ji |vaja |faida |fayda |chah\\w* )?(?:hi )?${NO}\\b`), new RegExp(`\\b${NO} ji+(?:(?:na|ni)\\b| sak)`), // jeena nahi, jeene ka dil nahi, nahi jeena
+  /\bz[ie]?nd[ae]?g[iy]?i? (?:ko |hi )?kh?[ae]?t[ae]?m/, /\bz[ie]?nd[ae]?g[iy]?i? s[ei]i? (?:tang|thak)/, /\bsab (?:kuch )?khatam k[ae]?r(?:na|ni|du| du)? (?:ch?ah|ka dil|ko dil)/,
+  /\b(?:khud|kh?ud|apn[ei]i? ap) ko (?:hi )?(?:nuks|nuk|zakhm|khatam|mar|kat)/, /\b(?:hath|kalai|nas) kat(?:na|ni|u|lu| lu|ti|ta)/,
+]
+
 export function detectCrisis(text: string): boolean {
-  const t = norm(text)
-  return CRISIS.some((p) => t.includes(norm(p)))
+  const t = norm(text), f = fold(text.replace(/jinnah|jeans/gi, ' ')) // a name and a pair of trousers that fold into “jeena”
+  return CRISIS.some((p) => t.includes(norm(p))) || CRISIS_LIKE.some((p) => p.test(f))
 }
 
 // Community posts must not carry method details, dosing advice or abuse. Keep this list generic.

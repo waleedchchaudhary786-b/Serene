@@ -11,6 +11,7 @@ import { EXHALE, LIQUID } from '../utils/motion'
 import { pauseScroll } from './SmoothScroll'
 import { useHelp } from './HelpContext'
 import { detectCrisis } from '../utils/safety'
+import { romanTerms } from '../utils/roman'
 
 export type Entry = { t: string; sub: string; g: IcoName; to?: string; state?: object; href?: string; kw?: string; act?: 'reset' | 'space' | 'chai'}
 export const INDEX: Entry[] = [
@@ -90,11 +91,13 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
     if (!n) return INDEX.slice(0, 8)
     // Words that sound like a crisis always bring the safe page and the helplines to the top.
     if (detectCrisis(n)) return [...INDEX.filter((e) => e.to === '/safe' || e.to === '/helplines' || e.to === '/someone')]
+    const COMMON = new Set('i im i’m a an the my me to of and or is am are do dont don’t cant can’t how what why when for in on it with feel feeling about need want get so very hai hain nahi mujhe mera meri ka ki ke ko se aur bohat ho raha rahi'.split(' '))
+    const words = n.split(/\s+/), key = words.filter((w) => !COMMON.has(w)), ru = romanTerms(n)
     return INDEX.map((e) => {
       const hay = `${e.t} ${e.sub} ${e.kw ?? ''} ${lang === 'ur' ? `${t(e.t)} ${t(e.sub)} ${e.kw ? t(e.kw) : ''}` : ''}`.toLowerCase()
       const title = `${e.t} ${lang === 'ur' ? t(e.t) : ''}`.toLowerCase()
-      const score = title.startsWith(n) ? 3 : title.includes(n) ? 2 : n.split(/\s+/).every((w) => hay.includes(w)) ? 1 : 0
-      return { e, score }
+      const score = title.startsWith(n) ? 3 : title.includes(n) ? 2 : words.every((w) => hay.includes(w)) ? 1 : ru?.every((w) => hay.includes(w)) ? 0.9 : ru?.some((w) => hay.includes(w)) ? 0.6 : key.length > 1 ? 0.5 * key.filter((w) => w.length > 3 && hay.includes(w)).length / key.length : 0
+      return { e, score: score && score + 0.15 * key.filter((w) => w.length > 3 && `${title} ${(e.kw ?? '').toLowerCase()}`.split(/[^\p{L}\p{N}]+/u).includes(w)).length }
     }).filter((x) => x.score).sort((a, b) => b.score - a.score).map((x) => x.e).slice(0, 10)
   }, [q])
   useEffect(() => { setI(0) }, [q])

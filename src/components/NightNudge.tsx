@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { AnimatePresence } from 'motion/react'
 import { motion } from '../utils/loop'
 import { Moon, X } from 'lucide-react'
@@ -9,6 +10,7 @@ import { EXHALE } from '../utils/motion'
 export function NightNudge() {
   const { theme, toggle } = useTheme()
   const [show, setShow] = useState(false)
+  const { pathname } = useLocation(), quiet = pathname === '/companion' || pathname === '/safe' // never over someone's words, or on the crisis page
   useEffect(() => {
     const h = new Date().getHours()
     let seen = false
@@ -21,7 +23,7 @@ export function NightNudge() {
   const close = () => { setShow(false); try { sessionStorage.setItem('sukoon-nudge', '1') } catch { /* ignore */ } }
   return (
     <AnimatePresence>
-      {show && theme === 'day' && (
+      {show && theme === 'day' && !quiet && (
         <motion.div role="status" data-nudge initial={{ opacity: 0, y: 30, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20 }} transition={{ duration: 0.7, ease: EXHALE }}
           className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-4 z-40 flex max-w-[22rem] items-center gap-3 rounded-2xl border border-line bg-surface/95 p-3 pl-4 shadow-[0_20px_50px_-24px_rgba(20,25,22,0.5)] backdrop-blur-md lg:bottom-6 lg:left-6">
           <motion.span animate={{ rotate: [0, -12, 0] }} transition={{ duration: 3, repeat: Infinity }}><Moon size={20} className="text-accent" /></motion.span>

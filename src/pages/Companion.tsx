@@ -59,7 +59,7 @@ function HumanBar() {
   const open = TALK.filter((h) => h.tel).map((h) => ({ h, st: openStatus(h.id) })).filter((x) => x.st?.open)
   return (
     <motion.div initial={{ opacity: 0, y: -8, height: 0 }} animate={{ opacity: 1, y: 0, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.6, ease: EXHALE }} className="overflow-hidden">
-      <div className="mt-2 flex flex-wrap items-center gap-2 rounded-2xl border border-alert/40 bg-alert/10 px-4 py-3 text-[0.9rem]">
+      <div className="mt-2 flex flex-wrap items-center gap-2 rounded-2xl border border-alert/40 bg-[color-mix(in_srgb,var(--alert)_12%,var(--surface))] px-4 py-3 text-[0.9rem]">
         <span className="flex-1 min-w-[12rem]"><strong>A person might help more right now.</strong> {open.length ? 'These are open now.' : 'Counselling lines are closed at this hour; 1122 is always there.'}</span>
         {open.slice(0, 2).map(({ h }) => <a key={h.id} href={`tel:${h.tel}`} className="btn btn-exit h-10 px-3 text-[0.85rem] no-underline"><Phone size={14} />{h.name.split(' ')[0]}</a>)}
         <Link to="/safe" className="btn h-10 bg-[#0f1514] px-3 text-[0.85rem] text-[#ece6d2] no-underline">I’m not safe</Link>
@@ -102,7 +102,8 @@ export default function Companion() {
   const lastBot = [...msgs].reverse().find((m) => m.from === 'bot')?.id
   const ask = (f: Faq) => { setMsgs((m) => [...m, ...faqMsgs(f)]); setFaqOpen(false); if (FAQ_SAFE.has(f.q)) setCrisis(true) }
   useEffect(() => { aiMode().then(setMode) }, [])
-  useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [msgs, thinking])
+  // a new message comes to rest above the box you type in; a crisis reply is read from its first words, with the numbers right under them
+  useEffect(() => { const last = msgs.at(-1); if (last?.crisis && !thinking) document.getElementById(`m-${last.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); else end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [msgs, thinking])
 
   const send = async (raw: string, ci: CheckIn | null = checkin) => {
     const t = raw.trim(); if (!t || thinking) return
@@ -128,7 +129,7 @@ export default function Companion() {
           <ShieldCheck size={18} className="mt-0.5 shrink-0 text-accent" aria-hidden />
           <p><strong>I am an automated reflective listening companion, not a therapist, doctor or emergency service.</strong> {mode === 'claude' || mode === 'endpoint' ? 'Replies are written by AI and may get things wrong. Messages are not stored by Serene.' : 'Your messages are not saved.'} If you are in danger, <Link to="/helplines" className="font-semibold text-exit-ink">call a helpline</Link>.</p>
         </div>
-        <AnimatePresence>{(crisis || (checkin?.level ?? 0) >= 7) && <HumanBar />}</AnimatePresence>
+        <AnimatePresence>{(crisis || (checkin?.level ?? 0) >= 7) && !msgs.at(-1)?.crisis /* that reply carries the numbers itself */ && <HumanBar />}</AnimatePresence>
       </div>
 
       <div className="mt-6 flex items-center justify-between">
@@ -139,8 +140,8 @@ export default function Companion() {
       <div className="mt-6 flex-1 space-y-4" aria-live="polite">
         <AnimatePresence initial={false}>
           {msgs.map((m) => (
-            <motion.div key={m.id} layout initial={{ opacity: 0, y: 22, scale: 0.88 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ ...FLOAT, opacity: { duration: 0.25 } }} style={{ originX: m.from === 'me' ? 1 : 0, originY: 1 }}
-              className={`flex items-start gap-2.5 ${m.from === 'me' ? 'justify-end' : 'justify-start'}`}>
+            <motion.div key={m.id} id={`m-${m.id}`} layout initial={{ opacity: 0, y: 22, scale: 0.88 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ ...FLOAT, opacity: { duration: 0.25 } }} style={{ originX: m.from === 'me' ? 1 : 0, originY: 1 }}
+              className={`flex scroll-mt-52 items-start gap-2.5 ${m.from === 'me' ? 'justify-end' : 'justify-start'}`}>
               {m.from === 'bot' && (m.id === lastBot ? <motion.span layoutId="bot-face" className="mt-1.5 shrink-0"><BuddyFace size={32} sad={!!m.crisis} /></motion.span> : <span className="w-[30px] shrink-0" />)}
               <div className={`max-w-[85%] ${m.from === 'me' ? '' : 'w-full sm:w-auto'}`}>
                 <p className={`rounded-[1.4rem] px-5 py-3.5 text-[1.03rem] leading-relaxed ${m.from === 'me' ? 'rounded-br-md bg-accent text-on-accent' : 'rounded-bl-md border border-line bg-surface'}`}>{m.text}</p>
@@ -164,7 +165,7 @@ export default function Companion() {
             </motion.div>
           )}
         </AnimatePresence>
-        <div ref={end} />
+        <div ref={end} className="scroll-mb-44 lg:scroll-mb-32" />
       </div>
 
       {msgs.length < 2 && !checkin && (
@@ -200,7 +201,7 @@ export default function Companion() {
 
       <form onSubmit={(e) => { e.preventDefault(); send(text) }} className="sticky bottom-[calc(4.6rem+env(safe-area-inset-bottom))] mt-5 lg:bottom-4">
         <div className="flex items-end gap-2 rounded-[1.6rem] border border-line bg-surface/95 p-2 pl-5 shadow-[0_20px_50px_-30px_rgba(20,25,22,0.5)] backdrop-blur-md focus-within:border-accent">
-          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={1} placeholder="Type how you’re feeling… (English or Roman Urdu)"
+          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={1} placeholder="In English or Roman Urdu…"
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(text) } }}
             className="max-h-40 min-h-[44px] flex-1 resize-none bg-transparent py-2.5 placeholder:text-muted/70 focus:outline-none" />
           <motion.button whileTap={{ scale: 0.92 }} type="submit" disabled={!text.trim() || thinking} aria-label="Send" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-on-accent disabled:opacity-40"><ArrowUp size={19} /></motion.button>

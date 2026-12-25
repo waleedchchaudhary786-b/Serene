@@ -37,7 +37,7 @@ insert into banned_terms(term) values ('how to kill'),('how to die'),('dosage'),
 
 create table if not exists crisis_terms (term text primary key);
 insert into crisis_terms(term) values ('kill myself'),('end my life'),('suicide'),('suicidal'),('want to die'),('self harm'),
-  ('hurt myself'),('khudkushi'),('khud kushi'),('marna chahta'),('marna chahti'),('خودکشی') on conflict do nothing;
+  ('hurt myself'),('khudkushi'),('khud kushi'),('marna chahta'),('marna chahti'),('خودکشی'),('khudkhushi'),('khudkashi'),('mrna chahta'),('mrna chahti'),('mar jana chah'),('marne ka dil'),('jeena nahi'),('nahi jeena'),('zindagi khatam') on conflict do nothing;
 -- the word lists are read only by the moderation functions below (which run as the owner), never by visitors
 alter table banned_terms enable row level security;
 alter table crisis_terms enable row level security;

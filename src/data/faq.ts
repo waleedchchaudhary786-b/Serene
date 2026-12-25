@@ -1,5 +1,6 @@
 /* Questions people often bring, answered ahead of time. Plain words, no diagnosis, sources where a claim needs one.
    Each answer can point to a tool on the site. Crisis questions always point to people first. */
+import { hasWord } from '../utils/roman'
 import type { IcoName } from '../components/Ico'
 
 export type Faq = { q: string; a: string; kw: string[]; src?: string[]; chips?: { label: string; to: string; state?: object }[] }
@@ -202,7 +203,7 @@ export function matchFaq(text: string) {
   for (const f of ALL_FAQ) {
     if (t.trim() === f.q.toLowerCase()) return f
     let s = 0
-    for (const k of f.kw) if (t.includes(k.toLowerCase())) s += k.includes(' ') ? 2 : 1
+    for (const k of f.kw) if (hasWord(t, k.toLowerCase())) s += k.includes(' ') ? 2 : 1
     if (s > score) { score = s; best = f }
   }
   // a single loose word is not enough, unless the message is a short question

@@ -1600,3 +1600,6 @@ html.urdu .fd-go { min-height:4.2rem } html.urdu .fd-feel { gap:.1rem;line-heigh
 .nav-room { white-space:nowrap }
 @media (min-width:1024px) and (max-width:1199.98px) { .nav-room { padding-inline:.42rem;font-size:.88rem } .nv-bar { gap:0 } .nv-bar>span .font-urdu { display:none } }
 @media (min-width:640px) { .fd-panel { width:min(46rem,100%) } .fd-panel .fd-feels { grid-template-columns:repeat(8,minmax(0,1fr));gap:.25rem } .fd-panel .fd-feel { font-size:.79rem } .fd-panel .fd-feel-win { width:min(100%,4.2rem) } .fd-panel .fd-safe { margin-top:1.2rem;min-height:3rem } }
+/* the companion's check-in: the face sits beside the words, and the slider has a plain disc */
+.kc-now { align-items:center;gap:1rem;min-height:4.75rem;display:flex } .kc-said { flex:1;min-width:0 }
+.kc-sun:before { content:"";background:var(--disc);border:3px solid var(--surface);width:2rem;height:2rem;box-shadow:0 0 0 1.5px var(--accent);border-radius:50% }

@@ -51,20 +51,23 @@ function CheckInCard({ onStart }: any) {
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.7, ease: EXHALE }} className="card kc-card mt-6">
       <div>
         <label className="block">
-          <span className="label">
-            {'how heavy does it feel right now · '}
-            {level}/10
+          <span className="kc-now">
+            <BuddyFace size={72} level={level} />
+            <span className="kc-said">
+              <span className="label">
+                {'how heavy does it feel right now · '}
+                {level}/10
+              </span>
+              <AnimatePresence mode="wait">
+                <motion.span key={WORD[level]} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} className="serif kc-word">
+                  {WORD[level]}
+                </motion.span>
+              </AnimatePresence>
+            </span>
           </span>
-          <AnimatePresence mode="wait">
-            <motion.span key={WORD[level]} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} className="serif kc-word">
-              {WORD[level]}
-            </motion.span>
-          </AnimatePresence>
           <span className="kc-slide" style={{ '--at': level / 10 } as any}>
             <span className="kc-track" aria-hidden />
-            <span className="kc-sun" aria-hidden>
-              <BuddyFace size={46} level={level} />
-            </span>
+            <span className="kc-sun" aria-hidden />
             <input
               type="range"
               data-noswipe

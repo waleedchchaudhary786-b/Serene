@@ -1703,6 +1703,7 @@ html.urdu .pgc-s,html.urdu .pgp-say .serif,html.urdu .dg-slip { line-height:1.95
 .rs-air { position:relative;height:min(19rem,38dvh);transition:height .8s var(--ease-exhale) } .rs[data-done] .rs-air { height:13rem }
 .rs-sun { position:absolute;left:50%;bottom:0;width:10.5rem;margin-left:-5.25rem;will-change:transform } .rs-sun>:not(.rs-glow) { width:100% } .rs-sun svg { display:block;width:100%;height:auto }
 .rs-glow { position:absolute;inset:-32%;border-radius:50%;background:radial-gradient(circle,rgb(247 207 149/.5),rgb(247 207 149/.16) 46%,transparent 68%) } [data-moon] .rs-glow { background:radial-gradient(circle,rgb(236 230 210/.34),rgb(236 230 210/.1) 46%,transparent 68%) }
+.rs-glow { transition:inset .8s var(--ease-exhale) } .rs[data-done] .rs-glow { inset:-12% }
 .rs-far { position:absolute;inset:auto 0 -1px;width:100%;height:8.5rem } .rs-h1,.rs-h2 { transition:fill 9s linear }
 .rs-ground { position:relative;z-index:1;padding:.4rem 1.25rem 1.5rem;background:#1f3a33;color:#f3ecdf } @media (min-width:640px) { .rs-ground { padding:.4rem 1.75rem 2rem } }
 .rs-edge { position:absolute;bottom:calc(100% - 1px);left:0;width:100%;height:2.2rem }

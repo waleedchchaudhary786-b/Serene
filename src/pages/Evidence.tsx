@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { animate, motion, useReducedMotion } from 'motion/react'
+import { Sitter } from '../components/LandFoot'
 import { PageHeader } from '../components/PageHeader'
 import { SOURCES, type Source } from '../data/sources'
 import { SourceRow } from '../components/SourceRow'
@@ -122,10 +123,23 @@ export default function Evidence() {
             </motion.div>
           )}
         </div>
-        <div className="card measure mt-12 p-6 text-[0.95rem]">
-          <p><strong>A note on honesty.</strong> Some popular techniques, like 4-7-8 breathing and 5-4-3-2-1 grounding, have little direct research of their own. We include them because they put well-studied ideas into practice, slow breathing and attention to the present moment, and we label them that way.</p>
-          <p className="mt-3 text-muted">Helpline numbers were last checked in December 2026. Each card names where its number was confirmed.</p>
-        </div>
+        <section className="card mt-12 flex flex-wrap overflow-hidden">
+          <div aria-hidden="true" className="relative min-h-[13rem] flex-[1_1_16rem] bg-[#2f5d50]">
+            <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full">
+              {[116, 86, 60].map((r, k) => <circle key={r} cx="200" cy="112" r={r} fill="#f3ecdf" opacity={0.05 + k * 0.03} />)}
+              <circle cx="200" cy="112" r="37" fill="#e8955a" />
+              <path d="M-60 168C20 132 90 146 170 164S330 138 460 158V240H-60Z" fill="#4e7565" /><path d="M-60 206C60 186 150 196 240 200S380 188 460 196V240H-60Z" fill="#1f3a33" />
+              <Sitter x={200} y={208} seat="#87a08a" />
+            </svg>
+          </div>
+          <div className="flex min-w-0 flex-[3_1_18rem] flex-col justify-center p-6">
+            <h2 className="serif text-[1.6rem] leading-tight">A note on honesty.</h2>
+            <div className="mt-3 flex flex-wrap gap-x-10 gap-y-4">
+              <p className="min-w-0 flex-[2_1_17rem]"> Some popular techniques, like 4-7-8 breathing and 5-4-3-2-1 grounding, have little direct research of their own. We include them because they put well-studied ideas into practice, slow breathing and attention to the present moment, and we label them that way.</p>
+              <p className="min-w-0 flex-[1_1_13rem] text-muted">Helpline numbers were last checked in December 2026. Each card names where its number was confirmed.</p>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   )

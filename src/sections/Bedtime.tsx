@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
@@ -75,7 +75,7 @@ function Reader({ s, onClose }: { s: Story; onClose: () => void }) {
   return (
     <motion.div role="dialog" aria-modal="true" aria-label={s.t} data-lenis-prevent data-noswipe className="fixed inset-0 z-[80] flex flex-col overflow-hidden bg-[#0b111c] text-[#f3ecdf]"
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.6 } }} transition={{ duration: 0.9 }}>
-      <motion.div className="absolute inset-0" initial={{ scale: 1.08 }} animate={{ scale: 1, opacity: end ? 0.12 : 1 - i * 0.05 }} transition={{ duration: 4, ease: EXHALE }}><StoryScene id={s.id} live={on} /></motion.div>
+      <motion.div className="absolute inset-0" initial={{ scale: 1.08 }} animate={{ scale: 1, opacity: end ? 0.12 : 1 - i * 0.05 }} transition={{ duration: 4, ease: EXHALE }}><StoryScene id={s.id} live={on} at={i} /></motion.div>
       <div className="absolute inset-0 bg-gradient-to-b from-[#080d16]/55 via-[#080d16]/25 to-[#080d16]/80" />
       <div className="relative flex items-start justify-between gap-4 px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] sm:px-8">
         <p className="leading-snug"><span className="serif block text-[1.3rem]">{s.t}</span><span className="text-[0.88rem] opacity-70">{s.place}</span></p>
@@ -85,7 +85,7 @@ function Reader({ s, onClose }: { s: Story; onClose: () => void }) {
         <AnimatePresence mode="wait">
           <motion.span key={end ? 'end' : i} data-no-tr={end ? undefined : ''} dir={lang === 'ur' ? 'rtl' : 'ltr'} className={`block max-w-[24ch] text-balance sm:max-w-[30ch] ${lang === 'ur' ? 'font-urdu text-[1.55rem] leading-[2.2] sm:text-[2.1rem]' : 'serif text-[1.75rem] leading-[1.35] sm:text-[2.5rem]'}`} style={{ textShadow: '0 2px 24px #080d16' }}
             initial={{ opacity: 0, filter: 'blur(8px)' }} animate={{ opacity: on || end ? 1 : 0.45, filter: 'blur(0px)' }} exit={{ opacity: 0, filter: 'blur(8px)' }} transition={{ duration: 1.5, ease: 'easeInOut' }}>
-            {end ? 'Goodnight. The sound will fade by itself.' : line}
+            {end ? 'Goodnight. The sound will fade by itself.' : line.split(' ').map((w, k) => <Fragment key={k}><span className="st-word" style={{ animationDelay: `${0.3 + k * 0.17}s` }}>{w}</span>{' '}</Fragment>)}
           </motion.span>
         </AnimatePresence>
       </button>

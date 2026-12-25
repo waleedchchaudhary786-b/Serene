@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { animate, motion, useReducedMotion } from 'motion/react'
 import { PageHeader } from '../components/PageHeader'
 import { SOURCES, type Source } from '../data/sources'
-import { Search as SearchIcon } from 'lucide-react'
+import { SourceRow } from '../components/SourceRow'
+import { ChevronDown, Search as SearchIcon } from 'lucide-react'
 import { useLang } from '../i18n/lang'
 import { EXHALE, LIQUID } from '../utils/motion'
 
@@ -10,17 +11,25 @@ const GROUPS: [string, string[]][] = [
   ['Suicide prevention', ['nimhSigns', 'nimhFaq', 'askReview', 'safetyPlan', 'hopeBox']],
   ['Low mood and depression', ['whoDep', 'depSigns', 'activation', 'exerciseDep', 'phq9']],
   ['Anxiety and panic', ['nhsGad', 'nhsGadTreat', 'nhsPanic', 'hseGad', 'nidirectAnx', 'gad7']],
-  ['Sleep', ['acpCbti', 'cbti', 'aasmDcbti', 'nhsSleep', 'cdcSleep', 'healthGovSleep', 'sleepEmotion', 'caffeine', 'alcohol', 'light']],
+  ['Sleep', ['acpCbti', 'cbti', 'aasmDcbti', 'nhsSleep', 'cdcSleep', 'healthGovSleep', 'sleepEmotion', 'caffeine', 'alcohol', 'light', 'imagery']],
   ['Mental health in Pakistan', ['whoPk2026', 'pkStudents', 'pkStigma', 'pkAttrib', 'examPk', 'whoOneIn7', 'phq9Urdu', 'gad7Urdu', 'pmPlus', 'nyhl', 'teleTabeeb', 'therapyCost']],
   ['Calming techniques', ['cyclicSigh', 'slowBreath', 'slowReview', 'grounding', 'pmr', 'pmrStudy', 'worryPost']],
   ['Being kind to yourself', ['selfCompassion', 'selfCompassionRx']],
   ['Thoughts, feelings and urges', ['reframe', 'affectLabel', 'urgeSurf', 'nhsCravings', 'mindful']],
   ['Hearing voices and psychosis', ['nhsPsychosis', 'dupKarachi']],
+  ['Trauma and OCD', ['nhsPtsd', 'hsePtsd', 'mhfPtsd', 'nhsOcd', 'nhsOcdTreat']],
+  ['After a baby', ['nhsPnd', 'nhsBlues', 'nhsPpp', 'thp', 'uptcl']],
+  ['Food and body worries', ['nhsEat', 'oxfordEat']],
+  ['Alcohol and other drugs', ['hseDrugs', 'nhsDrugs', 'nhsStop', 'anf']],
+  ['Men and mental health', ['nimhMen', 'nimhMenDep']],
   ['Plans and studying', ['ifThen', 'studyTech']],
   ['Helping someone else', ['nimh5', 'selfHarm', 'mindVoices', 'mindCarer', 'mindCarerSelf', 'carersPindi']],
-  ['Feelings and hard times', ['anger', 'angerMeta', 'lonely', 'grief']],
+  ['Feelings and hard times', ['anger', 'angerMeta', 'lonely', 'grief', 'homesick']],
   ['Treatment and medicine', ['talking', 'cbtNhs', 'antidep']],
+  ['Finding and starting care', ['pkLicence', 'mindTherapy', 'headspaceAu', 'bacpFirst']],
+  ['Helplines in Pakistan', ['drfHelp', 'drf2025', 'taskeenWa', 'rozanMail', 'mohr1099']],
   ['A safe community', ['premod', 'chatsafe', 'nspa']],
+  ['Apps and short online help', ['ssiTrial', 'shamiriOne', 'textHelp', 'appReview', 'appPitfalls', 'appCulture', 'appCost', 'dawnCnic']],
   ['Everyday wellbeing', ['nhs5steps', 'nhsActive', 'dehydration']],
 ]
 // anything added to the list later still shows up here, so the count above and the cards below always agree
@@ -55,15 +64,17 @@ export default function Evidence() {
   const { t } = useLang()
   const [q, setQ] = useState('')
   const [f, setF] = useState(0)
+  const [open, setOpen] = useState<string[]>([GROUPS[0][0]])
   const kinds = FILTERS[f][1], needle = q.trim().toLowerCase()
   const hit = (s: Source) => (!kinds || kinds.includes(s.kind)) && (!needle || `${s.title} ${s.org} ${t(s.title)}`.toLowerCase().includes(needle))
   const groups = GROUPS.map(([g, ids]) => [g, ids.filter((id) => hit(SOURCES[id]) || (needle && `${g} ${t(g)}`.toLowerCase().includes(needle) && (!kinds || kinds.includes(SOURCES[id].kind))))] as const).filter(([, ids]) => ids.length)
+  const looking = !!needle || f > 0, shown = (g: string) => looking || open.includes(g)
   const n = groups.reduce((a, [, ids]) => a + ids.length, 0)
   return (
     <div className="zone min-h-full">
       <PageHeader art="evidence" label="Site information" title="Where our advice comes from"
         purpose="The health facts and advice on Serene link to one of these. We prefer health authorities and published research, and we say plainly when evidence is limited.">
-        <div className="mt-8 flex flex-wrap gap-8">
+        <div className="grid grid-cols-3 gap-4 pt-2 sm:flex sm:gap-12">
           {COUNTS.map(([n, label], i) => (
             <motion.div key={label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 + i * 0.12, duration: 0.8, ease: EXHALE }}>
               <p className="serif text-[2.6rem] leading-none text-accent"><CountUp to={n} delay={0.9 + i * 0.12} /></p>
@@ -89,20 +100,18 @@ export default function Evidence() {
           </div>
         </div>
         <p className="sr-only" role="status">{`${n} sources shown`}</p>
-        <div className="min-h-[50vh] space-y-12">
+        <div className="min-h-[50vh] space-y-3">
           {groups.map(([g, ids]) => (
-            <section key={g}>
-              <h2 className="label mb-4">{g}</h2>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {ids.map((id, i) => { const s = SOURCES[id]; return (
-                  <motion.a key={id} href={s.url} target="_blank" rel="noopener noreferrer" initial={{ opacity: 0, transform: 'translateY(16px)' }} whileInView={{ opacity: 1, transform: 'translateY(0px)' }} viewport={{ once: true }}
-                    transition={{ delay: (i % 3) * 0.07, duration: 0.7, ease: EXHALE }}
-                    data-cursor="read ↗" className="tilt card group relative flex h-full flex-col gap-2 p-5 no-underline transition-colors duration-500 hover:border-accent">
-                    <span className="label">{KIND[s.kind]}</span>
-                    <span className="serif text-[1.3rem] leading-snug text-ink">{s.title}</span>
-                    <span className="mt-auto flex items-baseline justify-between gap-3 text-[0.9rem] text-exit-ink"><span>{s.org}</span><span className="transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true">↗</span></span>
-                  </motion.a>
-                ) })}
+            <section key={g} className="card overflow-hidden">
+              <h2>
+                <button type="button" aria-expanded={shown(g)} onClick={() => setOpen((o) => (o.includes(g) ? o.filter((x) => x !== g) : [...o, g]))} className="flex w-full items-center gap-4 p-4 text-start sm:px-6 sm:py-5">
+                  <span aria-hidden="true" className="ev-win" data-on={shown(g) || undefined}><span className="relative">{ids.length}</span></span>
+                  <span className="serif min-w-0 flex-1 text-[1.35rem] leading-tight sm:text-[1.6rem]">{g}</span><span className="sr-only">{`${ids.length} sources shown`}</span>
+                  <ChevronDown size={20} aria-hidden="true" className={`shrink-0 text-muted transition-transform duration-500 ${shown(g) ? 'rotate-180' : ''}`} />
+                </button>
+              </h2>
+              <div className={`grid transition-[grid-template-rows] duration-700 ease-[var(--ease-exhale)] ${shown(g) ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`} inert={!shown(g)}>
+                <div className="min-h-0 overflow-hidden"><ul className="src-list px-4 pb-3 sm:columns-2 sm:gap-10 sm:px-6 sm:pb-5">{ids.map((id) => <li key={id}><SourceRow s={SOURCES[id]} kind={KIND[SOURCES[id].kind]} /></li>)}</ul></div>
               </div>
             </section>
           ))}

@@ -1,7 +1,7 @@
 import { buzz } from '../../native'
 import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { EXHALE, LIQUID } from '../../utils/motion'
 import { SourceTag } from '../../components/SourceTag'
 
@@ -28,25 +28,23 @@ export function ChipReveal({ items, src }: { items: [string, string][]; src?: st
   const [sel, setSel] = useState<number | null>(null)
   return (
     <div>
-      <motion.ul className="isolate flex flex-wrap gap-2" initial="h" whileInView="s" viewport={{ once: true }} variants={{ h: {}, s: { transition: { staggerChildren: 0.04 } } }}>
-        {items.map(([t], i) => (
-          <motion.li key={t} className="relative" variants={{ h: { opacity: 0, y: 10, scale: 0.95 }, s: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.5, ease: EXHALE } } }}>
-            {/* plain ground, then the moving green, then the words: the green slides under every word on its way */}
-            <span aria-hidden="true" className="absolute inset-0 rounded-full bg-surface" />
-            {sel === i && <motion.span aria-hidden="true" layoutId={`chip-${items[0][0]}`} className="absolute inset-0" style={{ zIndex: 1 }} transition={LIQUID}><span className="drop block h-full w-full rounded-full bg-accent" /></motion.span>}
-            <button onClick={() => setSel(sel === i ? null : i)} aria-expanded={sel === i} style={{ zIndex: 2 }}
-              className={`tap relative flex items-center gap-2 rounded-full border px-4 py-2 text-[0.95rem] transition-colors duration-500 ${sel === i ? 'border-transparent text-on-accent' : 'border-line hover:border-accent'}`}>
-              <span className={`relative h-1.5 w-1.5 rounded-full ${sel === i ? 'bg-on-accent' : 'bg-glow'}`} /><span className="relative">{t}</span>
+      {/* each answer opens under the thing you tapped, and the green stone slides across to it */}
+      <motion.ul className="isolate grid items-start gap-2 sm:grid-cols-2" initial="h" whileInView="s" viewport={{ once: true }} variants={{ h: {}, s: { transition: { staggerChildren: 0.04 } } }}>
+        {items.map(([t, d], i) => (
+          <motion.li key={t} variants={{ h: { opacity: 0, y: 10, scale: 0.97 }, s: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.5, ease: EXHALE } } }}
+            className={`rounded-[1.25rem] border bg-surface transition-colors duration-500 ${sel === i ? 'border-accent' : 'border-line hover:border-ink/40'}`}>
+            <button onClick={() => setSel(sel === i ? null : i)} aria-expanded={sel === i} className="tap flex w-full items-center gap-3 px-4 py-2.5 text-start text-[1rem] leading-snug font-semibold">
+              <span className="min-w-0 flex-1">{t}</span>
+              <span aria-hidden="true" className="relative grid size-7 shrink-0 place-items-center">
+                <span className="absolute inset-0 rounded-full border border-line" />
+                {sel === i && <motion.span layoutId={`chip-${items[0][0]}`} className="absolute inset-0" transition={LIQUID}><span className="drop block h-full w-full rounded-full bg-accent" /></motion.span>}
+                <span className={`relative transition-transform duration-500 ${sel === i ? 'rotate-45 text-on-accent' : 'text-muted'}`}><Plus size={15} /></span>
+              </span>
             </button>
+            <div className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[var(--ease-exhale)] ${sel === i ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`} inert={sel !== i}><p className="min-h-0 overflow-hidden px-4 text-[0.98rem] text-muted"><span className="block pb-4">{d}</span></p></div>
           </motion.li>
         ))}
       </motion.ul>
-      <AnimatePresence mode="wait">
-        {sel !== null && (
-          <motion.p key={sel} initial={{ opacity: 0, y: 8, height: 0 }} animate={{ opacity: 1, y: 0, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.5, ease: EXHALE }}
-            className="card mt-4 overflow-hidden p-4 text-[1rem]">{items[sel][1]}</motion.p>
-        )}
-      </AnimatePresence>
       {src && <SourceTag ids={src} className="mt-3" />}
     </div>
   )

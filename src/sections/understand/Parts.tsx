@@ -3,7 +3,7 @@ import { Ico, type IcoName } from '../../components/Ico'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence } from 'motion/react'
 import { motion } from '../../utils/loop'
-import { Copy, Check, Share2 } from 'lucide-react'
+import { ChevronDown, Copy, Check, Share2 } from 'lucide-react'
 import { isNative, shareText } from '../../native'
 import { Reveal, EXHALE } from '../../utils/motion'
 import { local } from '../../services/store'
@@ -19,13 +19,13 @@ export const slug = (k: string) => k.replace(/[^a-z ]/gi, '').trim().replace(/\s
 
 export function Section({ k, n, title, children }: { k: string; n: number; title: ReactNode; children: ReactNode }) {
   return (
-    <section id={slug(k)} className="relative grid scroll-mt-40 gap-6 py-14 lg:grid-cols-[13rem_1fr] lg:gap-14 lg:py-20">
+    <section id={slug(k)} className="relative grid scroll-mt-40 gap-4 py-11 lg:grid-cols-[13rem_1fr] lg:gap-14 lg:py-20">
       <motion.span aria-hidden className="absolute top-0 left-0 h-px w-full origin-left bg-line" initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1.4, ease: EXHALE }} />
-      <div className="lg:sticky lg:top-44 lg:self-start">
-        <motion.p dir="ltr" className="serif flex w-fit overflow-hidden text-[3.6rem] leading-none text-glow-ink/80 lg:text-[5.4rem]" initial="h" whileInView="s" viewport={{ once: true }} variants={{ h: {}, s: { transition: { staggerChildren: 0.12 } } }} aria-label={String(n)}>
+      <div className="flex items-end gap-3 lg:sticky lg:top-44 lg:block lg:self-start">
+        <motion.p dir="ltr" className="serif flex w-fit overflow-hidden text-[2.9rem] leading-none text-glow-ink/80 lg:text-[5.4rem]" initial="h" whileInView="s" viewport={{ once: true }} variants={{ h: {}, s: { transition: { staggerChildren: 0.12 } } }} aria-label={String(n)}>
           {String(n).padStart(2, '0').split('').map((d, k) => <motion.span key={k} className="inline-block" variants={{ h: { transform: 'translateY(105%)' }, s: { transform: 'translateY(0%)', transition: { duration: 1.1, ease: EXHALE } } }}>{d}</motion.span>)}
         </motion.p>
-        <p className="label mt-2">{k}</p>
+        <p className="label mb-1.5 lg:mt-2 lg:mb-0">{k}</p>
       </div>
       <Reveal>
         <h3 className="max-w-[20ch] text-[2.1rem] leading-[1.05] sm:text-[3rem]">{title}</h3>
@@ -188,6 +188,7 @@ function CopyPlan({ plan }: { plan: Record<string, string> }) {
 export function SafetyPlan() {
   const [plan, setPlan] = useState<Record<string, string>>(() => local.get('safety-plan', {}))
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved'>('idle')
+  const [open, setOpen] = useState<string | null>(PLAN[0][0])
   const timer = useRef<number | null>(null)
   // Save once typing pauses, not on every key, and show the status in a fixed spot so nothing shifts.
   const update = (k: string, v: string) => {
@@ -214,15 +215,25 @@ export function SafetyPlan() {
         <CopyPlan plan={plan} />
       </div>
       <p className="mt-3 text-[0.95rem] text-muted">Write it on a calm day so it is ready on a hard one. It never leaves this device.</p>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        {PLAN.map(([k, t, hint], i) => (
-          <label key={k} className="block">
-            <span className="flex items-baseline gap-2"><span className="font-mono text-xs text-glow-ink">{i + 1}</span><span className="font-semibold">{t}</span></span>
-            <textarea value={plan[k] ?? ''} onChange={(e) => update(k, e.target.value)} placeholder={hint} rows={3}
-              className="mt-2 w-full resize-none rounded-2xl border border-line bg-bg/60 p-3 transition-colors duration-300 placeholder:text-muted/70 focus:border-accent focus:outline-none" />
-          </label>
-        ))}
-      </div>
+      {/* on a phone the plan opens one step at a time; a step's window lights once something is written in it */}
+      <ol className="mt-5 grid gap-2.5 sm:mt-6 sm:grid-cols-2 sm:gap-4">
+        {PLAN.map(([k, t, hint], i) => {
+          const has = !!plan[k]?.trim(), on = open === k
+          return (
+            <li key={k} className="sp-step" data-open={on || undefined}>
+              <button type="button" aria-expanded={on} aria-controls={`sp-${k}`} onClick={() => { if (matchMedia('(min-width: 40rem)').matches) document.querySelector<HTMLElement>(`#sp-${k} textarea`)?.focus(); else setOpen(on ? null : k) }} className="flex w-full items-center gap-3 p-3 text-start sm:p-4 sm:pb-0">
+                <span aria-hidden="true" className="sp-win" data-on={has || undefined}><span className="relative">{i + 1}</span></span>
+                <span className="min-w-0 flex-1"><span className="block leading-snug font-semibold">{t}</span>{has && !on && <span className="block truncate text-[0.88rem] text-muted sm:hidden" data-no-tr>{plan[k]}</span>}</span>
+                <ChevronDown size={18} aria-hidden="true" className={`shrink-0 text-muted transition-transform duration-500 sm:hidden ${on ? 'rotate-180' : ''}`} />
+              </button>
+              <div id={`sp-${k}`} className="sp-fold"><div className="min-h-0 overflow-hidden">
+                <textarea value={plan[k] ?? ''} onChange={(e) => update(k, e.target.value)} placeholder={hint} aria-label={t} rows={3}
+                  className="m-3 mt-0 block w-[calc(100%-1.5rem)] resize-none rounded-xl border border-line bg-bg/60 p-3 transition-colors duration-300 placeholder:text-muted/80 focus:border-accent focus:outline-none sm:m-4 sm:mt-3 sm:w-[calc(100%-2rem)]" />
+              </div></div>
+            </li>
+          )
+        })}
+      </ol>
     </div>
   )
 }

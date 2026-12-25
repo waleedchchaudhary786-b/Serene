@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Phone, ExternalLink, Mail, Copy, Check } from 'lucide-react'
+import { ChevronDown, Phone, ExternalLink, Mail, Copy, Check } from 'lucide-react'
 import type { Helpline } from '../data/helplines'
 import { openStatus } from '../services/care'
 
@@ -24,25 +24,28 @@ function CopyNum({ n }: { n: string }) {
 }
 
 export function HelplineCard({ h, dense = false }: { h: Helpline; dense?: boolean }) {
+  const [more, setMore] = useState(false)
   const action = h.tel
     ? { href: `tel:${h.tel}`, label: `Call ${h.phone}`, icon: <Phone size={16} aria-hidden="true" /> }
     : { href: h.url!, label: 'Open directory', icon: <ExternalLink size={16} aria-hidden="true" /> }
   const email = h.who.match(/[\w.]+@[\w.]+\w/)?.[0]
+  // on a phone the notes and the date we checked fold away, so the next number is never far down
+  const tuck = dense ? '' : more ? '' : 'max-sm:hidden'
   return (
-    <article className={`tilt card relative flex flex-col gap-3 transition-[transform,border-color,box-shadow] duration-500 hover:-translate-y-1 hover:border-accent hover:shadow-[0_20px_40px_-28px_rgba(20,25,22,0.5)] ${dense ? 'p-4' : 'p-5 sm:p-6'}`}>
-      <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+    <article className={`hl-card tilt card relative flex flex-col transition-[transform,border-color,box-shadow] duration-500 hover:-translate-y-1 hover:border-accent hover:shadow-[0_20px_40px_-28px_rgba(20,25,22,0.5)] ${dense ? 'gap-3 p-4' : 'gap-2.5 p-4 sm:gap-3 sm:p-6'}`}>
+      <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
         <h3 className="text-[1.25rem] text-ink">{h.name}</h3>
         {h.phone && <span className="font-mono text-[1.05rem] tracking-wide text-ink">{h.phone}</span>}
       </header>
-      <OpenDot h={h} />
-      <p className="label !normal-case !tracking-[0.04em]">
-        {h.hours}{h.is_free === true ? ' · free' : ''}{h.country === 'INTL' ? ' · worldwide' : ' · Pakistan'}
-      </p>
-      {!dense && <p className="text-[0.97rem] text-muted [overflow-wrap:anywhere]">{h.who}</p>}
-      {!dense && h.note && <p className="text-[0.9rem] text-muted">{h.note}</p>}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5"><OpenDot h={h} />
+        <p className="label !normal-case !tracking-[0.04em]">
+          {h.hours}{h.is_free === true ? ' · free' : ''}{h.country === 'INTL' ? ' · worldwide' : ' · Pakistan'}
+        </p></div>
+      {!dense && <p className="text-[0.97rem] leading-snug text-muted [overflow-wrap:anywhere] sm:leading-normal">{h.who}</p>}
+      {!dense && h.note && <p className={`text-[0.9rem] text-muted ${tuck}`}>{h.note}</p>}
       <div className="mt-auto flex flex-wrap gap-2 pt-1">
         <a href={action.href} {...(h.url ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-          className={`btn ${h.kind === 'emergency' ? 'btn-alert' : 'btn-exit'} no-underline`}>
+          className={`btn ${h.kind === 'emergency' ? 'btn-alert' : 'btn-exit'} no-underline max-sm:shrink-0 max-sm:grow`}>
           {action.icon}{action.label}
         </a>
         {!dense && h.phone && <CopyNum n={h.phone} />}
@@ -50,7 +53,8 @@ export function HelplineCard({ h, dense = false }: { h: Helpline; dense?: boolea
           <a href={`mailto:${email}`} className="btn btn-ghost no-underline"><Mail size={16} aria-hidden="true" />Email</a>
         )}
       </div>
-      {!dense && <p className="font-mono text-[0.68rem] text-muted">checked {h.verified} · {h.source}</p>}
+      {!dense && !more && <button type="button" onClick={() => setMore(true)} className="tap -my-1.5 inline-flex items-center gap-1.5 self-start text-[0.88rem] text-muted sm:hidden">{h.note ? 'Notes, and when we checked' : 'When we checked'}<ChevronDown size={14} aria-hidden="true" /></button>}
+      {!dense && <p className={`font-mono text-[0.68rem] text-muted ${tuck}`}>checked {h.verified} · {h.source}</p>}
     </article>
   )
 }

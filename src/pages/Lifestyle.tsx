@@ -13,6 +13,7 @@ import { SourceTag } from '../components/SourceTag'
 import { Journal } from '../sections/Journal'
 import { ValuesCompass } from '../sections/care/Values'
 import { WellnessPlan } from '../sections/care/Plans'
+import { HabitArt } from '../sections/HabitArt'
 import { showedUpDays, markShowedUp } from '../services/care'
 
 type Energy = 0 | 1 | 2
@@ -42,16 +43,6 @@ const HABITS: { id: string; e: Energy; cat: string; t: string; why: string; src:
   { id: 'worry', e: 2, cat: 'Mind', t: '10 minutes of worry time, then close the notebook', why: 'Postponing worry to a set time reduced daily worry in trials.', src: ['worryPost'] },
   { id: 'wake', e: 2, cat: 'Light', t: 'Same wake-up time as yesterday', why: 'A fixed wake time is a core part of CBT-I for insomnia.', src: ['cbti'] },
 ]
-
-/** Two low hills along the foot of a card, a little different on each. */
-function Ground({ c, k }: { c: string; k: number }) {
-  const a = 20 + (k * 7) % 12, b = 34 - (k * 5) % 10
-  return (
-    <svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-10 w-full">
-      <path d={`M0 ${b} C90 ${a - 12} 170 ${b + 6} 250 ${a} S360 ${b - 12} 400 ${a - 4} V60 H0Z`} fill={c} opacity=".28" /><path d={`M0 ${b + 14} C110 ${a + 8} 210 ${b + 20} 290 ${a + 18} S370 ${b + 6} 400 ${b + 8} V60 H0Z`} fill={c} opacity=".5" />
-    </svg>
-  )
-}
 
 /** The three sprouts from this room's card, one for each amount of energy. The one you pick stands up. */
 function Sprout({ n, on }: { n: number; on: boolean }) {
@@ -253,15 +244,17 @@ export default function Lifestyle() {
                   <motion.li key={h.id} layout initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.5, ease: EXHALE }}>
                     <div data-cursor={d ? "undo" : "done"} className={`tilt card group relative flex h-full w-full flex-col overflow-hidden transition-colors duration-500 ${d ? 'border-accent' : 'hover:border-ink/30'}`}>
                       <motion.span className="pointer-events-none absolute inset-0 origin-bottom" style={{ background: `color-mix(in oklab, ${GROUND[h.cat]} 24%, transparent)` }} animate={{ scaleY: d ? 1 : 0 }} transition={{ duration: 0.7, ease: EXHALE }} />
-                      <Ground c={GROUND[h.cat]} k={h.id.length} />
                       {/* the card's own button; the source links sit beside it, since a link inside a button is not allowed */}
-                      <button onClick={() => toggle(h.id)} aria-pressed={d} className="relative flex w-full flex-1 flex-col p-5 pb-2 text-start">
-                        <span className="relative flex items-center justify-between"><span className="label">{h.cat} · {LEVELS[h.e].t.split(' ')[0].toLowerCase()}</span>
-                          <motion.span animate={{ scale: d ? 1 : 0.7, rotate: d ? 0 : -90 }} className={`grid h-8 w-8 place-items-center rounded-full border ${d ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}>{d ? '✓' : ''}</motion.span></span>
-                        <span className={`serif relative mt-3 block text-[1.45rem] leading-tight ${d ? 'line-through decoration-accent/60' : ''}`}>{h.t}</span>
-                        <span className="relative mt-2 block text-[0.92rem] text-muted">{h.why}</span>
+                      <button onClick={() => toggle(h.id)} aria-pressed={d} className="relative flex w-full flex-1 items-start gap-4 p-4 pb-0 text-start sm:p-5 sm:pb-0">
+                        <HabitArt cat={h.cat} on={d} />
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center justify-between gap-2"><span className="label">{h.cat} · {LEVELS[h.e].t.split(' ')[0].toLowerCase()}</span>
+                            <motion.span animate={{ scale: d ? 1 : 0.8, rotate: d ? 0 : -90 }} className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border ${d ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}>{d ? '✓' : ''}</motion.span></span>
+                          <span className={`serif mt-1 block text-[1.3rem] leading-[1.15] ${d ? 'line-through decoration-accent/60' : ''}`}>{h.t}</span>
+                          <span className="mt-1.5 block text-[0.9rem] leading-snug text-muted">{h.why}</span>
+                        </span>
                       </button>
-                      <SourceTag ids={h.src} className="relative mx-5 mb-12 mt-1" />
+                      <SourceTag ids={h.src} className="relative ms-[6.5rem] me-4 mt-1 mb-3.5 sm:ms-[6.75rem] sm:mb-4" />
                     </div>
                   </motion.li>
                 )

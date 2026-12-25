@@ -1,10 +1,11 @@
 import { Jump } from '../components/Jump'
 import { Ico } from '../components/Ico'
 import { BadgeIcon } from '../components/practice/BadgeIcon'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react'
 import { Lock, Moon, RefreshCw, Shuffle, Wind, NotebookPen, BedDouble, Check } from 'lucide-react'
+import { LandFoot } from '../components/LandFoot'
 import { PageHeader } from '../components/PageHeader'
 import { Reveal, EXHALE } from '../utils/motion'
 import { Flame, tierOf } from '../components/practice/Flame'
@@ -181,6 +182,20 @@ function Today({ s }: { s: Summary }) {
 }
 
 /* ── badges ────────────────────────────────────────────── */
+/** A small sun, struck in brass once it is earned. Until then it is paper, with a ring that fills as you get closer. */
+function Medal({ part, label, children }: { part: number; label?: string; children: ReactNode }) {
+  return (
+    <span className="bdg-medal" role={label ? 'img' : undefined} aria-label={label}>
+      <svg viewBox="0 0 100 100" aria-hidden="true" className="absolute inset-0">
+        <g className="bdg-rays">{Array.from({ length: 16 }, (_, k) => <path key={k} d="M46 13L50 2L54 13Z" transform={`rotate(${k * 22.5} 50 50)`} />)}</g>
+        <circle className="bdg-face" cx="50" cy="50" r="36" /><circle className="bdg-rim" cx="50" cy="50" r="30" fill="none" strokeWidth="1.6" strokeDasharray="1 5" strokeLinecap="round" />
+        {part > 0 && <motion.circle cx="50" cy="50" r="42" fill="none" stroke="#e8955a" strokeWidth="5" strokeLinecap="round" transform="rotate(-90 50 50)" initial={{ pathLength: 0 }} whileInView={{ pathLength: part }} viewport={{ once: true }} transition={{ duration: 1.2, ease: EXHALE, delay: 0.2 }} />}
+      </svg>
+      <span className="relative">{children}</span>
+    </span>
+  )
+}
+
 function Badges({ s }: { s: Summary }) {
   const have = new Set(s.badges)
   return (
@@ -188,28 +203,21 @@ function Badges({ s }: { s: Summary }) {
       <section className="card p-6 sm:p-8" aria-labelledby="badges-h">
         <div className="flex items-baseline justify-between gap-4">
           <h2 id="badges-h" className="serif text-[1.7rem]">Badges</h2>
-          <span className="font-mono text-[0.8rem] text-muted">{have.size} of {BADGES.length}</span>
+          <span className="font-mono text-[0.8rem] text-muted">{`${have.size} of ${BADGES.length}`}</span>
         </div>
-        <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 lg:grid-cols-5">
           {BADGES.map((b, i) => {
             const got = have.has(b.id)
             const goal = !got && b.goal ? b.goal(s) : null
             return (
               <motion.li key={b.id} initial={{ opacity: 0, transform: 'translateY(12px) scale(0.96)' }} whileInView={{ opacity: 1, transform: 'translateY(0px) scale(1)' }} viewport={{ once: true }}
-                transition={{ delay: (i % 5) * 0.06, duration: 0.5, ease: EXHALE }}
-                className={`flex flex-col items-center gap-2 rounded-2xl border p-4 text-center ${got ? 'border-[#f0a04b]/40 bg-[#f7aa50]/10' : 'border-line'}`}>
-                <span className={`relative grid size-14 place-items-center rounded-full ${got ? 'bg-[radial-gradient(circle_at_35%_30%,#ffe7a8,#f0a04b_55%,#c9672a)] text-white shadow-[0_10px_24px_-10px_rgba(240,140,60,0.7)]' : 'bg-ink/5 text-muted'}`}>
-                  <BadgeIcon id={b.id} size={26} />
-                  {!got && <span className="absolute -top-1 -right-1 grid size-6 place-items-center rounded-full border border-line bg-surface"><Lock size={11} /></span>}
+                transition={{ delay: (i % 5) * 0.06, duration: 0.5, ease: EXHALE }} className="bdg" data-got={got || undefined}>
+                <span className="bdg-sill">
+                  <Medal part={goal ? goal[0] / goal[1] : 0} label={goal ? `${goal[0]} of ${goal[1]}` : undefined}><BadgeIcon id={b.id} size={26} /></Medal>
+                  {!got && <span className="absolute top-1 end-1 grid size-6 place-items-center rounded-full border border-line bg-surface text-muted"><Lock size={11} /></span>}
                 </span>
-                <span className="serif text-[1.05rem] leading-tight">{b.name}</span>
-                <span className="text-[0.78rem] leading-snug text-muted">{b.line}</span>
-                {goal && (
-                  <span className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-line" role="img" aria-label={`${goal[0]} of ${goal[1]}`}>
-                    <motion.span className="block h-full origin-left rounded-full bg-[#f0a04b]" initial={{ transform: 'scaleX(0)' }} whileInView={{ transform: `scaleX(${goal[0] / goal[1]})` }}
-                      viewport={{ once: true }} transition={{ duration: 1, ease: EXHALE, delay: 0.2 }} />
-                  </span>
-                )}
+                <span className="serif mt-3 text-[1.08rem] leading-tight">{b.name}</span>
+                <span className="mt-1 text-[0.82rem] leading-snug text-muted">{b.line}</span>
               </motion.li>
             )
           })}
@@ -230,6 +238,13 @@ function sampleBoard(s: Summary, nick: string): Row[] {
     .sort((a, b) => b.days - a.days || b.points - a.points)
     .map((r, i, a) => ({ ...r, rank: i > 0 && a[i - 1].days === r.days && a[i - 1].points === r.points ? i : i + 1, me: r.nickname === nick }))
 }
+
+/** A lantern on the hill for everyone who has practised this week. */
+const BoardLand = () => (
+  <LandFoot far="#3f6f60" mid="#356253" near="#1f3f35" className="-z-10 h-28 sm:h-32">
+              {[[486, 118, 0], [560, 92, 1], [640, 104, 2], [712, 74, 3]].map(([x, y, k]) => <g key={x}><path d={`M${x} ${y + 24}V${178 - k * 3}`} stroke="#1b352d" strokeWidth="4" /><circle className="cl-glow" cx={x} cy={y} r="26" fill="#f7c873" opacity=".28" /><path d={`M${x - 12} ${y - 10}H${x + 12}L${x + 9} ${y + 16}H${x - 9}Z`} fill="#f7c873" /><path d={`M${x - 14} ${y - 11}H${x + 14}L${x} ${y - 24}Z`} fill="#d98a4a" /></g>)}
+            </LandFoot>
+)
 
 function Board({ s }: { s: Summary }) {
   const reduce = useReducedMotion()
@@ -270,22 +285,26 @@ function Board({ s }: { s: Summary }) {
         {preview && <p className="mt-3 rounded-xl bg-ink/5 px-3 py-2 text-[0.8rem] text-muted">Preview with sample names. The real board fills in once Serene is online.</p>}
 
         {!boardReady && !preview ? (
-          <p className="mt-6 text-muted">The board opens once Serene is online. Your streak and badges already work.</p>
+          <div className="relative isolate mt-6 overflow-hidden rounded-[1.5rem] bg-[#2f5d50] p-6 pb-32 text-[#f3ecdf] sm:pb-36">
+            <BoardLand />
+            <p className="max-w-[32ch] text-[1.08rem]">The board opens once Serene is online. Your streak and badges already work.</p>
+          </div>
         ) : !joined ? (
-          <div className="mt-6 rounded-2xl border border-line p-5 text-center">
-            <p className="label">Your nickname</p>
+          <div className="relative isolate mt-6 overflow-hidden rounded-[1.5rem] bg-[#2f5d50] p-6 pb-32 text-center text-[#f3ecdf] sm:pb-36">
+            <BoardLand />
+            <p className="font-mono text-[0.72rem] tracking-[0.14em] uppercase opacity-85">Your nickname</p>
             <div className="mt-2 flex items-center justify-center gap-2">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span key={nick} className="serif text-[1.8rem]"
                   initial={{ opacity: 0, transform: reduce ? 'none' : 'translateY(14px)' }} animate={{ opacity: 1, transform: 'none' }} exit={{ opacity: 0, transform: reduce ? 'none' : 'translateY(-14px)' }}
                   transition={{ duration: 0.35, ease: SOFT }}>{nick}</motion.span>
               </AnimatePresence>
-              <motion.button type="button" onClick={shuffle} aria-label="Another nickname" className="tap grid size-10 place-items-center rounded-full border border-line"
+              <motion.button type="button" onClick={shuffle} aria-label="Another nickname" className="tap grid size-10 place-items-center rounded-full border border-[#f3ecdf]/50"
                 animate={{ rotate: spin * 180 }} transition={{ duration: 0.5, ease: SOFT }}><Shuffle size={16} /></motion.button>
             </div>
-            <p className="mx-auto mt-3 max-w-[40ch] text-[0.85rem] text-muted">Only this nickname, your days and points are shared. Never what you did, wrote or felt. Leave any time.</p>
-            <button type="button" onClick={join} disabled={busy} className="btn btn-accent mt-4">{busy ? 'Joining…' : 'Join this week'}</button>
-            {err && <p className="mt-2 text-[0.85rem] text-alert">{err}</p>}
+            <p className="mx-auto mt-3 max-w-[40ch] text-[0.92rem] opacity-90">Only this nickname, your days and points are shared. Never what you did, wrote or felt. Leave any time.</p>
+            <button type="button" onClick={join} disabled={busy} className="btn mt-4 bg-[#f3ecdf] text-[#1d2320]">{busy ? 'Joining…' : 'Join this week'}</button>
+            {err && <p className="mt-2 text-[0.9rem] font-semibold text-[#ffd9c2]">{err}</p>}
           </div>
         ) : (
           <>

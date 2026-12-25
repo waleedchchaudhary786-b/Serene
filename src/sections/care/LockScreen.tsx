@@ -31,7 +31,7 @@ async function paint(c: HTMLCanvasElement, o: { look: number; words: string; qui
   const hill = (d: string, f: string) => { g.fillStyle = f; g.fill(new Path2D(d)) }
   hill('M0 1600C220 1470 430 1540 640 1600S950 1500 1080 1560V2340H0Z', L.hills[0]); hill('M0 1760C240 1660 470 1770 700 1740S980 1670 1080 1730V2340H0Z', L.hills[1])
   // one house with its light on, and the way to it
-  g.fillStyle = L.hills[2]; g.fill(new Path2D('M196 1772V1684L264 1626L332 1684V1772Z')); g.fillStyle = '#f7c873'; g.globalAlpha = 0.25; g.beginPath(); g.arc(264, 1722, 74, 0, 7); g.fill(); g.globalAlpha = 1; g.fillRect(246, 1702, 36, 44)
+  g.fillStyle = '#f7c873'; g.globalAlpha = 0.16; g.beginPath(); g.arc(264, 1712, 120, 0, 7); g.fill(); g.globalAlpha = 1; g.fillStyle = L.hills[2]; g.fill(new Path2D('M196 1790V1684L264 1626L332 1684V1790Z')); g.fillStyle = '#f7c873'; g.fillRect(244, 1700, 40, 50)
   hill('M0 1880C260 1800 560 1910 800 1866S1010 1850 1080 1872V2340H0Z', L.hills[2])
   // words sit under the clock and above the buttons most phones draw
   let y = 900

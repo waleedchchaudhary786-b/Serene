@@ -226,8 +226,16 @@ export function Navbar() {
             </motion.div>
             <motion.div variants={later(0.78)} className="menu-about">
               <p className="label mb-3">about serene</p>
-              <ul className="mb-3">{ABOUT.map(([to, name]) => <li key={to}><Link to={to} onClick={() => setMenu(false)} className="foot-link tap inline-flex items-center text-ink no-underline hover:text-accent"><span>{name}</span></Link></li>)}</ul>
-              <Link to="/staff" onClick={() => setMenu(false)} className="label inline-flex items-center gap-1.5 no-underline"><ShieldCheck size={13} aria-hidden="true" />{staff ? 'Staff room' : 'Staff sign in'} →</Link>
+              <ul className="menu-helps">
+                {[...ABOUT, ['/staff', staff ? 'Staff room' : 'Staff sign in']].map(([to, name]) => (
+                  <li key={to} className="border-b border-line">
+                    <NavLink to={to} onClick={() => setMenu(false)} className={({ isActive }) => `menu-row mh-row no-underline ${isActive ? 'text-accent' : to === '/staff' ? 'text-muted' : 'text-ink'}`}>
+                      <span className={`mh-arch ${to === '/staff' ? 'text-muted' : 'text-accent'}`} aria-hidden="true"><Ico n={PLACE_ICON[to] ?? 'shield'} size={19} /></span>
+                      <span className="mh-name block min-w-0 font-semibold">{name}</span>
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
             </motion.div>
           </motion.div>
         )}

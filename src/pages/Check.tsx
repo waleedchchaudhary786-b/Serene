@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, Copy, Check as Tick, RotateCcw } from 'lucide-react'
 import { PageHeader } from '../components/PageHeader'
 import { SourceTag } from '../components/SourceTag'
+import { CheckArt } from '../sections/CheckArt'
 import { NextRoom } from '../components/NextRoom'
 import { CrisisCard } from '../components/CrisisCard'
 import { LivelyFace } from '../components/chat/LivelyFace'
@@ -59,6 +60,7 @@ const TESTS = {
   },
 } as const
 type Test = keyof typeof TESTS
+const LOOK: Record<Test, [string, string]> = { mood: ['#3f5870', '#eef3f7'], worry: ['#7a3f3a', '#fbeadf'] }
 
 export default function Check() {
   const [test, setTest] = useState<Test | null>(null)
@@ -102,11 +104,15 @@ export default function Check() {
               {!T && (
                 <motion.div key="pick" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.45, ease: EXHALE }} className="grid gap-4 sm:grid-cols-2">
                   {(Object.keys(TESTS) as Test[]).map((k) => (
-                    <button key={k} type="button" onClick={() => reset(k)} className="tilt card group p-6 text-start hover:border-accent">
-                      <p className="label">{TESTS[k].tool} · {TESTS[k].qs.length} questions · about 2 minutes</p>
-                      <p className="serif mt-3 text-[1.8rem] leading-none">{TESTS[k].name}</p>
-                      <p className="mt-3 text-muted">{TESTS[k].blurb}</p>
-                      <span className="mt-5 inline-flex items-center gap-2 font-semibold text-accent">Start <span className="transition-transform duration-500 group-hover:translate-x-1">→</span></span>
+                    <button key={k} type="button" onClick={() => reset(k)} className="dg-card ck-card group text-start" style={{ '--g': LOOK[k][0], '--gf': LOOK[k][1], background: LOOK[k][0], color: LOOK[k][1] } as CSSProperties}>
+                      <svg aria-hidden="true" viewBox="0 0 400 160" preserveAspectRatio="none" className="dg-land"><path className="dg-back" d="M0 62C70 30 150 56 226 46S346 22 400 40V160H0Z" /><path className="dg-front" d="M0 104C90 78 190 116 280 98S370 90 400 96V160H0Z" /></svg>
+                      <span className="dg-win"><CheckArt id={k} /></span>
+                      <span className="min-w-0">
+                        <span className="block font-mono text-[0.68rem] tracking-[0.12em] uppercase opacity-85">{TESTS[k].tool} · {TESTS[k].qs.length} questions · about 2 minutes</span>
+                        <span className="serif mt-2 block text-[1.7rem] leading-none sm:text-[1.9rem]">{TESTS[k].name}</span>
+                        <span className="mt-2 block text-[0.97rem] leading-snug opacity-90">{TESTS[k].blurb}</span>
+                        <span className="mt-3 inline-flex items-center gap-2 font-semibold">Start <span className="transition-transform duration-500 group-hover:translate-x-1">→</span></span>
+                      </span>
                     </button>
                   ))}
                   <p className="text-[0.92rem] text-muted sm:col-span-2">
@@ -122,7 +128,8 @@ export default function Check() {
                     <button type="button" onClick={() => (i ? setI(i - 1) : reset())} className="tap inline-flex items-center gap-2 text-muted hover:text-ink"><ArrowLeft size={16} />Back</button>
                     <p className="label">{T.tool} · question {i + 1} of {T.qs.length}</p>
                   </div>
-                  <div className="mt-4 h-1 overflow-hidden rounded-full bg-line"><motion.div className="h-full rounded-full bg-accent" animate={{ width: `${(i / T.qs.length) * 100}%` }} transition={{ duration: 0.6, ease: EXHALE }} /></div>
+                  {/* a window for each question; it lights once you have answered */}
+                  <div aria-hidden="true" className="ck-row">{T.qs.map((q, k) => <span key={q} className="dg-pane" data-on={k < i || undefined} data-now={k === i || undefined}><i /><b /></span>)}</div>
                   <p className="mt-6 text-muted">Over the last two weeks, how often have you been bothered by:</p>
                   <h2 className="serif mt-2 max-w-[30ch] text-[1.7rem] leading-snug sm:text-[2.1rem]">{T.qs[i]}</h2>
                   <div className="mt-6 grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={T.qs[i]}>

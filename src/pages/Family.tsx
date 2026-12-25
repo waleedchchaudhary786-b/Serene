@@ -1,11 +1,13 @@
 import { Jump } from '../components/Jump'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { Copy, Check as Tick, MessageCircle } from 'lucide-react'
 import { PageHeader } from '../components/PageHeader'
 import { SourceTag } from '../components/SourceTag'
 import { NextRoom } from '../components/NextRoom'
+import { LandFoot, Sitter } from '../components/LandFoot'
+import { Steps } from '../components/Steps'
 import { FlipCards } from '../components/FlipCards'
 import { BuddyFace } from '../components/chat/Face'
 import { waHref } from '../services/care'
@@ -47,13 +49,13 @@ const MYTHS: [string, string, string[]?][] = [
   ['“Everyone has exam stress. Just study harder.”', 'Pressure is common, but when it stops you sleeping, eating or enjoying anything, it needs care, not more pressure. Doctors in Punjab describe exam-related depression in teenagers.', ['examPk']],
   ['“Asking about suicide puts the idea in their head.”', 'It doesn’t. Asking directly does not increase suicidal thoughts, and it can bring relief.', ['askReview']],
 ]
-const IF_BAD = [
+const IF_BAD: [string, string][] = [
   ['Give it a day or two', 'First reactions are often worry or shock, not the final answer. Many parents come round once the news settles.'],
   ['Try another adult', 'An older cousin, an aunt, a teacher or the school counsellor can help you, and sometimes help your parents understand.'],
   ['Show them, don’t only tell them', 'Share this page or a helpline’s number. Hearing it from a doctor or counsellor can land differently.'],
   ['You still deserve support', 'If home doesn’t feel safe to talk, the helplines are free and don’t need anyone’s permission.'],
 ]
-const PARENTS = [
+const PARENTS: [string, string][] = [
   ['Thank them for telling you', 'It took courage. How you react in the first minute decides whether they come to you again.'],
   ['Listen before you advise', 'Let them finish. Don’t compare them with other people’s children.'],
   ['Keep it away from marks and the family’s name', 'They need to hear that they matter more than results or what people will say.'],
@@ -155,21 +157,21 @@ export default function Family() {
 
         {/* if it goes badly / for parents */}
         <Reveal as="section" stagger={0.12} className="grid gap-6 lg:grid-cols-2">
-          <div className="card h-full p-6 sm:p-8">
+          <div className="dg-in relative isolate h-full overflow-hidden rounded-[2rem] border border-[var(--gl)] bg-[var(--gt)] p-5 pb-40 sm:p-8 sm:pb-48" style={{ '--g': '#2c4a63', '--gf': '#e6eef4' } as CSSProperties}>
+            {/* the lights are still on at home */}
+            <LandFoot far="color-mix(in oklab, var(--g) 34%, var(--gt))" near="color-mix(in oklab, var(--g) 82%, #101a18)" className="-z-10 h-32 sm:h-40"><circle className="cl-glow" cx="664" cy="150" r="48" fill="#f7c873" opacity=".3" /><path d="M620 190V136H708V190Z" fill="#8a6552" /><path d="M608 140L664 100L720 140Z" fill="#b04a2e" /><path d="M652 190V162a12 12 0 0 1 24 0V190Z" fill="#f7c873" /><rect x="630" y="146" width="15" height="15" rx="2" fill="#f7c873" /><rect x="683" y="146" width="15" height="15" rx="2" fill="#f7c873" /><Sitter x={540} y={196} s={1.1} shirt="#e8955a" seat="#1d3247" /></LandFoot>
             <p className="label">if it doesn’t go well</p>
             <h3 id="badly" className="mt-3 text-[1.8rem]">One hard conversation is not the end of it.</h3>
-            <ol className="mt-5 space-y-4">{IF_BAD.map(([t, s], k) => (
-              <li key={t} className="flex gap-4"><span className="serif text-[1.4rem] text-accent">{k + 1}</span><div><p className="font-semibold">{t}</p><p className="text-muted">{s}</p></div></li>
-            ))}</ol>
-            <Link to="/helplines" className="mt-5 inline-block font-semibold text-accent">Free helplines, including one for young people →</Link>
+            <Steps items={IF_BAD} className="mt-6" />
+            <Link to="/helplines" className="mt-6 inline-block font-semibold text-[var(--gi)]">Free helplines, including one for young people →</Link>
           </div>
-          <div className="card h-full bg-accent/5 p-6 sm:p-8">
+          <div className="dg-in relative isolate h-full overflow-hidden rounded-[2rem] border border-[var(--gl)] bg-[var(--gt)] p-5 pb-40 sm:p-8 sm:pb-48" style={{ '--g': '#7a4a2c', '--gf': '#fbe9d8' } as CSSProperties}>
+            {/* the one listening, and the one being heard */}
+            <LandFoot far="color-mix(in oklab, var(--g) 34%, var(--gt))" near="color-mix(in oklab, var(--g) 82%, #101a18)" className="-z-10 h-32 sm:h-40"><circle className="cl-glow" cx="610" cy="120" r="54" fill="#f7cf95" opacity=".35" /><circle cx="610" cy="120" r="32" fill="#f0a868" /><Sitter x={570} y={198} s={1.3} shirt="#4e7565" seat="#4a2b1a" hair="#5b4a40" /><Sitter x={652} y={198} s={0.95} shirt="#f3e2c4" seat="#4a2b1a" /></LandFoot>
             <p className="label">for parents and elders</p>
             <h3 id="parents" className="mt-3 text-[1.8rem]">If your child tells you they are struggling.</h3>
-            <ol className="mt-5 space-y-4">{PARENTS.map(([t, s], k) => (
-              <li key={t} className="flex gap-4"><span className="serif text-[1.4rem] text-accent">{k + 1}</span><div><p className="font-semibold">{t}</p><p className="text-muted">{s}</p></div></li>
-            ))}</ol>
-            <Link to="/someone" className="mt-5 inline-block font-semibold text-accent">Five steps to help someone, with words to use →</Link>
+            <Steps items={PARENTS} className="mt-6" />
+            <Link to="/someone" className="mt-6 inline-block font-semibold text-[var(--gi)]">Five steps to help someone, with words to use →</Link>
           </div>
         </Reveal>
       </div>

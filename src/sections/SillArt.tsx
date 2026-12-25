@@ -473,6 +473,15 @@ const ABOUT = {
     ],
   } satisfies Record<string, Art>
 
+const PROGRAM = {
+  // today's page of the calendar, with the sun on it
+  day: ['#24394a', '#35566a', '#1b2c3a', () => <>{box(36, 52, 88, 104, 9, '#f3ecdf')}{fill('M45 52H115A9 9 0 0 1 124 61V78H36V61A9 9 0 0 1 45 52Z', '#b04a2e')}{line('M58 44V60M102 44V60', '#f3ecdf', 6)}{dot(80, 116, 21, '#f7c873')}{line('M80 86V80M80 152V146M50 116H44M116 116H110M59 95L55 91M101 95L105 91M59 137L55 141M101 137L105 141', '#e8955a', 4)}</>],
+  // stepping stones across water, one missing, and still a way over
+  gap: ['#f0cfa0', '#a9c0ab', '#5f8570', () => <>{dot(112, 62, 17, '#e8955a')}{fill('M0 112C40 100 110 122 160 106V190H0Z', '#6f9fae')}<ellipse cx="112" cy="124" rx="13" ry="5" fill="#f3ecdf" /><ellipse cx="86" cy="136" rx="16" ry="6" fill="none" stroke="#f3ecdf" strokeWidth="2.4" strokeDasharray="4 5" /><ellipse cx="62" cy="151" rx="20" ry="7.500" fill="#f3ecdf" /><ellipse cx="96" cy="170" rx="25" ry="9" fill="#f3ecdf" />{line('M96 160V138', '#2f5d50', 9)}{dot(96, 126, 8, '#4a2b20')}{line('M90 162L92 168M102 162L101 168', '#4a2b20', 4)}</>],
+  // the plant and the flame it is fed by
+  counts: ['#3f6f60', '#2f5d50', '#1f3f35', () => <>{dot(80, 96, 44, '#4e8a76')}{line('M80 134V78', '#a9c0ab', 5)}{fill('M80 112C60 112 48 100 46 84C66 84 78 94 80 112Z', '#a9c0ab')}{fill('M80 98C98 98 110 86 112 70C94 70 82 80 80 98Z', '#c9d5c0')}{fill('M80 42C92 56 92 70 80 76C68 70 68 56 80 42Z', '#e8955a')}{fill('M80 56C86 63 86 70 80 73C74 70 74 63 80 56Z', '#ffe2ae')}{fill('M52 134H108L101 172H59Z', '#c4603f')}{box(48, 128, 64, 11, 4, '#e08a5a')}</>],
+} satisfies Record<string, Art>
+
 export type PrivacyArt = keyof typeof PRIVACY
 export type AboutArt = keyof typeof ABOUT
 
@@ -486,6 +495,7 @@ function Window({ a: [sky, far, near, draw] }: { a: Art }) {
   )
 }
 export const PrivacyWindow = ({ id }: { id: PrivacyArt }) => <Window a={PRIVACY[id] as Art} />
+export const ProgramWindow = ({ id }: { id: keyof typeof PROGRAM }) => <Window a={PROGRAM[id] as Art} />
 export const AboutWindow = ({ id }: { id: AboutArt }) => <Window a={ABOUT[id] as Art} />
 
 /** The phone everything is kept on, with its lock. */

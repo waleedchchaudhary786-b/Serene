@@ -11,6 +11,7 @@ import { SourceTag } from '../components/SourceTag'
 import { NextRoom } from '../components/NextRoom'
 import { EMERGENCY } from '../data/helplines'
 import { EXHALE, Reveal, LIQUID } from '../utils/motion'
+import { BesideArt } from '../sections/BesideArt'
 import { PractiseTalk } from '../sections/care/PractiseTalk'
 import { useSwipe } from '../utils/swipe'
 import { waHref } from '../services/care'
@@ -71,10 +72,11 @@ export default function Someone() {
             ))}
           </div>
           <AnimatePresence mode="wait" custom={dir}>
-            <motion.div key={i} custom={dir} initial={{ opacity: 0, x: reduce ? 0 : dir * 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: reduce ? 0 : dir * -40 }} transition={{ duration: 0.5, ease: EXHALE }}>
-              <p className="label">step {i + 1} of 5</p>
-              <h2 className="mt-2 text-[2.4rem] sm:text-[3rem]">{s.t}</h2>
-              <p className="mt-3 max-w-[60ch] text-[1.08rem]">{s.do} {i === 0 && <SourceTag ids={['nimh5', 'askReview']} />}{i !== 0 && <SourceTag ids={['nimh5']} />}</p>
+            <motion.div key={i} custom={dir} initial={{ opacity: 0, x: reduce ? 0 : dir * 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: reduce ? 0 : dir * -40 }} transition={{ duration: 0.5, ease: EXHALE }} className="beside">
+              <div className="beside-top"><div className="min-w-0"><p className="label">step {i + 1} of 5</p>
+              <h2 className="mt-2 text-[2.2rem] leading-[1.05] sm:text-[3rem]">{s.t}</h2></div><BesideArt step={i} /></div>
+              <div className="min-w-0">
+              <p className="max-w-[60ch] text-[1.08rem]">{s.do} {i === 0 && <SourceTag ids={['nimh5', 'askReview']} />}{i !== 0 && <SourceTag ids={['nimh5']} />}</p>
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-2xl bg-accent/10 p-4">
                   <p className="label !text-accent">you could say</p>
@@ -85,11 +87,12 @@ export default function Someone() {
                   <ul className="mt-2 space-y-2 text-muted">{s.avoid.map((x, k) => <motion.li key={x} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + k * 0.1 }} className="line-through decoration-alert/50">{x}</motion.li>)}</ul>
                 </div>
               </div>
+              </div>
             </motion.div>
           </AnimatePresence>
           <div className="mt-6 flex items-center justify-between">
             <button type="button" onClick={() => go(i - 1)} disabled={i === 0} className="btn btn-ghost disabled:opacity-30"><ChevronLeft size={16} />Back</button>
-            <span className="font-mono text-[0.75rem] text-muted sm:hidden">swipe ↔</span>
+            {i < STEPS.length - 1 && <span className="font-mono text-[0.75rem] text-muted sm:hidden">swipe ↔</span>}
             {i < STEPS.length - 1
               ? <button type="button" onClick={() => go(i + 1)} className="btn btn-accent">Next<ChevronRight size={16} /></button>
               : <Link to="/helplines" className="btn btn-accent no-underline">Find them help<ChevronRight size={16} /></Link>}

@@ -11,10 +11,12 @@ import { markShowedUp } from '../services/care'
 import { detectCrisis } from '../utils/safety'
 import { SourceTag } from '../components/SourceTag'
 import { CrisisCard } from '../components/CrisisCard'
+import { SitScene } from '../sections/SitScene'
 import { NextRoom } from '../components/NextRoom'
 import { BuddyFace } from '../components/chat/Face'
 import type { Expression } from '../services/buddyMood'
 import { Done } from '../sections/care/Done'
+import { useTheme } from '../theme/ThemeProvider'
 import { useHelp } from '../components/HelpContext'
 import { BLOCKS, MATTERS, WHENS } from '../data/sitting'
 
@@ -70,7 +72,7 @@ const P = ({ children }: { children: ReactNode }) => <p className="mt-3 text-[1.
 
 export default function Sitting() {
   const { open } = useHelp()
-  const reduce = useReducedMotion()
+  const reduce = useReducedMotion(), night = useTheme().theme === 'night'
   const last = useRef(local.get<Saved | null>('sitting', null))
   const [prev, setPrev] = useState(last.current)
   const [step, setStep] = useState(0) // 0 is the welcome, 7 is the end
@@ -97,14 +99,23 @@ export default function Sitting() {
 
   return (
     <div className="zone min-h-full">
-      <div ref={top} className="mx-auto max-w-[44rem] scroll-mt-4 px-5 pt-28 pb-16 sm:pt-36">
-        <Lamp u={Math.min(1, step / (STEPS + 1) + 0.08)} />
+      <div ref={top} className="scroll-mt-4">
+      {step === 0 && (
+        <section data-tone={night ? 'dark' : 'light'} className="os-card os-open">
+          <motion.div className="os-words" initial={{ opacity: 0, y: reduce ? 0 : 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease: EXHALE }}>
+            <h1 className="text-[3.4rem] leading-none sm:text-[5rem] lg:text-[6.5rem]">One <span className="ital text-accent">sitting</span></h1>
+            <p className="mt-5 max-w-[46ch] text-[1.15rem]">Fifteen quiet minutes. Read a little, choose one small thing, and leave with a plan. Nobody else sees it, and you never have to come back.</p>
+            <button type="button" onClick={() => go(1)} className="btn btn-accent mt-7 h-14 px-9 text-base">Begin <ArrowRight size={17} className="rtl:rotate-180" /></button>
+          </motion.div>
+          <SitScene />
+        </section>
+      )}
+      <div className={`mx-auto max-w-[44rem] px-5 pb-16 ${step ? 'pt-28 sm:pt-36' : 'pt-2'}`}>
+        {step > 0 && <Lamp u={Math.min(1, step / (STEPS + 1) + 0.08)} />}
         {step > 0 && step <= STEPS && <p className="label mt-5 text-center">{`step ${step} of ${STEPS}`}</p>}
         <AnimatePresence mode="wait" custom={dir}>
           <motion.div key={step} initial={{ opacity: 0, x: reduce ? 0 : dir * 28 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: reduce ? 0 : dir * -22 }} transition={{ duration: 0.45, ease: EXHALE }} className="mt-7">
             {step === 0 && (<>
-              <h1 className="text-center text-[3rem] leading-none sm:text-[4.4rem]">One <span className="ital text-accent">sitting</span></h1>
-              <p className="mx-auto mt-4 max-w-[46ch] text-center text-[1.15rem]">Fifteen quiet minutes. Read a little, choose one small thing, and leave with a plan. Nobody else sees it, and you never have to come back.</p>
               {prev && !prev.done && (
                 <div className="mt-6 rounded-[1.5rem] border border-line bg-surface p-5">
                   <p className="text-muted">Last time you planned:</p><p className="serif mt-1 text-[1.35rem] leading-snug">{prev.act}</p>
@@ -115,8 +126,7 @@ export default function Sitting() {
                 </div>
               )}
               {prev?.done && <p className="mt-6 rounded-[1.5rem] bg-accent p-5 text-center text-on-accent">You did what you planned. That is how it starts.</p>}
-              <div className="mt-7 text-center"><button type="button" onClick={() => go(1)} className="btn btn-accent h-14 px-9 text-base">Begin <ArrowRight size={17} className="rtl:rotate-180" /></button></div>
-              <div className="mt-9 space-y-3 border-t border-line pt-6 text-[0.97rem] text-muted">
+              <div className="mt-6 space-y-3 text-[0.97rem] text-muted">
                 <p>Short sessions like this were tested with 2,452 teenagers in the United States. Three months later, their low mood had eased a little more than in the group that did something else. <SourceTag ids={['ssiTrial', 'shamiriOne']} /></p>
                 <p>This one was written for Serene, using the same ideas. It has not been tested itself, and it does not replace a doctor or a counsellor.</p>
                 <p>If you are thinking about ending your life, please don’t start here. <button type="button" onClick={open} className="font-semibold text-alert underline underline-offset-4">Get help now</button></p>
@@ -127,7 +137,7 @@ export default function Sitting() {
               <H>How heavy does today feel?</H>
               <P>There is no right answer. It only helps you notice, and we’ll ask once more at the end.</P>
               <div className="card mt-6 p-6 text-center">
-                <BuddyFace size={120} still exact force={face(before)} />
+                <div className="flex justify-center"><BuddyFace size={120} still exact force={face(before)} /></div>
                 <p className="serif mt-2 text-[2.6rem] leading-none">{before}<span className="text-[1.2rem] text-muted"> / 10</span></p>
                 <input type="range" min={0} max={10} step={1} value={before} onChange={(e) => setBefore(+e.target.value)} aria-label="How heavy does today feel, from 0 to 10" className="mt-4 w-full accent-[var(--accent)]" data-noswipe />
                 <p className="mt-1 flex justify-between text-[0.88rem] text-muted"><span>light</span><span>very heavy</span></p>
@@ -211,6 +221,7 @@ export default function Sitting() {
             <button type="button" onClick={() => go(step + 1)} disabled={!can} className="btn btn-accent h-12 px-7 disabled:opacity-40">{step === STEPS ? 'See my plan' : 'Go on'}<ArrowRight size={16} className="rtl:rotate-180" /></button>
           </div>
         )}
+      </div>
       </div>
       <NextRoom from="/sitting" />
     </div>

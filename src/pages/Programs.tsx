@@ -1,9 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, useReducedMotion } from 'motion/react'
 import { motion } from '../utils/loop'
-import { ArrowLeft, ArrowRight, Check, Clock, Lock, Phone, PartyPopper, CalendarDays, Footprints, Leaf, Sprout } from 'lucide-react'
-import { PageHeader } from '../components/PageHeader'
+import { ArrowLeft, ArrowRight, Check, Clock, Lock, Phone, CalendarDays, Footprints } from 'lucide-react'
+import { Hill, PageHeader } from '../components/PageHeader'
+import { LandFoot, Sitter } from '../components/LandFoot'
+import { WaterEdge } from '../components/WaterEdge'
+import { SitScene } from '../sections/SitScene'
+import { ProgramWindow } from '../sections/SillArt'
 import { SourceTag } from '../components/SourceTag'
 import { Reveal, EXHALE, SplitText } from '../utils/motion'
 import { useHelp } from '../components/HelpContext'
@@ -24,76 +28,7 @@ export default function Programs() {
 /** True when the text colour is pale, so the navbar knows the field behind it is dark. */
 const darkField = (hex: string) => { const n = parseInt(hex.slice(1), 16); return 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) > 150 }
 
-function SitScene() {
-  return (
-    <svg viewBox="30 8 340 292" aria-hidden="true" className="os-scene">
-      <defs>
-        <clipPath id="os-arch">
-          <path d="M100 272V130A100 100 0 0 1 300 130V272Z" />
-        </clipPath>
-        <linearGradient id="os-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" style={{ stopColor: 'var(--sky-1)' }} />
-          <stop offset=".85" style={{ stopColor: 'var(--sky-3)' }} />
-        </linearGradient>
-        <radialGradient id="os-glow">
-          <stop offset="0" stopColor="#ffd696" stopOpacity=".75" />
-          <stop offset="1" stopColor="#ffd696" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <path className="os-frame" d="M88 272V130A112 112 0 0 1 312 130V272Z" />
-      <g clipPath="url(#os-arch)">
-        <rect x="100" y="28" width="200" height="246" fill="url(#os-sky)" />
-        {[
-          [142, 92, 1.5],
-          [176, 58, 1.2],
-          [214, 80, 1.6],
-          [262, 86, 1.2],
-          [158, 132, 1.2],
-        ].map(([t, n, r], i) => (
-          <circle key={i} cx={t} cy={n} r={r} className="os-star" style={{ animationDelay: `${i * -0.9}s` }} />
-        ))}
-        <g className="os-sun">
-          <circle cx="242" cy="160" r="50" className="os-halo" opacity=".18" />
-          <circle cx="242" cy="160" r="38" className="os-halo" opacity=".32" />
-          <circle cx="242" cy="160" r="26" className="os-disc" />
-        </g>
-        <path className="os-far" d="M90 196C122 172 156 176 190 190S262 168 310 182V274H90Z" />
-        <path className="os-near" d="M90 224C130 208 168 226 208 220S276 204 310 214V274H90Z" />
-      </g>
-      <rect className="os-sill" x="-1600" y="268" width="3600" height="40" />
-      <rect className="os-lip" x="-1600" y="268" width="3600" height="5" />
-      <g className="os-things">
-        <path d="M45 269L52 246C68 240 86 242 97 250C108 242 126 240 142 246L149 269Z" fill="#4e7565" />
-        <path d="M54 264L59 241C72 235 88 237 97 245C106 237 122 235 135 241L140 264C124 258 107 260 97 267C87 260 70 258 54 264Z" fill="#fbf5e8" />
-        <path
-          d="M97 246V266M66 247C74 244 82 245 89 249M64 254C73 251 82 252 89 256M105 249C112 245 120 244 128 247M105 256C112 252 121 251 130 254"
-          fill="none"
-          stroke="#1d2320"
-          strokeOpacity=".3"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-        <g transform="rotate(6 305 266)">
-          <rect x="276" y="192" width="60" height="74" rx="5" fill="#fbf5e8" />
-          <path d="M298 209H325M298 229H320M298 249H323" stroke="#1d2320" strokeOpacity=".3" strokeWidth="2" strokeLinecap="round" />
-          <circle cx="287" cy="209" r="4" fill="none" stroke="#1d2320" strokeOpacity=".35" strokeWidth="1.4" />
-          <circle cx="287" cy="249" r="4" fill="none" stroke="#1d2320" strokeOpacity=".35" strokeWidth="1.4" />
-          <circle cx="287" cy="229" r="6.5" fill="#2f5d50" />
-          <path d="M284 229L286.4 231.4L290.4 226.6" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-        </g>
-      </g>
-      <circle cx="200" cy="228" r="64" fill="url(#os-glow)" />
-      <path d="M164 247H236C234 263 220 270 200 270S166 263 164 247Z" fill="#b04a2e" />
-      <ellipse cx="200" cy="247" rx="36" ry="6" fill="#8d3a23" />
-      <path d="M178 258H178.1M189 261H189.1M200 262H200.1M211 261H211.1M222 258H222.1" stroke="#f0a860" strokeWidth="3.4" strokeLinecap="round" />
-      <g className="os-flame">
-        <path d="M200 202C213 220 215 231 210 240C206 247 194 247 190 240C185 231 187 220 200 202Z" fill="#e8955a" />
-        <path d="M200 217C207 228 208 234 205 240C203 244 197 244 195 240C192 234 193 228 200 217Z" fill="#fff0c9" />
-      </g>
-    </svg>
-  )
-}
-
+const wear = (p: Program) => ({ '--g': p.bg, '--gf': p.fg, background: p.bg, color: p.fg }) as CSSProperties
 
 /* ── all programs ─────────────────────────────────────── */
 function List() {
@@ -129,10 +64,10 @@ function List() {
             return (
               <Reveal key={p.id} delay={i * 0.08}>
                 <Link to={`/programs/${p.id}`} className="card group relative flex h-full flex-col overflow-hidden !p-0 text-ink no-underline">
-                  <div className="relative grid h-52 place-items-center overflow-hidden" style={{ background: p.bg }}>
-                    <ProgramArt id={p.id} className="h-48 w-48 transition-transform duration-700 group-hover:scale-[1.06]" />
+                  <div className="pg-cover" style={wear(p)}>
+                    <Hill far /><span className="pg-win dg-win"><ProgramArt id={p.id} className="h-full w-full" /></span><Hill />
                     {now.includes(p) && (
-                      <span className="absolute left-4 top-4 rounded-full bg-surface/90 px-3 py-1 font-mono text-[0.7rem] uppercase tracking-[0.14em] text-accent backdrop-blur">
+                      <span className="absolute start-4 top-4 z-[3] rounded-full bg-surface/90 px-3 py-1 font-mono text-[0.7rem] uppercase tracking-[0.14em] text-accent backdrop-blur">
                         in season
                       </span>
                     )}
@@ -184,29 +119,22 @@ function List() {
           })}
         </div>
         <Reveal>
-          <section className="card grid gap-6 p-6 sm:grid-cols-4 sm:p-8" aria-labelledby="how-h">
-            <h2 id="how-h" className="text-[1.9rem] leading-tight sm:col-span-1">
+          <section className="pt-4" aria-labelledby="how-h">
+            <h2 id="how-h" className="text-[2.2rem] leading-tight sm:text-[3rem]">
               <Accented text="How they" accent="work" />
             </h2>
-            {([
-              [CalendarDays, 'One step a day', 'A new step opens each day you come back. Finish it and the next one waits for tomorrow.'],
-              [Leaf, 'No falling behind', 'Miss a few days and nothing locks or resets. You pick up exactly where you left off.'],
-              [Sprout, 'It all counts', 'Every step counts as practice, keeps your flame lit and helps your garden grow.'],
-            ] as const).map(([Icon, t, d], k) => (
-              <motion.div
-                key={t}
-                initial={{ opacity: 0, transform: 'translateY(10px)' }}
-                whileInView={{ opacity: 1, transform: 'translateY(0px)' }}
-                viewport={{ once: true }}
-                transition={{ delay: k * 0.1, duration: 0.6, ease: EXHALE }}
-              >
-                <span className="grid size-10 place-items-center rounded-2xl bg-accent/12 text-accent">
-                  <Icon size={18} aria-hidden />
-                </span>
-                <p className="mt-3 font-semibold">{t}</p>
-                <p className="mt-1 text-[0.92rem] text-muted">{d}</p>
-              </motion.div>
-            ))}
+            <ul className="pg-how">
+              {([
+                ['day', 'One step a day', 'A new step opens each day you come back. Finish it and the next one waits for tomorrow.'],
+                ['gap', 'No falling behind', 'Miss a few days and nothing locks or resets. You pick up exactly where you left off.'],
+                ['counts', 'It all counts', 'Every step counts as practice, keeps your flame lit and helps your garden grow.'],
+              ] as const).map(([id, t, d], k) => (
+                <motion.li key={t} initial={{ opacity: 0, transform: 'translateY(10px)' }} whileInView={{ opacity: 1, transform: 'translateY(0px)' }} viewport={{ once: true }} transition={{ delay: k * 0.1, duration: 0.6, ease: EXHALE }}>
+                  <span className="pv-frame"><ProgramWindow id={id} /></span>
+                  <span className="min-w-0"><span className="serif block text-[1.35rem] leading-tight sm:text-[1.6rem]">{t}</span><span className="mt-1.5 block text-[0.97rem] text-muted">{d}</span></span>
+                </motion.li>
+              ))}
+            </ul>
           </section>
         </Reveal>
       </div>
@@ -217,7 +145,7 @@ function List() {
 function ProgressRing({ done, total, colour }: { done: number; total: number; colour: string }) {
   const R = 18, C = 2 * Math.PI * R
   return (
-    <span className="absolute right-4 top-4 grid size-12 place-items-center rounded-full bg-black/10 backdrop-blur" role="img" aria-label={`${done} of ${total} steps done`}>
+    <span className="absolute end-4 top-4 z-[3] grid size-12 place-items-center rounded-full bg-black/10 backdrop-blur" role="img" aria-label={`${done} of ${total} steps done`}>
       <svg viewBox="0 0 44 44" className="absolute inset-0 -rotate-90" aria-hidden>
         <circle cx="22" cy="22" r={R} fill="none" stroke={colour} strokeOpacity=".25" strokeWidth="4" />
         <motion.circle cx="22" cy="22" r={R} fill="none" stroke={colour} strokeWidth="4" strokeLinecap="round" strokeDasharray={C}
@@ -266,9 +194,12 @@ function One({ p }: { p: Program }) {
   return (
     <div className="min-h-full">
       {/* the program's own colour field, like the rooms */}
-      <section data-tone={darkField(p.fg) ? 'dark' : 'light'} className="relative overflow-hidden" style={{ background: p.bg, color: p.fg }}>
-        <div className="mx-auto grid max-w-[84rem] items-end gap-8 px-5 pt-28 pb-12 sm:pt-36 lg:grid-cols-[1.3fr_0.7fr] lg:pb-16">
-          <div>
+      <section data-tone={darkField(p.fg) ? 'dark' : 'light'} className="dg-hero" style={wear(p)}>
+        <Hill far />
+        <motion.div initial={{ opacity: 0, y: reduce ? 0 : 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.3, ease: EXHALE, delay: 0.2 }} className="dg-stand"><span className="dg-win"><ProgramArt id={p.id} className="h-full w-full" /></span></motion.div>
+        <Hill />
+        <div className="relative z-[1] mx-auto max-w-[84rem] px-5 pt-28 sm:pt-36">
+          <div className="sm:max-w-[calc(100%-19rem)] lg:max-w-[46rem]">
             <Link to="/programs" className="tap inline-flex items-center gap-2 no-underline opacity-80 hover:opacity-100" style={{ color: p.fg }}><ArrowLeft size={16} /> All programs</Link>
             <motion.p initial={{ opacity: 0 }} animate={{ opacity: 0.8 }} transition={{ duration: 1 }} className="mt-6 font-mono text-[0.72rem] uppercase tracking-[0.16em]">{`Program · ${p.steps.length} steps · ${p.who}`}</motion.p>
             <h1 className="mt-3 text-[3.2rem] leading-[0.95] sm:text-[5rem] lg:text-[6rem]">
@@ -281,15 +212,11 @@ function One({ p }: { p: Program }) {
               ))}
             </motion.div>
           </div>
-          <motion.div initial={{ opacity: 0, scale: 0.9, rotate: -6 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 1.4, ease: EXHALE, delay: 0.2 }}
-            className="mx-auto size-52 sm:size-64 lg:size-72"><ProgramArt id={p.id} className="h-full w-full" /></motion.div>
         </div>
-        <svg viewBox="0 0 1440 60" preserveAspectRatio="none" className="block h-10 w-full sm:h-14" aria-hidden="true">
-          <path d="M0 60 V30 C 240 0 480 0 720 26 S 1200 56 1440 22 V60 Z" fill="var(--bg)" />
-        </svg>
+        <WaterEdge color="var(--bg)" />
       </section>
 
-      <div className="mx-auto max-w-[60rem] space-y-8 px-5 pb-24 pt-6">
+      <div className="dg-in mx-auto max-w-[60rem] space-y-8 px-5 pb-24 pt-6" style={{ '--g': p.colour, '--gf': '#fbf3e4' } as CSSProperties}>
         {p.safety && (
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#b04a2e]/30 bg-[#b04a2e]/8 px-5 py-4 text-[0.95rem]">
             <span className="flex-1">{p.safety}</span>
@@ -309,8 +236,8 @@ function One({ p }: { p: Program }) {
           <Reveal>
             <section className="card p-6 sm:p-8">
               <p className="label">{`${p.steps.length} steps · one each day you come back`}</p>
-              <ol className="mt-5 grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
-                {p.steps.map((x, k) => <li key={k} className="flex gap-3 text-[0.98rem]"><span className="w-6 shrink-0 font-mono text-[0.8rem] leading-7" style={{ color: `color-mix(in oklab, ${p.colour} 65%, var(--ink))` }}>{String(k + 1).padStart(2, '0')}</span><span className="leading-7">{x.t}</span></li>)}
+              <ol className="pg-trail" style={{ '--half': Math.ceil(p.steps.length / 2) } as CSSProperties}>
+                {p.steps.map((x, k) => <li key={k}><span aria-hidden="true" className="dg-num serif">{k + 1}</span><span className="min-w-0 leading-snug">{x.t}</span></li>)}
               </ol>
               <button type="button" onClick={() => { start(p.id); buzz('tick') }} className="btn btn-accent mt-7 h-14 px-7">Start step one</button>
             </section>
@@ -319,13 +246,15 @@ function One({ p }: { p: Program }) {
           <AnimatePresence mode="wait">
             {s.finished && view === null ? (
               <motion.section key="fin" initial={{ opacity: 0, transform: 'translateY(16px)' }} animate={{ opacity: 1, transform: 'translateY(0px)' }} exit={{ opacity: 0 }} transition={{ duration: 0.6, ease: EXHALE }}
-                className="card relative overflow-hidden p-7 text-center sm:p-10">
-                <PartyPopper className="mx-auto" style={{ color: p.colour }} size={30} aria-hidden />
-                <h2 className="mt-4 text-[2.2rem]"><Accented text="You finished" accent={`${p.title.toLowerCase()} ${p.accent}`} /></h2>
-                <p className="mx-auto mt-3 max-w-[46ch] text-muted">Every step was a choice to look after yourself. Tap any stone on the path above to read a step again whenever you need it.</p>
+                className="relative isolate overflow-hidden rounded-[2rem] p-7 pb-36 text-center sm:p-10 sm:pb-44" style={wear(p)}>
+                <LandFoot far="color-mix(in oklab, var(--g) 84%, var(--gf))" near="color-mix(in oklab, var(--g) 70%, #0c1512)" className="-z-10 h-32 sm:h-40">
+                  <circle className="cl-glow" cx="600" cy="104" r="62" fill="#f7cf95" opacity=".3" /><circle cx="600" cy="104" r="38" fill="#f7c873" /><Sitter x={600} y={196} s={1.3} shirt="#f3e2c4" seat="#b04a2e" />
+                </LandFoot>
+                <h2 className="mt-4 text-[2.2rem]"><Accented text="You finished" accent={`${p.title.toLowerCase()} ${p.accent}`} className="ital" /></h2>
+                <p className="mx-auto mt-3 max-w-[46ch] opacity-90">Every step was a choice to look after yourself. Tap any stone on the path above to read a step again whenever you need it.</p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
-                  <button type="button" onClick={() => { start(p.id); buzz('tick') }} className="btn">Start again</button>
-                  <Link to="/programs" className="btn btn-accent no-underline">See other programs</Link>
+                  <button type="button" onClick={() => { start(p.id); buzz('tick') }} className="btn border border-current/50">Start again</button>
+                  <Link to="/programs" className="btn bg-[#f3ecdf] text-[#1d2320] no-underline">See other programs</Link>
                 </div>
               </motion.section>
             ) : (
@@ -396,13 +325,16 @@ function Journey({ p, done, current, view, onView }: { p: Program; done: number;
   const n = p.steps.length, W = 920, H = 120
   const pts = useMemo(() => Array.from({ length: n }, (_, k) => { const t = n === 1 ? 0.5 : k / (n - 1); return [40 + t * (W - 80), H / 2 + Math.sin(t * Math.PI * 2.2) * 30] as const }), [n])
   const line = (to: number) => pts.slice(0, to).map(([x, y], k) => (k ? `L${x} ${y}` : `M${x} ${y}`)).join(' ')
+  // the lit colour has to show on the program's own field: gold on the dark ones, its own red on the pale one
+  const dark = darkField(p.fg), lit = dark ? '#f7c873' : p.colour, onLit = dark ? '#2a1a0a' : '#fff'
   const reach = Math.min(done + (current !== null ? 1 : 0), n)
   return (
     <Reveal>
-      <section aria-label="Your path through the program" tabIndex={0} className="overflow-x-auto rounded-xl [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-accent">
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full min-w-[38rem]">
-          <path d={line(n)} fill="none" stroke="var(--line)" strokeWidth="3" strokeDasharray="2 9" strokeLinecap="round" />
-          {reach > 1 && <motion.path d={line(reach)} fill="none" stroke={p.colour} strokeWidth="3.5" strokeLinecap="round"
+      <section aria-label="Your path through the program" tabIndex={0} className="pg-path" style={wear(p)}>
+        <Hill far /><Hill />
+        <svg viewBox={`0 0 ${W} ${H}`} className="relative z-[3] w-full min-w-[38rem]">
+          <path d={line(n)} fill="none" stroke="currentColor" strokeOpacity=".45" strokeWidth="3" strokeDasharray="2 9" strokeLinecap="round" />
+          {reach > 1 && <motion.path d={line(reach)} fill="none" stroke={lit} strokeWidth="3.5" strokeLinecap="round"
             initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.4, ease: EXHALE }} />}
           {pts.map(([x, y], k) => {
             const isDone = k < done, isNow = k === current, picked = view === k
@@ -410,10 +342,10 @@ function Journey({ p, done, current, view, onView }: { p: Program; done: number;
             return (
               <g key={k} transform={`translate(${x} ${y})`} role={can ? 'button' : undefined} tabIndex={can ? 0 : undefined} aria-label={can ? `${k + 1}. ${p.steps[k].t}` : undefined}
                 onClick={() => can && onView(k)} onKeyDown={(e) => { if (can && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onView(k) } }} className={can ? 'cursor-pointer outline-none' : undefined}>
-                {isNow && <motion.circle r="20" fill={p.colour} initial={{ opacity: 0.35, scale: 0.8 }} animate={{ opacity: [0.35, 0, 0.35], scale: [0.8, 1.5, 0.8] }} transition={{ duration: 2.4, repeat: Infinity }} />}
+                {isNow && <motion.circle r="20" fill={lit} initial={{ opacity: 0.35, scale: 0.8 }} animate={{ opacity: [0.35, 0, 0.35], scale: [0.8, 1.5, 0.8] }} transition={{ duration: 2.4, repeat: Infinity }} />}
                 <motion.ellipse rx={picked ? 17 : 14} ry={picked ? 12 : 10} initial={{ opacity: 0, transform: 'scale(0.5)' }} whileInView={{ opacity: 1, transform: 'scale(1)' }} viewport={{ once: true }} transition={{ delay: 0.15 + k * 0.05 }}
-                  fill={isDone ? p.colour : isNow ? 'var(--surface)' : 'var(--bg)'} stroke={isDone || isNow ? p.colour : 'var(--line)'} strokeWidth="2.5" />
-                <text y="4" textAnchor="middle" fontSize="11" fontFamily="var(--font-mono, monospace)" fill={isDone ? '#fff' : 'currentColor'} opacity={isDone || isNow ? 1 : 0.5}>{k + 1}</text>
+                  fill={isDone ? lit : isNow ? '#fbf3e4' : 'color-mix(in oklab, var(--g) 74%, var(--gf))'} stroke={isDone || isNow ? lit : 'color-mix(in oklab, var(--g) 50%, var(--gf))'} strokeWidth="2.5" />
+                <text y="4" textAnchor="middle" fontSize="11" fontFamily="var(--font-mono, monospace)" fill={isDone ? onLit : isNow ? '#1d2320' : 'currentColor'} opacity={isDone || isNow ? 1 : 0.85}>{k + 1}</text>
                 <title>{p.steps[k].t}</title>
               </g>
             )

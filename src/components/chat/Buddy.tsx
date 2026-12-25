@@ -10,7 +10,9 @@ import { EXHALE, useMedia } from '../../utils/motion'
 import type { Msg } from '../../utils/companion'
 import { buzz } from '../../native'
 import type { Faq } from '../../data/faq'
-import { BotExtras, faqMsgs } from './ChatBits'
+import { BotExtras, SaveToHope, SayIt, faqMsgs } from './ChatBits'
+import { Waiting } from './Waiting'
+import { MatterArt } from '../../sections/sitting/Matters'
 import { BuddyFace } from './Face'
 import { MoodCheck } from './MoodCheck'
 import { KiranNote } from './KiranNote'
@@ -32,6 +34,8 @@ const hello = (): Msg => ({ id: 'hello', from: 'bot', text: `Hi, I’m ${nameFor
 const STARTERS = ['I can’t sleep and it’s late', 'My mind won’t stop racing', 'I’m stressed about exams', 'Just let me vent']
 const SAFE_Q = new Set(['I’m thinking about ending my life. What do I do?', 'I’ve hurt myself. What should I do?'])
 
+const ResetPane = () => <svg viewBox="0 0 80 92" className="mt-win" aria-hidden="true"><path d="M0 0H80V92H0Z" fill="#e8955a" /><circle cx="40" cy="52" r="27" fill="#f2b47e" /><circle cx="40" cy="52" r="15" fill="#fbe3b0" /><path d="M0 62C18 50 36 58 50 60S72 58 80 52V92H0Z" fill="#4e7565" /><path d="M0 78C22 66 46 74 80 68V92H0Z" fill="#2f5d50" /></svg>
+
 /** A small chat that lives in the corner of every page, beside the back-to-top button. */
 export function ChatBuddy() {
   const { pathname } = useLocation()
@@ -46,7 +50,13 @@ export function ChatBuddy() {
   const crisis = mood.crisis
   const setCrisis = (v: boolean) => setMood({ crisis: v })
   const [faq, setFaq] = useState(false), [menu, setMenu] = useState(false)
-  const talking = msgs.length > 1 || thinking
+  // three places in the chat: the first screen, the conversation, and the common questions. Back always leads to the one before.
+  const [home, setHome] = useState(() => msgs.length < 2), [asked, setAsked] = useState<'home' | 'chat'>('home')
+  const memo = useRef({ k: 'feel', y: 0 }), streamed = useRef(false), fresh = useRef(''), last = msgs[msgs.length - 1]
+  const talking = !home
+  const mark = (id?: string) => { fresh.current = id ?? ''; setTimeout(() => { fresh.current = '' }, 1300) }
+  const goQuestions = () => { setAsked(home ? 'home' : 'chat'); setFaq(true); setMenu(false); buzz('tick') }
+  const goBack = () => { if (faq) { setFaq(false); setHome(asked === 'home') } else if (last?.faq) { setAsked('home'); setFaq(true) } else setHome(true); setMenu(false); buzz('tick') }
   const lastBot = [...msgs].reverse().find((m) => m.from === 'bot')?.id
   const list = useRef<HTMLDivElement>(null), input = useRef<HTMLTextAreaElement>(null), room = useRef<HTMLDivElement>(null)
   const help = useHelp(), night = useTheme().theme === 'night', still = useReducedMotion(), phone = useMedia('(max-width: 639px)'), short = useMedia('(max-height: 640px)')
@@ -74,7 +84,7 @@ export function ChatBuddy() {
     if (open) return
     if (seat.current) { const m = middle(seat.current); setSpot({ x: m.x, y: m.y }) }
     if (!still) { start(seat.current); setFlying(true) }
-    setDoze(false); setMenu(false); setFaq(false); setOpen(true); setMet(true); buzz('snap'); try { sessionStorage.setItem('sukoon-buddy-met', '1') } catch { /* private mode */ }
+    setDoze(false); setMenu(false); setFaq(false); setHome(msgs.length < 2); setOpen(true); setMet(true); buzz('snap'); try { sessionStorage.setItem('sukoon-buddy-met', '1') } catch { /* private mode */ }
   }
   const closeChat = () => {
     if (!open) return
@@ -118,8 +128,8 @@ export function ChatBuddy() {
     end.style.height = `${Math.max(0, box.clientHeight - (end.offsetTop - top.offsetTop) - 28)}px`
     if (shown.current === msgs.length && stream !== null) return
     box.scrollTo({ top: top.offsetTop - 16, behavior: shown.current && !still ? 'smooth' : 'instant' }); shown.current = msgs.length
-  }, [msgs, thinking, stream, open, faq, still])
-  useEffect(() => { if (!open) shown.current = 0 }, [open])
+  }, [msgs, thinking, stream, open, faq, home, still])
+  useEffect(() => { if (!open || home) shown.current = 0 }, [open, home])
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { closeChat() }, [pathname])
   // the box grows with what you write
@@ -127,7 +137,7 @@ export function ChatBuddy() {
   useEffect(() => {
     if (!open) return
     const f = document.documentElement.classList.contains('touch') ? 0 : window.setTimeout(() => input.current?.focus({ preventScroll: true }), 720)
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') closeChat() }
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) closeChat() }
     // phones: the keyboard covers part of the screen, so the chat sits on top of it
     const vv = window.visualViewport, fit = () => { const kb = Math.max(0, Math.round(innerHeight - (vv?.height ?? innerHeight) - (vv?.offsetTop ?? 0))); room.current?.style.setProperty('--kb', `${kb}px`); room.current?.toggleAttribute('data-typing', kb > 120) }
     fit(); addEventListener('keydown', k); vv?.addEventListener('resize', fit); vv?.addEventListener('scroll', fit)
@@ -139,23 +149,23 @@ export function ChatBuddy() {
   const send = async (raw: string) => {
     const t = raw.trim(); if (!t || thinking) return
     const mine: Msg = { id: crypto.randomUUID(), from: 'me', text: t }
-    setMsgs((m) => [...m, mine]); setText(''); setThinking(true); setFaq(false)
+    setMsgs((m) => [...m, mine]); setText(''); setThinking(true); setFaq(false); setHome(false); streamed.current = false
     const { reply } = await loadReply()
-    const r = await reply(msgs, t, crisis, (p) => { setThinking(false); setStream(p) })
+    const r = await reply(msgs, t, crisis, (p) => { streamed.current = true; setThinking(false); setStream(p) })
     if (r.crisis) setCrisis(true)
     if (/i.?m (safe|okay|ok now)|(main|mein|mai) (ab )?(mehfooz|mehfuz) h/i.test(t)) setCrisis(false)
-    if (r.mode === 'local') await new Promise((res) => setTimeout(res, r.crisis ? 300 : 700))
-    setThinking(false); setStream(null); setMsgs((m) => [...m, r]); buzz('tick'); if (!r.crisis) flashFace('surprised', 900)
+    if (r.mode === 'local') await new Promise((res) => setTimeout(res, r.crisis ? 300 : 1500))
+    setThinking(false); setStream(null); if (!streamed.current) mark(r.id); setMsgs((m) => [...m, r]); buzz('tick'); if (!r.crisis) flashFace('surprised', 900)
   }
-  const ask = (f: Faq) => { setMsgs((m) => [...m, ...faqMsgs(f)]); setFaq(false); if (SAFE_Q.has(f.q)) setCrisis(true); buzz('tick') }
+  const ask = (f: Faq) => { const pair = faqMsgs(f); mark(pair[1].id); setMsgs((m) => [...m, ...pair]); setFaq(false); setHome(false); setAsked('home'); if (SAFE_Q.has(f.q)) setCrisis(true); buzz('tick') }
 
   // after the arrival check-in, "Talk to me" opens the chat with a reply that picks up from what they chose
   const talkFrom = (said: string) => {
     setMsgs((m) => [...m, { id: crypto.randomUUID(), from: 'bot', text: `You said you’re feeling ${said}. I’m listening. What’s been going on?` }])
-    openChat()
+    openChat(); setHome(false)
   }
 
-  const again = () => { setMsgs([hello()]); setCrisis(false); setMenu(false); setFaq(false); buzz('tick') }
+  const again = () => { setMsgs([hello()]); setCrisis(false); setMenu(false); setFaq(false); setHome(true); buzz('tick') }
   const far = Math.ceil(Math.hypot(innerWidth, innerHeight)), box = { w: Math.min(400, innerWidth - 48), h: Math.min(640, innerHeight - 112) }
   const ring = `${Math.round(spot.x - (innerWidth - 24 - box.w))}px ${Math.round(spot.y - (innerHeight - 24 - box.h))}px`
   const way = still
@@ -195,7 +205,7 @@ export function ChatBuddy() {
         {open && phone && <motion.div key="dim" className="cb-dim" aria-hidden="true" onClick={closeChat} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }} />}
         {open && (
           <motion.div key="chat" ref={(el) => { away.ref.current = el; room.current = el }} id="buddy-panel" role="dialog" aria-label={`${who.name}, the Serene companion`} data-lenis-prevent
-            className="cb" data-talking={talking || short || undefined} data-night={night || undefined} data-crisis={crisis || undefined} initial="shut" animate="open" exit="shut" variants={way}>
+            className="cb" data-talking={talking || faq || short || undefined} data-night={night || undefined} data-crisis={crisis || undefined} data-busy={thinking || stream !== null || undefined} data-back={talking || faq || undefined} initial="shut" animate="open" exit="shut" variants={way}>
             <div className="cb-top" {...away.drag}>
               <span className="cb-halo" aria-hidden="true" />
               {night && <svg className="cb-stars" viewBox="0 0 400 120" preserveAspectRatio="xMidYMin slice" aria-hidden="true">{[[34, 84], [88, 104], [142, 70], [262, 78], [318, 98], [368, 72], [296, 58], [112, 52]].map(([x, y], i) => <circle key={x} cx={x} cy={y} r={i % 3 ? 1.1 : 1.7} />)}</svg>}
@@ -203,7 +213,8 @@ export function ChatBuddy() {
               <span ref={sky} className="cb-sun"><BuddyFace size={FACE} thinking={thinking || stream !== null} listening={!!text.trim()} sad={crisis} /></span>
               <svg className="cb-hills cb-near" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C70 34 132 36 204 46S338 54 400 40V65H0Z" /></svg>
               <motion.div className="cb-bar" variants={calm}>
-                <div className="cb-who"><BuddyName who={who} className="text-[1.25rem]" /><p>Automated, not a person</p></div>
+                {(talking || faq) && <button type="button" data-nodrag onClick={goBack} aria-label={faq && asked === 'chat' ? 'Back to the conversation' : last?.faq && !faq ? 'Back to the questions' : 'Back to the start'} className="cb-ib cb-bk"><ChevronLeft size={22} /></button>}
+                <div className="cb-who"><BuddyName who={who} className="text-[1.1rem]" /><p>Automated, not a person</p></div>
                 <button type="button" data-nodrag onClick={() => { setMenu((m) => !m); buzz('tick') }} aria-expanded={menu} aria-label="More" className="cb-ib"><MoreHorizontal size={20} /></button>
                 <button type="button" data-nodrag onClick={closeChat} aria-label="Close the chat" className="cb-ib"><X size={20} /></button>
               </motion.div>
@@ -211,7 +222,7 @@ export function ChatBuddy() {
             <AnimatePresence>
               {menu && (
                 <motion.div key="more" className="cb-menu" initial={{ opacity: 0, transform: 'translateY(-6px) scale(.96)' }} animate={{ opacity: 1, transform: 'translateY(0px) scale(1)' }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.28, ease: EXHALE }}>
-                  <button type="button" onClick={() => { setFaq(true); setMenu(false) }}>Common questions</button>
+                  <button type="button" onClick={goQuestions}>Common questions</button>
                   <Link to="/companion" state={{ carry: true }}>Open the full page</Link>
                   {msgs.length > 1 && <button type="button" onClick={again}>Start again</button>}
                 </motion.div>
@@ -224,20 +235,31 @@ export function ChatBuddy() {
                     <motion.div className="cb-hi" variants={group}>
                       <motion.h2 variants={each}>What’s on your mind?</motion.h2>
                       <motion.p variants={each}>Write in English, Urdu or Roman Urdu.</motion.p>
+                      {msgs.length > 1 && <motion.button type="button" variants={each} onClick={() => { setHome(false); buzz('tick') }} className="cb-on">Carry on where we left off<ArrowRight size={15} aria-hidden="true" /></motion.button>}
                       <div className="cb-start">{STARTERS.map((q) => <motion.button key={q} type="button" variants={each} whileTap={{ scale: 0.96 }} onClick={() => send(q)}>{q}</motion.button>)}</div>
-                      <motion.button type="button" variants={each} onClick={() => { setFaq(true); buzz('tick') }} className="cb-ask">Common questions<ArrowRight size={16} aria-hidden="true" /></motion.button>
+                      <motion.div variants={each} className="cb-ways">
+                        <button type="button" onClick={goQuestions}><span className="cb-pane"><MatterArt k="learn" /></span>Common questions</button>
+                        <button type="button" onClick={help.reset}><span className="cb-pane"><ResetPane /></span>One-minute reset</button>
+                        <button type="button" onClick={help.open}><span className="cb-pane"><MatterArt k="friends" /></span>Talk to a person</button>
+                      </motion.div>
                     </motion.div>
                   )}
                   {talking && msgs.map((m) => m.id !== 'hello' && (
-                    <motion.div key={m.id} data-msg data-me={m.from === 'me' || undefined} className={m.from === 'me' ? 'cb-me' : 'cb-it'}
+                    <motion.div key={m.id} data-msg data-me={m.from === 'me' || undefined} className={m.from === 'me' ? 'cb-me' : 'cb-it'} data-new={m.id === fresh.current || undefined}
                       initial={shown.current ? { opacity: 0, y: still ? 0 : m.from === 'me' ? 26 : 10 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EXHALE }}>
                       <p className="cb-say" dir={m.from === 'me' ? 'auto' : undefined}>{m.text}</p>
                       {m.crisis && <div className="cb-crisis"><CrisisCard compact /></div>}
                       {m.from === 'bot' && <BotExtras m={m.id === lastBot ? m : { ...m, chips: undefined }} onSay={send} small />}
+                      {m.id === lastBot && !m.crisis && !thinking && (
+                        <div className="cb-act">
+                          {m.faq && <button type="button" onClick={goBack} className="cb-more"><ChevronLeft size={16} aria-hidden="true" />More questions</button>}
+                          <SayIt key={m.id} /><SaveToHope key={`k${m.id}`} text={m.text} />
+                        </div>
+                      )}
                     </motion.div>
                   ))}
-                  {stream !== null && <div className="cb-it"><p className="cb-say">{stream}</p></div>}
-                  {thinking && <div className="cb-it"><span className="cb-say cb-dots" role="status" aria-label="thinking…"><i /><i /><i /></span></div>}
+                  {stream !== null && <div className="cb-it"><p className="cb-say">{stream}<i className="cb-caret" aria-hidden="true" /></p></div>}
+                  {thinking && <Waiting />}
                   <div ref={tail} aria-hidden="true" />
                 </div>
                 {crisis && !msgs[msgs.length - 1]?.crisis && !thinking && <div className="cb-now"><span>Want to talk to a person?</span><button type="button" onClick={help.open} className="btn btn-alert">Help now</button></div>}
@@ -250,8 +272,8 @@ export function ChatBuddy() {
               <AnimatePresence>
                 {faq && (
                   <motion.div key="faq" className="cb-faq" initial={{ opacity: 0, x: still ? 0 : 36 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: still ? 0 : 36, transition: { duration: 0.22 } }} transition={{ duration: 0.42, ease: EXHALE }}>
-                    <button type="button" onClick={() => { setFaq(false); buzz('tick') }} className="cb-back"><ChevronLeft size={20} aria-hidden="true" />Common questions</button>
-                    <Suspense fallback={<div className="h-40" />}><FaqBrowser onAsk={ask} compact /></Suspense>
+                    <h2 className="cb-qh">Common questions</h2>
+                    <Suspense fallback={<div className="h-40" />}><FaqBrowser onAsk={ask} compact memo={memo.current} read={new Set(msgs.filter((m) => m.from === 'me').map((m) => m.text))} /></Suspense>
                   </motion.div>
                 )}
               </AnimatePresence>

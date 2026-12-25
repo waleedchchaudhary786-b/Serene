@@ -3,14 +3,13 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence } from 'motion/react'
 import { motion } from '../utils/loop'
 import { Link, useLocation } from 'react-router-dom'
-import { ArrowUp, ShieldCheck, Trash2, Heart, Phone } from 'lucide-react'
-import { local } from '../services/store'
+import { ArrowUp, ShieldCheck, Trash2, Phone } from 'lucide-react'
 import { TALK } from '../data/helplines'
 import { openStatus } from '../services/care'
 import { buzz } from '../native'
 import { CrisisCard } from '../components/CrisisCard'
 import { EXHALE, FLOAT } from '../utils/motion'
-import { BotExtras, faqMsgs } from '../components/chat/ChatBits'
+import { BotExtras, SaveToHope, faqMsgs } from '../components/chat/ChatBits'
 import { FaqBrowser } from '../components/chat/FaqBrowser'
 import { HelpCircle } from 'lucide-react'
 import { BuddyFace } from '../components/chat/Face'
@@ -118,20 +117,6 @@ function HumanBar() {
         <Link to="/safe" className="btn h-10 bg-[#0f1514] px-3 text-[0.85rem] text-[#ece6d2] no-underline">I’m not safe</Link>
       </div>
     </motion.div>
-  )
-}
-
-function SaveToHope({ text }: { text: string }) {
-  const [saved, setSaved] = useState(false)
-  return (
-    <button type="button" aria-label="Keep this in my hope box" title="Keep this in my hope box" onClick={() => {
-      if (saved) return
-      const items = local.get<{ id: string; kind: string; text: string }[]>('hope-box', [])
-      local.set('hope-box', [{ id: crypto.randomUUID(), kind: 'words', text }, ...items]); setSaved(true); buzz('done')
-    }} className="tap inline-flex items-center gap-1.5 rounded-full px-2 text-[0.78rem] text-muted hover:text-accent">
-      <motion.span animate={saved ? { scale: [1, 1.5, 1] } : {}} transition={{ duration: 0.5 }} className="inline-flex"><Heart size={14} fill={saved ? 'currentColor' : 'none'} className={saved ? 'text-alert' : ''} /></motion.span>
-      {saved ? 'In your hope box' : 'Keep'}
-    </button>
   )
 }
 

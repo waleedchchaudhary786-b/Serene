@@ -1,4 +1,10 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { motion } from 'motion/react'
+import { Heart, Square, Volume2 } from 'lucide-react'
+import { local } from '../../services/store'
+import { buzz } from '../../native'
+import { useLang } from '../../i18n/lang'
 import type { Faq } from '../../data/faq'
 import { SourceTag } from '../SourceTag'
 import type { Msg } from '../../utils/companion'
@@ -22,5 +28,37 @@ export function BotExtras({ m, onSay, small = false }: { m: Msg; onSay?: (s: str
 
 export const faqMsgs = (f: Faq): Msg[] => [
   { id: crypto.randomUUID(), from: 'me', text: f.q },
-  { id: crypto.randomUUID(), from: 'bot', text: f.a, chips: f.chips, src: f.src },
+  { id: crypto.randomUUID(), from: 'bot', text: f.a, chips: f.chips, src: f.src, faq: true },
 ]
+
+/** Keeps a kind sentence for a hard day. */
+export function SaveToHope({ text }: { text: string }) {
+  const [saved, setSaved] = useState(false)
+  return (
+    <button type="button" aria-label="Keep this in my hope box" title="Keep this in my hope box" onClick={() => {
+      if (saved) return
+      const items = local.get<{ id: string; kind: string; text: string }[]>('hope-box', [])
+      local.set('hope-box', [{ id: crypto.randomUUID(), kind: 'words', text }, ...items]); setSaved(true); buzz('done')
+    }} className="tap inline-flex items-center gap-1.5 rounded-full px-2 text-[0.78rem] text-muted hover:text-accent">
+      <motion.span animate={saved ? { scale: [1, 1.5, 1] } : {}} transition={{ duration: 0.5 }} className="inline-flex"><Heart size={14} fill={saved ? 'currentColor' : 'none'} className={saved ? 'text-alert' : ''} /></motion.span>
+      {saved ? 'In your hope box' : 'Keep'}
+    </button>
+  )
+}
+
+const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null
+/** Reads one reply out loud with the voice already on the phone. Only there when the phone has a voice for this language. */
+export function SayIt() {
+  const { lang } = useLang()
+  const [voices, setVoices] = useState(() => synth?.getVoices() ?? []), [on, setOn] = useState(false)
+  useEffect(() => { if (!synth) return; const f = () => setVoices(synth.getVoices()); f(); synth.addEventListener?.('voiceschanged', f); return () => { synth.removeEventListener?.('voiceschanged', f); synth.cancel() } }, [])
+  const mine = voices.filter((v) => v.lang.toLowerCase().startsWith(lang)), voice = mine.find((v) => v.localService) ?? mine[0]
+  if (!synth || !voice) return null
+  const go = (e: React.MouseEvent) => {
+    synth.cancel(); if (on) { setOn(false); return }
+    // what is on screen is read, so the Urdu page is read in Urdu
+    const u = new SpeechSynthesisUtterance((e.currentTarget.closest('[data-msg]')?.querySelector('.cb-say') as HTMLElement | null)?.innerText ?? '')
+    u.voice = voice; u.lang = voice.lang; u.rate = 0.92; u.onend = u.onerror = () => setOn(false); setOn(true); buzz('tick'); synth.speak(u)
+  }
+  return <button type="button" onClick={go} aria-pressed={on} className="tap inline-flex items-center gap-1.5 rounded-full px-2 text-[0.78rem] text-muted hover:text-accent">{on ? <Square size={12} fill="currentColor" /> : <Volume2 size={15} />}{on ? 'Stop' : 'Listen'}</button>
+}

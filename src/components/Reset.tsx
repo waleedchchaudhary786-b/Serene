@@ -85,7 +85,7 @@ export function Reset({ open, onClose }: { open: boolean; onClose: () => void })
   const night = useTheme().theme === 'night' // after dark it is Mahtab, the moon, who climbs
   const turn = reduce ? { duration: 0 } : { duration: step.kind === 'in' || step.kind === 'out' ? step.len : 3, ease: 'easeInOut' as const }
   // the whole minute lifts the face from behind the hill; each breath in lifts it a little more, each breath out lets it down
-  const climb = done ? 1 : (step.at + step.len) / TOTAL, sunY = done ? -17 : 12 - climb * 44 - (step.kind === 'in' ? 10 : 0)
+  const climb = done ? 1 : (step.at + step.len) / TOTAL, sunY = done ? -56 : -46 - climb * 10 - (step.kind === 'in' ? 10 : 0)
   const count = step.kind === 'see' ? 3 : 0
   const say = done ? 'That was one minute.' : step.kind === 'kind' ? kind : step.text
 

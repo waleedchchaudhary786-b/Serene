@@ -7,7 +7,7 @@ import { ROMAN_REPLIES, hasWord, isRoman, romanTheme } from './roman'
 import { matchFaq } from '../data/faq'
 import { accessToken, anonKey } from '../services/supabase'
 
-export type Msg = { id: string; from: 'me' | 'bot'; text: string; crisis?: boolean; chips?: { label: string; to?: string; state?: object; say?: string }[]; src?: string[] }
+export type Msg = { id: string; from: 'me' | 'bot'; text: string; crisis?: boolean; chips?: { label: string; to?: string; state?: object; say?: string }[]; src?: string[]; faq?: boolean }
 
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]
 const has = (t: string, words: string[]) => words.some((w) => hasWord(t, w))

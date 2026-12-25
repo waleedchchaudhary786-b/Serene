@@ -2,7 +2,7 @@ import { MeetKiran } from '../components/chat/MeetKiran'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence } from 'motion/react'
 import { motion } from '../utils/loop'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { ArrowUp, ShieldCheck, Trash2, Heart, Phone } from 'lucide-react'
 import { local } from '../services/store'
 import { TALK } from '../data/helplines'
@@ -18,7 +18,7 @@ import { LivelyFace } from '../components/chat/LivelyFace'
 import { BuddyName } from '../components/chat/BuddyName'
 import { useBuddyName } from '../services/buddyName'
 import { setMood, useMood, flashFace } from '../services/buddyMood'
-import { aiMode, openingMessage, reply } from '../utils/companion'
+import { aiMode, openingMessage, reply, type Msg } from '../utils/companion'
 
 const FAQ_SAFE = new Set(['I’m thinking about ending my life. What do I do?', 'I’ve hurt myself. What should I do?'])
 const TOPICS = ['sleep', 'worry', 'studies', 'family', 'loneliness', 'feeling low', 'anger', 'relationships', 'health']
@@ -140,7 +140,12 @@ const STARTERS = ['My mind won’t stop racing', 'I can’t sleep and it’s lat
 
 export default function Companion() {
   let who = useBuddyName(),
-    [msgs, setMsgs] = useState([openingMessage()]),
+    // coming from the small chat in the corner, the conversation comes along
+    carried = (useLocation().state as { carry?: boolean } | null)?.carry,
+    [msgs, setMsgs] = useState<Msg[]>(() => {
+      if (carried) try { const m = JSON.parse(sessionStorage.getItem('sukoon-buddy') || '[]') as Msg[]; if (m.length > 1) return m } catch { /* private mode */ }
+      return [openingMessage()]
+    }),
     [text, setText] = useState(''),
     [thinking, setThinking] = useState(false),
     crisis = useMood().crisis,

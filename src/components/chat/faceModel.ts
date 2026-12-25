@@ -22,7 +22,7 @@ export const LOOKS: Record<Expression, Look> = {
 }
 // the sun's own colours, from a light day to a heavy one
 export const SUN = ['#f9b52e', '#f6a333', '#f08f35', '#e77a33'], SUN_RAY = '#f8a92c', SUN_GOLD = '#ffd866'
-export const INK = '#1d2320', LIGHT = '#fff4df', PEACH = '#f2c08e', MOON = '#d3d9e2', MOONLIGHT = '#f8fafd'
+export const INK = '#1d2320', LIGHT = '#fff4df', PEACH = '#f2c08e', MOON = '#e3e1e6', MOONLIGHT = '#f8fafd'
 // at night: stars that replace the rays (angle, radius, size), specks of stardust, the moon's dark seas and its craters
 export const STARS = [[-80, 50, 1], [-35, 47, 0.6], [5, 53, 0.8], [40, 48, 0.55], [80, 52, 0.9], [125, 47, 0.6], [165, 51, 0.75], [205, 48, 0.5], [245, 53, 0.85], [290, 47, 0.6]]
 // sun surface: granulation cells, the bright spots of a simmering surface (deterministic so every face matches)

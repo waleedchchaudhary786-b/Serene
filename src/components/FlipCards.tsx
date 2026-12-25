@@ -7,10 +7,10 @@ import { SourceTag } from './SourceTag'
 type Item = [string, string, string[]?]
 
 /** Front and back cards. Tap anywhere on a card to turn it, and anywhere again to turn it back. Defaults to myth / fact. */
-export function FlipCards({ items, labels = ['myth', 'fact'] }: { items: Item[]; labels?: [string, string] }) {
+export function FlipCards({ items, labels = ['myth', 'fact'], tones = [0, 1, 2, 3] }: { items: Item[]; labels?: [string, string]; tones?: number[] }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      {items.map((it, i) => <Card key={it[0]} it={it} i={i} labels={labels} />)}
+      {items.map((it, i) => <Card key={it[0]} it={it} i={i} labels={labels} tone={tones[i % tones.length]} />)}
     </div>
   )
 }
@@ -21,6 +21,8 @@ const SIDES = [
   { bg: '#e6b98f', fg: '#2a1a12', far: '#d59a6b', near: '#b9703f', sun: '#fbeacb', cloud: '#f3d6b4' },
   { bg: '#c9d3c6', fg: '#1d2320', far: '#a9bcab', near: '#7f9c8a', sun: '#f6c792', cloud: '#eef0e6' },
   { bg: '#a5472d', fg: '#fff3e6', far: '#b95b3c', near: '#863621', sun: '#f7cf95', cloud: '#cf8060' },
+  { bg: '#33466b', fg: '#f3ecdf', far: '#46597f', near: '#263655', sun: '#fbe6c2', cloud: '#7489ab' },
+  { bg: '#dba84f', fg: '#2a1a12', far: '#c58e3b', near: '#9c6a28', sun: '#fdf0cf', cloud: '#f0cd8e' },
 ]
 function Scape({ c, clear }: { c: (typeof SIDES)[number]; clear?: boolean }) {
   return (
@@ -33,9 +35,9 @@ function Scape({ c, clear }: { c: (typeof SIDES)[number]; clear?: boolean }) {
   )
 }
 
-function Card({ it: [front, back, ids], i, labels }: { it: Item; i: number; labels: [string, string] }) {
+function Card({ it: [front, back, ids], i, labels, tone }: { it: Item; i: number; labels: [string, string]; tone: number }) {
   const [f, set] = useState(false)
-  const reduce = useReducedMotion(), c = SIDES[i % SIDES.length]
+  const reduce = useReducedMotion(), c = SIDES[tone]
   const quoted = /^[“"]/.test(front) // some lines already carry their own marks
   const turned = useRef(false)
   const setF = (v: boolean) => { turned.current = true; set(v); buzz('tick') }

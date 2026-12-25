@@ -21,7 +21,7 @@ import { Play, Pause, RotateCcw } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
 import { RoomHero } from '../components/RoomHero'
-import { EXHALE } from '../utils/motion'
+import { EXHALE, LIQUID } from '../utils/motion'
 import { Soundscape } from '../sections/Soundscape'
 import { SourceTag } from '../components/SourceTag'
 import { NextRoom } from '../components/NextRoom'
@@ -36,65 +36,152 @@ const PATTERNS: Record<string, { name: string; note: string; src: string[]; phas
 }
 
 function Breathe() {
-  const [pat, setPat] = useState<keyof typeof PATTERNS>('sigh')
-  const [run, setRun] = useState(false)
-  const [i, setI] = useState(0)
-  const [t, setT] = useState(0)
-  const [rounds, setRounds] = useState(0)
-  const reduce = useReducedMotion()
-  const P = PATTERNS[pat].phases
-  const ph = P[i]
-
-  useEffect(() => { setRun(false); setI(0); setT(0); setRounds(0) }, [pat])
-  // A physical cue at each change, so eyes can close; and the screen stays awake while breathing.
-  useEffect(() => { if (!run) return; buzzBreath(P[i].k, P[i].s); return stopBuzz }, [run, i, P])
-  useEffect(() => { holdAwake(run); return () => { holdAwake(false) } }, [run])
-  useEffect(() => {
-    if (!run) return
-    const id = setInterval(() => {
-      setT((x) => {
-        if (x + 1 < P[i].s) return x + 1
-        const n = (i + 1) % P.length
-        if (n === 0) setRounds((r) => { if (r + 1 === 3) { markShowedUp('breathe'); buzz('done') } return r + 1 })
-        setI(n); return 0
-      })
-    }, 1000)
-    return () => clearInterval(id)
-  }, [run, i, P])
-
-  const big = run && (ph.k === 'in' || ph.k === 'hold')
-  const progress = (t + 1) / ph.s
+  let [pat, setPat] = useState('sigh'),
+    [run, setRun] = useState(false),
+    [i, setI] = useState(0),
+    [t, setT] = useState(0),
+    [rounds, setRounds] = useState(0),
+    reduce = useReducedMotion(),
+    P = PATTERNS[pat].phases,
+    ph = P[i]
+  ;useEffect(() => {
+    setRun(false), setI(0), setT(0), setRounds(0)
+  }, [pat]),
+    useEffect(() => {
+      if (run) return buzzBreath(P[i].k, P[i].s), stopBuzz
+    }, [run, i, P]),
+    useEffect(
+      () => (
+        holdAwake(run),
+        () => {
+          holdAwake(false)
+        }
+      ),
+      [run]
+    ),
+    useEffect(() => {
+      if (!run) return
+      let id = setInterval(() => {
+        setT((x) => {
+          if (x + 1 < P[i].s) return x + 1
+          let n = (i + 1) % P.length
+          return n === 0 && setRounds((r) => (r + 1 === 3 && (markShowedUp('breathe'), buzz('done')), r + 1)), setI(n), 0
+        })
+      }, 1e3)
+      return () => clearInterval(id)
+    }, [run, i, P])
+  let big = run && (ph.k === 'in' || ph.k === 'hold'),
+    progress = (t + 1) / ph.s
   return (
     <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
       <div>
-        <div className="flex flex-wrap gap-2">
+        <div
+          role="group"
+          aria-label="Breathe"
+          className="relative flex flex-wrap rounded-[1.75rem] border border-line bg-surface/82 shadow-[0_10px_40px_-18px_rgba(20,25,22,0.35)] backdrop-blur-md"
+          style={{ isolation: 'isolate', width: 'fit-content', maxWidth: '100%', padding: 4, gap: 2 }}
+        >
           {Object.entries(PATTERNS).map(([k, v]) => (
-            <button key={k} onClick={() => setPat(k)} className={`tap rounded-full border px-4 text-[0.95rem] transition-colors duration-500 ${pat === k ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}>{v.name}</button>
+            <button
+              key={k}
+              type="button"
+              aria-pressed={pat === k}
+              onClick={() => setPat(k)}
+              style={{ animation: 'none', flex: '1 1 auto', paddingInline: 'clamp(.45rem,2.4vw,1.15rem)', fontSize: 'clamp(.8rem,3.9vw,.95rem)' }}
+              className={`tap relative rounded-full whitespace-nowrap transition-colors duration-500 ${pat === k ? 'text-on-accent' : 'text-ink/[0.88] hover:text-ink'}`}
+            >
+              {pat === k && (
+                <motion.span layoutId="breath-pill" aria-hidden="true" className="pointer-events-none absolute inset-0" transition={reduce ? { duration: 0 } : LIQUID}>
+                  <span className="drop block h-full w-full rounded-full bg-accent" />
+                </motion.span>
+              )}
+              <span className="relative" style={{ zIndex: 1 }}>
+                {v.name}
+              </span>
+            </button>
           ))}
         </div>
-        <p className="mt-5 text-[1.1rem]">{PATTERNS[pat].note} <SourceTag ids={PATTERNS[pat].src} /></p>
-        <div className="mt-6 flex gap-2">
-          <button onClick={() => setRun((r) => !r)} className="btn btn-accent h-14 px-7">{run ? <><Pause size={18} />Pause</> : <><Play size={18} />Begin</>}</button>
-          <button onClick={() => { setRun(false); setI(0); setT(0); setRounds(0) }} className="btn btn-ghost h-14" aria-label="Reset"><RotateCcw size={18} /></button>
+        <div className="mt-5 text-[1.1rem]" style={{ display: 'grid' }}>
+          {Object.entries(PATTERNS).map(([t, n]) => (
+            <p
+              key={t}
+              style={{
+                gridArea: '1 / 1',
+                opacity: +(pat === t),
+                visibility: pat === t ? 'visible' : 'hidden',
+                transition: pat === t && !reduce ? 'opacity .5s var(--ease-exhale) .08s' : 'none',
+              }}
+            >
+              {n.note} <SourceTag ids={n.src} />
+            </p>
+          ))}
         </div>
-        <p className="label mt-6">rounds completed · {rounds}</p>
+        <div className="mt-6 flex gap-2">
+          <button onClick={() => setRun((r) => !r)} className="btn btn-accent h-14 px-7">
+            {run ? (
+              <>
+                <Pause size={18} />
+                Pause
+              </>
+            ) : (
+              <>
+                <Play size={18} />
+                Begin
+              </>
+            )}
+          </button>
+          <button
+            onClick={() => {
+              setRun(false), setI(0), setT(0), setRounds(0)
+            }}
+            className="btn btn-ghost h-14"
+            aria-label="Reset"
+          >
+            <RotateCcw size={18} />
+          </button>
+        </div>
+        <p className="label mt-6">
+          {'rounds completed · '}
+          {rounds}
+        </p>
         <p className="mt-2 text-[0.92rem] text-muted">If you feel light-headed, stop and breathe normally.</p>
-        <p className="touch-only mt-2 text-[0.92rem] text-muted">On most Android phones you can close your eyes and follow the vibration: it grows as you breathe in and fades as you breathe out.</p>
+        <p className="touch-only mt-2 text-[0.92rem] text-muted">
+          On most Android phones you can close your eyes and follow the vibration: it grows as you breathe in and fades as you breathe out.
+        </p>
       </div>
       <div className="relative mx-auto grid aspect-square w-full max-w-[28rem] place-items-center" aria-live="polite">
         <svg viewBox="0 0 200 200" className="absolute inset-0 -rotate-90">
           <circle cx="100" cy="100" r="96" fill="none" stroke="var(--line)" strokeWidth="1.5" />
-          <motion.circle cx="100" cy="100" r="96" fill="none" stroke="var(--glow)" strokeWidth="2.5" strokeLinecap="round"
-            animate={{ pathLength: run ? progress : 0 }} transition={{ duration: 1, ease: 'linear' }} />
+          <motion.circle
+            cx="100"
+            cy="100"
+            r="96"
+            fill="none"
+            stroke="var(--glow)"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            animate={{ pathLength: run ? progress : 0 }}
+            transition={{ duration: 1, ease: 'linear' }}
+          />
         </svg>
-        {/* no orb: Kiran (or Mahtab at night) is the guide, swelling on the in-breath and blowing out slowly on the out-breath */}
         <div className="relative flex flex-col items-center text-center">
           <motion.div animate={reduce ? {} : { y: big ? -6 : 4 }} transition={{ duration: ph.k === 'hold' || ph.k === 'rest' ? 0.6 : ph.s, ease: [0.37, 0, 0.63, 1] }}>
-            <BuddyFace size={230} still force={!run ? (rounds >= 3 ? 'joy' : 'calm') : ph.k === 'in' ? 'inhale' : ph.k === 'out' ? 'exhale' : 'calm'}
-              breath={run && !reduce ? { phase: ph.k, s: ph.s } : undefined} />
+            <BuddyFace
+              size={230}
+              still
+              force={run ? (ph.k === 'in' ? 'inhale' : ph.k === 'out' ? 'exhale' : 'calm') : rounds >= 3 ? 'joy' : 'calm'}
+              breath={run && !reduce ? { phase: ph.k, s: ph.s } : void 0}
+            />
           </motion.div>
           <AnimatePresence mode="wait">
-            <motion.p key={run ? `${i}-${ph.label}` : 'idle'} initial={{ opacity: 0, filter: 'blur(8px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }} className="serif mt-2 text-[1.9rem]">
+            <motion.p
+              key={run ? `${i}-${ph.label}` : 'idle'}
+              initial={{ opacity: 0, filter: 'blur(8px)' }}
+              animate={{ opacity: 1, filter: 'blur(0px)' }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.6 }}
+              className="serif mt-2 text-[1.9rem]"
+            >
               {run ? ph.label : 'Press begin'}
             </motion.p>
           </AnimatePresence>

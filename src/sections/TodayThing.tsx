@@ -34,7 +34,7 @@ export function TodayThing() {
       <div className="relative mt-8 [perspective:1400px]">
         {/* the cards still to come, waiting behind */}
         {[2, 1].map((n) => <div key={n} aria-hidden="true" className="absolute inset-x-0 top-0 h-full rounded-[2.25rem] transition-colors duration-700" style={{ background: THINGS[(k + n) % THINGS.length].c, transform: `translateY(${n * 11}px) scale(${1 - n * 0.025})`, opacity: 0.55 / n }} />)}
-        <AnimatePresence mode="popLayout" initial={false}>
+        <AnimatePresence mode="popLayout">
           <motion.article key={k} initial={{ opacity: 0, y: reduce ? 0 : 26, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1, rotate: 0, x: 0 }} exit={{ opacity: 0, x: reduce ? 0 : dir * 160, rotate: reduce ? 0 : dir * 5 }} transition={{ duration: 0.65, ease: EXHALE }}
             className="relative grid min-h-[19rem] gap-8 overflow-hidden rounded-[2.25rem] p-7 sm:p-12 lg:grid-cols-[1.4fr_0.6fr] lg:items-end" style={{ background: x.c, color: x.fg, '--card': x.c } as React.CSSProperties}>
             <motion.span aria-hidden="true" className="absolute -top-32 -right-24 size-96 rounded-full border border-current opacity-15" initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={{ duration: 1.8, ease: EXHALE }} />

@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { SplitText, EXHALE } from '../utils/motion'
 import { WaterEdge } from './WaterEdge'
+import { useTheme } from '../theme/ThemeProvider'
+import { nightRooms } from '../sections/nightRooms'
 import { RoomWindow } from '../sections/RoomScene'
 
 /** True when the text colour is pale, which means the field behind it is dark (the navbar reads this to stay legible). */
@@ -16,7 +18,8 @@ export function RoomHero({ n, label, title, purpose, bg, fg, art, children }: {
   n: string; label: string; title: string; purpose: string; bg: string; fg: string
   art: 'understand' | 'loop' | 'toolkit' | 'lifestyle' | 'community'; children?: ReactNode
 }) {
-  const words = title.split(' ')
+  const words = title.split(' '), dark = useTheme().theme === 'night' ? nightRooms[`/${art}`] : undefined
+  if (dark) { bg = dark.bg; fg = dark.fg }
   return (
     <section data-tone={lightInk(fg) ? 'dark' : 'light'} className="relative overflow-hidden" style={{ background: bg, color: fg, ['--on-room' as string]: fg }}>
       <div className="relative mx-auto grid max-w-[84rem] items-end gap-8 px-5 pt-32 pb-0 sm:pt-40 lg:grid-cols-[1.25fr_0.75fr]">
@@ -33,7 +36,7 @@ export function RoomHero({ n, label, title, purpose, bg, fg, art, children }: {
           {children}
         </div>
         <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.3, ease: EXHALE, delay: 0.25 }} className="lg:justify-self-end">
-          <RoomWindow kind={art} bg={bg} fg={fg} className="mx-auto h-[13.2rem] w-full max-w-[34rem] sm:h-64 lg:h-[27rem] lg:w-[23rem]" />
+          <RoomWindow kind={art} scene={dark?.scene} bg={bg} fg={fg} className="mx-auto h-[13.2rem] w-full max-w-[34rem] sm:h-64 lg:h-[27rem] lg:w-[23rem]" />
         </motion.div>
       </div>
       <WaterEdge />

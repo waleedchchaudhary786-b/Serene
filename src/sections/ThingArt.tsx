@@ -57,7 +57,7 @@ const ART: Record<Thing, (l: boolean) => React.ReactNode> = {
     <>
       <circle cx="80" cy="84" r="52" /><path d="M34 34 l18 -14 M126 34 l-18 -14 M44 126 l-10 14 M116 126 l10 14" />
       <clipPath id="ta-wake"><circle cx="80" cy="84" r="49" /></clipPath>
-      <g clipPath="url(#ta-wake)"><motion.circle cx="80" cy="104" r="22" fill={C} fillOpacity=".55" stroke="none" animate={l ? { y: [22, 0, 0, 22] } : {}} transition={{ duration: 9, times: [0, 0.35, 0.8, 1], repeat: Infinity, ease: 'easeInOut' }} /><path d="M28 106 q26 -10 52 0 t52 0 V140 H28Z" fill={C} fillOpacity=".25" /></g>
+      <g clipPath="url(#ta-wake)"><motion.circle cx="80" cy="84" r="22" fill={C} fillOpacity=".4" stroke="none" animate={l ? { y: [42, 0, 0, 42] } : {}} transition={{ duration: 9, times: [0, 0.35, 0.8, 1], repeat: Infinity, ease: 'easeInOut' }} /><path d="M28 106 q26 -10 52 0 t52 0 V140 H28Z" fill={C} fillOpacity=".25" /></g>
       <path d="M80 84 V56 M80 84 l-18 10" strokeWidth="4" />
     </>
   ),

@@ -4,7 +4,7 @@ import { motion } from '../utils/loop'
 
 const DUR = 6.5
 
-function Lantern({ size = 80, flicker = true }: { size?: number; flicker?: boolean }) {
+export function Lantern({ size = 80, flicker = true }: { size?: number; flicker?: boolean }) {
   return (
     <svg width={size} height={size * 1.5} viewBox="0 0 80 120" className="overflow-visible">
       <defs>

@@ -175,67 +175,241 @@ function Room() {
   )
 }
 
-/* ── the note ──────────────────────────────────────────── */
-function Chips({ label, all, on, pick }: { label: string; all: string[]; on: string[]; pick: (x: string) => void }) {
+const noteTint: Record<string, string> = { feel: '#b04a2e', long: '#1d2b45', where: '#4e7565', want: '#c98b3f', own: '#2f5d50' }
+
+const noteDrawing: Record<string, React.ReactNode> = {
+    feel: <path d="M20 32C7 24 9 13 15.6 13C18.4 13 20 15.2 20 17C20 15.2 21.6 13 24.4 13C31 13 33 24 20 32Z" fill="#f6d9b0" />,
+    long: (
+      <>
+        <path d="M22 12A9.5 9.5 0 1 0 30 26A8.6 8.6 0 0 1 22 12Z" fill="#f4eccf" />
+        <circle cx="29" cy="15" r="1.2" fill="#f4eccf" />
+        <circle cx="32" cy="21" r=".8" fill="#f4eccf" />
+      </>
+    ),
+    where: (
+      <>
+        <circle cx="20" cy="17" r="6" fill="#f2b47e" />
+        <path d="M0 30C10 22 28 23 40 29V48H0Z" fill="#2f5d50" />
+        <path d="M17 48C11 42 27 39 22 34C19 31 19 29 21 26" fill="none" stroke="#f3ecdf" strokeWidth="2.4" strokeLinecap="round" />
+      </>
+    ),
+    want: (
+      <>
+        <path d="M12 40V21a8 8 0 0 1 16 0V40Z" fill="#fff3d6" />
+        <path d="M12 40V21a8 8 0 0 1 6-7.7V43Z" fill="#8d3a23" />
+        <circle cx="16" cy="29" r="1" fill="#f6d9b0" />
+      </>
+    ),
+    own: (
+      <>
+        <path d="M14 28L16 22L26.5 11.5L30.5 15.5L20 26Z" fill="#f3ecdf" />
+        <path d="M24 14L28 18L30.5 15.5L26.5 11.5Z" fill="#e8955a" />
+        <path d="M11 34C15 30 17 36 21 33S26 34 29 32" fill="none" stroke="#f3ecdf" strokeWidth="2" strokeLinecap="round" />
+      </>
+    ),
+  }
+
+function NoteArt({ k: e }: any) {
   return (
-    <fieldset><legend className="mb-2.5 font-semibold">{label}</legend>
-      <div className="flex flex-wrap gap-2">{all.map((x) => <button key={x} type="button" aria-pressed={on.includes(x)} onClick={() => { pick(x); buzz('tick') }} className={`tap rounded-full border px-4 text-[0.95rem] transition-colors duration-300 ${on.includes(x) ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface hover:border-ink/40'}`}>{x}</button>)}</div>
+    <span className="nt-arch" aria-hidden="true" style={{ background: noteTint[e] }}>
+      <svg viewBox="0 0 40 48">
+        {noteDrawing[e]}
+        <path d="M0 41C11 36 27 44 40 38V48H0Z" fill="#0f1c18" opacity=".22" />
+      </svg>
+    </span>
+  )
+}
+
+function NoteLand() {
+  return (
+    <span className="nt-land" aria-hidden="true">
+      <i className="nt-sun" />
+      {[
+        [8, 14],
+        [21, 7],
+        [37, 11],
+        [58, 5],
+        [70, 15],
+        [93, 30],
+        [5, 38],
+      ].map(([e, t], n) => (
+        <i key={n} className="nt-star" style={{ left: `${e}%`, top: `${t}%`, animationDelay: `${n * -0.7}s` }} />
+      ))}
+      <svg viewBox="0 0 1200 220" preserveAspectRatio="xMidYMax slice">
+        <path d="M0 122C150 74 330 96 520 122S860 70 1010 88S1160 104 1200 92V220H0Z" style={{ fill: 'var(--hill-2)' }} />
+        <path d="M0 152C190 118 380 156 600 146S980 112 1200 136V220H0Z" style={{ fill: 'var(--hill-3)' }} />
+        <path d="M0 192C220 168 430 198 660 186S1030 172 1200 184V220H0Z" style={{ fill: 'var(--hill-4)' }} />
+      </svg>
+    </span>
+  )
+}
+
+
+
+
+
+/* ── the note ──────────────────────────────────────────── */
+function Chips({ label, all, on, pick, art: i }: any) {
+  return (
+    <fieldset className="nt-row" data-on={on.some(Boolean) ? '' : void 0}>
+      <NoteArt k={i} />
+      <legend className="nt-q">{label}</legend>
+      <div className="flex flex-wrap gap-2">
+        {all.map((x: any) => (
+          <button
+            key={x}
+            type="button"
+            aria-pressed={on.includes(x)}
+            onClick={() => {
+              pick(x), buzz('tick')
+            }}
+            className={`tap rounded-full border px-4 text-[0.95rem] transition-colors duration-300 ${on.includes(x) ? 'border-accent bg-accent text-on-accent' : 'nt-chip'}`}
+          >
+            {x}
+          </button>
+        ))}
+      </div>
     </fieldset>
   )
 }
 
 function NoteMaker() {
-  const { t, lang } = useLang()
-  const reduce = useReducedMotion()
-  const [n, setN] = useState<Note>(() => ({ ...EMPTY, ...local.get<Partial<Note>>('care-note', {}) }))
-  const [copied, setCopied] = useState(false)
-  const save = (x: Note) => { setN(x); local.set('care-note', x) }
-  const flip = (k: 'feel' | 'where' | 'want') => (x: string) => save({ ...n, [k]: n[k].includes(x) ? n[k].filter((y) => y !== x) : [...n[k], x] })
-  const asks = local.get<string[]>('care-asks', [])
-  const and = lang === 'ur' ? '، ' : ', '
-  const rows: [string, string][] = ([
-    ['What I have been feeling', n.feel.map(t).join(and)], ['For how long', n.long ? t(n.long) : ''], ['It gets in the way of', n.where.map(t).join(and)],
-    ['What I would like', n.want.map(t).join(and)], ['In my own words', n.own.trim()], ['I want to ask', asks.map(t).join(' ')],
-  ] as [string, string][]).filter(([, v]) => v)
-  const first = t('This is hard to say out loud, so I wrote it down.')
-  const text = [first, ...rows.map(([k, v]) => `${t(k)}: ${v}`)].join('\n')
-  const dark = n.feel.includes('Thoughts of not wanting to be alive')
+  let { t, lang } = useLang(),
+    reduce = useReducedMotion(),
+    [n, setN] = useState<any>(() => ({ ...EMPTY, ...local.get('care-note', {}) })),
+    [copied, setCopied] = useState(false),
+    save = (x: any) => {
+      setN(x), local.set('care-note', x)
+    },
+    flip = (k: any) => (x: any) => save({ ...n, [k]: n[k].includes(x) ? n[k].filter((y: any) => y !== x) : [...n[k], x] }),
+    asks = local.get('care-asks', []),
+    and = lang === 'ur' ? '، ' : ', ',
+    rows = [
+      ['What I have been feeling', n.feel.map(t).join(and)],
+      ['For how long', n.long ? t(n.long) : ''],
+      ['It gets in the way of', n.where.map(t).join(and)],
+      ['What I would like', n.want.map(t).join(and)],
+      ['In my own words', n.own.trim()],
+      ['I want to ask', asks.map(t).join(' ')],
+    ].filter(([, v]) => v),
+    first = t('This is hard to say out loud, so I wrote it down.'),
+    text = [first, ...rows.map(([k, v]) => `${t(k)}: ${v}`)].join(`
+`),
+    dark = n.feel.includes('Thoughts of not wanting to be alive')
   return (
     <section id="note" className="scroll-mt-28" aria-labelledby="note-h" data-silent>
-      <h2 id="note-h" className="text-[2.2rem] sm:text-[3rem]">A note to take with you</h2>
+      <h2 id="note-h" className="text-[2.2rem] sm:text-[3rem]">
+        A note to take with you
+      </h2>
       <p className="mt-2 max-w-[60ch] text-muted">Minds go blank in waiting rooms. Tap what fits, then show the note or read it out. It is saved only on this phone.</p>
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <div className="space-y-6">
-          <Chips label="What have you been feeling?" all={FEEL} on={n.feel} pick={flip('feel')} />
-          <AnimatePresence initial={false}>{dark && (
-            <motion.div role="alert" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.5, ease: EXHALE }} className="rounded-[1.4rem] border border-alert/50 bg-surface p-5">
-              <p className="font-semibold">Thank you for saying that. Please don’t wait for an appointment.</p>
-              <p className="mt-1">Reach a person today. If you might act on these thoughts, call 1122 now.</p>
-              <Link to="/safe" className="btn btn-alert mt-4 no-underline">Get help now</Link>
-            </motion.div>
-          )}</AnimatePresence>
-          <Chips label="For how long?" all={LONG} on={[n.long]} pick={(x) => save({ ...n, long: n.long === x ? '' : x })} />
-          <Chips label="What does it get in the way of?" all={WHERE} on={n.where} pick={flip('where')} />
-          <Chips label="What would you like from them?" all={WANT} on={n.want} pick={flip('want')} />
-          <label className="block"><span className="mb-2.5 block font-semibold">Anything in your own words</span>
-            <textarea value={n.own} onChange={(e) => save({ ...n, own: e.target.value.slice(0, 400) })} rows={3} dir="auto" placeholder="Only if you want to" className="w-full rounded-2xl border border-line bg-surface p-4" /></label>
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_1fr]">
+        <div className="card p-5 sm:p-8">
+          <Chips art="feel" label="What have you been feeling?" all={FEEL} on={n.feel} pick={flip('feel')} />
+          <AnimatePresence initial={false}>
+            {dark && (
+              <motion.div
+                role="alert"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.5, ease: EXHALE }}
+                className="nt-alert rounded-[1.4rem] border border-alert/50 bg-surface p-5"
+              >
+                <p className="font-semibold">Thank you for saying that. Please don’t wait for an appointment.</p>
+                <p className="mt-1">Reach a person today. If you might act on these thoughts, call 1122 now.</p>
+                <Link to="/safe" className="btn btn-alert mt-4 no-underline">
+                  Get help now
+                </Link>
+              </motion.div>
+            )}
+          </AnimatePresence>
+          <Chips art="long" label="For how long?" all={LONG} on={[n.long]} pick={(x: any) => save({ ...n, long: n.long === x ? '' : x })} />
+          <Chips art="where" label="What does it get in the way of?" all={WHERE} on={n.where} pick={flip('where')} />
+          <Chips art="want" label="What would you like from them?" all={WANT} on={n.want} pick={flip('want')} />
+          <label className="nt-row" data-on={n.own.trim() ? '' : void 0}>
+            <NoteArt k="own" />
+            <span className="nt-q">Anything in your own words</span>
+            <textarea
+              value={n.own}
+              onChange={(e) => save({ ...n, own: e.target.value.slice(0, 400) })}
+              rows={3}
+              dir="auto"
+              placeholder="Only if you want to"
+              className="w-full rounded-2xl border border-line bg-surface p-4"
+            />
+          </label>
         </div>
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <motion.div layout={!reduce} transition={FLOAT} data-no-tr dir={lang === 'ur' ? 'rtl' : 'ltr'} className={`paper relative overflow-hidden rounded-[1.4rem] p-6 sm:p-8 ${lang === 'ur' ? 'font-urdu' : ''}`}>
-            <p className="serif text-[1.35rem] leading-snug">{first}</p>
+        <div className="nt-stage lg:sticky lg:top-28 lg:self-start">
+          <NoteLand />
+          <motion.div
+            layout={!reduce}
+            transition={FLOAT}
+            data-no-tr
+            dir={lang === 'ur' ? 'rtl' : 'ltr'}
+            className={`paper nt-paper relative overflow-hidden ${lang === 'ur' ? 'font-urdu' : ''}`}
+          >
+            <div className="nt-top">
+              <p className="serif text-[1.35rem] leading-snug">{first}</p>
+              <NoteArt k="where" />
+            </div>
             <AnimatePresence initial={false} mode="popLayout">
               {rows.map(([k, v]) => (
-                <motion.div key={k} layout={!reduce} initial={{ opacity: 0, x: reduce ? 0 : lang === 'ur' ? 18 : -18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ ...FLOAT, opacity: { duration: 0.3 } }} className="mt-4 border-t border-dashed border-[#1d2320]/20 pt-3">
-                  <p className="text-[0.88rem] font-semibold opacity-65">{t(k)}</p>
-                  <p className="mt-0.5 break-words" dir="auto">{v}</p>
+                <motion.div
+                  key={k}
+                  layout={!reduce}
+                  initial={{ opacity: 0, x: reduce ? 0 : lang === 'ur' ? 18 : -18 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ ...FLOAT, opacity: { duration: 0.3 } }}
+                  className="mt-4 border-t border-dashed border-[#1d2320]/20 pt-3"
+                >
+                  <p className="nt-key">{t(k)}</p>
+                  <p className="mt-0.5 break-words" dir="auto">
+                    {v}
+                  </p>
                 </motion.div>
               ))}
             </AnimatePresence>
+            {!rows.length && (
+              <div className="nt-blank" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </div>
+            )}
           </motion.div>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <button type="button" disabled={!rows.length} className="btn btn-accent disabled:opacity-40" onClick={async () => { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1600) } catch { /* blocked */ } }}>{copied ? <Check size={16} className="pop-in" aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied ? 'Copied' : 'Copy the note'}</button>
-            {rows.length > 0 && <a href={waHref(text)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost no-underline"><MessageCircle size={16} aria-hidden="true" />WhatsApp</a>}
-            {rows.length > 0 && <button type="button" className="btn btn-ghost" onClick={() => { save(EMPTY); local.set('care-asks', []) }}><RotateCcw size={16} aria-hidden="true" />Start again</button>}
+          <div className="nt-cap">
+            <button
+              type="button"
+              disabled={!rows.length}
+              className="btn btn-accent disabled:opacity-40"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(text), setCopied(true), setTimeout(() => setCopied(false), 1600)
+                } catch {}
+              }}
+            >
+              {copied ? <Check size={16} className="pop-in" aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+              {copied ? 'Copied' : 'Copy the note'}
+            </button>
+            {rows.length > 0 && (
+              <a href={waHref(text)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost no-underline">
+                <MessageCircle size={16} aria-hidden="true" />
+                WhatsApp
+              </a>
+            )}
+            {rows.length > 0 && (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => {
+                  save(EMPTY), local.set('care-asks', [])
+                }}
+              >
+                <RotateCcw size={16} aria-hidden="true" />
+                Start again
+              </button>
+            )}
           </div>
         </div>
       </div>

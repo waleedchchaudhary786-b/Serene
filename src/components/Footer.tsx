@@ -12,6 +12,7 @@ import { useScroll } from '../utils/scroll'
 import { NAV } from './nav'
 import { Reveal } from '../utils/motion'
 import { LanternTrail } from './LanternTrail'
+import { HelpBand } from '../sections/HelpBand'
 import { Skyline } from '../sections/Skyline'
 
 const COLS: [string, string, [string, string, string?][]][] = [
@@ -81,6 +82,7 @@ export function Footer() {
   return (
     <footer className="zone relative mt-auto overflow-hidden">
       <LanternTrail />
+      {pathname === '/' && <HelpBand />}
       <div className="mx-auto grid max-w-[84rem] gap-x-10 gap-y-12 px-5 pt-16 pb-12 lg:grid-cols-[1.25fr_2fr] lg:pt-20">
         <Reveal className="space-y-4">
           <p className="serif text-[2rem] leading-tight">{night ? 'Be gentle with yourself' : 'Go gently with yourself'} <span className="ital text-accent">{night ? 'tonight.' : 'today.'}</span></p>
@@ -104,7 +106,7 @@ export function Footer() {
           ))}
         </Reveal>
       </div>
-      <div className="relative border-t border-line"><Lockup />{pathname !== '/' && <Skyline />}</div>
+      <div className="relative border-t border-line"><Lockup /><Skyline /></div>
       {/* the water the sun rises over */}
       <WaterEdge color="color-mix(in oklab, var(--accent) 16%, var(--zone))" className="-mt-4 h-12 sm:h-16" />
       <div className="bg-[color-mix(in_oklab,var(--accent)_16%,var(--zone))]">

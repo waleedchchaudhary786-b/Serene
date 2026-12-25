@@ -1,3 +1,4 @@
+import { NavSky } from './NavSky'
 import { Ico, PLACE_ICON } from './Ico'
 import { useEffect, useState } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
@@ -100,8 +101,9 @@ export function Navbar() {
         className="fixed inset-x-0 top-0 z-50 px-2 pt-[calc(0.5rem+env(safe-area-inset-top))] sm:px-4 sm:pt-[calc(1rem+env(safe-area-inset-top))]">
         <nav aria-label="Main" data-tone-over={tone ?? undefined}
           style={!(solid || menu || loc.pathname === '/safe') && tone ? INK[tone] : undefined}
-          className={`mx-auto flex max-w-[84rem] items-center gap-1 rounded-full py-1.5 pr-1.5 pl-3 transition-[background-color,border-color,box-shadow,color] duration-500 ease-[var(--ease-exhale)] sm:pl-5
+          className={`nv-bar mx-auto flex max-w-[84rem] items-center gap-1 rounded-full py-1.5 pr-1.5 pl-3 transition-[background-color,border-color,box-shadow,color] duration-500 ease-[var(--ease-exhale)] sm:pl-5
             ${solid || menu || loc.pathname === '/safe' ? 'border border-line bg-surface/82 shadow-[0_10px_40px_-18px_rgba(20,25,22,0.35)] backdrop-blur-md' : 'border border-transparent'}`}>
+          <NavSky on={solid && !menu && loc.pathname !== '/safe'} />
           <span className="shrink-0"><Wordmark /></span>
           <ul className="mx-auto hidden items-center lg:flex">
             {NAV.map((n) => (
@@ -180,18 +182,26 @@ export function Navbar() {
             </ul>
             <motion.div className="menu-help" variants={later(0.5)}>
               <p className="label mb-3">get help</p>
-              <div className="grid grid-cols-3 gap-2">
-                {HELPLINES.filter((h) => h.kind === 'emergency').map((h) => (
-                  <a key={h.id} href={`tel:${h.tel}`} className="btn btn-alert flex-col gap-0 rounded-2xl py-2 no-underline">
-                    <span className="font-mono text-lg">{h.phone}</span><span className="text-[0.7rem] opacity-90">{h.name.split(' ')[0]}</span>
-                  </a>
-                ))}
+              <div className="mh-now">
+                <NavLink to={HELP[0][0]} onClick={() => setMenu(false)} className="mh-safe no-underline">
+                  <span className="mh-arch" aria-hidden="true"><Ico n={PLACE_ICON[HELP[0][0]]} size={24} /></span>
+                  <span className="min-w-0"><span className="mh-name serif block">{HELP[0][1]}</span><span className="menu-note mt-1 block text-[0.88rem] text-muted">{HELP[0][2]}</span></span>
+                </NavLink>
+                <div className="mh-calls">
+                  {HELPLINES.filter((h) => h.kind === 'emergency').map((h) => (
+                    <a key={h.id} href={`tel:${h.tel}`} className="btn btn-alert mh-call no-underline">
+                      <span className="mh-num serif">{h.phone}</span>
+                      <span className="mh-who"><Ico n="call" size={13} stroke={2.2} /><span>{h.name.split(' ')[0]}</span></span>
+                    </a>
+                  ))}
+                </div>
               </div>
               <ul className="menu-helps mt-2">
-                {HELP.map(([to, name, note, tone]) => (
+                {HELP.slice(1).map(([to, name, note, tone]) => (
                   <li key={to} className="border-b border-line">
-                    <NavLink to={to} onClick={() => setMenu(false)} className={({ isActive }) => `menu-row no-underline ${tone ?? (isActive ? 'text-accent' : 'text-ink')}`}>
-                      <span className="flex items-center gap-2 font-semibold">{name}{to !== '/safe' && <New to={to} seen={seen} />}</span><span className="menu-note block text-[0.85rem] text-muted">{note}</span>
+                    <NavLink to={to} onClick={() => setMenu(false)} className={({ isActive }) => `menu-row mh-row no-underline ${tone ?? (isActive ? 'text-accent' : 'text-ink')}`}>
+                      <span className={`mh-arch ${tone ?? 'text-accent'}`} aria-hidden="true"><Ico n={PLACE_ICON[to]} size={19} /></span>
+                      <span className="min-w-0"><span className="mh-name block font-semibold">{name}<New to={to} seen={seen} /></span><span className="menu-note block text-[0.85rem] text-muted">{note}</span></span>
                     </NavLink>
                   </li>
                 ))}

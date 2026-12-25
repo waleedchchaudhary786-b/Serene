@@ -8,7 +8,7 @@ import { BuddyFace } from '../components/chat/Face'
    window is small and opens as you come near; on the page itself the same landscape stands open at the top. */
 
 /** Marks the nearest .rm-card awake while enough of it can be seen, and lets the layers lean with the mouse. */
-function useAwake(open = 0.68) {
+function useAwake(open = 0.55) {
   const ref = useRef<HTMLSpanElement>(null)
   useEffect(() => {
     const card = ref.current?.closest<HTMLElement>('.rm-card')
@@ -80,13 +80,13 @@ function thread(root: HTMLElement) {
 }
 
 /** The view through the window. `n` draws the room's number in the sky, as the home cards do. */
-export function RoomView({ kind, n, fg, open }: { kind: SceneKind; n?: string; fg: string; open?: number }) {
+export function RoomView({ kind, n, fg, open, scene = kind }: { kind: SceneKind; n?: string; fg: string; open?: number; scene?: SceneKind }) {
   const ref = useAwake(open), id = useId().replace(/\W/g, '')
   const html = useMemo(() => {
-    const [top, foot, far, near] = SCENES[kind]
+    const [top, foot, far, near] = SCENES[scene]
     const num = n ? layer(9, `<text class="rm-num serif" x="380" y="208" text-anchor="end" stroke="${fg}">${n}</text>`) : ''
     return { __html: `<defs><linearGradient id="sky${id}" x1="0" y1="0" x2="0" y2="1"><stop offset=".2" stop-color="${top}"/><stop offset=".68" stop-color="${foot}"/></linearGradient></defs><rect x="-40" y="-40" width="480" height="400" fill="url(#sky${id})"/>${far}${num}${near}` }
-  }, [kind, n, fg, id])
+  }, [scene, n, fg, id])
   useEffect(() => (kind === 'understand' && ref.current ? thread(ref.current) : undefined), [kind, html, ref])
   return (
     <span ref={ref} className="rm-view" aria-hidden="true" data-no-tr>
@@ -97,8 +97,8 @@ export function RoomView({ kind, n, fg, open }: { kind: SceneKind; n?: string; f
 }
 
 /** A room's landscape in a standing arch, for the top of its page and wherever else the room is offered. */
-export function RoomWindow({ kind, bg, fg, className = '' }: { kind: SceneKind; bg: string; fg: string; className?: string }) {
-  return <span className={`rm-card arch ${className}`} style={{ '--rm': bg, '--on-room': fg, color: fg } as CSSProperties}><RoomView kind={kind} fg={fg} open={0.4} /></span>
+export function RoomWindow({ kind, bg, fg, scene, className = '' }: { kind: SceneKind; bg: string; fg: string; scene?: SceneKind; className?: string }) {
+  return <span className={`rm-card arch ${className}`} style={{ '--rm': bg, '--on-room': fg, color: fg } as CSSProperties}><RoomView kind={kind} scene={scene} fg={fg} open={0.4} /></span>
 }
 
 const pale = (hex: string) => { const n = parseInt(hex.slice(1), 16); return 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) > 150 }

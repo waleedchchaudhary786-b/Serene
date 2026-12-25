@@ -217,7 +217,7 @@ function Sleep() {
       <Section n={2} k="check in" title="Is this insomnia?"><SleepCheck /></Section>
       <Section n={3} k="build a bedtime" title="Work backwards from your alarm"><BedtimeBuilder /></Section>
       <Section n={4} k="sleep resets" title="What sleep specialists suggest">
-        <FlipCards labels={['reset', 'why it works']} items={[
+        <FlipCards labels={['reset', 'why it works']} tones={[0, 1, 2, 3, 4, 5]} items={[
           ['Same wake time, every day.', 'A fixed alarm, even after a bad night, is a core part of CBT-I, the treatment doctors’ guidelines recommend first for long-term insomnia.', ['acpCbti', 'cbti']],
           ['Can’t sleep? Get up.', 'If you are still awake after about 20 minutes, get up and do something relaxing. Go back when you feel sleepy.', ['healthGovSleep']],
           ['Worry earlier in the evening.', 'Moving worries to a set “worry time” reduced how long people spent worrying in several trials.', ['worryPost']],

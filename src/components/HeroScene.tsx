@@ -1,146 +1,191 @@
-import { useEffect, useRef } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 import { useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from 'motion/react'
 import { useScroll } from '../utils/scroll'
 import { motion, useRest } from '../utils/loop'
 import { useTheme } from '../theme/ThemeProvider'
 import { EXHALE, useMedia } from '../utils/motion'
+import { DEPTH, HILLS, heroArt, heroClouds, heroCraters, heroK, heroStars, heroSvg } from './heroLand'
 
-/* Hill silhouettes, back to front. Drawn wide (1600) so mouse drift never shows an edge. */
-const HILLS = [
-  'M-100 520 C 120 430 300 410 520 450 S 900 380 1120 420 S 1500 470 1700 430 V900 H-100Z',
-  'M-100 580 C 160 500 380 520 600 560 S 980 470 1220 520 S 1520 560 1700 520 V900 H-100Z',
-  'M-100 640 C 200 580 420 610 680 640 S 1060 570 1300 610 S 1560 650 1700 620 V900 H-100Z',
-  'M-100 710 C 240 660 520 700 760 720 S 1140 660 1400 690 S 1600 720 1700 700 V900 H-100Z',
-  'M-100 790 C 300 750 600 790 900 800 S 1400 760 1700 780 V900 H-100Z',
-]
-const DEPTH = [6, 12, 20, 30, 44]
-
-function Layer({ d, i, mx, my, scrollY, still }: { d: string; i: number; mx: MotionValue<number>; my: MotionValue<number>; scrollY: MotionValue<number>; still: boolean }) {
-  if (still) return <path d={d} style={{ fill: `var(--hill-${i + 1})` }} className="transition-[fill] duration-1000" />
-  return <MovingLayer d={d} i={i} mx={mx} my={my} scrollY={scrollY} />
-}
-function MovingLayer({ d, i, mx, my, scrollY }: { d: string; i: number; mx: MotionValue<number>; my: MotionValue<number>; scrollY: MotionValue<number> }) {
-  const x = useTransform(mx, (v) => v * DEPTH[i])
-  const yMouse = useTransform(my, (v) => v * DEPTH[i] * 0.35)
-  const yScroll = useTransform(scrollY, [0, 1], [0, -DEPTH[i] * 3.2])
-  const y = useTransform(() => yMouse.get() + yScroll.get())
-  return <motion.path d={d} style={{ x, y, fill: `var(--hill-${i + 1})` }} className="transition-[fill] duration-1000" />
-}
-
-const STARS = Array.from({ length: 46 }, (_, i) => ({ x: (i * 197) % 1600, y: (i * 89) % 380 + 20, r: i % 5 === 0 ? 1.8 : 1, d: (i % 7) * 0.7 }))
-const FLIES = Array.from({ length: 14 }, (_, i) => ({ x: 180 + ((i * 113) % 1200), y: 560 + ((i * 47) % 220), d: i * 0.6 }))
-
-export function HeroScene() {
-  const { theme } = useTheme()
-  const night = theme === 'night'
-  const reduce = useReducedMotion()
-  const ref = useRef<HTMLDivElement>(null)
-  useRest(ref)
-  const mx = useSpring(useMotionValue(0), { stiffness: 40, damping: 18 })
-  const my = useSpring(useMotionValue(0), { stiffness: 40, damping: 18 })
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const discY = useTransform(scrollYProgress, [0, 1], [0, 260])
-  const discScale = useTransform(scrollYProgress, [0, 1], [1, 1.25])
-  const phone = useMedia('(max-width: 640px)')
-  // Phones: moving each hill, a blurred mist and dozens of twinkles inside one big drawing meant repainting the whole
-  // scene on every scroll frame, which is what made scrolling jitter. There the scene is drawn still and slides as one
-  // piece (which the graphics chip does on its own), with fewer, lighter sparkles.
-  const touch = useMedia('(pointer: coarse)')
-  const sceneY = useTransform(scrollYProgress, [0, 1], [0, 140])
-  const D = phone ? { cx: 800, cy: 728, r: 70, h: 230 } : { cx: 1100, cy: 320, r: 92, h: 320 }
-
-  useEffect(() => {
-    if (reduce || !matchMedia('(pointer: fine)').matches) return
-    const on = (e: PointerEvent) => { mx.set(e.clientX / innerWidth - 0.5); my.set(e.clientY / innerHeight - 0.5) }
-    addEventListener('pointermove', on)
-    return () => removeEventListener('pointermove', on)
-  }, [mx, my, reduce])
-
-  const sun = (
-        <motion.g style={touch ? undefined : { y: discY, scale: discScale, transformOrigin: '50% 50%' }}>
-          <motion.g key={theme} initial={reduce ? false : { y: 320, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 2.2, ease: EXHALE, delay: 0.2 }}>
-            <motion.g style={{ transformOrigin: '50% 50%' }} animate={reduce || touch ? undefined : { scale: [1, 1.05, 1] }} transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}>
-              <circle cx={D.cx} cy={D.cy} r={D.h} fill="url(#halo)" />
-              <circle cx={D.cx} cy={D.cy} r={D.r} style={{ fill: 'var(--disc)' }} mask={night ? 'url(#moon)' : undefined} />
-            </motion.g>
-          </motion.g>
-        </motion.g>
-
+/** One hill with everything standing on it, on its own layer so the graphics chip moves it. */
+function Layer({ i, mx, my, scrollY }: { i: number; mx: MotionValue<number>; my: MotionValue<number>; scrollY: MotionValue<number> }) {
+  let x = useTransform(mx, (v) => v * DEPTH[i] * heroK()),
+    yMouse = useTransform(my, (v) => v * DEPTH[i] * 0.35),
+    yScroll = useTransform(scrollY, [0, 1], [0, -DEPTH[i] * 3.2]),
+    y = useTransform(() => (yMouse.get() + yScroll.get()) * heroK())
+  return (
+    <motion.div className="absolute inset-0" style={{ x, y, willChange: 'transform' }}>
+      {heroSvg(heroArt[i])}
+    </motion.div>
   )
+}
 
+const STARS = Array.from({ length: 46 }, (_, i) => ({ x: (i * 197) % 1600, y: ((i * 89) % 380) + 20, r: i % 5 == 0 ? 1.8 : 1, d: (i % 7) * 0.7 })),
+  FLIES = Array.from({ length: 14 }, (_, i) => ({ x: 180 + ((i * 113) % 1200), y: 560 + ((i * 47) % 220), d: i * 0.6 }))
+export function HeroScene() {
+  let { theme } = useTheme(),
+    night = theme === 'night',
+    reduce = useReducedMotion(),
+    ref = useRef<HTMLDivElement>(null)
+  useRest(ref)
+  let mx = useSpring(useMotionValue(0), { stiffness: 40, damping: 18 }),
+    my = useSpring(useMotionValue(0), { stiffness: 40, damping: 18 }),
+    { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] }),
+    glide = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: 0.4, restDelta: 1e-4, restSpeed: 1e-3 }),
+    q = reduce ? scrollYProgress : glide,
+    discY = useTransform(q, (e) => e * 260 * heroK()),
+    discScale = useTransform(q, [0, 1], [1, 1.25]),
+    phone = useMedia('(max-width: 640px)'),
+    touch = useMedia('(pointer: coarse)'),
+    sceneY = useTransform(q, [0, 1], [0, 140]),
+    D = phone ? { cx: 800, cy: 728, r: 70, h: 230 } : { cx: 1100, cy: 320, r: 92, h: 320 }
+  ;useEffect(() => {
+    if (reduce || !matchMedia('(pointer: fine)').matches) return
+    let on = (e: PointerEvent) => {
+      scrollY > innerHeight || (mx.set(e.clientX / innerWidth - 0.5), my.set(e.clientY / innerHeight - 0.5))
+    }
+    return addEventListener('pointermove', on), () => removeEventListener('pointermove', on)
+  }, [mx, my, reduce])
+  let disc = (
+      <motion.g key={theme} initial={!reduce && { y: 320, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 2.2, ease: EXHALE, delay: 0.2 }}>
+        <g>
+          <circle cx={D.cx} cy={D.cy} r={D.h} fill="url(#halo)" />
+          {!night && (
+            <g fill="none" style={{ stroke: 'var(--disc)' }} strokeLinecap="round">
+              <circle cx={D.cx} cy={D.cy} r={D.r * 1.24} strokeWidth="1.5" opacity=".4" />
+              <circle cx={D.cx} cy={D.cy} r={D.r * 1.5} strokeWidth="2.4" strokeDasharray=".1 13" opacity=".5" />
+            </g>
+          )}
+          {night && <circle cx={D.cx} cy={D.cy} r={D.r} style={{ fill: 'var(--disc)' }} opacity=".05" />}
+          <g mask={night ? 'url(#moon)' : undefined}>
+            <circle cx={D.cx} cy={D.cy} r={D.r} style={{ fill: 'var(--disc)' }} />
+            {night
+              ? heroCraters.map(([e, t, n], r) => <circle key={r} cx={D.cx + e * D.r} cy={D.cy + t * D.r} r={n * D.r} fill="#8f9a8c" opacity=".42" />)
+              : [0.8, 0.56].map((e) => <circle key={e} cx={D.cx} cy={D.cy} r={D.r * e} fill="#fff0d2" opacity=".14" />)}
+          </g>
+        </g>
+      </motion.g>
+    ),
+    sunAt = `calc(50% + ${(D.cx - 800) * heroK()}px) calc(100% - ${(900 - D.cy) * heroK()}px)`,
+    sun = touch ? (
+      disc
+    ) : (
+      <motion.div className="absolute inset-0" style={{ y: discY, scale: discScale, transformOrigin: sunAt, willChange: 'transform' }}>
+        <motion.div
+          className="absolute inset-0"
+          style={{ transformOrigin: sunAt }}
+          animate={reduce ? undefined : { scale: [1, 1.05, 1] }}
+          transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          {heroSvg(disc)}
+        </motion.div>
+      </motion.div>
+    )
   return (
     <div ref={ref} className="absolute inset-0 overflow-hidden" aria-hidden="true">
       <motion.div className="h-full w-full" style={touch && !reduce ? { y: sceneY, willChange: 'transform' } : undefined}>
-      <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" className="h-full w-full">
-        <defs>
-          <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" style={{ stopColor: 'var(--sky-1)' }} className="transition-all duration-1000" />
-            <stop offset=".55" style={{ stopColor: 'var(--sky-2)' }} />
-            <stop offset="1" style={{ stopColor: 'var(--sky-3)' }} />
-          </linearGradient>
-          <radialGradient id="mistg"><stop offset="0" style={{ stopColor: 'var(--surface)', stopOpacity: 0.7 }} /><stop offset="1" style={{ stopColor: 'var(--surface)', stopOpacity: 0 }} /></radialGradient>
-          <radialGradient id="halo">
-            <stop offset="0" style={{ stopColor: 'var(--disc-halo)', stopOpacity: 0.55 }} />
-            <stop offset=".45" style={{ stopColor: 'var(--disc-halo)', stopOpacity: 0.16 }} />
-            <stop offset="1" style={{ stopColor: 'var(--disc-halo)', stopOpacity: 0 }} />
-          </radialGradient>
-          <mask id="moon"><rect width="1600" height="900" fill="#fff" /><circle cx={D.cx + D.r * 0.52} cy={D.cy - D.r * 0.22} r={D.r * 0.85} fill="#000" /></mask>
-          <filter id="soft"><feGaussianBlur stdDeviation="30" /></filter>
-          <linearGradient id="fadeBottom" x1="0" x2="0" y1="0" y2="1">
-            <stop offset=".72" style={{ stopColor: 'var(--bg)', stopOpacity: 0 }} />
-            <stop offset="1" style={{ stopColor: 'var(--bg)', stopOpacity: 1 }} />
-          </linearGradient>
-        </defs>
-
-        <rect width="1600" height="900" fill="url(#sky)" />
-
-        {/* stars (night) */}
-        {STARS.map((s, i) => (
-          <circle key={i} cx={s.x} cy={s.y} r={s.r} style={{ fill: 'var(--star)', animationDelay: `${s.d}s` }} className={`${!touch || i % 4 === 0 ? 'twinkle ' : ''}transition-[fill] duration-1000`} />
-        ))}
-
-        {!phone && sun}
-        {/* mist bands */}
-        {touch ? (
-          <g opacity={night ? 0.35 : 0.6}>
-            <ellipse cx="500" cy="500" rx="560" ry="70" fill="url(#mistg)" />
-            <ellipse cx="1200" cy="590" rx="640" ry="76" fill="url(#mistg)" />
-          </g>
-        ) : (
-          <g filter="url(#soft)" opacity={night ? 0.35 : 0.6}>
-            <ellipse cx="500" cy="500" rx="520" ry="40" style={{ fill: 'var(--surface)' }} className="mist-drift" />
-            <ellipse cx="1200" cy="590" rx="600" ry="46" style={{ fill: 'var(--surface)', animationDelay: '-20s' }} className="mist-drift" />
-          </g>
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" className="h-full w-full">
+          <defs>
+            <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" style={{ stopColor: 'var(--sky-1)' }} className="transition-all duration-1000" />
+              <stop offset=".55" style={{ stopColor: 'var(--sky-2)' }} />
+              <stop offset="1" style={{ stopColor: 'var(--sky-3)' }} />
+            </linearGradient>
+            <radialGradient id="mistg">
+              <stop offset="0" style={{ stopColor: 'var(--surface)', stopOpacity: 0.7 }} />
+              <stop offset="1" style={{ stopColor: 'var(--surface)', stopOpacity: 0 }} />
+            </radialGradient>
+            <radialGradient id="halo">
+              <stop offset="0" style={{ stopColor: 'var(--disc-halo)', stopOpacity: 0.55 }} />
+              <stop offset=".45" style={{ stopColor: 'var(--disc-halo)', stopOpacity: 0.16 }} />
+              <stop offset="1" style={{ stopColor: 'var(--disc-halo)', stopOpacity: 0 }} />
+            </radialGradient>
+            <mask id="moon">
+              <rect width="1600" height="900" fill="#fff" />
+              <circle cx={D.cx + D.r * 0.52} cy={D.cy - D.r * 0.22} r={D.r * 0.85} fill="#000" />
+            </mask>
+            <filter id="soft">
+              <feGaussianBlur stdDeviation="30" />
+            </filter>
+            <linearGradient id="fadeBottom" x1="0" x2="0" y1="0" y2="1">
+              <stop offset=".72" style={{ stopColor: 'var(--bg)', stopOpacity: 0 }} />
+              <stop offset="1" style={{ stopColor: 'var(--bg)', stopOpacity: 1 }} />
+            </linearGradient>
+          </defs>
+          <rect width="1600" height="900" fill="url(#sky)" />
+          {STARS.map((s, i) => (
+            <circle
+              key={i}
+              cx={s.x}
+              cy={s.y}
+              r={s.r}
+              style={{ fill: 'var(--star)', animationDelay: `${s.d}s` }}
+              className={`${night && i % (touch ? 4 : 3) == 0 ? 'twinkle ' : ''}transition-[fill] duration-1000`}
+            />
+          ))}
+        </svg>
+        {!phone && (touch ? heroSvg(sun) : sun)}
+        {heroSvg(
+          <Fragment>
+            {night ? heroStars : heroClouds}
+            <g opacity={night ? 0.35 : 0.6}>
+              <ellipse cx="500" cy="500" rx="560" ry="70" fill="url(#mistg)" className={touch ? undefined : 'mist-drift'} />
+              <ellipse cx="1200" cy="590" rx="640" ry="76" fill="url(#mistg)" style={{ animationDelay: '-20s' }} className={touch ? undefined : 'mist-drift'} />
+            </g>
+          </Fragment>
         )}
-
-        {HILLS.map((d, i) => (<g key={i}>{phone && i === 3 && sun}<Layer d={d} i={i} mx={mx} my={my} scrollY={scrollYProgress} still={touch} /></g>))}
-
-        {/* birds by day */}
-        {!night && (
-          <g style={{ stroke: 'var(--hill-5)' }} strokeWidth="2" fill="none" strokeLinecap="round" opacity=".55">
-            <path className="bird" d="M0 200 q8 -8 16 0 q8 -8 16 0" />
-            <path className="bird" style={{ animationDelay: '-12s' }} d="M0 250 q6 -6 12 0 q6 -6 12 0" />
-            <path className="bird" style={{ animationDelay: '-25s' }} d="M0 170 q7 -7 14 0 q7 -7 14 0" />
-          </g>
-        )}
-
-        {/* light motes by day */}
-        {!night && !reduce && FLIES.slice(0, touch ? 5 : FLIES.length).map((f, i) => (
-          <motion.circle key={`m${i}`} cx={f.x} cy={f.y - 120} r={i % 3 ? 1.6 : 2.4} style={{ fill: '#fff6e6' }}
-            initial={{ opacity: 0 }} animate={{ opacity: [0, 0.7, 0], y: [0, -60 - (i % 4) * 20], x: [0, (i % 2 ? 14 : -14)] }}
-            transition={{ duration: 9 + (i % 5), repeat: Infinity, delay: f.d * 1.3, ease: 'easeInOut' }} />
-        ))}
-
-        {/* fireflies by night */}
-        {night && FLIES.slice(0, touch ? 6 : FLIES.length).map((f, i) => (
-          <motion.circle key={i} cx={f.x} cy={f.y} r="2.4" style={{ fill: 'var(--firefly)', filter: touch ? undefined : 'drop-shadow(0 0 6px var(--firefly))' }}
-            initial={{ opacity: 0 }}
-            animate={reduce ? { opacity: 0.7 } : { opacity: [0, 0.9, 0], x: [0, 18, -10, 0], y: [0, -24, -8, 0] }}
-            transition={{ duration: 7 + (i % 4), repeat: Infinity, delay: f.d, ease: 'easeInOut' }} />
-        ))}
-
-        <rect width="1600" height="900" fill="url(#fadeBottom)" />
-      </svg>
+        {touch
+          ? heroSvg(
+              HILLS.map((_, i) => (
+                <g key={i}>
+                  {phone && i === 3 && sun}
+                  {heroArt[i]}
+                </g>
+              )),
+              { willChange: 'transform' }
+            )
+          : HILLS.map((_, i) => (
+              <Fragment key={i}>
+                {phone && i === 3 && sun}
+                <Layer i={i} mx={mx} my={my} scrollY={q} />
+              </Fragment>
+            ))}
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full">
+          {!night && (
+            <g style={{ stroke: 'var(--hill-5)' }} strokeWidth="2" fill="none" strokeLinecap="round" opacity=".55">
+              <path className="bird" d="M0 200 q8 -8 16 0 q8 -8 16 0" />
+              <path className="bird" style={{ animationDelay: '-12s' }} d="M0 250 q6 -6 12 0 q6 -6 12 0" />
+              <path className="bird" style={{ animationDelay: '-25s' }} d="M0 170 q7 -7 14 0 q7 -7 14 0" />
+            </g>
+          )}
+          {!night &&
+            !reduce &&
+            FLIES.slice(0, touch ? 5 : FLIES.length).map((f, i) => (
+              <motion.circle
+                key={`m${i}`}
+                cx={f.x}
+                cy={f.y - 120}
+                r={i % 3 ? 1.6 : 2.4}
+                style={{ fill: '#fff6e6' }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: [0, 0.7, 0], y: [0, -60 - (i % 4) * 20], x: [0, i % 2 ? 14 : -14] }}
+                transition={{ duration: 9 + (i % 5), repeat: Infinity, delay: f.d * 1.3, ease: 'easeInOut' }}
+              />
+            ))}
+          {night &&
+            FLIES.slice(0, touch ? 6 : FLIES.length).map((f, i) => (
+              <motion.circle
+                key={i}
+                cx={f.x}
+                cy={f.y}
+                r="2.4"
+                style={{ fill: 'var(--firefly)', stroke: 'var(--firefly)', strokeWidth: '9', strokeOpacity: 0.16 }}
+                initial={{ opacity: 0 }}
+                animate={reduce ? { opacity: 0.7 } : { opacity: [0, 0.9, 0], x: [0, 18, -10, 0], y: [0, -24, -8, 0] }}
+                transition={{ duration: 7 + (i % 4), repeat: Infinity, delay: f.d, ease: 'easeInOut' }}
+              />
+            ))}
+          <rect width="1600" height="900" fill="url(#fadeBottom)" />
+        </svg>
       </motion.div>
     </div>
   )

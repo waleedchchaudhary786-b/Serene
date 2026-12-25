@@ -1,3 +1,6 @@
+import { useTheme } from '../theme/ThemeProvider'
+import { nightRooms } from './nightRooms'
+import type { SceneKind } from './scenes'
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion, useTransform } from 'motion/react'
@@ -16,11 +19,12 @@ const ROOMS = [
   { to: '/community', n: '05', title: 'Community', kind: 'community', bg: '#1f3a33', fg: '#eae5d8', text: 'Small wins and a weekly check-in, written by people who get it. Gently moderated, kind by design.' },
 ] as const
 
-function Card({ r, i }: { r: typeof ROOMS[number]; i: number }) {
+function Card({ r: day, i }: { r: typeof ROOMS[number]; i: number }) {
+  const { theme } = useTheme(), r = (theme === 'night' ? { ...day, ...nightRooms[day.to] } : day) as { to: string; n: string; title: string; kind: SceneKind; bg: string; fg: string; text: string; scene?: SceneKind }
   return (
     <Link to={r.to} onClick={(e) => morphFrom(e.currentTarget, r.bg)} data-cursor="enter" className="rm-card group relative flex h-[min(34rem,52svh)] w-[min(26rem,78vw)] shrink-0 lg:h-[min(34rem,72vh)] flex-col overflow-hidden rounded-[2rem] p-7 no-underline sm:p-9"
       style={{ background: r.bg, color: r.fg, '--on-room': r.fg, '--rm': r.bg } as CSSProperties}>
-      <RoomView kind={r.kind} n={`0${i + 1}`} fg={r.fg} />
+      <RoomView kind={r.kind} scene={r.scene} n={`0${i + 1}`} fg={r.fg} />
       <div className="rm-head"><span className="font-mono text-sm">{r.n} / 05</span><ArrowCircle fg={r.fg} bg={r.bg} size={44} /></div>
       <h3 className="text-[2.2rem] sm:text-[3rem]"><span className="relative inline-block">{r.title}<Underline color={r.fg} /></span></h3>
       <p className="mt-2 text-[0.95rem] leading-relaxed opacity-85 sm:mt-3 sm:text-[1rem]">{r.text}</p>

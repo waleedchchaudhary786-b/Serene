@@ -8,7 +8,7 @@ import { ArrowCircle, GlowLight, Underline, glow } from '../components/ArrowCirc
 export function HelpBand() {
   const rows = HELPLINES.filter((h) => ['pk-1122', 'pk-1123', 'pk-rozan', 'pk-taskeen'].includes(h.id))
   return (
-    <section className="zone relative overflow-hidden py-20 sm:py-28" aria-labelledby="heavy">
+    <section className="relative overflow-hidden pt-16 pb-12 sm:pb-8" aria-labelledby="heavy">
       <div className="mx-auto max-w-[84rem] px-5">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>

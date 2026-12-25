@@ -7,7 +7,7 @@
    and four more for the answers on the home page: a night, one seedling, two lanterns side by side, two people under one umbrella.
    A scene is [top of the sky, foot of the sky, what is far away, what is near]. var(--rm) is the colour of the card or page it
    stands in, so the ground runs into it without an edge. */
-export type SceneKind = 'understand' | 'loop' | 'toolkit' | 'lifestyle' | 'community' | 'night' | 'seed' | 'near' | 'friend' | 'chai'
+export type SceneKind = 'understandNight' | 'lifestyleNight' | 'understand' | 'loop' | 'toolkit' | 'lifestyle' | 'community' | 'night' | 'seed' | 'near' | 'friend' | 'chai'
 
 /** A group that slides a little with the pointer: the larger z, the nearer it is. */
 export const layer = (z: number, s: string) => `<g class="rm-l" style="--z:${z}">${s}</g>`
@@ -30,6 +30,84 @@ export const SCENES: Record<SceneKind, [string, string, string, string]> = {
     layer(12,hill('#55836f',`M-40 228 C40 194 110 210 180 218 S320 188 440 212`))
     + layer(20,`<ellipse class="rm-mist" cx="120" cy="222" rx="150" ry="20" fill="url(#rm-mist)"/><path class="rm-thread rm-thread-glow"/><path class="rm-thread"/>${[0, 1].map(() => `<g class="rm-bead" opacity="0"><circle r="9" fill="#ffe3b8" opacity=".28"/><circle r="3.4" fill="#ffe3b8"/></g>`).join('')}<ellipse class="rm-mist rm-mist2" cx="300" cy="236" rx="140" ry="18" fill="url(#rm-mist)"/>`)
     + layer(26,hill('#3f7060',`M-40 250 C60 220 140 254 230 244 S360 220 440 240`))+ground],
+  // the same two places after dark, for the night theme
+  understandNight: [
+    '#0d1d22',
+    '#3f6f6c',
+    layer(
+    6,
+    `<defs><radialGradient id="rm-moonlight"><stop offset="0" stop-color="#f4e3b4" stop-opacity=".42"/><stop offset="1" stop-color="#f4e3b4" stop-opacity="0"/></radialGradient><radialGradient id="rm-nightmist"><stop offset="0" stop-color="#cfe0dc" stop-opacity=".3"/><stop offset="1" stop-color="#cfe0dc" stop-opacity="0"/></radialGradient></defs>${[
+    [52, 132],
+    [88, 96],
+    [124, 150],
+    [150, 84],
+    [246, 92],
+    [284, 138],
+    [322, 104],
+    [356, 150],
+    ]
+    .map(([e, t], n) => `<circle class="rm-star" style="--d:${n * -0.7}s" cx="${e}" cy="${t}" r="${n % 3 ? 1.5 : 2.1}" fill="#f4e3b4"/>`)
+    .join(
+    ''
+    )}<ellipse class="rm-dawn" cx="200" cy="180" rx="210" ry="115" fill="url(#rm-moonlight)"/><g class="rm-sun"><circle class="rm-halo" style="--d:.5s" cx="200" cy="214" r="62" fill="#f4e3b4" opacity=".08"/><circle class="rm-halo" cx="200" cy="214" r="43" fill="#f4e3b4" opacity=".14"/><circle cx="200" cy="214" r="27" fill="#f4e3b4"/><g fill="#cdb983" opacity=".55"><circle cx="191" cy="206" r="5.5"/><circle cx="208" cy="218" r="4"/><circle cx="196" cy="226" r="3"/><circle cx="210" cy="202" r="2.4"/></g></g>`
+    ),
+    layer(12, hill('#2f5a57', 'M-40 228 C40 194 110 210 180 218 S320 188 440 212')) +
+    layer(
+    20,
+    `<ellipse class="rm-mist" cx="120" cy="222" rx="150" ry="20" fill="url(#rm-nightmist)"/><path class="rm-thread rm-thread-glow"/><path class="rm-thread"/>${[0, 1]
+    .map(() => '<g class="rm-bead" opacity="0"><circle r="9" fill="#ffe3b8" opacity=".28"/><circle r="3.4" fill="#ffe3b8"/></g>')
+    .join('')}<ellipse class="rm-mist rm-mist2" cx="300" cy="236" rx="140" ry="18" fill="url(#rm-nightmist)"/>`
+    ) +
+    layer(
+    26,
+    hill('#27504b', 'M-40 250 C60 220 140 254 230 244 S360 220 440 240') +
+    [
+    [74, 0],
+    [138, 2.4],
+    [262, 1.2],
+    [330, 3.7],
+    ]
+    .map(([e, t]) => `<circle class="rm-mote" style="--d:${t}s" cx="${e}" cy="248" r="2.4" fill="#ffe3b8"/>`)
+    .join('')
+    ) +
+    ground,
+    ],
+  lifestyleNight: [
+    '#17211f',
+    '#5a7263',
+    layer(
+    6,
+    `${[
+    [62, 150],
+    [98, 112],
+    [140, 92],
+    [176, 140],
+    [232, 104],
+    [272, 146],
+    [312, 98],
+    [344, 134],
+    ]
+    .map(([e, t], n) => `<circle class="rm-star" style="--d:${n * -0.8}s" cx="${e}" cy="${t}" r="${n % 3 ? 1.5 : 2.1}" fill="#f4e3b4"/>`)
+    .join(
+    ''
+    )}<path d="M82 262 A118 118 0 0 1 318 262" fill="none" stroke="#eef0e4" stroke-opacity=".32" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round"/><g class="rm-day"><circle cx="200" cy="144" r="31" fill="#f4e3b4" opacity=".14"/><path d="M204 126 a18 18 0 1 0 14 22 a14 14 0 0 1 -14 -22Z" fill="#f4e3b4"/></g>`
+    ),
+    layer(12, hill('#4e6455', 'M-40 236 C50 206 120 230 200 226 S350 204 440 226')) +
+    layer(
+    24,
+    (sprout(134, 252, 24, 1, 0.5) + sprout(196, 250, 50, 2, 0.8) + sprout(258, 248, 80, 3, 1.1, true)).replaceAll('#2f5d50', '#a3c0a4') +
+    hill('#44574a', 'M-40 258 C60 236 150 254 230 248 S360 242 440 254') +
+    [
+    [112, 0],
+    [168, 2.3],
+    [226, 1.1],
+    [284, 3.6],
+    ]
+    .map(([e, t]) => `<circle class="rm-mote" style="--d:${t}s" cx="${e}" cy="238" r="2.6" fill="#ffe3b8"/>`)
+    .join('')
+    ) +
+    ground,
+    ],
   loop: ['#8a351e','#e08a5c',
     layer(6,`<circle cx="200" cy="168" r="92" fill="#ffd0a0" opacity=".2"/>`),
     layer(12,hill('#a5442a',`M-40 242 C60 212 150 236 240 228 S380 206 440 228`))

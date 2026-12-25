@@ -1,3 +1,4 @@
+import { nightRooms } from '../sections/nightRooms'
 import { useEffect, useRef } from 'react'
 import { useReducedMotion } from 'motion/react'
 import { useLocation } from 'react-router-dom'
@@ -23,8 +24,6 @@ const dark = (hex: string) => { const n = parseInt(hex.slice(1), 16); return ((n
 /* A card that leads to a page can hand over its shape: the curtain then grows out of the card itself. */
 let from: { r: DOMRect; c: string; t: number } | null = null
 export function morphFrom(el: Element, color: string) { from = { r: el.getBoundingClientRect(), c: color, t: performance.now() } }
-const inset = (r: DOMRect, round: number) => `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px round ${round}px)`
-const EASE = 'cubic-bezier(0.76, 0, 0.24, 1)'
 
 /* The new page says when it has mounted, so the curtain only lifts once there is something calm to show. */
 let readyAt = ''
@@ -45,6 +44,7 @@ const quiet = (max: number) => new Promise<void>((r) => {
   if (ric) ric(() => r(), { timeout: max }); else setTimeout(r, 60)
 })
 
+const GROW = 'cubic-bezier(0.6, 0, 0.16, 1)'
 /** A soft sweep in the next room's colour whenever you move between pages, or a morph out of the card you tapped.
     Two steps: the sheet covers the old page, the new page mounts underneath and settles, then the sheet lifts.
     The sweep moves by transform alone, so the GPU carries it even while the new page is being built. */
@@ -66,19 +66,27 @@ export function RouteCurtain() {
     let live = true
     const anims: Animation[] = []
     const run = (a: Animation) => { anims.push(a); return a }
-    const bg = m?.c ?? COLOR[pathname] ?? '#2f5d50'
+    const bg = (document.documentElement.dataset.serene === 'night' ? nightRooms[pathname]?.bg : undefined) ?? m?.c ?? COLOR[pathname] ?? '#2f5d50'
     el.style.background = bg
     el.style.visibility = 'visible'
     const lb = label.current
     if (lb) { lb.textContent = nameFor(pathname); lb.style.color = dark(bg) ? '#f4ecdf' : '#1d2320'
-      run(lb.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 0.9, transform: 'translateY(0)' }], { duration: 420, delay: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' })) }
+      run(lb.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 0.9, transform: 'translateY(0)' }], { duration: 420, delay: m ? 440 : 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' })) }
+    // out of a tapped card: the sheet starts at the card's own size and place and grows from there, so only the graphics chip works
+    let small = ''
+    if (m) {
+      const w = el.offsetWidth || innerWidth, h = el.offsetHeight || innerHeight, r = m.r, sx = Math.max(0.02, r.width / w), sy = Math.max(0.02, r.height / h)
+      small = `translate3d(${r.left + r.width / 2 - w / 2}px,${r.top + r.height / 2 - h / 2}px,0) scale(${sx},${sy})`
+      run(el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out', fill: 'forwards' }))
+      run(el.animate([{ clipPath: `inset(0px round ${32 / sx}px / ${32 / sy}px)` }, { clipPath: 'inset(0px round 0px / 0px)' }], { duration: 720, easing: GROW, fill: 'forwards' }))
+    }
     const cover = m
-      ? run(el.animate([{ clipPath: inset(m.r, 32), transform: 'none' }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', transform: 'none' }], { duration: 520, easing: EASE, fill: 'forwards' }))
+      ? run(el.animate([{ transform: small }, { transform: 'translate3d(0px,0px,0) scale(1,1)' }], { duration: 720, easing: GROW, fill: 'forwards' }))
       : run(el.animate([{ transform: 'translate3d(0,calc(100% + 12svh),0)' }, { transform: 'translate3d(0,0,0)' }], { duration: touch ? 460 : 540, easing: 'cubic-bezier(0.62, 0.02, 0.24, 1)', fill: 'forwards' }))
     // the edge that leads is a swell of water: it bulges as the sheet picks up speed and lies flat as it lands
     const swell = (cap: HTMLElement | null, ms: number) => { if (cap) run(cap.animate([{ transform: 'scaleY(.35)' }, { transform: 'scaleY(1)', offset: 0.45 }, { transform: 'scaleY(.35)' }], { duration: ms, easing: 'ease-in-out', fill: 'forwards' })) }
     if (!m) swell(crest.current, touch ? 460 : 540)
-    run(d.animate([{ transform: 'scale(.5)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, delay: 120, easing: 'ease-out', fill: 'forwards' }))
+    run(d.animate([{ transform: 'scale(.5)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, delay: m ? 380 : 120, easing: 'ease-out', fill: 'forwards' }))
     cover.finished.then(() => Promise.all([whenReady(pathname, 1500), new Promise((r) => setTimeout(r, 120))])).then(() => quiet(320)).then(frames).then(() => {
       if (!live) return
       run(d.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.7)', opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' }))

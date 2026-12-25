@@ -59,10 +59,36 @@ const ART: Record<TopicId, (l: boolean) => React.ReactNode> = {
   // a mirror that shows a flower, not a body
   food: (l) => (
     <>
-      <ellipse cx="80" cy="66" rx="40" ry="48" /><path d="M80 114 v24 M60 138 h40" />
-      <path d="M80 98 v-26" />
-      {[0, 72, 144, 216, 288].map((a, k) => <motion.ellipse key={a} cx={80 + 12 * Math.cos((a - 90) * Math.PI / 180)} cy={56 + 12 * Math.sin((a - 90) * Math.PI / 180)} rx="7" ry="7" fill={C} fillOpacity=".3" animate={l ? { scale: [0.86, 1.12, 0.86] } : {}} transition={loop(5, k * 0.25)} style={mid} />)}
-      <circle cx="80" cy="56" r="4" fill={C} stroke="none" />
+      <path d="M10 130 h140" opacity=".5" />
+      <path d="M22 130 C22 104 34 93 56 93 C78 93 90 104 90 130 Z" fill={C} fillOpacity=".22" />
+      <path d="M38 130 V115 M74 130 V115" strokeWidth="2.4" opacity=".75" />
+      <motion.g animate={l ? { rotate: [0, 6, 0] } : {}} transition={loop(7)} style={{ transformBox: 'view-box' as const, transformOrigin: '56px 86px' }}>
+        <circle cx="56" cy="66" r="19" fill={C} fillOpacity=".12" />
+        <path d="M52 68 q3.5 3 7 0 M64 68 q3 3 6 0 M59 77 q3 -1.6 6 0" strokeWidth="2.4" />
+      </motion.g>
+      <circle cx="80" cy="47" r="2.2" fill={C} stroke="none" opacity=".7" />
+      <circle cx="89" cy="39" r="3.2" fill={C} stroke="none" opacity=".85" />
+      <motion.path
+        d="M100 32 C98 12 128 8 130 24 C132 40 106 42 108 28 C110 14 144 14 143 31 C142 46 116 48 112 38 C109 28 130 22 135 33"
+        strokeWidth="2.6"
+        animate={l ? { pathLength: [0.4, 1, 0.4] } : { pathLength: 1 }}
+        transition={loop(9)}
+      />
+      {[
+        [114, 0],
+        [128, 1.2],
+      ].map(([t, n]) => (
+        <motion.path
+          key={t}
+          d={`M${t} 90 q-6 -6 0 -12 t0 -12`}
+          stroke="var(--glow)"
+          strokeWidth="2.6"
+          animate={l ? { opacity: [0.2, 0.95, 0.2], y: [2, -3, 2] } : { opacity: 0.7 }}
+          transition={loop(4.6, n)}
+        />
+      ))}
+      <path d="M106 106 q3 -10 15 -10 t15 10 z" fill="var(--glow)" fillOpacity=".75" stroke="none" />
+      <path d="M99 106 h44 q-1 22 -16 22 h-12 q-15 0 -16 -22 z" fill={C} fillOpacity=".25" />
     </>
   ),
   // two cups of chai, side by side

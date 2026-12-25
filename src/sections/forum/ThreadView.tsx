@@ -7,141 +7,289 @@ import { pauseScroll } from '../../components/SmoothScroll'
 import { moderate } from '../../utils/safety'
 import { needsCW, isLive, SPACES, createReply, deleteReply, editReply, editThread, hasReacted, listReplies, markHelpful, react, report, type Reply, type Thread } from '../../services/forum'
 import { Avatar, Edited, GrowArea, Menu, Pill, ReactionBar, Toast, since } from './bits'
+import { SaveThread } from './saved'
 import { ChatSafeTips, CWBody, CWToggle, CrisisRoute, StatusBadge } from './care'
 
-type Props = { /** the name this panel shares with its card in the list, so the card grows into it */ link: string; thread: Thread; myId: string; pseudonym: string; onClose: () => void; onChanged: (t: Thread) => void; onDelete: (t: Thread) => void }
 
-export function ThreadView({ link, thread, myId, pseudonym, onClose, onChanged, onDelete }: Props) {
-  const [replies, setReplies] = useState<Reply[]>([])
-  const [loading, setLoading] = useState(true)
-  const [editing, setEditing] = useState(false)
-  const [title, setTitle] = useState(thread.title)
-  const [body, setBody] = useState(thread.body)
-  const [hidden, setHidden] = useState<Set<string>>(new Set())
-  const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(null)
-  const [replyTo, setReplyTo] = useState<Reply | null>(null)
-  const panel = useRef<HTMLDivElement>(null)
-  const mine = thread.author === myId
-  const space = SPACES.find((s) => s.key === thread.space)!
-  const wide = useMedia('(min-width: 640px)')
-  const reduce = useReducedMotion()
-  // the page behind stays still while a thread is open
-  useEffect(() => {
-    pauseScroll(true)
-    return () => pauseScroll(false)
-  }, [])
-  /* The card grows into the panel, as before. Only an empty background shape (the "shell") carries the shared layoutId,
-     so each frame moves one plain box instead of stretching every line of text. The post itself fades in on top
-     once the shell has nearly arrived, and fades out first when closing, so text is never squashed. */
-  const grow = { duration: reduce ? 0 : 0.5, ease: [0.22, 0.9, 0.24, 1] as const }
-  const content = {
-    shut: { opacity: 0 },
-    gone: { opacity: 0, transition: { duration: 0.16, ease: 'easeIn' as const } },
-    open: { opacity: 1, transition: { delay: reduce ? 0 : 0.16, duration: 0.32, ease: 'easeOut' as const } },
-  }
-
-  // replies start loading at once; they are drawn once the panel has nearly opened, so drawing never competes with the growth
-  useEffect(() => {
-    let live = true
-    const settle = new Promise((r) => setTimeout(r, reduce ? 0 : 380))
-    Promise.all([listReplies(thread.id), settle]).then(([r]) => { if (live) { setReplies(r); setLoading(false) } })
-    return () => { live = false }
-  }, [thread.id]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose(); addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [onClose])
-
-  const tree = useMemo(() => {
-    const vis = replies.filter((r) => !hidden.has(r.id))
-    return vis.filter((r) => !r.parent_id).map((r) => ({ r, kids: vis.filter((k) => k.parent_id === r.id) }))
-  }, [replies, hidden])
-
-  const saveThread = async () => {
-    const m1 = moderate(title, 120), m2 = moderate(body, 1500)
-    if (!m1.ok || !m2.ok) return
-    await editThread(thread.id, { title: title.trim(), body: body.trim() })
-    const t: Thread = { ...thread, title: title.trim(), body: body.trim(), edited_at: new Date().toISOString(), status: isLive() && thread.status !== 'held' ? 'pending' : thread.status }
-    onChanged(t); setEditing(false)
-  }
-
-  const removeReply = (r: Reply) => {
-    const ids = [r.id, ...replies.filter((k) => k.parent_id === r.id).map((k) => k.id)]
-    setHidden((h) => new Set([...h, ...ids]))
-    let undone = false
-    setToast({ msg: 'Reply deleted', undo: () => { undone = true; setHidden((h) => { const n = new Set(h); ids.forEach((i) => n.delete(i)); return n }) } })
-    setTimeout(() => { if (!undone) { deleteReply(r.id); setReplies((x) => x.filter((k) => !ids.includes(k.id))); onChanged({ ...thread, reply_count: Math.max(0, thread.reply_count - ids.length) }) } }, 5200)
-  }
-
+export function ThreadView({ link, thread, myId, pseudonym, onClose, onChanged, onDelete }: any) {
+  let [replies, setReplies] = useState<any>([]),
+    [loading, setLoading] = useState(true),
+    [editing, setEditing] = useState(false),
+    [title, setTitle] = useState(thread.title),
+    [body, setBody] = useState(thread.body),
+    [hidden, setHidden] = useState(new Set()),
+    [toast, setToast] = useState<any>(null),
+    [replyTo, setReplyTo] = useState<any>(null),
+    panel = useRef<any>(null),
+    mine = thread.author === myId,
+    space = (SPACES as any[]).find((s) => s.key === thread.space),
+    wide = useMedia('(min-width: 640px)'),
+    reduce = useReducedMotion()
+  ;useEffect(() => (pauseScroll(true), () => pauseScroll(false)), [])
+  let grow = { duration: reduce ? 0 : 0.5, ease: [0.22, 0.9, 0.24, 1] },
+    content = {
+      shut: { opacity: 0 },
+      gone: { opacity: 0, transition: { duration: 0.16, ease: 'easeIn' } },
+      open: { opacity: 1, transition: { delay: reduce ? 0 : 0.16, duration: 0.32, ease: 'easeOut' } },
+    }
+  ;useEffect(() => {
+    let live = true,
+      settle = new Promise((r) => setTimeout(r, reduce ? 0 : 380))
+    return (
+      Promise.all([listReplies(thread.id), settle]).then(([r]) => {
+        live && (setReplies(r), setLoading(false))
+      }),
+      () => {
+        live = false
+      }
+    )
+  }, [thread.id]),
+    useEffect(() => {
+      let k = (e: any) => e.key === 'Escape' && onClose()
+      return addEventListener('keydown', k), () => removeEventListener('keydown', k)
+    }, [onClose])
+  let tree = useMemo(() => {
+      let vis = replies.filter((r: any) => !hidden.has(r.id))
+      return vis.filter((r: any) => !r.parent_id).map((r: any) => ({ r, kids: vis.filter((k: any) => k.parent_id === r.id) }))
+    }, [replies, hidden]),
+    saveThread = async () => {
+      let m1 = moderate(title, 120),
+        m2 = moderate(body, 1500)
+      m1.ok &&
+        m2.ok &&
+        (await editThread(thread.id, { title: title.trim(), body: body.trim() }),
+        onChanged({
+          ...thread,
+          title: title.trim(),
+          body: body.trim(),
+          edited_at: new Date().toISOString(),
+          status: isLive() && thread.status !== 'held' ? 'pending' : thread.status,
+        }),
+        setEditing(false))
+    },
+    removeReply = (r: any) => {
+      let ids = [r.id, ...replies.filter((k: any) => k.parent_id === r.id).map((k: any) => k.id)]
+      setHidden((h) => new Set([...h, ...ids]))
+      let undone = false
+      setToast({
+        msg: 'Reply deleted',
+        undo: () => {
+          ;(undone = true),
+            setHidden((h) => {
+              let n = new Set(h)
+              return ids.forEach((i) => n.delete(i)), n
+            })
+        },
+      }),
+        setTimeout(() => {
+          undone ||
+            (deleteReply(r.id), setReplies((x: any) => x.filter((k: any) => !ids.includes(k.id))), onChanged({ ...thread, reply_count: Math.max(0, thread.reply_count - ids.length) }))
+        }, 5200)
+    }
   return (
     <motion.div className="fixed inset-0 z-[60] flex justify-end" initial="shut" animate="open" exit="gone">
-      <motion.div className="absolute inset-0 bg-[#070a09]/45 sm:backdrop-blur-[3px]" onClick={onClose}
-        variants={{ shut: { opacity: 0 }, gone: { opacity: 0, transition: { duration: 0.45, ease: 'easeIn' } }, open: { opacity: 1, transition: { duration: 0.45, ease: 'easeOut' } } }} />
+      <motion.div
+        className="absolute inset-0 bg-[#070a09]/45 sm:backdrop-blur-[3px]"
+        onClick={onClose}
+        variants={{
+          shut: { opacity: 0 },
+          gone: { opacity: 0, transition: { duration: 0.45, ease: 'easeIn' } },
+          open: { opacity: 1, transition: { duration: 0.45, ease: 'easeOut' } },
+        }}
+      />
       <div className="relative h-full w-full max-w-[46rem] sm:m-3 sm:h-[calc(100%-1.5rem)]">
-        <motion.div aria-hidden layoutId={reduce ? undefined : link} transition={grow}
-          className="absolute inset-0 border-line bg-bg sm:border" style={{ borderRadius: wide ? 32 : 0, willChange: 'transform' }} />
-        <motion.div ref={panel} variants={content} role="dialog" aria-modal="true" aria-label={thread.title} data-lenis-prevent
-          className="relative flex h-full w-full flex-col overflow-y-auto overscroll-contain sm:rounded-[2rem]">
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-bg px-5 py-3 sm:bg-bg/90 sm:px-7 sm:backdrop-blur">
-          <Pill c={space.c}>{space.t}</Pill>
-          <div className="flex items-center gap-1">
-            {mine ? <Menu items={[{ label: 'Edit post', onClick: () => setEditing(true) }, { label: 'Delete post', onClick: () => onDelete(thread), danger: true }]} />
-              : !thread.example && <button onClick={() => { report(thread.id); setToast({ msg: 'Thanks. A moderator will take a look.' }) }} className="tap inline-flex items-center justify-center rounded-full text-muted hover:text-ink" aria-label="Report post"><Flag size={16} /></button>}
-            <button onClick={onClose} className="tap inline-flex items-center justify-center rounded-full" aria-label="Close thread"><X size={20} /></button>
-          </div>
-        </div>
-
-        <motion.article className="px-5 pt-6 pb-6 sm:px-7" variants={{ shut: { opacity: 0, transform: 'translateY(14px)' }, open: { opacity: 1, transform: 'translateY(0px)', transition: { delay: 0.18, duration: 0.5, ease: EXHALE } } }}>
-          <div className="flex items-center gap-3">
-            <Avatar name={thread.pseudonym} size={42} />
-            <div><p className="font-semibold">{thread.pseudonym}{mine && <span className="ml-2 font-mono text-[0.72rem] text-accent">you</span>}</p>
-              <p className="font-mono text-[0.75rem] text-muted">{since(thread.created_at)} <Edited at={thread.edited_at} />{thread.example && ' · example'}</p></div>
-          </div>
-          {editing ? (
-            <div className="mt-5 space-y-3">
-              <input value={title} onChange={(e) => setTitle(e.target.value.slice(0, 120))} className="serif w-full rounded-2xl border border-line bg-surface px-4 py-3 text-[1.5rem] focus:border-accent focus:outline-none" />
-              <GrowArea value={body} onChange={(e) => setBody(e.target.value.slice(0, 1500))} rows={4} className="w-full resize-none rounded-2xl border border-line bg-surface p-4 focus:border-accent focus:outline-none" />
-              {(!moderate(title, 120).ok || !moderate(body, 1500).ok) && <p className="text-[0.9rem] text-alert">This can’t be posted as written. Check for harsh words, medication doses or descriptions of harm.</p>}
-              <div className="flex gap-2"><button onClick={saveThread} className="btn btn-accent">Save changes</button><button onClick={() => { setEditing(false); setTitle(thread.title); setBody(thread.body) }} className="btn btn-ghost">Cancel</button></div>
+        <motion.div
+          aria-hidden
+          layoutId={reduce ? void 0 : link}
+          transition={grow as any}
+          className="absolute inset-0 border-line bg-bg sm:border"
+          style={{ borderRadius: wide ? 32 : 0, willChange: 'transform' }}
+        />
+        <motion.div
+          ref={panel}
+          variants={content as any}
+          role="dialog"
+          aria-modal="true"
+          aria-label={thread.title}
+          data-lenis-prevent
+          className="relative flex h-full w-full flex-col overflow-y-auto overscroll-contain sm:rounded-[2rem]"
+        >
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-bg px-5 py-3 sm:bg-bg/90 sm:px-7 sm:backdrop-blur">
+            <Pill c={space.c}>{space.t}</Pill>
+            <div className="flex items-center gap-1">
+              <SaveThread id={thread.id} />
+              {mine ? (
+                <Menu
+                  items={[
+                    { label: 'Edit post', onClick: () => setEditing(true) },
+                    { label: 'Delete post', onClick: () => onDelete(thread), danger: true },
+                  ]}
+                />
+              ) : (
+                !thread.example && (
+                  <button
+                    onClick={() => {
+                      report(thread.id), setToast({ msg: 'Thanks. A moderator will take a look.' })
+                    }}
+                    className="tap inline-flex items-center justify-center rounded-full text-muted hover:text-ink"
+                    aria-label="Report post"
+                  >
+                    <Flag size={16} />
+                  </button>
+                )
+              )}
+              <button onClick={onClose} className="tap inline-flex items-center justify-center rounded-full" aria-label="Close thread">
+                <X size={20} />
+              </button>
             </div>
-          ) : (<>
-            {mine && <div className="mt-4"><StatusBadge status={thread.status} /></div>}
-            <h2 className="mt-5 text-[2rem] leading-tight sm:text-[2.4rem]">{thread.title}</h2>
-            <div className="mt-4"><CWBody cw={thread.cw && !mine}><p className="text-[1.08rem] leading-relaxed whitespace-pre-line">{thread.body}</p></CWBody></div>
-          </>)}
-          <div className="mt-6"><ReactionBar id={thread.id} counts={thread.counts} /></div>
-        </motion.article>
-
-        <div className="flex-1 border-t border-line px-5 py-6 sm:px-7">
-          <p className="label mb-4">{tree.length ? `${replies.filter((r) => !hidden.has(r.id)).length} replies` : loading ? 'loading replies…' : 'no replies yet'}</p>
-          {loading && [0, 1].map((k) => <div key={k} className="mb-4 h-20 animate-pulse rounded-2xl bg-surface" />)}
-          {!loading && tree.length === 0 && <p className="serif ital text-[1.3rem] text-muted">Be the first to reply. A few kind words can mean a lot.</p>}
-          <motion.ul className="space-y-5" initial="h" animate="s" variants={{ h: {}, s: { transition: { delayChildren: 0.05, staggerChildren: 0.06 } } }}>
-            <AnimatePresence>
-              {tree.map(({ r, kids }) => (
-                <motion.li key={r.id} layout variants={{ h: { opacity: 0, y: 14 }, s: { opacity: 1, y: 0 } }} exit={{ opacity: 0, x: -20, height: 0 }} transition={{ duration: 0.5, ease: EXHALE }}>
-                  <ReplyItem r={r} thread={thread} myId={myId} onReply={() => setReplyTo(r)} onDelete={() => removeReply(r)}
-                    onSaved={(b) => setReplies((x) => x.map((k) => (k.id === r.id ? { ...k, body: b, edited_at: new Date().toISOString() } : k)))}
-                    onHelpful={(v) => { markHelpful(r.id, v); setReplies((x) => x.map((k) => (k.id === r.id ? { ...k, helpful: v } : k))) }} />
-                  {kids.length > 0 && (
-                    <ul className="relative mt-3 ml-5 space-y-3 pl-5">
-                      <motion.span aria-hidden className="absolute top-0 bottom-2 left-0 w-px origin-top bg-line" initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 0.7, ease: EXHALE }} />
-                      <AnimatePresence>
-                        {kids.map((k) => (
-                          <motion.li key={k.id} layout initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.5, ease: EXHALE }}>
-                            <ReplyItem r={k} thread={thread} myId={myId} small onReply={() => setReplyTo(r)} onDelete={() => removeReply(k)}
-                              onSaved={(b) => setReplies((x) => x.map((y) => (y.id === k.id ? { ...y, body: b, edited_at: new Date().toISOString() } : y)))}
-                              onHelpful={(v) => { markHelpful(k.id, v); setReplies((x) => x.map((y) => (y.id === k.id ? { ...y, helpful: v } : y))) }} />
-                          </motion.li>
-                        ))}
-                      </AnimatePresence>
-                    </ul>
-                  )}
-                </motion.li>
-              ))}
-            </AnimatePresence>
-          </motion.ul>
-        </div>
-
-        <ReplyBox thread={thread} pseudonym={pseudonym} replyTo={replyTo} clearReplyTo={() => setReplyTo(null)}
-          onPosted={(r) => { setReplies((x) => [...x, r]); onChanged({ ...thread, reply_count: thread.reply_count + 1 }); setReplyTo(null); setTimeout(() => panel.current?.scrollTo({ top: panel.current.scrollHeight, behavior: 'smooth' }), 100) }} />
+          </div>
+          <motion.article
+            className="px-5 pt-6 pb-6 sm:px-7"
+            variants={{
+              shut: { opacity: 0, transform: 'translateY(14px)' },
+              open: { opacity: 1, transform: 'translateY(0px)', transition: { delay: 0.18, duration: 0.5, ease: EXHALE } },
+            }}
+          >
+            <div className="flex items-center gap-3">
+              <Avatar name={thread.pseudonym} size={42} />
+              <div>
+                <p className="font-semibold">
+                  {thread.pseudonym}
+                  {mine && <span className="ml-2 font-mono text-[0.72rem] text-accent">you</span>}
+                </p>
+                <p className="font-mono text-[0.75rem] text-muted">
+                  {since(thread.created_at)} <Edited at={thread.edited_at} />
+                  {thread.example && ' · example'}
+                </p>
+              </div>
+            </div>
+            {editing ? (
+              <div className="mt-5 space-y-3">
+                <input
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value.slice(0, 120))}
+                  className="serif w-full rounded-2xl border border-line bg-surface px-4 py-3 text-[1.5rem] focus:border-accent focus:outline-none"
+                />
+                <GrowArea
+                  value={body}
+                  onChange={(e) => setBody(e.target.value.slice(0, 1500))}
+                  rows={4}
+                  className="w-full resize-none rounded-2xl border border-line bg-surface p-4 focus:border-accent focus:outline-none"
+                />
+                {(!moderate(title, 120).ok || !moderate(body, 1500).ok) && (
+                  <p className="text-[0.9rem] text-alert">This can’t be posted as written. Check for harsh words, medication doses or descriptions of harm.</p>
+                )}
+                <div className="flex gap-2">
+                  <button onClick={saveThread} className="btn btn-accent">
+                    Save changes
+                  </button>
+                  <button
+                    onClick={() => {
+                      setEditing(false), setTitle(thread.title), setBody(thread.body)
+                    }}
+                    className="btn btn-ghost"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                {mine && (
+                  <div className="mt-4">
+                    <StatusBadge status={thread.status} />
+                  </div>
+                )}
+                <h2 className="mt-5 text-[2rem] leading-tight sm:text-[2.4rem]">{thread.title}</h2>
+                <div className="mt-4">
+                  <CWBody cw={thread.cw && !mine}>
+                    <p className="text-[1.08rem] leading-relaxed whitespace-pre-line">{thread.body}</p>
+                  </CWBody>
+                </div>
+              </>
+            )}
+            <div className="mt-6">
+              <ReactionBar id={thread.id} counts={thread.counts} />
+            </div>
+          </motion.article>
+          <div className="flex-1 border-t border-line px-5 py-6 sm:px-7">
+            <p className="label mb-4">{tree.length ? `${replies.filter((r: any) => !hidden.has(r.id)).length} replies` : loading ? 'loading replies…' : 'no replies yet'}</p>
+            {loading && [0, 1].map((k) => <div key={k} className="mb-4 h-20 animate-pulse rounded-2xl bg-surface" />)}
+            {!loading && tree.length === 0 && <p className="serif ital text-[1.3rem] text-muted">Be the first to reply. A few kind words can mean a lot.</p>}
+            <motion.ul className="space-y-5" initial="h" animate="s" variants={{ h: {}, s: { transition: { delayChildren: 0.05, staggerChildren: 0.06 } } }}>
+              <AnimatePresence>
+                {tree.map(({ r, kids }: any) => (
+                  <motion.li
+                    key={r.id}
+                    layout
+                    variants={{ h: { opacity: 0, y: 14 }, s: { opacity: 1, y: 0 } }}
+                    exit={{ opacity: 0, x: -20, height: 0 }}
+                    transition={{ duration: 0.5, ease: EXHALE }}
+                  >
+                    <ReplyItem
+                      r={r}
+                      thread={thread}
+                      myId={myId}
+                      onReply={() => setReplyTo(r)}
+                      onDelete={() => removeReply(r)}
+                      onSaved={(b) => setReplies((x: any) => x.map((k: any) => (k.id === r.id ? { ...k, body: b, edited_at: new Date().toISOString() } : k)))}
+                      onHelpful={(v) => {
+                        markHelpful(r.id, v), setReplies((x: any) => x.map((k: any) => (k.id === r.id ? { ...k, helpful: v } : k)))
+                      }}
+                    />
+                    {kids.length > 0 && (
+                      <ul className="relative mt-3 ml-5 space-y-3 pl-5">
+                        <motion.span
+                          aria-hidden
+                          className="absolute top-0 bottom-2 left-0 w-px origin-top bg-line"
+                          initial={{ scaleY: 0 }}
+                          animate={{ scaleY: 1 }}
+                          transition={{ duration: 0.7, ease: EXHALE }}
+                        />
+                        <AnimatePresence>
+                          {kids.map((k: any) => (
+                            <motion.li
+                              key={k.id}
+                              layout
+                              initial={{ opacity: 0, x: -10 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              exit={{ opacity: 0, height: 0 }}
+                              transition={{ duration: 0.5, ease: EXHALE }}
+                            >
+                              <ReplyItem
+                                r={k}
+                                thread={thread}
+                                myId={myId}
+                                small
+                                onReply={() => setReplyTo(r)}
+                                onDelete={() => removeReply(k)}
+                                onSaved={(b) => setReplies((x: any) => x.map((y: any) => (y.id === k.id ? { ...y, body: b, edited_at: new Date().toISOString() } : y)))}
+                                onHelpful={(v) => {
+                                  markHelpful(k.id, v), setReplies((x: any) => x.map((y: any) => (y.id === k.id ? { ...y, helpful: v } : y)))
+                                }}
+                              />
+                            </motion.li>
+                          ))}
+                        </AnimatePresence>
+                      </ul>
+                    )}
+                  </motion.li>
+                ))}
+              </AnimatePresence>
+            </motion.ul>
+          </div>
+          <ReplyBox
+            thread={thread}
+            pseudonym={pseudonym}
+            replyTo={replyTo}
+            clearReplyTo={() => setReplyTo(null)}
+            onPosted={(r) => {
+              setReplies((x: any) => [...x, r]),
+                onChanged({ ...thread, reply_count: thread.reply_count + 1 }),
+                setReplyTo(null),
+                setTimeout(() => panel.current?.scrollTo({ top: panel.current.scrollHeight, behavior: 'smooth' }), 100)
+            }}
+          />
         </motion.div>
       </div>
       <AnimatePresence>{toast && <Toast key={toast.msg + Date.now()} msg={toast.msg} onUndo={toast.undo} onClose={() => setToast(null)} />}</AnimatePresence>

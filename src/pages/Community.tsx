@@ -16,6 +16,7 @@ import { Lantern, LanternRise } from '../sections/LanternRise'
 import { ThreadView } from '../sections/forum/ThreadView'
 import { SaveThread, useSaved } from '../sections/forum/saved'
 import { NewThread, draft } from '../sections/forum/NewThread'
+import { CastMeet, Hills } from '../sections/forum/Cast'
 import { Avatar, Pill, Toast, since } from '../sections/forum/bits'
 
 
@@ -24,15 +25,6 @@ const OWN: any[] = [
     { key: 'saved', t: 'Saved threads', I: Bookmark, d: 'Threads you kept to come back to. Only you can see this list.', c: '#c98b6b' },
   ]
 
-
-function Hills() {
-  return (
-    <svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true" className="cm-hills">
-      <path d="M0 62 C80 22 170 30 260 58 S440 14 600 44 V120 H0Z" fill="currentColor" fillOpacity=".08" />
-      <path d="M0 96 C120 62 240 92 350 84 S520 62 600 80 V120 H0Z" fill="currentColor" fillOpacity=".1" />
-    </svg>
-  )
-}
 
 function SpaceHead({ sp: e, onStart: t }: any) {
   return (
@@ -277,6 +269,7 @@ export default function Community() {
         title="A kinder kind of forum"
         purpose="Start a thread, reply, react and look out for each other under a made-up name. Edit or delete anything you post, any time."
       />
+      <CastMeet name={pseudonym} setName={setPseudonym} />
       <section className="mx-auto grid max-w-[84rem] grid-cols-[minmax(0,1fr)] gap-8 px-5 py-10 lg:grid-cols-[17rem_minmax(0,1fr)]">
         <aside className="min-w-0 space-y-6 lg:sticky lg:top-28 lg:self-start">
           <motion.button onClick={() => setComposing(true)} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} className="btn btn-accent h-14 w-full text-base">
@@ -285,7 +278,11 @@ export default function Community() {
           </motion.button>
           <LayoutGroup>
             <nav aria-label="Spaces" className="cm-spaces border border-line bg-surface">
-              {[{ key: 'all', t: 'All spaces', g: 'all', c: '#1d2320' }, ...SPACES, ...OWN].map((s) => (
+              <svg viewBox="0 0 272 140" preserveAspectRatio="none" aria-hidden="true" className="cm-land">
+                <path className="cm-far" d="M0 24C34 4 74 6 112 18S196 30 226 14 260 6 272 10V140H0Z" />
+                <path className="cm-near" d="M0 88C46 68 92 90 146 82S232 68 272 80V140H0Z" />
+              </svg>
+              {[{ key: 'all', t: 'All spaces', g: 'all', c: '#6a4430' }, ...SPACES, ...OWN].map((s) => (
                 <button
                   key={s.key}
                   type="button"
@@ -296,16 +293,16 @@ export default function Community() {
                     r.scrollTo({ left: n.offsetLeft - (r.clientWidth - n.offsetWidth) / 2, behavior: 'smooth' })
                   }}
                   aria-pressed={space === s.key}
-                  className={`tap relative flex shrink-0 items-center gap-3 rounded-full px-3 py-2 text-start text-[0.95rem] whitespace-nowrap transition-colors duration-500 ${
+                  className={`cm-sp tap relative flex shrink-0 items-center text-start text-[0.95rem] whitespace-nowrap transition-colors duration-500 ${
                     s.key === 'mine' ? 'cm-own' : ''
-                  } ${space === s.key ? 'text-on-accent' : 'text-muted hover:text-ink'}`}
+                  } ${space === s.key ? 'font-semibold text-ink' : 'text-muted hover:text-ink'}`}
                 >
-                  {space === s.key && <motion.span layoutId="space" className="absolute inset-0 rounded-full bg-accent" transition={LIQUID} />}
-                  <span className="cm-ic relative grid h-7 w-7 place-items-center rounded-full text-[0.8rem] text-[#fff6ec]" style={{ background: s.c }}>
+                  {space === s.key && <motion.span layoutId="space" style={{ borderRadius: 18 }} className="cm-pick absolute inset-0" transition={LIQUID} />}
+                  <span aria-hidden className="cm-ic" style={{ '--sc': s.c } as any}>
                     {s.I ? <s.I size={14} /> : <Ico n={s.g} size={15} />}
                   </span>
                   <span className="relative flex-1">{s.t}</span>
-                  <span className={`relative font-mono text-[0.72rem] ${space === s.key ? '' : 'text-muted'}`}>
+                  <span className="cm-n relative font-mono text-[0.72rem]">
                     {s.key === 'all' ? threads.filter((t: any) => !hidden.has(t.id)).length : count(s.key)}
                   </span>
                 </button>
@@ -313,15 +310,22 @@ export default function Community() {
             </nav>
           </LayoutGroup>
           <div>
-            <button
+            <motion.button
               type="button"
               onClick={() => setHideOpen((o) => !o)}
               aria-expanded={hideOpen}
-              className="tap inline-flex items-center gap-2 text-[0.88rem] text-muted hover:text-ink"
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.96 }}
+              className={`tap relative isolate inline-flex items-center gap-2 overflow-hidden rounded-full border bg-surface px-4 py-2 text-[0.88rem] font-semibold transition-colors duration-500 ${hideOpen ? 'border-accent text-on-accent' : 'border-line text-muted hover:border-accent hover:text-ink'}`}
             >
-              <EyeOff size={15} />
-              Hide topics{hideSp.size ? ` · ${hideSp.size} hidden` : ''}
-            </button>
+              <motion.span aria-hidden className="absolute inset-0 -z-10 rounded-full bg-accent" initial={false} animate={{ opacity: hideOpen ? 1 : 0, scale: hideOpen ? 1 : 0.6 }} transition={{ duration: 0.45, ease: EXHALE }} />
+              {/* the eye opens and shuts with the list, and blinks now and then */}
+              <motion.span key={hideOpen ? 'eye-open' : 'eye-shut'} aria-hidden className="grid shrink-0 place-items-center" initial={{ scaleY: 0.1 }} animate={{ scaleY: 1 }} transition={{ duration: 0.55, ease: EXHALE }}>
+                <motion.span className="grid place-items-center" animate={{ scaleY: [1, 1, 0.1, 1] }} transition={{ duration: 4.5, times: [0, 0.93, 0.965, 1], repeat: Infinity, ease: 'easeInOut' }}>{hideOpen ? <Eye size={17} /> : <EyeOff size={17} />}</motion.span>
+              </motion.span>
+              <span>Hide topics{hideSp.size ? ` · ${hideSp.size} hidden` : ''}</span>
+              <span aria-hidden className="grid place-items-center"><PenLine size={15} /></span>
+            </motion.button>
             <AnimatePresence>
               {hideOpen && (
                 <motion.div
@@ -331,14 +335,17 @@ export default function Community() {
                   transition={{ duration: 0.4, ease: EXHALE }}
                   className="overflow-hidden"
                 >
-                  <p className="mt-1 text-[0.82rem] text-muted">Hidden spaces won’t show in “All spaces”. Saved on this device.</p>
+                  <p className="mt-3 text-[0.82rem] text-muted">Hidden spaces won’t show in “All spaces”. Saved on this device.</p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
-                    {SPACES.map((sp) => {
+                    {SPACES.map((sp, idx) => {
                       let off = hideSp.has(sp.key)
                       return (
                         <motion.button
                           key={sp.key}
                           type="button"
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ opacity: { duration: 0.35, delay: 0.08 + idx * 0.04 }, y: { duration: 0.45, ease: EXHALE, delay: 0.08 + idx * 0.04 } }}
                           whileTap={{ scale: 0.95 }}
                           aria-pressed={off}
                           onClick={() => toggleSp(sp.key)}

@@ -4,7 +4,7 @@ import { memo, useId } from 'react'
    carries itself: Quiet and Calm keep their eyes closed, Warm and Brave wear a scarf, Kind is always blushing.
    The same name always draws the same character, and it says nothing about the person behind it. */
 type Look = { eyes: 'open' | 'closed' | 'half'; scarf?: boolean; blush?: boolean; sky: [string, string]; ground: string }
-const MOODS: Record<string, Look> = {
+export const MOODS: Record<string, Look> = {
   Quiet: { eyes: 'closed', sky: ['#cfdcec', '#8ea9cf'], ground: '#6f8ab0' }, Gentle: { eyes: 'open', blush: true, sky: ['#f8dccb', '#eaa98b'], ground: '#c98468' },
   Steady: { eyes: 'open', sky: ['#d3e3cd', '#93b792'], ground: '#5f8a6a' }, Soft: { eyes: 'half', blush: true, sky: ['#f3d7df', '#dba0b0'], ground: '#b57487' },
   Brave: { eyes: 'open', scarf: true, sky: ['#f6cfa0', '#e08c4e'], ground: '#b0602f' }, Calm: { eyes: 'closed', sky: ['#c8e4df', '#7fb5ab'], ground: '#4d8a80' },
@@ -12,6 +12,7 @@ const MOODS: Record<string, Look> = {
   Kind: { eyes: 'open', blush: true, sky: ['#f9d3c0', '#e59a86'], ground: '#bf6f60' }, Patient: { eyes: 'half', sky: ['#d9d2ec', '#a497cf'], ground: '#7668a8' },
 }
 const KEYS = Object.keys(MOODS)
+export const MOOD_KEYS = KEYS
 
 /** What each one looks like. `v(d, tone)` models one part of it as a soft clay shape: a gradient for its colour, a second for the
     shade that wraps round to the lower right and the light bounced back up at its edge, and a third for the shine, all from one lamp
@@ -33,8 +34,11 @@ const BODIES: Record<string, Body> = {
   Tide: { c: ['#74b4e2', '#4a86bf', '#eef8ff', '#ffffff'], face: [38, 62, 1], draw: ({ v, cast }) => <>{v('M4 106 C0 56 24 18 58 18 C82 18 95 36 89 52 C85 62 71 61 70 51 C69 46 72 43 77 44 C73 35 60 37 58 50 C54 72 70 86 100 86 V106 Z', 'a')}{cast('M20 48 C30 32 44 28 56 30 C70 32 80 40 86 52 L82 54 C74 44 64 38 54 37 C42 36 30 41 22 52 Z')}{v('M58 14 C84 14 98 34 90 51 C85 38 73 32 55 32 C41 32 29 38 20 50 C14 47 17 38 22 38 C22 29 30 25 35 27 C39 17 50 13 58 14 Z', 'c')}</> },
   Fern: { c: ['#84c284', '#5ba36c', '#69ad70', '#d9f0cd'], face: [50, 68, 0.95], draw: ({ v, tube, cast }) => <>{tube('M50 50 C46 30 52 16 62 12 C75 8 82 21 73 27 C68 31 62 27 65 22', 'c', 8)}{v('M47 47 C36 32 18 34 7 46 C18 60 36 60 48 52 Z', 'b')}{v('M53 47 C64 32 82 34 93 46 C82 60 64 60 52 52 Z', 'b')}{cast('M28 54 C40 48 60 48 72 54 L74 60 C60 52 40 52 26 60 Z')}{v(ball(50, 71, 30), 'a')}</> },
 }
-const NAMES = Object.keys(BODIES)
+export const NAMES = Object.keys(BODIES)
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
+
+/** The mood and the character behind a name: always the same two for the same name. */
+export const castOf = (name: string): [string, string] => { const w = name.split(' '), h = hash(name); return [w.find((x) => KEYS.includes(x)) ?? KEYS[(h >> 3) % KEYS.length], w.find((x) => NAMES.includes(x)) ?? NAMES[h % NAMES.length]] }
 
 /** The character for a made-up name. It stands on the sill of a small round hollow and leans out over the top edge of it, which
     is most of what makes a flat drawing read as something you could pick up. */

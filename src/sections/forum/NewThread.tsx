@@ -1,10 +1,11 @@
+import { CastPick } from './Cast'
 import { Ico } from '../../components/Ico'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { X, RefreshCw, ArrowLeft } from 'lucide-react'
+import { X, ArrowLeft } from 'lucide-react'
 import { EXHALE } from '../../utils/motion'
 import { moderate } from '../../utils/safety'
-import { randomName, weekPrompt } from '../../services/community'
+import { weekPrompt } from '../../services/community'
 import { SPACES, createThread, needsCW, isLive } from '../../services/forum'
 import { ChatSafeTips, CWToggle, CrisisRoute } from './care'
 
@@ -94,17 +95,7 @@ export function NewThread({ initialSpace, pseudonym, setPseudonym, onClose, onPo
                 className="mt-4 w-full resize-none rounded-2xl border border-line bg-surface p-4 text-[1.05rem] placeholder:text-muted/70 focus:border-accent focus:outline-none"
               />
               <p className="mt-1 text-right font-mono text-[0.7rem] text-muted">{body.length}/1500</p>
-              <label className="mt-2 flex items-center gap-2 text-[0.9rem] text-muted">
-                posting as
-                <input
-                  value={pseudonym}
-                  onChange={(e) => setPseudonym(e.target.value.slice(0, 40))}
-                  className="w-40 rounded-full border border-line bg-surface px-3 py-1.5 text-ink focus:border-accent focus:outline-none"
-                />
-                <button onClick={() => setPseudonym(randomName())} className="tap inline-flex items-center justify-center rounded-full" aria-label="New random name">
-                  <RefreshCw size={15} />
-                </button>
-              </label>
+              <CastPick name={pseudonym} setName={setPseudonym} />
               <ChatSafeTips typing={body.length} />
               <CWToggle on={cwOn} auto={autoCw && cw === null} set={setCw} />
               <AnimatePresence>

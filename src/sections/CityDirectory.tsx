@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useLocation } from 'react-router-dom'
+import { comeDownTo } from '../utils/hash'
 import { AnimatePresence, motion } from 'motion/react'
 import { Phone, MapPin, ExternalLink, Copy, Check, Globe } from 'lucide-react'
 import { CITIES, SERVICES, TYPE_LABEL, CITY_COUNT, type Service, type ServiceType } from '../data/services'
@@ -54,7 +56,10 @@ function ServiceCard({ s, i }: { s: Service; i: number }) {
 
 /** Pick a city, see public, non-profit, private and online care there. */
 export function CityDirectory() {
-  const [city, setCity] = useState<string>('Karachi')
+  const loc = useLocation() as { key: string; state?: { city?: string } }
+  const [city, setCity] = useState<string>(loc.state?.city ?? 'Karachi')
+  // sent here by search for one city: open it and come down to it
+  useEffect(() => { const c = loc.state?.city; if (!c) return; setCity(c); setType('all'); return comeDownTo('cities', 800) }, [loc.key]) // eslint-disable-line react-hooks/exhaustive-deps
   const [type, setType] = useState<ServiceType | 'all'>('all')
   const list = useMemo(() => SERVICES.filter((s) => s.city === city && (type === 'all' || s.type === type)), [city, type])
   const types = useMemo(() => Array.from(new Set(SERVICES.filter((s) => s.city === city).map((s) => s.type))), [city])

@@ -1,5 +1,6 @@
 import { Ico } from '../components/Ico'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, LayoutGroup } from 'motion/react'
 import { motion } from '../utils/loop'
@@ -171,10 +172,12 @@ function ThreadCard({ t, i, link, shown, fresh, mine, onOpen }: any) {
 }
 
 export default function Community() {
+  const sent = useLocation() // search can send someone straight to one space
+  useEffect(() => { const s = (sent.state as any)?.space; if (!s) return; setSpace(s); const t = setTimeout(() => { const y = col.current?.getBoundingClientRect().top; if (y) scrollBy({ top: y - 110, behavior: 'smooth' }) }, 850); return () => clearTimeout(t) }, [sent.key]) // eslint-disable-line react-hooks/exhaustive-deps
   let [threads, setThreads] = useState<any>([]),
     [loaded, setLoaded] = useState(false),
     [myId, setMyId] = useState(''),
-    [space, setSpace] = useState('all'),
+    [space, setSpace] = useState((sent.state as any)?.space ?? 'all'),
     [sort, setSort] = useState('latest'),
     [q, setQ] = useState(''),
     [open, setOpen] = useState<any>(null),

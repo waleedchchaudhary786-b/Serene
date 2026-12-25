@@ -1,3 +1,4 @@
+import { useHashSpot } from '../utils/hash'
 import { Jump } from '../components/Jump'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
@@ -47,6 +48,7 @@ type Note = { feel: string[]; long: string; where: string[]; want: string[]; own
 const EMPTY: Note = { feel: [], long: '', where: [], want: [], own: '' }
 
 export default function Care() {
+  useHashSpot()
   const read = useRef<HTMLDivElement>(null)
   const loc = useLocation() as { state?: { at?: string } }
   useEffect(() => {

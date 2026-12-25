@@ -369,7 +369,7 @@ const WAYS: Partial<Record<ToolKey, [ToolKey, string][]>> = {
 const ORDER: ToolKey[] = TOOLS.map((t) => t.key)
 
 export default function Toolkit() {
-  const loc = useLocation() as { state?: { tool?: string; route?: RouteKey; choose?: boolean } }
+  const loc = useLocation() as { key: string; state?: { tool?: string; route?: RouteKey; choose?: boolean } }
   const [route, setRoute] = useState<RouteKey | null>(loc.state?.route ?? null)
   const [step, setStep] = useState(0)
   const [tool, setTool] = useState<ToolKey>(resolve(loc.state?.tool ?? (loc.state?.route ? ROUTES[loc.state.route].tools[0] : 'breathe')))
@@ -384,7 +384,9 @@ export default function Toolkit() {
   const startRoute = (r: RouteKey | null) => { setRoute(r); setStep(0); if (r) { setChoose(false); show(ROUTES[r].tools[0]) } }
   const goStep = (n: number) => { if (!route) return; const list = ROUTES[route].tools; if (n >= list.length) { setRoute(null); markShowedUp('route'); buzz('done'); return } setStep(n); show(list[n]) }
   // arriving with a tool picked, from a program step, a guide or search: go straight to it
-  useEffect(() => { if (!loc.state?.tool) return; setTool(resolve(loc.state.tool)); if (loc.state.tool === 'feel') setChoose(true); const t = setTimeout(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 650); return () => clearTimeout(t) }, [loc.state?.tool])
+  useEffect(() => { if (!loc.state?.tool && !loc.state?.route) return; if (loc.state.tool) setTool(resolve(loc.state.tool)); if (loc.state.tool === 'feel') setChoose(true); const t = setTimeout(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 650); return () => clearTimeout(t) }, [loc.state?.tool, loc.key])
+  const came = useRef(loc.key) // a route picked from search while already here
+  useEffect(() => { if (came.current === loc.key) return; came.current = loc.key; if (loc.state?.route) startRoute(loc.state.route) }, [loc.key]) // eslint-disable-line react-hooks/exhaustive-deps
   const swipe = useSwipe(() => pick(ORDER[Math.min(ORDER.length - 1, at + 1)]), () => pick(ORDER[Math.max(0, at - 1)]))
   const ways = WAYS[tab]
   return (

@@ -1,3 +1,4 @@
+import { useHashSpot } from '../utils/hash'
 import { buzz } from '../native'
 import { Jump } from '../components/Jump'
 import { useMemo, useState } from 'react'
@@ -164,6 +165,7 @@ function Plant({ n }: { n: number }) {
 const REST = <><IfThen /><ValuesCompass /><Journal /><WellnessPlan /></>
 
 export default function Lifestyle() {
+  useHashSpot()
   const today = new Date().toDateString()
   const [e, setE] = useState<Energy>(() => local.get('energy', 1))
   const [done, setDone] = useState<string[]>(() => { const d = local.get<{ day: string; ids: string[] }>('shifts', { day: '', ids: [] }); return d.day === today ? d.ids : [] })

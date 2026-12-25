@@ -239,11 +239,14 @@ function Sleep() {
 }
 
 export default function Understand() {
-  const loc = useLocation() as { state?: { guide?: Guide } }
+  const loc = useLocation() as { key: string; state?: { guide?: Guide } }
   const [g, setG] = useState<Guide>(loc.state?.guide ?? 'thoughts')
   const read = useRef<HTMLDivElement>(null)
   // a guide you were sent to (or came back to) is the one to offer next time
   useEffect(() => { const k = loc.state?.guide; if (k) noteSpot('/understand', 'Understand', GUIDES[k], { guide: k }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // picked from search while already here: turn to that guide
+  const came = useRef(loc.key)
+  useEffect(() => { if (came.current === loc.key) return; came.current = loc.key; const k = loc.state?.guide; if (!k) return; setG(k); const t = setTimeout(() => document.getElementById('guide-top')?.scrollIntoView({ behavior: 'smooth' }), 350); return () => clearTimeout(t) }, [loc.key]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <ReadProgress />

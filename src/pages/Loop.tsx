@@ -1,3 +1,4 @@
+import { useHashSpot } from '../utils/hash'
 import { Jump } from '../components/Jump'
 import { Ico } from '../components/Ico'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -190,6 +191,7 @@ function PathFlow({ broken: e, strength: t, wide: n, live: r }: any) {
 const REST = <><InTheBody /><ExampleWeek /><LinkQuiz /><Feeders /><SleepCourse /></>
 
 export default function Loop() {
+  useHashSpot()
   let [sel, setSel] = useState('stress'),
     [broken, setBroken] = useState<any>([]),
     heat = 1 - broken.length / 3,

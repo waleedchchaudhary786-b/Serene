@@ -1,11 +1,11 @@
 import { NavSky } from './NavSky'
 import { Ico, PLACE_ICON } from './Ico'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, useMotionValueEvent } from 'motion/react'
 import { useScroll } from '../utils/scroll'
 import { motion } from '../utils/loop'
-import { LifeBuoy, Search as SearchIcon, Settings2, ShieldCheck } from 'lucide-react'
+import { LifeBuoy, Search as SearchIcon, Settings2, ShieldCheck, X } from 'lucide-react'
 import { useStaffRole } from '../services/staffSession'
 import { Wordmark } from './Wordmark'
 import { ThemeToggle } from './ThemeToggle'
@@ -20,6 +20,9 @@ import { EXHALE, LIQUID } from '../utils/motion'
 import { HELPLINES } from '../data/helplines'
 import { useFling } from '../utils/fling'
 import { pauseScroll } from './SmoothScroll'
+
+const loadFind = () => import('./find/Results').then((m) => ({ default: m.FindResults }))
+const FindResults = lazy(loadFind)
 
 /* what each room holds, in the menu */
 const ROOM_NOTE: Record<string, string> = {
@@ -50,6 +53,10 @@ export function Navbar() {
   const staff = useStaffRole()
   const { open, search, space, reset } = useHelp()
   const [menu, setMenu] = useState(false)
+  const [q, setQ] = useState('') // what is typed in the menu's own search box
+  const find = useRef<HTMLInputElement>(null)
+  const finding = q.trim().length > 0
+  useEffect(() => { if (!menu) setQ('') }, [menu])
   const away = useFling<HTMLDivElement>(['right', 'left'], (way) => { if ((way === 'right') !== (document.documentElement.dir === 'rtl')) setMenu(false) }, 80)
   const [solid, setSolid] = useState(false)
   const { scrollY } = useScroll()
@@ -118,11 +125,11 @@ export function Navbar() {
             ))}
           </ul>
           <div className="ml-auto flex items-center gap-1.5 lg:ml-0">
-            <span className="hidden sm:inline-flex"><SearchButton onOpen={search} /></span>
+            <SearchButton onOpen={() => { setMenu(false); search() }} />
             {/* on phones the language switch lives in the menu, so it never crowds the name */}
             <span className="hidden sm:inline-flex"><LangToggle /></span>
-            {/* on the narrowest phones the theme switch also moves into the menu, so the name always has room */}
-            <span className="hidden min-[360px]:inline-flex"><ThemeToggle /></span>
+            {/* on phones the theme switch lives in the menu too: finding things matters more often than changing the light */}
+            <span className="hidden sm:inline-flex"><ThemeToggle /></span>
             {/* staff who are signed in get a way back to their room from anywhere */}
             {staff && (
               <Link to="/staff" aria-label="Staff room" title="Staff room" className="tap inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-2.5 text-[0.8rem] font-semibold text-ink no-underline transition-colors hover:border-accent hover:text-accent">
@@ -130,11 +137,11 @@ export function Navbar() {
               </Link>
             )}
             {/* the streak, one tap from anywhere */}
-            <Link to="/progress" aria-label={`Your progress: ${practice.streak} day streak`} className="tap hidden items-center gap-1 rounded-full px-1.5 text-ink no-underline md:inline-flex">
+            <Link to="/progress" aria-label={`Your progress: ${practice.streak} day streak`} className="nv-extra tap hidden items-center gap-1 rounded-full px-1.5 text-ink no-underline md:inline-flex">
               <Flame size={17} streak={practice.streak} lit={practice.litToday} pending />
               <span className="font-mono text-[0.85rem] tabular-nums">{practice.streak}</span>
             </Link>
-            <button type="button" onClick={space} aria-label="Your space: settings" aria-haspopup="dialog" className="tap hidden items-center justify-center rounded-full text-ink/75 transition-colors hover:text-ink sm:inline-flex">
+            <button type="button" onClick={space} aria-label="Your space: settings" aria-haspopup="dialog" className="nv-extra tap hidden items-center justify-center rounded-full text-ink/75 transition-colors hover:text-ink sm:inline-flex">
               <motion.span whileHover={{ rotate: 90 }} transition={{ duration: 0.6, ease: EXHALE }} className="inline-flex"><Settings2 size={19} /></motion.span>
             </button>
             <button type="button" onClick={open} className="btn btn-alert whitespace-nowrap px-4 sm:px-5" aria-haspopup="dialog">
@@ -155,7 +162,7 @@ export function Navbar() {
 
       <AnimatePresence>
         {menu && (
-          <motion.div ref={away.ref} {...away.drag} id="menu" data-lenis-prevent className="menu-panel fixed inset-0 z-40 flex flex-col overflow-y-auto px-5 pt-[calc(7rem+env(safe-area-inset-top))] pb-28"
+          <motion.div ref={away.ref} {...away.drag} id="menu" data-lenis-prevent data-finding={finding || undefined} className="menu-panel fixed inset-0 z-40 flex flex-col overflow-y-auto px-5 pt-[calc(7rem+env(safe-area-inset-top))] pb-28"
             initial="shut" animate="open" exit="shut">
             {/* The reveal is a big disc of the page colour growing from the menu button. It only scales, which the
                 graphics chip does on its own; animating a clip-path redrew the whole screen every frame and stuttered. */}
@@ -164,10 +171,14 @@ export function Navbar() {
               // a whole transform string (not 'scale') lets the browser run this on the graphics chip, so a busy moment
               // while the menu renders cannot make the disc stutter
               variants={{ shut: { transform: 'scale(0)', transition: { duration: 0.55, ease: [0.55, 0, 0.45, 1], delay: 0.12 } }, open: { transform: 'scale(1)', transition: { duration: 0.95, ease: [0.65, 0, 0.35, 1] } } }} />
-            <motion.button variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.25, duration: 0.5 } } }} onClick={() => { setMenu(false); search() }} className="menu-search mb-4 flex h-12 w-full items-center gap-3 rounded-full border border-line bg-surface px-5 text-start text-muted">
-              <SearchIcon size={18} aria-hidden="true" className="shrink-0" /><span className="truncate">Search guides, tools and helplines…</span>
-            </motion.button>
-            <motion.div className="mb-2 flex sm:hidden" variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.25, duration: 0.5 } } }}><LangToggle wide /><span className="ml-2 inline-flex min-[360px]:hidden"><ThemeToggle /></span></motion.div>
+            {/* type here and the menu itself turns into the results */}
+            <motion.label variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.25, duration: 0.5 } } }} className="menu-search">
+              <SearchIcon size={18} aria-hidden="true" className="shrink-0 text-accent" />
+              <input ref={find} value={q} onFocus={() => { void loadFind() }} onChange={(e) => setQ(e.target.value)} placeholder="Type a feeling, a question or a city" aria-label="Search" dir="auto" type="text" inputMode="search" enterKeyHint="go" autoComplete="off" autoCorrect="off" spellCheck={false} className="fd-in" />
+              {q && <button type="button" onClick={() => { setQ(''); find.current?.focus() }} aria-label="Clear search" className="fd-x tap"><X size={18} aria-hidden="true" /></button>}
+            </motion.label>
+            {finding && <div className="menu-found"><Suspense fallback={null}><FindResults q={q} setQ={setQ} input={find} onDone={() => setMenu(false)} wide /></Suspense></div>}
+            <motion.div className="mb-2 flex sm:hidden" variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.25, duration: 0.5 } } }}><LangToggle wide /><span className="ms-2 inline-flex"><ThemeToggle /></span></motion.div>
             <ul className="menu-rooms">
               {[...NAV, { to: '/topics', label: 'Deeper guides' }].map((n, i) => (
                 <motion.li key={n.to} variants={{ shut: { opacity: 0, y: 18, transition: { duration: 0.15 } }, open: { opacity: 1, y: 0, transition: { delay: 0.3 + i * 0.07, duration: 0.7, ease: EXHALE } } }}

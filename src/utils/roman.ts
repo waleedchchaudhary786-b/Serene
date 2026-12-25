@@ -41,7 +41,7 @@ const LEX: [string, string, Theme?][] = [
   ['akela akeli akelapan akelay tanha tanhai', 'lonely', 'lonely'],
   ['udaas udas udasi udaasi dukhi dukh rona rota roti ro mayoos mayus mayoosi mayusi afsurda khali', 'low mood', 'low'],
   ['gussa ghussa gusa ghusa gusse ghusse ghussay cheekhna chillana', 'anger', 'angry'],
-  ['pyar piyar mohabbat muhabbat dost dosti dhoka rishta rishtay mangni talaq', 'friend', 'relationship'],
+  ['dost dosti', 'friend', 'relationship'], ['pyar piyar mohabbat muhabbat dhoka rishta rishtay mangni talaq', 'breakup', 'relationship'],
   ['wafat inteqal intikal maut mout guzar janaza yateem ghum gham', 'grief', 'grief'],
   ['nasha nashay nashe charas sigret cigarette sutta', 'habit', 'habit'],
   ['shukriya shukria behtar behter', 'support', 'better'],

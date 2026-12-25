@@ -1,3 +1,4 @@
+import { useHashSpot } from '../utils/hash'
 import { Jump } from '../components/Jump'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -14,6 +15,7 @@ import { AwakeNow } from '../sections/care/AwakeNow'
 import { MyPeople, SayIt } from '../components/People'
 
 export default function Helplines() {
+  useHashSpot()
   const [list, setList] = useState<Helpline[]>(HELPLINES)
   useEffect(() => { getHelplines().then(setList) }, [])
   const groups: [string, Helpline['kind'][]][] = [

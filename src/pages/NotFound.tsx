@@ -6,7 +6,7 @@ import { motion } from '../utils/loop'
 import { ArrowRight, Home, Search, LifeBuoy } from 'lucide-react'
 import { BuddyFace } from '../components/chat/Face'
 import { useHelp } from '../components/HelpContext'
-import { INDEX } from '../components/Search'
+import { INDEX } from '../services/find'
 import { buzz } from '../native'
 import type { Expression } from '../services/buddyMood'
 

@@ -1,3 +1,4 @@
+import { useHashSpot } from '../utils/hash'
 import { Jump } from '../components/Jump'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
@@ -64,6 +65,7 @@ const PARENTS: [string, string][] = [
 ]
 
 export default function Family() {
+  useHashSpot()
   const { lang } = useLang()
   const [who, setWho] = useState(WHO[0])
   const [feel, setFeel] = useState<string[]>(['low'])

@@ -13,56 +13,86 @@ const MOODS: Record<string, Look> = {
 }
 const KEYS = Object.keys(MOODS)
 
-/** What each one looks like. `f` paints with the shared shading: light from the upper left, shade at the lower right.
-    Every drawing says where its face goes: [x, y, size]. */
-type Body = { face: [number, number, number]; draw: (f: (c: 'a' | 'b' | 'c' | 'd') => string) => React.ReactNode; c: [string, string, string, string] }
+/** What each one looks like. `v(d, tone)` models one part of it as a soft clay shape: a gradient for its colour, a second for the
+    shade that wraps round to the lower right and the light bounced back up at its edge, and a third for the shine, all from one lamp
+    at the upper left. The same outline is filled three times, so nothing is blurred and every edge stays sharp.
+    `cast(d)` is the shadow one part drops on another. Every drawing says where its face goes: [x, y, size]. */
+type Tone = 'a' | 'b' | 'c' | 'd'
+type Kit = { v: (d: string, tone: Tone) => React.ReactNode; tube: (d: string, tone: Tone, w: number) => React.ReactNode; cast: (d: string) => React.ReactNode; glow: string }
+type Body = { face: [number, number, number]; draw: (k: Kit) => React.ReactNode; c: [string, string, string, string] }
+const ball = (x: number, y: number, r: number, ry = r) => `M${x - r} ${y} a${r} ${ry} 0 1 0 ${2 * r} 0 a${r} ${ry} 0 1 0 ${-2 * r} 0 Z`
 const BODIES: Record<string, Body> = {
-  Heron: { c: ['#8fb0cf', '#54779c', '#f2b04a', '#f7fafc'], face: [47, 40, 0.8], draw: (f) => <><path d="M66 100 C80 84 78 66 60 62 C52 60 58 52 60 46 C64 32 56 24 47 24 C36 24 31 33 35 42 C38 50 42 56 38 66 C32 80 34 92 42 100 Z" fill={f('a')} /><path d="M60 100 C74 88 74 72 60 66 C64 80 58 92 48 100 Z" fill={f('b')} /><path d="M35 39 L10 45 Q24 49 37 46 Z" fill={f('c')} /><path d="M52 25 q14 -8 22 2 q-10 -1 -17 5 Z" fill={f('b')} /></> },
-  Willow: { c: ['#9cc58c', '#5b8f5f', '#8d6a48', '#d7ecc3'], face: [50, 50, 1], draw: (f) => <><path d="M43 100 q4 -20 2 -40 h10 q-2 20 3 40 Z" fill={f('c')} /><path d="M50 14 C24 14 14 34 14 52 V78 q4 6 8 0 V60 q3 14 8 26 q5 5 8 -2 V66 h24 v18 q3 7 8 2 q5 -12 8 -26 v18 q4 6 8 0 V52 C86 34 76 14 50 14 Z" fill={f('a')} /><path d="M50 14 C66 18 76 34 78 60 v18 q4 6 8 0 V52 C86 34 76 14 50 14 Z" fill={f('b')} fillOpacity=".55" /></> },
-  Lantern: { c: ['#ffd98a', '#e08a34', '#8a5a25', '#fff5d6'], face: [50, 57, 1], draw: (f) => <><circle cx="50" cy="56" r="42" fill="#fff3c4" opacity=".45" /><path d="M40 20 q10 -14 20 0" fill="none" stroke={f('c')} strokeWidth="3.5" /><path d="M34 28 q16 -14 32 0 Z" fill={f('c')} /><path d="M32 30 H68 L78 58 L66 84 H34 L22 58 Z" fill={f('a')} /><path d="M68 30 L78 58 L66 84 H56 L64 58 L58 30 Z" fill={f('b')} fillOpacity=".55" /><path d="M34 84 h32 v7 h-32 Z M44 91 h12 l-6 8 Z" fill={f('c')} /></> },
-  River: { c: ['#8fd0dc', '#3f8ea6', '#e6f7fa', '#ffffff'], face: [50, 52, 1], draw: (f) => <><path d="M50 12 C62 32 80 44 80 64 a30 30 0 0 1 -60 0 C20 44 38 32 50 12 Z" fill={f('a')} /><path d="M50 12 C62 32 80 44 80 64 a30 30 0 0 1 -34 29.7 C70 86 70 50 50 12 Z" fill={f('b')} fillOpacity=".5" /><path d="M24 74 q7 -6 13 0 t13 0 t13 0 t13 0" fill="none" stroke={f('c')} strokeWidth="3" strokeLinecap="round" /></> },
-  Sparrow: { c: ['#c89a6b', '#8d6138', '#f0a93f', '#fbeeda'], face: [46, 46, 1], draw: (f) => <><path d="M74 74 L94 66 L88 82 Z" fill={f('b')} /><path d="M46 20 C24 20 16 38 18 58 C20 82 36 94 54 94 C74 94 84 78 78 62 C72 44 68 20 46 20 Z" fill={f('a')} /><path d="M30 62 C32 82 44 92 56 90 C46 80 44 70 46 62 Z" fill={f('d')} /><path d="M56 60 C72 58 80 68 74 82 C62 82 54 74 56 60 Z" fill={f('b')} /><path d="M40 21 q6 -10 14 -8 q-3 4 -2 8 Z" fill={f('b')} /></> },
-  Moon: { c: ['#f3eed9', '#b9b49c', '#d6d0b8', '#ffffff'], face: [44, 52, 1], draw: (f) => <><circle cx="50" cy="54" r="35" fill={f('a')} /><path d="M58 20 a35 35 0 1 1 -28 63 a35 35 0 0 0 28 -63 Z" fill={f('b')} fillOpacity=".5" /><circle cx="70" cy="42" r="5" fill={f('c')} /><circle cx="66" cy="72" r="6.5" fill={f('c')} /><circle cx="28" cy="33" r="3.4" fill={f('c')} /><path d="M86 18 l1.8 4.6 4.6 1.8 -4.6 1.8 -1.8 4.6 -1.8 -4.6 -4.6 -1.8 4.6 -1.8 Z" fill="#fffbe6" /></> },
-  Cedar: { c: ['#6fa883', '#2f6b50', '#7d5636', '#cfe6d2'], face: [50, 62, 0.95], draw: (f) => <><path d="M44 84 h12 v18 h-12 Z" fill={f('c')} /><path d="M50 8 L70 36 H62 L78 60 H69 L86 88 H14 L31 60 H22 L38 36 H30 Z" fill={f('a')} stroke={f('a')} strokeWidth="4" strokeLinejoin="round" /><path d="M50 8 L70 36 H62 L78 60 H69 L86 88 H62 L56 50 Z" fill={f('b')} fillOpacity=".55" /></> },
-  Pebble: { c: ['#c7c3bb', '#85817a', '#a5a199', '#efece6'], face: [48, 58, 1.05], draw: (f) => <><path d="M14 66 C12 40 32 26 54 28 C78 30 90 48 87 68 C84 86 66 90 48 90 C28 90 15 84 14 66 Z" fill={f('a')} /><path d="M87 68 C84 86 66 90 48 90 C36 90 26 88 20 82 C44 86 74 80 78 42 C85 49 88 58 87 68 Z" fill={f('b')} fillOpacity=".55" /><path d="M58 28 q3 -12 12 -12 q-1 10 -8 13 Z" fill="#7fae72" /><path d="M58 29 q-7 -9 -14 -6 q3 8 12 7 Z" fill="#97c287" /></> },
-  Tide: { c: ['#7fb9e0', '#3a6fa8', '#eaf6ff', '#ffffff'], face: [42, 60, 1], draw: (f) => <><path d="M8 96 C4 52 28 20 58 20 C80 20 92 36 88 50 C85 60 72 60 70 51 C69 46 72 43 76 44 C72 36 60 36 56 48 C50 68 66 84 94 84 V104 H8 Z" fill={f('a')} /><path d="M56 48 C50 68 66 84 94 84 V104 H40 C36 80 40 52 58 38 C57 41 57 44 56 48 Z" fill={f('b')} fillOpacity=".6" /><path d="M58 20 C80 20 92 36 88 50 C84 34 72 27 52 28 C40 29 28 36 22 46 C30 30 43 20 58 20 Z" fill={f('c')} /></> },
-  Fern: { c: ['#8cc48a', '#3f8557', '#5fa268', '#d9f0cd'], face: [50, 66, 0.95], draw: (f) => <><path d="M50 50 C46 30 52 18 62 14 C74 10 80 22 72 28 C67 31 62 27 65 23" fill="none" stroke={f('c')} strokeWidth="6" strokeLinecap="round" /><path d="M44 46 C30 40 18 42 12 50 C24 58 36 56 46 50 Z M56 46 C68 42 82 46 88 54 C76 60 64 58 54 50 Z" fill={f('c')} /><circle cx="50" cy="68" r="27" fill={f('a')} /><path d="M66 46 a27 27 0 1 1 -34 41 a30 30 0 0 0 34 -41 Z" fill={f('b')} fillOpacity=".5" /></> },
+  Heron: { c: ['#8fb4d8', '#5f88b3', '#f2a93a', '#f7fafc'], face: [47, 39, 0.8], draw: ({ v, cast }) => <>{v('M53 27 C60 14 72 14 78 24 C70 22 64 25 60 34 Z', 'b')}{v('M64 104 C84 90 82 66 61 61 C53 59 58 52 61 45 C65 31 57 23 47 23 C36 23 30 32 34 42 C38 50 41 56 37 66 C30 82 34 96 42 104 Z', 'a')}{cast('M52 102 C74 98 82 80 70 70 C64 66 54 72 53 84 Z')}{v('M55 100 C76 95 83 78 71 68 C64 63 56 70 55 82 Z', 'b')}{cast('M36 41 L12 47 Q26 53 39 48 Z')}{v('M37 37 C28 38 18 41 8 45 C18 49 30 50 38 47 C41 44 41 39 37 37 Z', 'c')}</> },
+  Willow: { c: ['#94c684', '#6aa268', '#94704c', '#d7ecc3'], face: [50, 50, 1], draw: ({ v, cast }) => <>{v('M42 104 q5 -22 2 -46 h12 q-3 24 2 46 Z', 'c')}{v('M14 54 q-3 14 0 24 q5 6 10 0 q3 -12 1 -24 Z', 'b')}{v('M86 54 q3 14 0 24 q-5 6 -10 0 q-3 -12 -1 -24 Z', 'b')}{cast('M42 66 h16 v10 q-8 4 -16 0 Z')}{v('M50 12 C24 12 13 32 14 54 C15 66 22 68 25 62 C25 76 28 84 33 85 C39 85 40 76 40 66 C44 71 56 71 60 66 C60 76 61 85 67 85 C72 84 75 76 75 62 C78 68 85 66 86 54 C87 32 76 12 50 12 Z', 'a')}</> },
+  Lantern: { c: ['#ffcf74', '#ec9a3f', '#94622c', '#fff5d6'], face: [50, 57, 1], draw: ({ v, tube, cast, glow }) => <><circle cx="50" cy="56" r="46" fill={glow} />{tube('M40 21 q10 -15 20 0', 'c', 5)}{v('M32 29 C38 16 62 16 68 29 C62 33 38 33 32 29 Z', 'c')}{v('M33 31 C44 27 56 27 67 31 C78 42 82 52 79 62 C77 72 71 80 66 85 C56 89 44 89 34 85 C29 80 23 72 21 62 C18 52 22 42 33 31 Z', 'a')}{cast('M34 32 C44 37 56 37 66 32 L69 36 C57 42 43 42 31 36 Z')}{v('M33 83 C43 87 57 87 67 83 L66 92 C57 96 43 96 34 92 Z', 'c')}{v(ball(50, 99, 5), 'c')}</> },
+  River: { c: ['#7cc8d8', '#4fa3bb', '#e6f7fa', '#ffffff'], face: [50, 57, 1], draw: ({ v, tube }) => <>{v('M50 8 C54 24 82 42 82 65 a32 30 0 0 1 -64 0 C18 42 46 24 50 8 Z', 'a')}{tube('M25 79 q6 -6 12 0 t13 0 t13 0 t12 0', 'c', 4)}</> },
+  Sparrow: { c: ['#cd9c6c', '#a87546', '#f0a93f', '#fbeeda'], face: [45, 46, 1], draw: ({ v, cast }) => <>{v('M70 72 C80 70 88 62 96 60 C96 70 92 82 82 86 Z', 'b')}{v('M40 23 C40 11 50 7 57 11 C52 14 52 19 53 24 Z', 'b')}{v('M46 19 C24 19 15 38 17 60 C19 84 35 97 54 97 C76 97 86 80 79 60 C73 42 68 19 46 19 Z', 'a')}{v('M27 66 C29 84 42 95 56 93 C66 90 62 72 50 66 C42 62 32 61 27 66 Z', 'd')}{cast('M58 62 C74 60 82 72 76 87 C64 87 55 77 58 62 Z')}{v('M60 59 C76 57 84 69 78 84 C66 84 57 74 60 59 Z', 'b')}</> },
+  Moon: { c: ['#f1ebd4', '#d2ccb2', '#cfc8ae', '#ffffff'], face: [46, 55, 1], draw: ({ v }) => <>{v(ball(50, 55, 37), 'a')}{([[73, 41, 5.5], [68, 76, 6.5], [30, 33, 4]] as const).map(([x, y, r]) => <g key={x}><circle cx={x} cy={y} r={r} fill="#8f8770" fillOpacity=".34" /><path d={`M${x - r * 0.7} ${y + r * 0.7} A${r} ${r} 0 0 0 ${x + r} ${y}`} fill="none" stroke="#fffdf2" strokeOpacity=".8" strokeWidth="1.4" strokeLinecap="round" /></g>)}<path d="M89 12 l2 5.2 5.2 2 -5.2 2 -2 5.2 -2 -5.2 -5.2 -2 5.2 -2 Z" fill="#fffbe6" /></> },
+  Cedar: { c: ['#63a47c', '#4a8a66', '#87603d', '#cfe6d2'], face: [50, 66, 0.95], draw: ({ v, cast }) => <>{v('M42 82 h16 v24 h-16 Z', 'c')}{v('M50 48 C62 60 76 74 88 84 C92 89 88 93 82 93 C62 96 38 96 18 93 C12 93 8 89 12 84 C24 74 38 60 50 48 Z', 'a')}{cast('M26 62 C40 70 60 70 74 62 L78 66 C62 76 38 76 22 66 Z')}{v('M50 26 C60 38 70 48 79 56 C82 60 79 64 74 64 C58 67 42 67 26 64 C21 64 18 60 21 56 C30 48 40 38 50 26 Z', 'a')}{cast('M33 38 C44 44 56 44 67 38 L70 42 C58 49 42 49 30 42 Z')}{v('M50 2 C56 14 64 25 71 32 C74 36 71 40 67 40 C56 43 44 43 33 40 C29 40 26 36 29 32 C36 25 44 14 50 2 Z', 'a')}</> },
+  Pebble: { c: ['#c9c5bd', '#a19c94', '#8fc47f', '#efece6'], face: [48, 60, 1.05], draw: ({ v, cast }) => <>{v('M12 68 C10 42 31 27 54 29 C79 31 92 49 89 70 C86 89 67 94 48 94 C27 94 13 88 12 68 Z', 'a')}{cast('M44 33 C52 37 64 37 72 32 L70 36 C62 41 50 41 44 37 Z')}{v('M56 32 C50 20 40 20 35 26 C40 34 48 37 56 32 Z', 'c')}{v('M56 32 C56 16 66 8 78 10 C78 22 70 32 56 32 Z', 'c')}</> },
+  Tide: { c: ['#74b4e2', '#4a86bf', '#eef8ff', '#ffffff'], face: [38, 62, 1], draw: ({ v, cast }) => <>{v('M4 106 C0 56 24 18 58 18 C82 18 95 36 89 52 C85 62 71 61 70 51 C69 46 72 43 77 44 C73 35 60 37 58 50 C54 72 70 86 100 86 V106 Z', 'a')}{cast('M20 48 C30 32 44 28 56 30 C70 32 80 40 86 52 L82 54 C74 44 64 38 54 37 C42 36 30 41 22 52 Z')}{v('M58 14 C84 14 98 34 90 51 C85 38 73 32 55 32 C41 32 29 38 20 50 C14 47 17 38 22 38 C22 29 30 25 35 27 C39 17 50 13 58 14 Z', 'c')}</> },
+  Fern: { c: ['#84c284', '#5ba36c', '#69ad70', '#d9f0cd'], face: [50, 68, 0.95], draw: ({ v, tube, cast }) => <>{tube('M50 50 C46 30 52 16 62 12 C75 8 82 21 73 27 C68 31 62 27 65 22', 'c', 8)}{v('M47 47 C36 32 18 34 7 46 C18 60 36 60 48 52 Z', 'b')}{v('M53 47 C64 32 82 34 93 46 C82 60 64 60 52 52 Z', 'b')}{cast('M28 54 C40 48 60 48 72 54 L74 60 C60 52 40 52 26 60 Z')}{v(ball(50, 71, 30), 'a')}</> },
 }
 const NAMES = Object.keys(BODIES)
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
 
-/** The character for a made-up name, in a round window with a little sky and ground behind it. */
+/** The character for a made-up name. It stands on the sill of a small round hollow and leans out over the top edge of it, which
+    is most of what makes a flat drawing read as something you could pick up. */
 export const Creature = memo(function Creature({ name, size = 36 }: { name: string; size?: number }) {
   const id = useId().replace(/:/g, '')
   const words = name.split(' '), h = hash(name)
   const b = BODIES[words.find((w) => BODIES[w]) ?? NAMES[h % NAMES.length]], m = MOODS[words.find((w) => MOODS[w]) ?? KEYS[(h >> 3) % KEYS.length]]
-  const [fx, fy, k] = b.face, ink = '#26302c', fine = size >= 30
+  const [fx, fy, k] = b.face, ink = '#26302c', fine = size >= 30, u = (x: string) => `url(#${id}${x})`
+  const kit: Kit = {
+    v: (d, t) => <><path d={d} fill={u(t)} /><path d={d} fill={u('sh')} /><path d={d} fill={u('gl')} /></>,
+    tube: (d, t, w) => <g fill="none" strokeLinecap="round"><path d={d} stroke={b.c[TONES.indexOf(t)]} strokeWidth={w} style={{ stroke: `color-mix(in oklab, ${b.c[TONES.indexOf(t)]} 74%, #1d2320)` }} /><path d={d} stroke={b.c[TONES.indexOf(t)]} strokeWidth={w * 0.66} transform={`translate(${-w * 0.09} ${-w * 0.09})`} /><path d={d} stroke="#fff" strokeOpacity=".5" strokeWidth={w * 0.2} transform={`translate(${-w * 0.2} ${-w * 0.2})`} /></g>,
+    cast: (d) => <path d={d} fill="#1d2320" fillOpacity=".17" />, glow: u('lg'),
+  }
   return (
-    <span aria-hidden="true" className="creature relative block shrink-0 overflow-hidden rounded-full" style={{ width: size, height: size }}>
-      <svg viewBox="0 0 100 100" className="h-full w-full">
+    <span aria-hidden="true" className="creature relative block shrink-0 rounded-full" style={{ width: size, height: size }}>
+      <svg viewBox="0 0 100 100" className="h-full w-full overflow-visible">
         <defs>
-          <linearGradient id={`${id}s`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={m.sky[0]} /><stop offset="1" stopColor={m.sky[1]} /></linearGradient>
-          {(['a', 'b', 'c', 'd'] as const).map((c, i) => <radialGradient key={c} id={`${id}${c}`} cx=".34" cy=".24" r=".95"><stop offset="0" stopColor={b.c[i]} style={{ stopColor: `color-mix(in oklab, ${b.c[i]} 68%, white)` }} /><stop offset=".5" stopColor={b.c[i]} /><stop offset="1" stopColor={b.c[i]} style={{ stopColor: `color-mix(in oklab, ${b.c[i]} 80%, #1d2320)` }} /></radialGradient>)}
-          <radialGradient id={`${id}v`} cx=".5" cy=".42" r=".6"><stop offset=".72" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#1d2320" stopOpacity=".28" /></radialGradient>
+          <linearGradient id={`${id}s`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={m.sky[1]} style={{ stopColor: `color-mix(in oklab, ${m.sky[1]} 93%, #1d2320)` }} /><stop offset=".22" stopColor={m.sky[1]} /><stop offset=".72" stopColor={m.sky[0]} /></linearGradient>
+          {TONES.map((c, i) => <radialGradient key={c} id={`${id}${c}`} cx=".32" cy=".22" r=".95"><stop offset="0" stopColor={b.c[i]} style={{ stopColor: `color-mix(in oklab, ${b.c[i]} 66%, white)` }} /><stop offset=".42" stopColor={b.c[i]} /><stop offset="1" stopColor={b.c[i]} style={{ stopColor: `color-mix(in oklab, ${b.c[i]} 74%, #23203a)` }} /></radialGradient>)}
+          {/* the shade that turns the outline into a volume, with a thin warm light coming back off the ground at its very edge */}
+          <radialGradient id={`${id}sh`} cx=".36" cy=".3" r=".78"><stop offset=".45" stopColor="#23203a" stopOpacity="0" /><stop offset=".84" stopColor="#23203a" stopOpacity=".3" /><stop offset=".93" stopColor="#23203a" stopOpacity=".2" /><stop offset="1" stopColor={m.sky[0]} stopOpacity=".26" /></radialGradient>
+          <radialGradient id={`${id}gl`} cx=".31" cy=".17" r=".3" gradientTransform="rotate(-18 .31 .17)"><stop offset="0" stopColor="#fff" stopOpacity=".78" /><stop offset=".4" stopColor="#fff" stopOpacity=".3" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
+          <radialGradient id={`${id}v`} cx=".56" cy=".62" r=".62"><stop offset=".62" stopColor="#1d2320" stopOpacity="0" /><stop offset="1" stopColor="#1d2320" stopOpacity=".3" /></radialGradient>
+          <linearGradient id={`${id}r`} x1=".15" x2=".85" y1=".1" y2=".9"><stop offset="0" stopColor="#1d2320" stopOpacity=".3" /><stop offset=".5" stopColor="#fff" stopOpacity=".1" /><stop offset="1" stopColor="#fff" stopOpacity=".7" /></linearGradient>
+          <radialGradient id={`${id}cs`}><stop offset="0" stopColor="#1d2320" stopOpacity=".5" /><stop offset=".6" stopColor="#1d2320" stopOpacity=".22" /><stop offset="1" stopColor="#1d2320" stopOpacity="0" /></radialGradient>
+          <radialGradient id={`${id}ey`} cx=".4" cy=".25" r=".85"><stop offset="0" stopColor="#4a5a53" /><stop offset=".5" stopColor={ink} /><stop offset="1" stopColor="#0c100e" /></radialGradient>
+          <radialGradient id={`${id}ck`}><stop offset="0" stopColor="#ee6f57" /><stop offset=".55" stopColor="#ee6f57" stopOpacity=".6" /><stop offset="1" stopColor="#ee6f57" stopOpacity="0" /></radialGradient>
+          <linearGradient id={`${id}gr`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={m.ground} style={{ stopColor: `color-mix(in oklab, ${m.ground} 78%, white)` }} /><stop offset="1" stopColor={m.ground} style={{ stopColor: `color-mix(in oklab, ${m.ground} 82%, #1d2320)` }} /></linearGradient>
+          <radialGradient id={`${id}lg`}><stop offset="0" stopColor="#fff0b8" stopOpacity=".9" /><stop offset="1" stopColor="#fff0b8" stopOpacity="0" /></radialGradient>
+          <clipPath id={`${id}in`}><circle cx="50" cy="50" r="50" /></clipPath>
+          {/* below the middle the character stays inside the hollow; above it, it may lean out */}
+          <clipPath id={`${id}out`}><path d="M-20 -30 H120 V50 H100 A50 50 0 0 1 0 50 H-20 Z" /></clipPath>
         </defs>
-        <rect width="100" height="100" fill={`url(#${id}s)`} />
-        <circle cx={22 + (h % 5) * 14} cy="24" r="13" fill="#fff" fillOpacity=".34" />
-        <path d={`M0 ${80 + (h % 3) * 2} Q30 ${70 + (h % 4) * 2} 56 80 T100 76 V100 H0 Z`} fill={m.ground} />
-        <g className="creature-body">
-          <ellipse cx="50" cy="95" rx="30" ry="5" fill="#000" fillOpacity=".2" />
-          <g transform="translate(1 3) scale(.98)">
-            {b.draw((c) => `url(#${id}${c})`)}
-            <g transform={`translate(${fx} ${fy}) scale(${k})`} strokeLinecap="round">
-              {(m.blush || fine) && [-1, 1].map((s) => <ellipse key={s} cx={s * 13.5} cy="6.5" rx="4.6" ry="2.9" fill="#e2674f" fillOpacity={m.blush ? 0.55 : 0.25} />)}
-              {[-1, 1].map((s) => m.eyes === 'closed' ? <path key={s} d={`M${s * 8 - 4} 0 q4 3.6 8 0`} fill="none" stroke={ink} strokeWidth="2.6" />
-                : <g key={s}><ellipse cx={s * 8} cy="0" rx="3.3" ry={m.eyes === 'half' ? 3.3 : 4.2} fill={ink} /><circle cx={s * 8 + 1.2} cy={m.eyes === 'half' ? -0.4 : -1.6} r="1.2" fill="#fff" />{m.eyes === 'half' && <path d={`M${s * 8 - 4.6} -1.4 q4.6 -3.8 9.2 0`} fill="none" stroke={ink} strokeWidth="1.7" />}</g>)}
-              <path d="M-4 7.5 Q0 11.5 4 7.5" fill="none" stroke={ink} strokeWidth="2.4" />
-            </g>
-            {m.scarf && <g><path d={`M${fx - 24 * k} ${fy + 19} q${24 * k} 12 ${48 * k} 0 l-1 9 q${-23 * k} 11 ${-46 * k} 0 Z`} fill="#c4452f" /><path d={`M${fx + 8} ${fy + 27} l11 1 l2 20 l-10 1 Z`} fill="#a83524" /><path d={`M${fx - 14} ${fy + 26} l1 7 M${fx} ${fy + 28} l0 7 M${fx + 13} ${fy + 26} l-1 7`} stroke="#f3d9a0" strokeWidth="2" /></g>}
-          </g>
+        <g clipPath={u('in')}>
+          <rect width="100" height="100" fill={u('s')} />
+          <circle cx={22 + (h % 5) * 14} cy="30" r="12" fill="#fff" fillOpacity=".22" />
+          <path d={`M0 ${78 + (h % 3) * 2} Q30 ${70 + (h % 4) * 2} 56 78 T100 75 V100 H0 Z`} fill={u('gr')} />
+          <circle cx="50" cy="50" r="50" fill={u('v')} />
+          {/* the character's own shadow, thrown back and to the right on the wall of the hollow, and the one it stands on */}
+          <ellipse cx="62" cy="60" rx="40" ry="42" fill={u('cs')} opacity=".34" /><ellipse cx="53" cy="93" rx="38" ry="8" fill={u('cs')} />
         </g>
-        <circle cx="50" cy="50" r="50" fill={`url(#${id}v)`} /><path d="M14 36 A40 40 0 0 1 44 9" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="50" cy="50" r="48.6" fill="none" stroke={u('r')} strokeWidth="2.8" />
+        <g clipPath={u('out')}><g className="creature-body">
+          <g transform="translate(50 100) scale(1.13) translate(-50 -100)">
+            {b.draw(kit)}
+            <g transform={`translate(${fx} ${fy}) scale(${k})`} strokeLinecap="round">
+              {(m.blush || fine) && [-1, 1].map((s) => <g key={s}><ellipse cx={s * 13.8} cy="6.5" rx="6.2" ry="4.2" fill={u('ck')} fillOpacity={m.blush ? 0.95 : 0.55} />{fine && <ellipse cx={s * 13.8 - 1.3} cy="5.1" rx="1.7" ry=".9" fill="#fff" fillOpacity=".42" />}</g>)}
+              {[-1, 1].map((s) => m.eyes === 'closed' ? <g key={s} fill="none"><path d={`M${s * 8 - 4} 1.3 q4 3.6 8 0`} stroke="#fff" strokeOpacity=".5" strokeWidth="2.2" /><path d={`M${s * 8 - 4} 0 q4 3.6 8 0`} stroke={ink} strokeWidth="2.6" /></g>
+                : <g key={s}><ellipse cx={s * 8 + 0.4} cy=".9" rx="4.3" ry={m.eyes === 'half' ? 4.1 : 5.1} fill="#fff" fillOpacity=".34" /><ellipse cx={s * 8} cy="0" rx="3.7" ry={m.eyes === 'half' ? 3.6 : 4.6} fill={u('ey')} /><circle cx={s * 8 - 1.1} cy={m.eyes === 'half' ? -0.5 : -1.7} r="1.45" fill="#fff" />{fine && <circle cx={s * 8 + 1.3} cy="1.9" r=".7" fill="#fff" fillOpacity=".7" />}{m.eyes === 'half' && <path d={`M${s * 8 - 4.8} -1.5 q4.8 -3.8 9.6 0`} fill="none" stroke={ink} strokeWidth="1.8" />}</g>)}
+              <path d="M-4 8.8 Q0 12.8 4 8.8" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="2.2" /><path d="M-4 7.5 Q0 11.5 4 7.5" fill="none" stroke={ink} strokeWidth="2.4" />
+            </g>
+            {m.scarf && <g>{kit.cast(`M${fx - 24 * k} ${fy + 25} q${24 * k} 12 ${48 * k} 0 l-1 7 q${-23 * k} 11 ${-46 * k} 0 Z`)}<Knit d={`M${fx + 7} ${fy + 25} q7 -2 13 1 q3 11 1 22 q-7 3 -13 0 q2 -12 -1 -23 Z`} u={u} />
+              <Knit d={`M${fx - 25 * k} ${fy + 18} q${25 * k} 12 ${50 * k} 0 q3 6 -1 11 q${-24 * k} 12 ${-48 * k} 0 q-4 -5 -1 -11 Z`} u={u} /><path d={`M${fx - 14} ${fy + 26} l1 6 M${fx} ${fy + 28} l0 6 M${fx + 13} ${fy + 26} l-1 6`} stroke="#f3d9a0" strokeWidth="2" strokeLinecap="round" /></g>}
+          </g>
+        </g></g>
       </svg>
     </span>
   )
 })
+const TONES: Tone[] = ['a', 'b', 'c', 'd']
+const Knit = ({ d, u }: { d: string; u: (x: string) => string }) => <><path d={d} fill="#cf4a33" /><path d={d} fill={u('sh')} /><path d={d} fill={u('gl')} fillOpacity=".7" /></>

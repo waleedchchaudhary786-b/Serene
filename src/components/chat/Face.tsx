@@ -162,6 +162,12 @@ const DrawnFace = memo(function DrawnFace({ size, breath, gaze, state }: Drawn) 
         <radialGradient id={`${id}u`}><stop offset="0" stopColor="#5a2a12" stopOpacity=".2" /><stop offset=".45" stopColor="#5a2a12" stopOpacity=".14" /><stop offset=".55" stopColor="#7a3a18" stopOpacity=".08" /><stop offset="1" stopColor="#7a3a18" stopOpacity="0" /></radialGradient>
         <radialGradient id={`${id}cl`}><stop offset="0" stopColor="#c9d3e6" stopOpacity=".5" /><stop offset="1" stopColor="#c9d3e6" stopOpacity="0" /></radialGradient>
         {/* sculpting: shade that turns the disc into a ball, a glossy highlight, glassy eyes, soft blush, and a lift off the page */}
+        {/* one lamp, upper left: a rounded side for each ray, the ball's shadow on the crown behind it, shade that wraps the ball and
+            the light bounced back at its edge, the hollow of an open mouth */}
+        <linearGradient id={`${id}rs`} gradientUnits="userSpaceOnUse" x1="-4.5" y1="0" x2="4.5" y2="0"><stop offset="0" stopColor="#fff6d8" stopOpacity=".85" /><stop offset=".42" stopColor="#fff6d8" stopOpacity="0" /><stop offset=".58" stopColor="#b8480f" stopOpacity="0" /><stop offset="1" stopColor="#b8480f" stopOpacity=".5" /></linearGradient>
+        <radialGradient id={`${id}wr`} cx="37%" cy="31%" r="72%"><stop offset=".5" stopColor={night ? '#28324c' : '#c04a0c'} stopOpacity="0" /><stop offset=".84" stopColor={night ? '#28324c' : '#c04a0c'} stopOpacity={night ? 0.42 : 0.34} /><stop offset=".94" stopColor={night ? '#28324c' : '#c04a0c'} stopOpacity=".24" /><stop offset="1" stopColor={night ? '#cfe0ff' : '#ffd27a'} stopOpacity=".5" /></radialGradient>
+        <radialGradient id={`${id}gb`} cx="33%" cy="22%" r="40%"><stop offset="0" stopColor="#ffffff" stopOpacity=".6" /><stop offset=".45" stopColor="#ffffff" stopOpacity=".2" /><stop offset="1" stopColor="#ffffff" stopOpacity="0" /></radialGradient>
+        <linearGradient id={`${id}mo`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#120b08" /><stop offset=".55" stopColor="#3a1a10" /><stop offset="1" stopColor="#7c3a22" /></linearGradient>
         <radialGradient id={`${id}v`} cx="36%" cy="30%" r="80%">
           <stop offset="0" stopColor="#ffffff" stopOpacity=".18" /><stop offset=".45" stopColor="#ffffff" stopOpacity="0" />
           <stop offset=".8" stopColor={night ? '#1b2233' : '#3a1d0c'} stopOpacity=".16" /><stop offset="1" stopColor={night ? '#1b2233' : '#3a1d0c'} stopOpacity=".24" />
@@ -172,7 +178,7 @@ const DrawnFace = memo(function DrawnFace({ size, breath, gaze, state }: Drawn) 
         <radialGradient id={`${id}ir`} cx=".5" cy=".85" r=".75"><stop offset="0" stopColor={night ? '#7f9fd6' : '#c9762f'} /><stop offset=".55" stopColor={night ? '#3f5a92' : '#7a3b17'} stopOpacity=".75" /><stop offset="1" stopColor={INK} stopOpacity="0" /></radialGradient>
 
         <radialGradient id={`${id}k`}><stop offset="0" stopColor={night ? '#d99aae' : '#e8806a'} /><stop offset=".6" stopColor={night ? '#d99aae' : '#e8806a'} stopOpacity=".55" /><stop offset="1" stopColor={night ? '#d99aae' : '#e8806a'} stopOpacity="0" /></radialGradient>
-        <radialGradient id={`${id}f`}><stop offset=".72" stopColor={night ? '#000000' : '#5a2e12'} stopOpacity={night ? 0.4 : 0.2} /><stop offset="1" stopColor={night ? '#000000' : '#5a2e12'} stopOpacity="0" /></radialGradient>
+        <radialGradient id={`${id}f`}><stop offset=".72" stopColor={night ? '#000000' : '#5a2e12'} stopOpacity={night ? 0.5 : 0.34} /><stop offset="1" stopColor={night ? '#000000' : '#5a2e12'} stopOpacity="0" /></radialGradient>
         {[-1, 1].map((s) => (
           <clipPath key={s} id={`${id}l${s}`}>
             {/* the eyelid: everything below this edge shows, so lowering it closes the eye */}
@@ -222,10 +228,15 @@ const DrawnFace = memo(function DrawnFace({ size, breath, gaze, state }: Drawn) 
               {Array.from({ length: 16 }, (_, i) => {
                 const long = i % 2 === 0, w = (long ? 4.4 : 3.1) * (detail ? 1 : 1.2)
                 const base = 45, tip = base + (long ? (detail ? 11 : 8) : (detail ? 6.5 : 5)) * Math.max(0.4, L.rays)
+                const d = `M${-w} ${-base} C${-w * 0.95} ${-(base + (tip - base) * 0.6)} ${-w * 0.45} ${-tip} 0 ${-tip} C${w * 0.45} ${-tip} ${w * 0.95} ${-(base + (tip - base) * 0.6)} ${w} ${-base} Q0 ${-base + 1.2} ${-w} ${-base} Z`
                 return (
-                  <motion.path key={i} transform={`rotate(${i * 22.5})`} fill={`url(#${id}ry)`} stroke={`url(#${id}ry)`} strokeWidth="1.4" strokeLinejoin="round"
+                  <g key={i} transform={`rotate(${i * 22.5})`}>
+                  <motion.path fill={`url(#${id}ry)`} stroke={`url(#${id}ry)`} strokeWidth="1.4" strokeLinejoin="round"
                     initial={false} transition={SPRING}
-                    animate={{ d: `M${-w} ${-base} C${-w * 0.95} ${-(base + (tip - base) * 0.6)} ${-w * 0.45} ${-tip} 0 ${-tip} C${w * 0.45} ${-tip} ${w * 0.95} ${-(base + (tip - base) * 0.6)} ${w} ${-base} Q0 ${-base + 1.2} ${-w} ${-base} Z` }} />
+                    animate={{ d }} />
+                  {/* its round side: light down one edge, shade down the other */}
+                  {detail && <motion.path fill={`url(#${id}rs)`} stroke={`url(#${id}rs)`} strokeWidth="1.4" strokeLinejoin="round" initial={false} transition={SPRING} animate={{ d }} />}
+                  </g>
                 )
               })}
             </motion.g>
@@ -270,7 +281,7 @@ const DrawnFace = memo(function DrawnFace({ size, breath, gaze, state }: Drawn) 
         {/* the disc, breathing slowly */}
         <motion.g initial={false} animate={bt ? { scale: full ? 1.12 : 0.88 } : calm ? {} : { scale: expr === 'joy' ? [1, 1.07, 1] : [1, 1.03, 1] }}
           transition={bt ?? { duration: expr === 'joy' ? 0.9 : expr === 'thinking' ? 1.8 : 10, repeat: Infinity, ease: 'easeInOut' }}>
-          {detail && <circle cy="3.5" r="45" fill={`url(#${id}f)`} />}
+          <circle cx="2" cy="4" r="47.5" fill={`url(#${id}f)`} />
           <circle r="40" fill={`url(#${id}d)`} />
           <g clipPath={`url(#${id}c)`}>
             {/* by day: a simmering surface. Granulation, a hot bright core, two sunspots with dark centres,
@@ -280,9 +291,8 @@ const DrawnFace = memo(function DrawnFace({ size, breath, gaze, state }: Drawn) 
               {rich && GRAIN.map(([x, y, r], i) => <circle key={`g${i}`} cx={x} cy={y} r={r} fill={i % 3 ? LIGHT : '#b8602e'} fillOpacity={i % 3 ? 0.1 : 0.05} />)}
               {detail && (
                 <>
-                  <circle cx="-22" cy="-25" r="4.2" fill={`url(#${id}u)`} />
-                  <circle cx="25" cy="-21" r="3" fill={`url(#${id}u)`} />
-                  <circle cx="28.5" cy="-17.5" r="1.8" fill={`url(#${id}u)`} />
+                  {/* dimples: shaded on the side nearest the lamp, lit on the far lip */}
+                  {([[24, -22, 2.7], [29.4, -16.6, 1.6], [-30.5, 3, 1.9]] as const).map(([x, y, r]) => <g key={x}><circle cx={x} cy={y} r={r * 1.25} fill={`url(#${id}u)`} /><path d={`M${x - r * 0.4} ${y + r} A${r} ${r} 0 0 0 ${x + r} ${y - r * 0.2}`} fill="none" stroke={LIGHT} strokeOpacity=".5" strokeWidth=".8" strokeLinecap="round" /></g>)}
                   {[['M-33 14 q3 5 8 7', 0.55], ['M30 20 q-2 5 -7 8', 0.45], ['M-28 25 q4 3 9 4', 0.4]].map(([d, o], k) => (
                     <motion.path key={`fa${k}`} d={d as string} fill="none" stroke={LIGHT} strokeWidth="1.4" strokeLinecap="round"
                       animate={calm ? { opacity: o as number } : { opacity: [(o as number) * 0.5, o as number, (o as number) * 0.5] }} transition={calm ? { duration: 0 } : { duration: 4 + k, repeat: Infinity, ease: 'easeInOut' }} />
@@ -320,7 +330,8 @@ const DrawnFace = memo(function DrawnFace({ size, breath, gaze, state }: Drawn) 
               <rect x="-40" y="-40" width="80" height="80" fill={`url(#${id}t)`} />
             </motion.g>}
           </g>
-          {/* the ball: shade towards the lower right, a back-light along the bottom edge, and a soft glossy highlight */}
+          {/* the ball: shade that wraps round to the lower right, light bounced back at the edge, and a broad soft shine */}
+          <circle r="40" fill={`url(#${id}wr)`} pointerEvents="none" /><circle r="40" fill={`url(#${id}gb)`} pointerEvents="none" />
           {detail && <path d="M31.4 21.6 A38.1 38.1 0 0 1 -3.8 37.9" fill="none" stroke={night ? '#cfe0ff' : LIGHT} strokeOpacity={night ? 0.45 : 0.5} strokeWidth="1.5" strokeLinecap="round" />}
           <motion.g style={{ x: shineX, y: shineY }} pointerEvents="none"><ellipse cx="-15" cy="-22" rx={detail ? 10 : 12} ry={detail ? 5.5 : 7} transform="rotate(-32 -15 -22)" fill={`url(#${id}g)`} opacity={night ? 0.7 : 0.8} />
             {detail && <circle cx="-26" cy="-11" r="2.2" fill="#fff" fillOpacity=".5" />}</motion.g>
@@ -334,11 +345,21 @@ const DrawnFace = memo(function DrawnFace({ size, breath, gaze, state }: Drawn) 
             {[-1, 1].map((s) => (
               <motion.ellipse key={`c${s}`} cx={s * 22.5} cy="7" rx="9" ry="5.8" fill={`url(#${id}k)`} initial={false} animate={{ opacity: Math.min(1, (night ? L.cheek * 1.1 : L.cheek * 1.15) * 1.5) }} transition={{ duration: 0.5 }} />
             ))}
+            {detail && [-1, 1].map((s) => (
+              <motion.g key={`cs${s}`} initial={false} animate={{ opacity: Math.min(1, L.cheek * 2) }} transition={{ duration: 0.5 }}>
+                <path d={`M${s * 22.5 - 6.4} 9.6 Q${s * 22.5} 14 ${s * 22.5 + 6.4} 9.6`} fill="none" stroke={night ? '#55607a' : '#a8401c'} strokeOpacity=".22" strokeWidth="1.6" strokeLinecap="round" />
+                <ellipse cx={s * 22.5 - 2.2} cy="3.8" rx="3.6" ry="1.7" transform={`rotate(-12 ${s * 22.5 - 2.2} 3.8)`} fill={`url(#${id}g)`} opacity=".85" />
+              </motion.g>
+            ))}
             {/* freckles on the sun's cheeks */}
             {detail && !night && [-1, 1].map((s) => (
               <motion.g key={`f${s}`} initial={false} animate={{ opacity: night ? 0 : 0.26 }} transition={{ duration: 0.6 }}>
                 {[[-2.6, -0.6], [0.6, -1.8], [1.2, 1.6]].map(([x, y], k) => <circle key={k} cx={s * (22 + x)} cy={6 + y} r=".85" fill="#9c4f2c" />)}
               </motion.g>
+            ))}
+            {detail && [-1, 1].map((s, k) => (
+              <motion.path key={`bl${s}`} d={`M${s * 8.2} -16.2 Q${s * 13.4} -19.6 ${s * 18.6} -15.8`} fill="none" stroke={night ? '#ffffff' : LIGHT} strokeOpacity=".5" strokeWidth="2" strokeLinecap="round" initial={false}
+                animate={{ rotate: L.brow[k * 2], y: L.brow[k * 2 + 1] }} transition={SPRING} />
             ))}
             {[-1, 1].map((s, k) => (
               <motion.path key={`b${s}`} d={`M${s * 8.2} -17.6 Q${s * 13.4} -21 ${s * 18.6} -17.2`} fill="none" stroke={INK} strokeWidth={detail ? 2.2 : 3} strokeLinecap="round" initial={false}
@@ -376,7 +397,8 @@ const DrawnFace = memo(function DrawnFace({ size, breath, gaze, state }: Drawn) 
             <motion.path fill="none" stroke={INK} strokeOpacity=".78" strokeWidth={detail ? 2.6 : 3.2} strokeLinecap="round" initial={false}
               animate={{ d: lineMouth(0), opacity: shown('line') }} transition={{ ...(L.mouth === 'line' ? SPRING : DRAW_IN), opacity: swap }} />
             <motion.g initial={false} animate={{ opacity: shown('open'), scale: L.mouth === 'open' ? 1 : 0.3 }} transition={{ ...(L.mouth === 'open' ? SPRING : DRAW_IN), opacity: swap }}>
-              <path d="M-10 9.8 Q0 12.2 10 9.8 C9 22 -9 22 -10 9.8 Z" fill={INK} stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
+              <path d="M-10 9.8 Q0 12.2 10 9.8 C9 22 -9 22 -10 9.8 Z" fill={`url(#${id}mo)`} stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
+              {detail && <path d="M-9.4 14.6 C-7.4 21.8 7.4 21.8 9.4 14.6" transform="translate(0 2.1)" fill="none" stroke={night ? '#ffffff' : LIGHT} strokeOpacity=".55" strokeWidth="1.7" strokeLinecap="round" />}
             </motion.g>
             <motion.ellipse cx="0" cy="14" fill={INK} initial={false}
               animate={{ rx: L.mouth === 'o' ? 4.6 : round ? 2.8 : 1.5, ry: L.mouth === 'o' ? 5.8 : round ? 3.4 : 1.4, opacity: round ? 1 : 0 }} transition={{ ...(round ? SPRING : DRAW_IN), opacity: swap }} />

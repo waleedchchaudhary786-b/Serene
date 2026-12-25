@@ -121,7 +121,7 @@ function ThreadCard({ t, i, link, shown, fresh, mine, onOpen }: any) {
           />
         )}
         <div className="flex flex-wrap items-center gap-2.5">
-          <Avatar name={t.pseudonym} size={30} />
+          <Avatar name={t.pseudonym} size={40} />
           <span className="text-[0.9rem] font-semibold">{t.pseudonym}</span>
           <span className="font-mono text-[0.72rem] text-muted">
             {since(t.created_at)}

@@ -151,7 +151,7 @@ export function ThreadView({ link, thread, myId, pseudonym, onClose, onChanged, 
             }}
           >
             <div className="flex items-center gap-3">
-              <Avatar name={thread.pseudonym} size={42} />
+              <Avatar name={thread.pseudonym} size={50} />
               <div>
                 <p className="font-semibold">
                   {thread.pseudonym}
@@ -311,7 +311,7 @@ function ReplyItem({ r, thread, myId, small, onReply, onDelete, onSaved, onHelpf
     <div className={`rounded-[1.4rem] border p-4 transition-colors duration-500 ${r.helpful ? 'border-accent bg-accent/8' : 'border-line bg-surface'}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <Avatar name={r.pseudonym} size={small ? 28 : 32} />
+          <Avatar name={r.pseudonym} size={small ? 34 : 40} />
           <p className="text-[0.92rem]"><span className="font-semibold">{r.pseudonym}</span>
             {(thread.example ? r.pseudonym === thread.pseudonym : r.author === thread.author) && <span className="ml-1.5 rounded-full bg-glow/25 px-1.5 font-mono text-[0.66rem] text-glow-ink">OP</span>}
             {mine && <span className="ml-1.5 font-mono text-[0.72rem] text-accent">you</span>}

@@ -255,7 +255,7 @@ export default function Lifestyle() {
                       <motion.span className="pointer-events-none absolute inset-0 origin-bottom" style={{ background: `color-mix(in oklab, ${GROUND[h.cat]} 24%, transparent)` }} animate={{ scaleY: d ? 1 : 0 }} transition={{ duration: 0.7, ease: EXHALE }} />
                       {/* the card's own button; the source links sit beside it, since a link inside a button is not allowed */}
                       <button onClick={() => toggle(h.id)} aria-pressed={d} className="relative flex w-full flex-1 items-start gap-4 p-4 pb-0 text-start sm:p-5 sm:pb-0">
-                        <HabitArt cat={h.cat} on={d} />
+                        <HabitArt id={h.id} cat={h.cat} on={d} />
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center justify-between gap-2"><span className="label">{h.cat} · {LEVELS[h.e].t.split(' ')[0].toLowerCase()}</span>
                             <motion.span animate={{ scale: d ? 1 : 0.8, rotate: d ? 0 : -90 }} className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border ${d ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}>{d ? '✓' : ''}</motion.span></span>

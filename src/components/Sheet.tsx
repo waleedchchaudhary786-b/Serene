@@ -47,10 +47,12 @@ export function useAnimatedDialog(open: boolean, onClose: () => void) {
 }
 
 /** A bottom sheet on phones, a centred panel on wider screens. */
-export function Sheet({ open, onClose, label, title, id, children, tone = 'zone', wide, bare }: {
+export function Sheet({ open, onClose, label, title, id, children, tone = 'zone', wide, bare, scene }: {
   open: boolean; onClose: () => void; label: ReactNode; title: ReactNode; id: string; children: ReactNode; tone?: 'zone' | 'night'; wide?: boolean
   /** No visible scrollbar (content still scrolls if a small screen needs it). */
   bare?: boolean
+  /** A picture that fills the whole sheet, behind everything. */
+  scene?: ReactNode
 }) {
   const reduce = useReducedMotion()
   const { dialogProps, mounted, leaving, finish } = useAnimatedDialog(open, onClose)
@@ -69,8 +71,9 @@ export function Sheet({ open, onClose, label, title, id, children, tone = 'zone'
           onDragStart={() => { past.current = false }} onDrag={(_, i) => { if (i.offset.y > 120 !== past.current) { past.current = !past.current; if (past.current) buzz('snap') } }}
           onDragEnd={(_, i) => { if (i.offset.y > 120 || i.velocity.y > 600) onClose() }}
           data-lenis-prevent
-          className={`flex max-h-[92dvh] flex-col overflow-hidden rounded-t-[1.75rem] border border-line sm:max-h-[88dvh] sm:rounded-[1.75rem] ${night ? 'bg-[#0f1514] text-[#ece6d2]' : 'zone bg-zone'}`}
+          className={`relative isolate flex max-h-[92dvh] flex-col overflow-hidden rounded-t-[1.75rem] border border-line sm:max-h-[88dvh] sm:rounded-[1.75rem] ${night ? 'bg-[#0f1514] text-[#ece6d2]' : 'zone bg-zone'}`}
           style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+          {scene}
           <div className="flex cursor-grab touch-none justify-center pt-2.5 pb-1 sm:hidden" aria-hidden="true">
             <span className={`h-1.5 w-11 rounded-full ${night ? 'bg-white/25' : 'bg-ink/20'}`} />
           </div>

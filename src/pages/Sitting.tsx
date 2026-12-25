@@ -12,10 +12,12 @@ import { detectCrisis } from '../utils/safety'
 import { SourceTag } from '../components/SourceTag'
 import { CrisisCard } from '../components/CrisisCard'
 import { SitScene } from '../sections/SitScene'
+import { Weight } from '../sections/sitting/Weight'
+import { MatterArt } from '../sections/sitting/Matters'
+import { Story } from '../sections/sitting/Story'
 import { LandFoot } from '../components/LandFoot'
 import { NextRoom } from '../components/NextRoom'
 import { BuddyFace } from '../components/chat/Face'
-import type { Expression } from '../services/buddyMood'
 import { Done } from '../sections/care/Done'
 import { useTheme } from '../theme/ThemeProvider'
 import { useHelp } from '../components/HelpContext'
@@ -24,7 +26,6 @@ import { BLOCKS, MATTERS, WHENS } from '../data/sitting'
 /* One sitting. Fifteen minutes, on your own, finished in one go. A lamp at the top grows brighter with every step. */
 type Saved = { at: number; act: string; when: string; done?: boolean }
 const STEPS = 6
-const face = (v: number): Expression => (v >= 8 ? 'sad' : v >= 6 ? 'caring' : v >= 4 ? 'thinking' : v >= 2 ? 'calm' : 'happy')
 
 /* each thing that can matter has its own colour, and keeps it all the way to the plan */
 const stOwn: Record<string, [string, string]> = {
@@ -40,7 +41,6 @@ const stOwn: Record<string, [string, string]> = {
   stCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches,
   stIn = { sOff: () => ({ opacity: 0, y: stCalm() ? 0 : 20 }), sOn: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EXHALE } } },
   stGroup = { sOff: {}, sOn: { transition: { staggerChildren: 0.055 } } },
-  stCard = { sOff: () => ({ opacity: 0, y: stCalm() ? 0 : 24 }), sOn: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EXHALE, delayChildren: 0.25, staggerChildren: 0.28 } } },
   stStep = {
     sOff: (e: any) => ({ opacity: 0, x: (e || 0) * 30 }),
     sOn: { opacity: 1, x: 0, transition: { duration: 0.5, ease: EXHALE, delayChildren: 0.04, staggerChildren: 0.09 } },
@@ -175,7 +175,7 @@ function StTrail({ k: e }: any) {
   return (
     <div
       aria-hidden="true"
-      style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '15rem', maxWidth: '100%', height: 20, margin: '1.5rem auto 0' }}
+      style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '15rem', maxWidth: '100%', height: 20, margin: '.9rem auto 0' }}
     >
       <span style={{ position: 'absolute', insetInline: 6, height: 2, borderRadius: 2, background: 'color-mix(in oklab, var(--ink) 18%, transparent)' }}>
         <motion.span style={{ display: 'block', height: 2, borderRadius: 2, background: '#e8955a' }} initial={false} animate={{ width: `${(e - 1) * 20}%` }} transition={r} />
@@ -196,82 +196,11 @@ function StTrail({ k: e }: any) {
     </div>
   )
 }
-/** The face sits on a rope that sags as the day gets heavier. */
-function StHang({ v: e }: any) {
-  let t = (useReducedMotion() ? { duration: 0 } : { type: 'spring', stiffness: 170, damping: 9 }) as any
-  return (
-    <div style={{ position: 'relative', height: 172, maxWidth: 260, margin: '0 auto' }}>
-      <svg viewBox="0 0 240 76" width="240" height="76" aria-hidden="true" style={{ position: 'absolute', top: 104, left: '50%', marginLeft: -120, maxWidth: 'none', overflow: 'visible' }}>
-        <motion.path initial={false} animate={{ d: `M6 10 Q120 ${10 + e * 6} 234 10` }} transition={t} fill="none" stroke="var(--accent)" strokeWidth="5" strokeLinecap="round" />
-        <circle cx="6" cy="10" r="6" fill="#e8955a" />
-        <circle cx="234" cy="10" r="6" fill="#e8955a" />
-      </svg>
-      <motion.div style={{ position: 'absolute', top: 0, left: '50%', marginLeft: -60 }} initial={false} animate={{ y: e * 3 }} transition={t}>
-        <BuddyFace size={120} still exact force={face(e)} />
-      </motion.div>
-    </div>
-  )
-}
-/** Eleven small bars under the slider's number. */
-function StBars({ v: e }: any) {
-  let t = useReducedMotion()
-  return (
-    <div aria-hidden="true" style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', height: 40, marginTop: 18, paddingInline: 12 }}>
-      {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((r) => (
-        <motion.span
-          key={r}
-          style={{ width: 6, height: 8 + r * 2.2, borderRadius: 6, transformOrigin: '50% 100%', background: r <= e ? '#e8955a' : 'var(--ink)' }}
-          initial={false}
-          animate={{ scaleY: r === e ? 1.3 : 1, opacity: r <= e ? 1 : 0.2 }}
-          transition={t ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 16 }}
-        />
-      ))}
-    </div>
-  )
-}
-/** A pigeon pecking at the bajra. */
-function StPigeon({ fill: e, wing: t }: any) {
-  return (
-    <>
-      <path d="M-4 0V-9M4 0V-9" stroke="#e2674f" strokeWidth="2" strokeLinecap="round" />
-      <g className="st-peck">
-        <path d="M-28 -13 C-18 -24 -4 -28 8 -26 C19 -24 18 -10 4 -7 C-8 -5 -18 -7 -28 -13Z" fill={e} />
-        <path d="M5 -22 C8 -32 10 -38 16 -38 C23 -38 24 -30 20 -26 C18 -20 14 -15 8 -13Z" fill={e} />
-        <path d="M22 -34l7 3-7 1Z" fill="#ffe2ae" />
-        <circle cx="17" cy="-33" r="1.5" fill="#2a1f1c" />
-        <path d="M-20 -14 C-10 -22 2 -22 8 -18 C2 -10 -10 -9 -20 -14Z" fill={t} />
-      </g>
-    </>
-  )
-}
-/** Areeba's roof at sunset: a second pigeon flies in. */
-function StRoof() {
-  let e = useReducedMotion()
-  return (
-    <svg viewBox="0 0 600 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style={{ display: 'block', width: '100%', height: '10rem', borderRadius: '1.1rem' }}>
-      <rect width="600" height="190" fill="#f0b98a" />
-      <motion.circle cx="410" r="42" fill="#ffe2ae" initial={{ cy: e ? 100 : 62 }} animate={{ cy: 100 }} transition={{ duration: 3, ease: EXHALE }} />
-      <path d="M0 126H70V106H140V120H196V84H204V72L209 62L214 72V84H222V120H300V104H372V122H450V98H520V114H600V190H0Z" fill="#d98a5a" />
-      <path d="M0 146H92V130H168V142H470V126H548V140H600V190H0Z" fill="#b04a2e" />
-      <path d="M0 158H600V190H0Z" fill="#8d3a23" />
-      <path d="M282 144H322C320 154 313 158 302 158C291 158 284 154 282 144Z" fill="#f3ecdf" />
-      <path d="M287 144C292 138 312 138 317 144Z" fill="#d49a4a" />
-      <g transform="translate(244 158)">
-        <StPigeon fill="#4a5a63" wing="#6f8fae" />
-      </g>
-      <g transform="translate(364 158) scale(-1 1)">
-        <motion.g initial={e ? false : { x: -150, y: -110, opacity: 0 }} animate={{ x: 0, y: 0, opacity: 1 }} transition={{ duration: 1.5, delay: 0.9, ease: EXHALE }}>
-          <StPigeon fill="#f3ecdf" wing="#d8cdb8" />
-        </motion.g>
-      </g>
-    </svg>
-  )
-}
 /** A small clay lamp. Its flame and the light on the wall behind it grow as the session goes on. */
 function Lamp({ u, k: k0, dir: q0 }: any) {
   let reduce = useReducedMotion()
   return (
-    <div className="relative mx-auto h-36 w-52" aria-hidden="true">
+    <div className="st-lamp" aria-hidden="true">
       <motion.span
         className="absolute -bottom-14 left-1/2 -ml-32 size-64 rounded-full bg-[radial-gradient(circle,rgba(232,149,90,0.5),transparent_66%)]"
         initial={false}
@@ -332,14 +261,17 @@ function Turn() {
     return () => clearInterval(a)
   }, [up, r])
   return (
-    <div className="mt-6 rounded-[1.75rem] border border-line bg-surface p-5 text-center sm:p-7">
-      <div style={{ position: 'relative', width: 'min(100%, 21rem)', aspectRatio: '1', margin: '.9rem auto -1.4rem', '--lp': up ? '#e8955a' : '#7f9fc0', '--lp-ink': up ? '#2a1f1c' : '#1c1a17' } as any}>
+    <>
+    <div className="lo" data-up={up || undefined}>
+      <motion.span aria-hidden="true" className="lo-sun" initial={false} animate={{ y: up ? 0 : 190 }} transition={{ duration: r ? 0 : 1.6, ease: EXHALE }} />
+      <LandFoot far={up ? '#3f6f60' : '#35495a'} mid={up ? '#35604f' : '#2b3d4d'} near={up ? '#26493f' : '#1f2e3b'} className="h-36" />
+      <div style={{ position: 'relative', width: 'min(100%, 21rem)', aspectRatio: '1', margin: '0 auto -1rem', '--lp': up ? '#f7c873' : '#9fb3cc', '--lp-ink': up ? '#2a1f1c' : '#16213a' } as any}>
         <svg viewBox="-100 -100 200 200" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
           {[0, 1, 2].map((a) => {
             let on = r || (o.p > 0 && (o.p - 1) % 3 === a)
             return (
               <g key={`${up}${a}`} transform={`rotate(${turn * a * 120}) scale(${turn} 1)`} fill="none" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M45 -53.6A70 70 0 0 1 68.9 -12.2M73.1 -20.1L68.9 -12.2L62.2 -18.2" stroke="var(--ink)" opacity=".2" />
+                <path d="M45 -53.6A70 70 0 0 1 68.9 -12.2M73.1 -20.1L68.9 -12.2L62.2 -18.2" stroke="#f3ecdf" opacity=".28" />
                 <motion.path
                   d="M45 -53.6A70 70 0 0 1 68.9 -12.2"
                   style={{ stroke: 'var(--lp)' }}
@@ -390,10 +322,10 @@ function Turn() {
         )}
         <span aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center' }}>
           <span style={{ display: 'grid', gridTemplateColumns: '22px 22px', gap: 9 }}>
-            {stThings.map(([a, s], l0) => (
+            {stThings.map(([a], l0) => (
               <motion.span
                 key={a}
-                style={{ display: 'block', width: 22, height: 22, color: `color-mix(in oklab, ${stOwn[s][0]} 78%, var(--ink))` }}
+                style={{ display: 'block', width: 22, height: 22, color: up ? '#8d3a23' : '#f7c873', transition: 'color 1s' }}
                 initial={false}
                 animate={{ opacity: l0 < lit ? 1 : 0.2, scale: l0 < lit ? 1 : 0.68, y: l0 < lit ? 0 : 4 }}
                 transition={r ? { duration: 0 } : { type: 'spring', stiffness: 200, damping: up ? 10 : 22, delay: 0.8 }}
@@ -409,8 +341,7 @@ function Turn() {
           return (
             <span key={`${up}${s}`} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${50 + Math.cos(f0) * 35}%`, top: `${50 + Math.sin(f0) * 35}%` }}>
               <motion.span
-                className="bg-surface"
-                style={{ display: 'block', borderRadius: '50%' }}
+                style={{ display: 'block' }}
                 initial={r ? false : { opacity: 0, scale: 0.6 }}
                 animate={{ opacity: 1, scale: on ? 1.06 : 0.96 }}
                 transition={r ? { duration: 0 } : { type: 'spring', stiffness: 240, damping: 13, delay: o.p === 0 ? s * 0.12 : on ? 0.6 : 0 }}
@@ -439,16 +370,12 @@ function Turn() {
           )
         })}
       </div>
-      <button
-        type="button"
-        onClick={() => {
-          setUp((e) => !e), x0((e) => ({ p: 0, lit: e.lit })), buzz('latch')
-        }}
-        className="btn btn-ghost mt-3"
-      >
-        {up ? 'Show me the first loop' : 'Turn it the other way'}
-      </button>
-    </div>
+      <button type="button" onClick={() => { setUp((e) => !e); x0((e) => ({ p: 0, lit: e.lit })); buzz('latch') }} className="btn lo-b">{up ? 'Show me the first loop' : 'Turn it the other way'}</button>
+      </div>
+      <Next show={up}>
+        <P>One small act comes first, and the feeling follows later. Across 26 trials, small steps like this were an effective treatment for depression. <SourceTag ids={['activation']} /></P>
+      </Next>
+    </>
   )
 }
 var stHours = [
@@ -468,6 +395,14 @@ var stHours = [
     `<path d='M0 0H200V150H0Z' fill='#f0d6ae'/><path d='M56 112V62C56 39 77 28 100 28C123 28 144 39 144 62V112Z' fill='#fffaf0'/><path d='M62 108V62C62 44 80 34 100 34C120 34 138 44 138 62V108Z' fill='#b5d3d1'/><g class='tm-rise'><circle cx='100' cy='71' r='17' fill='#e8955a'/></g><path d='M62 108V90C78 82 92 90 104 90S126 83 138 89V108Z' fill='#87a08a'/><path d='M62 108V99C84 92 116 102 138 97V108Z' fill='#4e7565'/><path d='M100 34V108M62 66H138' stroke='#fffaf0' stroke-width='3'/><path d='M30 20H82C80 52 68 82 48 114H30Z' fill='#cf7f5e'/><path d='M170 20H118C120 52 132 82 152 114H170Z' fill='#cf7f5e'/><path d='M46 20C48 54 46 84 38 112M64 20C64 50 58 72 48 92M154 20C152 54 154 84 162 112M136 20C136 50 142 72 152 92' fill='none' stroke='#b76a4b' stroke-width='2'/><path d='M22 20H178' stroke='#7c4c30' stroke-width='4' stroke-linecap='round'/><path d='M0 111H200V118H0Z' fill='#fffaf0'/><path d='M0 118H200V150H0Z' fill='#dfbd8b'/><path d='M76 100C64 93 63 82 68 76C75 82 79 91 76 100C75 88 82 80 90 79C91 90 85 98 76 100Z' fill='#4e7565'/><path d='M68 112L65 98H87L84 112Z' fill='#2f5d50'/><g class='tm-clock'><path d='M114 109L111 113M130 109L133 113' stroke='#5b2417' stroke-width='3' stroke-linecap='round'/><circle cx='113' cy='87' r='5' fill='#8d3a23'/><circle cx='131' cy='87' r='5' fill='#8d3a23'/><circle cx='122' cy='98' r='14' fill='#b04a2e'/><circle cx='122' cy='98' r='10.500' fill='#fffaf0'/><path d='M122 91V98L127 101' fill='none' stroke='#2a1f1c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></g><path d='M0 150V135C44 123 156 123 200 135V150Z' fill='#7f9fc0'/><path d='M0 142C44 130 156 130 200 142' fill='none' stroke='#f3ecdf' stroke-width='2.6'/>`,
     `<path d='M0 0H200V150H0Z' fill='#a9cfd2'/><path d='M150 80a8 8 0 0 1 14-5a10 10 0 0 1 18 5ZM62 40a7 7 0 0 1 12-5a9 9 0 0 1 17 5Z' fill='#f7f3e6'/><path d='M0 96C40 80 80 92 116 88S176 78 200 88V150H0Z' fill='#9db57f'/><path d='M0 112C50 100 130 112 200 104V150H0Z' fill='#6f9460'/><path d='M88 150L102 116H140L166 150Z' fill='#d9c08a'/><g class='tm-kite'><path d='M133 60C130 80 104 84 90 104' fill='none' stroke='#fffaf0' stroke-width='1.4'/><path d='M130 24L151 43L133 62L112 41Z' fill='#b04a2e'/><path d='M130 24L133 62L112 41Z' fill='#e8955a'/><path d='M133 61L126 70L133 68L139 71Z' fill='#dcb04e'/></g><path d='M50 124C53 106 52 96 50 82H60C60 98 60 110 64 124Z' fill='#6b4a31'/><circle cx='40' cy='78' r='16' fill='#2f5d50'/><circle cx='69' cy='77' r='15' fill='#2f5d50'/><circle cx='54' cy='66' r='19' fill='#4e7565'/><path d='M113 129V99M121 129V99M129 129V99' stroke='#fffaf0' stroke-width='3.4' stroke-linecap='round'/><path d='M112 97H130' stroke='#b04a2e' stroke-width='2.4' stroke-linecap='round'/><g transform='translate(140 133) rotate(-16)'><rect x='-4.500' y='-30' width='9' height='30' rx='3' fill='#e0a45c'/><rect x='-1.800' y='-43' width='3.600' height='15' rx='1.800' fill='#8d3a23'/></g><circle cx='100' cy='134' r='4.500' fill='#b04a2e'/><path d='M0 150V140C30 134 58 138 84 150Z' fill='#4e7565'/>`,
   ].map((e) => ({ __html: e })),
+  // the next question only arrives when the one before it has an answer
+  stOpen = {
+    sOff: { height: 0, opacity: 0 },
+    sOn: { height: 'auto', opacity: 1, transition: { duration: 0.6, ease: EXHALE, delayChildren: 0.12, staggerChildren: 0.055 } },
+  },
+  Next = ({ show, children }: { show: boolean; children: React.ReactNode }) => (
+    <AnimatePresence initial={false}>{show && <motion.div variants={stOpen} initial="sOff" animate="sOn" exit="sOff" className="-mx-2 overflow-hidden px-2 pb-1">{children}</motion.div>}</AnimatePresence>
+  ),
   StTick = ({ on: e }: any) => (
     <span aria-hidden="true" className={`st-tick ${e ? 'is-on' : ''}`}>
       <motion.span initial={false} animate={{ scale: e ? 1 : 0 }} transition={{ type: 'spring', stiffness: 380, damping: 18 }}>
@@ -488,7 +423,7 @@ var stHours = [
       style={{ '--own': stOwn[r.k][0], '--own-ink': stOwn[r.k][1] } as any}
     >
       <span className="st-disc" aria-hidden="true">
-        <Ico n={r.g} size={21} />
+        <MatterArt k={r.k} />
       </span>
       <span className="st-txt serif">{a0}</span>
       <StTick on={on} />
@@ -628,14 +563,14 @@ export default function Sitting() {
             <SitScene />
           </section>
         )}
-        <div className={`mx-auto max-w-[44rem] px-5 pb-16 ${step ? 'pt-28 sm:pt-36' : 'pt-2'}`}>
+        <div className={`mx-auto max-w-[44rem] px-5 pb-16 ${step ? 'pt-24 sm:pt-28' : 'pt-2'}`}>
           {step > 0 && (
             <>
               <Lamp u={Math.min(1, step / 7 + 0.08)} k={step} dir={dir} />
               {step <= STEPS && <StTrail k={step} />}
             </>
           )}
-          {step > 0 && step <= STEPS && <p className="label mt-5 text-center">{`step ${step} of ${STEPS}`}</p>}
+          {step > 0 && step <= STEPS && <p className="sr-only">{`step ${step} of ${STEPS}`}</p>}
           <AnimatePresence mode="wait" custom={reduce ? 0 : dir}>
             <motion.div key={step} custom={reduce ? 0 : dir} variants={stStep} initial="sOff" animate="sOn" exit="sOut" className="mt-7">
               {step === 0 && (
@@ -686,39 +621,8 @@ export default function Sitting() {
               {step === 1 && (
                 <>
                   <H>How heavy does today feel?</H>
-                  <P>There is no right answer. It only helps you notice, and we’ll ask once more at the end.</P>
-                  <motion.div variants={stIn} className="card mt-6 p-6 text-center">
-                    <StHang v={before} />
-                    <p className="serif mt-2 text-[2.6rem] leading-none">
-                      <motion.span
-                        key={before}
-                        className="inline-block"
-                        initial={reduce ? false : { opacity: 0, y: -14 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ type: 'spring', stiffness: 420, damping: 20 }}
-                      >
-                        {before}
-                      </motion.span>
-                      <span className="text-[1.2rem] text-muted">{' / 10'}</span>
-                    </p>
-                    <StBars v={before} />
-                    <input
-                      type="range"
-                      min={0}
-                      max={10}
-                      step={1}
-                      value={before}
-                      onChange={(e) => setBefore(+e.target.value)}
-                      aria-label="How heavy does today feel, from 0 to 10"
-                      className="st-range"
-                      style={{ '--v': before } as any}
-                      data-noswipe
-                    />
-                    <p className="mt-1 flex justify-between text-[0.88rem] text-muted">
-                      <span>light</span>
-                      <span>very heavy</span>
-                    </p>
-                  </motion.div>
+                  <P>There is no right answer. We’ll ask once more at the end.</P>
+                  <motion.div variants={stIn} className="mt-6"><Weight v={before} set={setBefore} label="How heavy does today feel, from 0 to 10" /></motion.div>
                   {before >= 9 && (
                     <motion.p
                       initial={{ opacity: 0, y: reduce ? 0 : 12 }}
@@ -737,85 +641,28 @@ export default function Sitting() {
               {step === 2 && (
                 <>
                   <H>Why everything shrinks</H>
-                  <P>When mood drops, we stop doing things. We skip the roof, the friends, the prayer, the game. It feels like rest. But with less of what matters in the day, mood drops again.</P>
+                  <P>When mood drops, we do less. With less of what matters in the day, mood drops again.</P>
                   <Turn />
-                  <P>
-                    {
-                      'You can’t order yourself to feel better. But you can turn this loop from the doing side. One small act comes first, and the feeling follows later. Across 26 trials, small steps like this were an effective treatment for depression. '
-                    }
-                    <SourceTag ids={['activation']} />
-                  </P>
                 </>
               )}
               {step === 3 && (
                 <>
                   <H>Someone in the same place</H>
-                  <motion.div variants={stCard} className="card mt-6 space-y-4 p-6 text-[1.1rem] leading-relaxed sm:p-8">
-                    <StRoof />
-                    <motion.p variants={stIn}>
-                      Areeba is 17 and lives in Multan. After her results she stopped going up to the roof, where she used to feed the pigeons with her little brother. She told everyone she was tired.
-                    </motion.p>
-                    <motion.p variants={stIn}>For three weeks she waited to feel like herself again. She didn’t.</motion.p>
-                    <motion.p variants={stIn}>
-                      Then one evening after Asr she took the bowl of bajra and went up. She didn’t want to. The first five minutes were awkward. Her brother talked about a cartoon. A pigeon stood on
-                      her shoe.
-                    </motion.p>
-                    <motion.p variants={stIn}>Nothing was solved that day. Her results were the same. But she slept a little better, and the next day the stairs were easier.</motion.p>
+                  <motion.div variants={stIn} className="mt-6">
+                    <Story><P>Her roof was not a cure. It was a place that mattered to her, and she went back to it before she felt ready.</P></Story>
                   </motion.div>
-                  <motion.p variants={stIn} className="mt-3 text-[0.92rem] text-muted">
-                    Areeba is made up. The way it went for her is common.
-                  </motion.p>
-                  <P>Her roof was not a cure. It was a place that mattered to her, and she went back to it before she felt ready.</P>
                 </>
               )}
               {step === 4 && (
                 <>
                   <H>What matters to you?</H>
-                  <P>Not what should matter. What does, even now, even quietly. Choose one or two.</P>
-                  <motion.div variants={stGroup} className="mt-6 grid grid-cols-2 gap-2 sm:gap-3">
+                  <P>Not what should matter. What does, even quietly. Choose one or two.</P>
+                  <motion.div variants={stGroup} className="mt-grid">
                     {MATTERS.map((m) => {
-                      let on = cares.includes(m.k)
+                      const on = cares.includes(m.k)
                       return (
-                        <motion.button
-                          key={m.k}
-                          type="button"
-                          aria-pressed={on}
-                          variants={stIn}
-                          whileTap={{ scale: 0.96 }}
-                          onClick={() => {
-                            setCares((c) => (on ? c.filter((x) => x !== m.k) : [...c.slice(-1), m.k])), buzz('tick')
-                          }}
-                          className={`${
-                            on ? 'st-on ' : ''
-                          }st-own relative overflow-hidden flex min-h-[5.2rem] flex-col justify-between rounded-[1.4rem] border p-4 text-start transition-colors duration-300`}
-                          style={{ '--own': stOwn[m.k][0], '--own-ink': stOwn[m.k][1] } as any}
-                        >
-                          <motion.span
-                            aria-hidden="true"
-                            style={{ position: 'absolute', width: 150, height: 150, insetInlineEnd: -48, top: -62, borderRadius: '50%', background: 'currentColor', pointerEvents: 'none' }}
-                            initial={false}
-                            animate={{ scale: on ? 1 : 0, opacity: on ? 0.13 : 0 }}
-                            transition={reduce ? { duration: 0 } : { duration: 0.6, ease: EXHALE }}
-                          />
-                          <motion.span
-                            aria-hidden="true"
-                            style={{ position: 'absolute', top: 16, insetInlineEnd: 16 }}
-                            initial={false}
-                            animate={{ scale: on ? 1 : 0, rotate: on ? 0 : -60 }}
-                            transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 360, damping: 15 }}
-                          >
-                            <Check size={18} />
-                          </motion.span>
-                          <motion.span
-                            className="st-ico"
-                            style={{ display: 'block', width: 22 }}
-                            initial={false}
-                            animate={on && !reduce ? { y: [0, -9, 0], rotate: [0, -12, 0] } : { y: 0, rotate: 0 }}
-                            transition={{ duration: 0.5, ease: 'easeOut' }}
-                          >
-                            <Ico n={m.g} size={22} className="shrink-0" />
-                          </motion.span>
-                          <span className="font-semibold leading-tight">{m.t}</span>
+                        <motion.button key={m.k} type="button" aria-pressed={on} variants={stIn} whileTap={{ scale: 0.95 }} onClick={() => { setCares((c) => (on ? c.filter((x) => x !== m.k) : [...c.slice(-1), m.k])); buzz(on ? 'tick' : 'latch') }} className="mt-pick">
+                          <span className="mt-frame"><MatterArt k={m.k} /></span><span>{m.t}</span>
                         </motion.button>
                       )
                     })}
@@ -825,7 +672,7 @@ export default function Sitting() {
               {step === 5 && (
                 <>
                   <H>One small thing</H>
-                  <P>So small that you could do it on a bad day. Pick one, or write your own.</P>
+                  <P>So small that you could do it on a bad day.</P>
                   <motion.div variants={stGroup} className="st-acts mt-6">
                     {picked.flatMap((e) =>
                       e.acts.map((t) => (
@@ -856,20 +703,19 @@ export default function Sitting() {
                       <CrisisCard />
                     </div>
                   )}
-                  <motion.h3 variants={stIn} className="mt-10 text-[1.7rem] leading-tight">
-                    When will you do it?
-                  </motion.h3>
-                  <motion.div variants={stGroup} className="st-times mt-4">
+                  <Next show={!!thing}>
+                  <h3 className="pt-10 text-[1.7rem] leading-tight">When will you do it?</h3>
+                  <div className="st-times mt-4">
                     {WHENS.map((w, t) => (
                       <StTime key={w} k={t} on={when === w} set={() => setWhen(w)}>
                         {w}
                       </StTime>
                     ))}
-                  </motion.div>
-                  <motion.h3 variants={stIn} className="mt-10 text-[1.7rem] leading-tight">
-                    What might get in the way?
-                  </motion.h3>
-                  <motion.div variants={stIn} className="st-list mt-4">
+                  </div>
+                  </Next>
+                  <Next show={!!thing && !!when}>
+                  <h3 className="pt-10 text-[1.7rem] leading-tight">What might get in the way?</h3>
+                  <div className="st-list mt-4">
                     {BLOCKS.map((b, i) => (
                       <div key={b.t}>
                         <button
@@ -902,25 +748,22 @@ export default function Sitting() {
                         </AnimatePresence>
                       </div>
                     ))}
-                  </motion.div>
+                  </div>
+                  </Next>
                 </>
               )}
               {step === 6 && (
                 <>
                   <H>What would you tell them?</H>
-                  <P>Somewhere in Pakistan, someone feels the way you did when you opened this page. What would you want them to know? Sometimes the words we give to others are the ones we needed.</P>
-                  <motion.textarea
-                    variants={stIn}
-                    value={note}
-                    onChange={(e) => {
-                      setNote(e.target.value), setKept(false)
-                    }}
-                    rows={5}
-                    maxLength={400}
-                    placeholder="You don’t have to write it well."
-                    aria-label="Your words for someone else"
-                    className="mt-5 w-full rounded-[1.5rem] border border-line bg-surface p-5 text-[16px] leading-relaxed focus:border-accent focus:outline-none"
-                  />
+                  <P>Somewhere in Pakistan, someone feels the way you did when you opened this page.</P>
+                  <motion.div variants={stIn} className="lt" data-kept={kept || undefined}>
+                    <LandFoot far="#a04a30" mid="#8d3a23" near="#6d2b1a" className="h-32" />
+                    <label className="lt-paper">
+                      <span className="lt-stamp" aria-hidden="true"><svg viewBox="0 0 48 56"><path d="M4 56V28a20 20 0 0 1 40 0V56Z" fill="#f2b47e" /><circle cx="24" cy="30" r="9" fill="#c4603f" /><path d="M4 46C14 38 30 46 44 40V56H4Z" fill="#2f5d50" /></svg></span>
+                      <span className="lt-to serif">To someone I’ve never met,</span>
+                      <textarea value={note} onChange={(e) => { setNote(e.target.value); setKept(false) }} rows={5} maxLength={400} placeholder="You don’t have to write it well." aria-label="Your words for someone else" />
+                    </label>
+                  </motion.div>
                   {detectCrisis(note) ? (
                     <div className="mt-4">
                       <CrisisCard />
@@ -943,33 +786,17 @@ export default function Sitting() {
               {step > STEPS && (
                 <Done title="You have a plan." line="Do it before you feel ready. If it doesn’t happen, make it smaller and try again.">
                   <div className="w-full space-y-5 text-start">
-                    <motion.div
-                      initial={reduce ? false : { opacity: 0, y: 28, scale: 0.93 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={{ type: 'spring', stiffness: 150, damping: 14, delay: 1.1 }}
-                      className="rounded-[1.5rem] bg-accent p-6 text-on-accent"
-                    >
-                      <p className="opacity-80">{when}</p>
-                      <p className="serif mt-1 text-[1.7rem] leading-snug">{thing}</p>
-                      {block >= 0 && <p className="mt-3 text-[0.97rem] opacity-90">{BLOCKS[block].plan}</p>}
+                    <motion.div initial={reduce ? false : { opacity: 0, y: 28, scale: 0.93 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 150, damping: 14, delay: 0.9 }} className="pl st-time is-on" style={{ '--own': (stHours[WHENS.indexOf(when)] ?? stHours[4])[0], '--own-ink': (stHours[WHENS.indexOf(when)] ?? stHours[4])[1] } as any}>
+                      <StSky k={Math.max(0, WHENS.indexOf(when))} />
+                      <span className="pl-in">
+                        <span className="block font-semibold opacity-85">{when}</span>
+                        <span className="serif pl-act">{thing}</span>
+                        {block >= 0 && <span className="pl-if">{BLOCKS[block].plan}</span>}
+                      </span>
                     </motion.div>
                     <div>
-                      <p>And how heavy does it feel now?</p>
-                      <div className="mt-2 flex items-center gap-4">
-                        <BuddyFace size={58} still exact force={face(after)} />
-                        <input
-                          type="range"
-                          min={0}
-                          max={10}
-                          value={after}
-                          onChange={(e) => setAfter(+e.target.value)}
-                          aria-label="How heavy does it feel now, from 0 to 10"
-                          className="st-range"
-                          style={{ '--v': after } as any}
-                          data-noswipe
-                        />
-                        <span className="font-mono">{after}</span>
-                      </div>
+                      <p className="serif text-[1.5rem] leading-tight">And how heavy does it feel now?</p>
+                      <div className="mt-3"><Weight v={after} set={setAfter} label="How heavy does it feel now, from 0 to 10" was={before} /></div>
                       <p className="mt-2 text-[0.95rem] text-muted">
                         {after < before
                           ? 'A little lighter. Even one point counts.'

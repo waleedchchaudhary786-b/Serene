@@ -9,7 +9,7 @@ import { SourceTag } from '../SourceTag'
 import { OpenDot } from '../HelplineCard'
 import { HELPLINES, EMERGENCY } from '../../data/helplines'
 import { EXHALE, LIQUID } from '../../utils/motion'
-import { colourOf, find, kindOf, marked, type Entry, type Kind } from '../../services/find'
+import { INDEX, colourOf, find, kindOf, marked, type Entry, type Kind } from '../../services/find'
 import { BestArt, FeelArt, inkOn, type Feel } from './FeelArt'
 
 const FEELS: [Feel, string, string][] = [
@@ -18,6 +18,8 @@ const FEELS: [Feel, string, string][] = [
 ]
 const HEAD: Record<Kind, string> = { guide: 'Guides to read', tool: 'Things to do now', help: 'People to call', answer: 'Questions people ask', near: 'Care near you', page: 'Places on Serene' }
 const FEW = 3
+/* the places most people head for, listed before anything is typed */
+const FIRST = INDEX.slice(0, 8)
 /* What was looked for on this visit. It lives only in memory, so it is gone when the page is closed, and it is never written down. */
 let looked: string[] = []
 
@@ -36,7 +38,8 @@ export function FindResults({ q, setQ, input, onDone, wide = false }: { q: strin
   useEffect(() => { setI(0); setAll([]); setAns(null) }, [late])
 
   const shown = res.groups.map((g) => ({ ...g, more: all.includes(g.k) ? 0 : Math.max(0, g.items.length - FEW), items: all.includes(g.k) ? g.items : g.items.slice(0, FEW) }))
-  const flat = [...(res.best ? [res.best] : []), ...shown.flatMap((g) => g.items)]
+  const blank = !late.trim()
+  const flat = blank ? FIRST : [...(res.best ? [res.best] : []), ...shown.flatMap((g) => g.items)]
   const at = (e: Entry) => flat.indexOf(e)
 
   const keep = () => { const s = q.trim(); if (s.length > 1 && !res.crisis) { looked = [s, ...looked.filter((x) => x !== s)].slice(0, 4); setPast(looked) } }
@@ -62,7 +65,7 @@ export function FindResults({ q, setQ, input, onDone, wide = false }: { q: strin
     }
     el.addEventListener('keydown', k); return () => el.removeEventListener('keydown', k)
   }, [input])
-  const live = !!late.trim() && flat.length > 0
+  const live = flat.length > 0
   useEffect(() => {
     const el = input.current; if (!el) return
     el.setAttribute('role', 'combobox'); el.setAttribute('aria-autocomplete', 'list'); el.setAttribute('aria-expanded', String(live))
@@ -117,7 +120,7 @@ export function FindResults({ q, setQ, input, onDone, wide = false }: { q: strin
   )
 
   /* nothing typed yet */
-  if (!late.trim()) return (
+  if (blank) return (
     <div ref={box} className="fd fd-empty">
       <section aria-label="What’s going on?">
         <h2 className="fd-h serif">What’s going on?</h2>
@@ -131,6 +134,10 @@ export function FindResults({ q, setQ, input, onDone, wide = false }: { q: strin
         </section>
       )}
       <Link to="/safe" onClick={onDone} className="fd-safe no-underline"><Ico n="help" size={20} /><span className="flex-1">I’m not safe right now</span><ArrowRight size={17} aria-hidden="true" className="rtl:-scale-x-100" /></Link>
+      <div role="listbox" id={`${id}l`} aria-label={tx('Go straight to')} className="fd-group fd-first">
+        <h3 className="fd-g" role="presentation">Go straight to</h3>
+        <ul role="presentation">{FIRST.map(row)}</ul>
+      </div>
       <p className="fd-note">Type the way you text: English, Roman Urdu or Urdu.</p>
     </div>
   )

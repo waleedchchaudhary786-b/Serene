@@ -4459,6 +4459,7 @@ export const UR: Record<string, string> = {
 "Things people say, and what is true": "لوگ کیا کہتے ہیں، اور سچ کیا ہے",
 "Talking with family · myths about mental illness": "گھر والوں سے بات · ذہنی بیماری کے بارے میں غلط فہمیاں",
 "Ambulance, rescue and fire": "ایمبولینس، ریسکیو اور فائر بریگیڈ",
+"Go straight to": "سیدھا یہاں جائیں",
 "Skip to content": "مواد پر جائیں",
 "tonight.": "نرمی برتیں۔",
 "myth": "غلط فہمی",

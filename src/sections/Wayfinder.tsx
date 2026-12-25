@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { useHelp } from '../components/HelpContext'
@@ -6,6 +6,10 @@ import { HELPLINES } from '../data/helplines'
 import { RoomWindow } from './RoomScene'
 import type { SceneKind } from './scenes'
 import { SplitText, EXHALE, LIQUID } from '../utils/motion'
+import { FeelArt, type Feel } from '../components/find/FeelArt'
+import { MatterArt } from './sitting/Matters'
+import { buzz } from '../native'
+import { ChevronRight } from 'lucide-react'
 import { BuddyFace } from '../components/chat/Face'
 import { useBuddyName } from '../services/buddyName'
 import type { Expression } from '../services/buddyMood'
@@ -21,6 +25,9 @@ const OPTS: Opt[] = [
   { t: 'Everything feels too much', head: 'See how it all connects.', body: 'Stress, worry and bad sleep feed each other. Find the link that is strongest for you and the smallest place to step out.', art: 'loop', bg: '#d49a4a', fg: '#1d2320', links: [{ l: 'Explore the loop', to: '/loop' }, { l: 'Breathe first', to: '/toolkit', state: { tool: 'breathe' } }], e: 'thinking' },
 ]
 
+// a small window for each: thoughts going round, an empty bed, rain on one hill, one lit window, two friends, a flame, too many waves
+const WINDOW: (Feel | 'friends')[] = ['spiral', 'sleep', 'low', 'lonely', 'friends', 'angry', 'panic']
+
 const CRISIS = ['pk-1122', 'pk-1123', 'pk-taskeen'].map((id) => HELPLINES.find((h) => h.id === id)!).filter(Boolean)
 
 export function Wayfinder() {
@@ -28,24 +35,28 @@ export function Wayfinder() {
   const [peek, setPeek] = useState<number | null>(null)
   const who = useBuddyName(), { chai } = useHelp()
   const o = sel === null ? null : OPTS[sel]
+  // on a phone the answer is below the list, so it comes up to meet you
+  const answer = useRef<HTMLDivElement>(null)
+  useEffect(() => { const e = answer.current; if (sel === null || !e) return; const r = e.getBoundingClientRect(); if (r.top > innerHeight * 0.45) e.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }) }, [sel])
   return (
     <section className="mx-auto max-w-[84rem] px-5 py-24" aria-labelledby="way">
       <p className="label">→ find your way</p>
       <SplitText as="h2" inView className="mt-3 block max-w-[18ch] text-[2.6rem] sm:text-[3.8rem]" words={['What’s', 'going', 'on', ['right', 'ital text-accent'], ['now?', 'ital text-accent']]} />
       <div className="mt-10 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="flex flex-wrap content-start gap-2">
+        <div className="wf-list">
           {OPTS.map((x, i) => (
-            <motion.button key={x.t} onClick={() => setSel(i)} aria-pressed={sel === i}
+            <motion.button key={x.t} type="button" onClick={() => { setSel(i); buzz('tick') }} aria-pressed={sel === i}
               onPointerEnter={() => setPeek(i)} onPointerLeave={() => setPeek(null)} onFocus={() => setPeek(i)} onBlur={() => setPeek(null)}
-              initial={{ opacity: 0, transform: 'translateY(14px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ delay: i * 0.06, duration: 0.6, ease: EXHALE }}
-              className={`tap relative rounded-full border px-5 py-3 text-start text-[1rem] transition-colors duration-500 ${sel === i ? 'border-transparent' : 'border-line bg-surface hover:border-ink/40'}`}
-              style={sel === i ? { color: x.fg, zIndex: 1, animation: 'none' } : undefined}>
-              {sel === i && <motion.span layoutId="way" className="absolute inset-0" transition={LIQUID}><span className="drop block h-full w-full rounded-full" style={{ background: x.bg }} /></motion.span>}
-              <span className="relative">{x.t}</span>
+              initial={{ opacity: 0, transform: 'translateY(14px)' }} whileInView={{ opacity: 1, transform: 'none' }} viewport={{ once: true }} transition={{ delay: i * 0.05, duration: 0.6, ease: EXHALE }}
+              className="wf-row" style={{ '--wf': x.bg, '--wf-ink': x.fg } as React.CSSProperties}>
+              {sel === i && <motion.span layoutId="way" className="wf-on" transition={LIQUID} />}
+              <span className="wf-win">{WINDOW[i] === 'friends' ? <MatterArt k="friends" /> : <FeelArt k={WINDOW[i] as Feel} />}</span>
+              <span className="wf-t">{x.t}</span>
+              <ChevronRight size={18} aria-hidden="true" className="wf-go" />
             </motion.button>
           ))}
         </div>
-        <div className="relative min-h-[22rem]">
+        <div ref={answer} className="relative min-h-[22rem] scroll-mt-28">
           <AnimatePresence mode="wait">
             {o ? (
               <motion.div key={sel} initial={{ opacity: 0, y: 24, clipPath: 'inset(10% 10% 10% 10% round 2rem)' }} animate={{ opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0% round 2rem)' }} exit={{ opacity: 0, y: -12 }}

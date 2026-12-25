@@ -71,6 +71,8 @@ export const INDEX: Entry[] = [
   { t: 'Ramadan with care', sub: 'Program · ten gentle steps through the holy month', g: 'ramadan', to: '/programs/ramadan', kw: 'ramadan ramzan roza fasting sehri iftar taraweeh' },
   { t: 'Results week', sub: 'Program · seven steps around results day', g: 'results', to: '/programs/results', kw: 'result results failed fail marks grades nateeja supply' },
   { t: 'Sleep better, one week at a time', sub: 'The Loop · a sleep course with a diary', g: 'bed', to: '/loop#course-h', kw: 'sleep course diary insomnia cbti sleep window routine', w: 0.95 },
+  { t: 'Say it out loud', sub: 'Daily Shifts · talk to a lantern, then let it go', g: 'journal', to: '/lifestyle#say-h', kw: 'talk speak voice vent aloud mic record rant bolna baat dil ki' },
+  { t: 'A light for your lock screen', sub: 'Helplines · the numbers as a picture, no signal needed', g: 'photo', to: '/helplines#lock-h', kw: 'wallpaper lock screen picture numbers offline helpline save' },
   { t: 'Early signs plan', sub: 'Daily Shifts · notice sooner when things start to slip', g: 'plan', to: '/lifestyle#wp-h', kw: 'relapse warning signs staying well plan early signs' },
   { t: 'What matters to you', sub: 'Daily Shifts · one small thing that matters, first', g: 'compass', to: '/lifestyle#values-h', kw: 'values meaning motivation purpose flat stuck' },
   { t: 'If money is the worry', sub: 'Your first visit · free and low-cost care', g: 'care', to: '/care#cost-h', kw: 'money cost fee fees free cheap afford price expensive therapy' },

@@ -5,12 +5,13 @@ import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { PageArt } from '../sections/PageArt'
 import { PageHeader } from '../components/PageHeader'
-import { HelplineCard } from '../components/HelplineCard'
+import { DangerDoors, HelplineRow } from '../components/HelplineCard'
 import { getHelplines } from '../services/store'
 import { HELPLINES, type Helpline } from '../data/helplines'
 import { Reveal } from '../utils/motion'
 import { CityDirectory } from '../sections/CityDirectory'
 import { WhoToCall } from '../sections/care/WhoToCall'
+import { LockScreen } from '../sections/care/LockScreen'
 import { AwakeNow } from '../sections/care/AwakeNow'
 import { MyPeople, SayIt } from '../components/People'
 
@@ -18,26 +19,22 @@ export default function Helplines() {
   useHashSpot()
   const [list, setList] = useState<Helpline[]>(HELPLINES)
   useEffect(() => { getHelplines().then(setList) }, [])
-  const groups: [string, Helpline['kind'][]][] = [
-    ['Emergency · if you are in danger', ['emergency']],
-    ['Talk to someone', ['counselling', 'referral', 'directory']],
-  ]
   return (
     <div className="zone min-h-full">
       <PageHeader art="helplines" label="Directory" title="Helplines & care"
         purpose="Free, confidential lines you can call today, and places across Pakistan where you can be seen in person or online." />
-      <Jump className="pb-9" items={[['who-h', 'Who to call'], ['lines', 'All helplines'], ['mine-h', 'My people'], ['say-h', 'What to say'], ['cities-h', 'Care near you']]} />
+      <Jump className="pb-9" items={[['who-h', 'Who to call'], ['lines', 'All helplines'], ['mine-h', 'My people'], ['say-h', 'What to say'], ['lock-h', 'For your lock screen'], ['cities-h', 'Care near you']]} />
       <div className="mx-auto max-w-[84rem] space-y-12 px-5 pb-16">
         <AwakeNow list={list} />
         <WhoToCall />
-        {groups.map(([title, kinds], n) => (
-          <section key={title} id={n ? undefined : 'lines'}>
-            <Reveal><h2 className="label mb-4 flex items-center gap-3"><span className="h-px w-8 origin-left bg-muted/50" aria-hidden="true" />{title}</h2></Reveal>
-            <Reveal stagger={0.06} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {list.filter((h) => kinds.includes(h.kind)).map((h) => <HelplineCard key={h.id} h={h} />)}
-            </Reveal>
-          </section>
-        ))}
+        <section id="lines" className="scroll-mt-28">
+          <Reveal><h2 className="text-[2rem] leading-tight sm:text-[2.4rem]">If you are in danger</h2></Reveal>
+          <Reveal className="mt-4"><DangerDoors list={list.filter((h) => h.kind === 'emergency')} /></Reveal>
+        </section>
+        <section>
+          <Reveal><h2 className="text-[2rem] leading-tight sm:text-[2.4rem]">Talk to someone</h2><p className="mt-1.5 text-muted">Tap a name for hours and details, or the button to call.</p></Reveal>
+          <Reveal className="mt-4"><ul className="hr-list">{list.filter((h) => h.kind !== 'emergency').map((h) => <HelplineRow key={h.id} h={h} />)}</ul></Reveal>
+        </section>
         <Reveal stagger={0.1} className="grid gap-4 lg:grid-cols-2">
           <section className="card p-5 sm:p-7" aria-labelledby="mine-h">
             <h2 id="mine-h" className="text-[1.8rem]">My people</h2>
@@ -50,6 +47,7 @@ export default function Helplines() {
             <div className="mt-4"><SayIt tone="page" initial="call" /></div>
           </section>
         </Reveal>
+        <Reveal><LockScreen /></Reveal>
         <Reveal><Link to="/care" className="card group flex items-center gap-4 p-5 text-ink no-underline sm:p-7">
           <span className="size-16 shrink-0 sm:size-24"><PageArt kind="care" /></span>
           <span className="min-w-0 flex-1"><span className="serif block text-[1.5rem] leading-[1.15] sm:text-[2rem]">First time seeing someone?</span><span className="mt-1.5 block text-muted">Who does what, seven fair questions, and a note to take with you.</span></span>

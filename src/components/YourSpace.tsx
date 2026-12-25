@@ -1,7 +1,7 @@
 import { Ico } from './Ico'
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
-import { Download, Trash2, Type, Vibrate, Check } from 'lucide-react'
+import { Download, Trash2, Type, Users, Vibrate, Check } from 'lucide-react'
 import { lastDays, faceFor } from '../services/moodLog'
 import { BuddyFace } from './chat/Face'
 import { InstallApp } from './InstallApp'
@@ -10,6 +10,7 @@ import { Sheet } from './Sheet'
 import { setPrefs, usePrefs, touch } from '../services/prefs'
 import { isNative, shareText, buzz } from '../native'
 import { supabase } from '../services/supabase'
+import { isShared, setShared } from '../services/shared'
 import { REMINDER, scheduleDaily } from '../services/care'
 import { unsubscribe } from '../services/notify'
 import { NotifySettings } from './NotifySettings'
@@ -39,6 +40,7 @@ export function YourSpace({ open, onClose }: { open: boolean; onClose: () => voi
   const p = usePrefs()
   const [note, setNote] = useState('')
   const [erase, setErase] = useState(0)
+  const [shared, setSharedOn] = useState(isShared)
   useEffect(() => { if (!open) { setErase(0); setNote('') } }, [open])
 
   const download = async () => {
@@ -89,7 +91,11 @@ export function YourSpace({ open, onClose }: { open: boolean; onClose: () => voi
             <Toggle on={p.haptics} onChange={(v) => { setPrefs({ haptics: v }); if (v) setTimeout(() => buzz('in'), 50) }} label="Gentle vibration" />
           </Row>
         )}
+        <Row icon={<Users size={18} />} title="This phone is shared" note="Quick exit clears everything you wrote. So does opening Serene again later.">
+          <Toggle on={shared} onChange={(v) => { setShared(v); setSharedOn(v); buzz(v ? 'done' : 'tick') }} label="This phone is shared" />
+        </Row>
       </div>
+      {shared && <p className="mt-3 rounded-2xl bg-surface p-4 text-[0.92rem]">Your journal, plans, people and garden will not be waiting next time. To keep something, download a copy first.</p>}
       {(touch || isNative) && (
         <details className="mt-3 rounded-2xl border border-line bg-surface px-4 py-3">
           <summary className="cursor-pointer font-semibold">Touch gestures</summary>

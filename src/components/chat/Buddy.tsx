@@ -34,7 +34,7 @@ const hello = (): Msg => ({ id: 'hello', from: 'bot', text: `Hi, I’m ${nameFor
 const STARTERS = ['I can’t sleep and it’s late', 'My mind won’t stop racing', 'I’m stressed about exams', 'Just let me vent']
 const SAFE_Q = new Set(['I’m thinking about ending my life. What do I do?', 'I’ve hurt myself. What should I do?'])
 
-const ResetPane = () => <svg viewBox="0 0 80 92" className="mt-win" aria-hidden="true"><path d="M0 0H80V92H0Z" fill="#e8955a" /><circle cx="40" cy="52" r="27" fill="#f2b47e" /><circle cx="40" cy="52" r="15" fill="#fbe3b0" /><path d="M0 62C18 50 36 58 50 60S72 58 80 52V92H0Z" fill="#4e7565" /><path d="M0 78C22 66 46 74 80 68V92H0Z" fill="#2f5d50" /></svg>
+export const ResetPane = () => <svg viewBox="0 0 80 92" className="mt-win" aria-hidden="true"><path d="M0 0H80V92H0Z" fill="#e8955a" /><circle cx="40" cy="52" r="27" fill="#f2b47e" /><circle cx="40" cy="52" r="15" fill="#fbe3b0" /><path d="M0 62C18 50 36 58 50 60S72 58 80 52V92H0Z" fill="#4e7565" /><path d="M0 78C22 66 46 74 80 68V92H0Z" fill="#2f5d50" /></svg>
 
 /** A small chat that lives in the corner of every page, beside the back-to-top button. */
 export function ChatBuddy() {

@@ -2,6 +2,8 @@
 export type Source = { id: string; org: string; title: string; url: string; kind: 'health body' | 'study' | 'review' | 'guide' | 'listing' }
 
 export const SOURCES: Record<string, Source> = {
+  disclosure: { id: 'disclosure', org: 'Frattaroli, Psychological Bulletin 2006', title: 'Experimental disclosure and its moderators: a meta-analysis', url: 'https://pubmed.ncbi.nlm.nih.gov/17073523/', kind: 'review' },
+  sharedPhone: { id: 'sharedPhone', org: 'GSMA 2026 (via Arab News)', title: '28% of women online in Pakistan rely on borrowed phones', url: 'https://www.arabnews.pk/node/2649428/pakistan', kind: 'listing' },
   nimhSigns: { id: 'nimhSigns', org: 'NIMH', title: 'Warning Signs of Suicide', url: 'https://www.nimh.nih.gov/health/publications/warning-signs-of-suicide', kind: 'health body' },
   nimhFaq: { id: 'nimhFaq', org: 'NIMH', title: 'Frequently Asked Questions About Suicide', url: 'https://www.nimh.nih.gov/health/publications/suicide-faq', kind: 'health body' },
   askReview: { id: 'askReview', org: 'Dazzi et al., Psychological Medicine 2014', title: 'Does asking about suicide induce suicidal ideation? A review', url: 'https://pubmed.ncbi.nlm.nih.gov/24998511/', kind: 'review' },

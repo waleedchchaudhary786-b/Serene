@@ -1,11 +1,13 @@
 import { useEffect } from 'react'
 import { LogOut } from 'lucide-react'
 import { isNative, nativeQuickExit, SYNTHETIC } from '../native'
+import { forget, isShared } from '../services/shared'
 
 const SAFE_URL = 'https://www.google.com'
 
 /** Leave immediately. replace() means Back will not return here. */
 export function quickExit() {
+  if (isShared()) forget()
   if (isNative) { void nativeQuickExit(); return }
   try { sessionStorage.clear() } catch { /* ignore */ }
   document.title = 'Google'

@@ -65,15 +65,6 @@ const stOwn: Record<string, [string, string]> = {
 .st-back:hover svg{translate:-4px 0}
 [dir=rtl] .st-go:not(:disabled):hover svg{translate:-5px 0}
 [dir=rtl] .st-back:hover svg{translate:4px 0}
-input.st-range{--f:calc(15px + (100% - 30px) * var(--v) / 10);--fill:linear-gradient(to right,var(--accent) var(--f),color-mix(in oklab,var(--ink) 18%,transparent) var(--f));-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin-inline:0;padding:0;background:transparent;cursor:pointer}
-[dir=rtl] input.st-range{--fill:linear-gradient(to left,var(--accent) var(--f),color-mix(in oklab,var(--ink) 18%,transparent) var(--f))}
-input.st-range::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:var(--fill)}
-input.st-range::-moz-range-track{height:10px;border-radius:99px;background:var(--fill)}
-input.st-range::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:30px;height:30px;margin-top:-10px;border-radius:50%;border:4px solid #fff3df;background:#e8955a;box-shadow:0 0 0 5px rgba(232,149,90,.24);transition:box-shadow .25s ease}
-input.st-range::-moz-range-thumb{box-sizing:border-box;width:30px;height:30px;border-radius:50%;border:4px solid #fff3df;background:#e8955a;box-shadow:0 0 0 5px rgba(232,149,90,.24);transition:box-shadow .25s ease}
-input.st-range:active::-webkit-slider-thumb{box-shadow:0 0 0 12px rgba(232,149,90,.3)}
-input.st-range:active::-moz-range-thumb{box-shadow:0 0 0 12px rgba(232,149,90,.3)}
-input.st-range:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:99px}
 .st-acts{display:grid;gap:.6rem}
 .st-row{display:flex;align-items:center;gap:1rem;width:100%;min-height:4.4rem;padding:.8rem 1.1rem .8rem .9rem;border:1px solid var(--line);border-radius:1.4rem;background:var(--surface);color:var(--ink);text-align:start;transition:background-color .35s ease,border-color .35s ease,color .35s ease}
 [dir=rtl] .st-row{padding:.8rem .9rem .8rem 1.1rem}

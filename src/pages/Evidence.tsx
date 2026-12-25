@@ -30,14 +30,14 @@ const GROUPS: [string, string[]][] = [
   ['Finding and starting care', ['pkLicence', 'mindTherapy', 'headspaceAu', 'bacpFirst']],
   ['Helplines in Pakistan', ['drfHelp', 'drf2025', 'taskeenWa', 'rozanMail', 'mohr1099']],
   ['A safe community', ['premod', 'chatsafe', 'nspa']],
-  ['Apps and short online help', ['ssiTrial', 'shamiriOne', 'textHelp', 'appReview', 'appPitfalls', 'appCulture', 'appCost', 'dawnCnic']],
-  ['Everyday wellbeing', ['nhs5steps', 'nhsActive', 'dehydration']],
+  ['Apps and short online help', ['ssiTrial', 'shamiriOne', 'textHelp', 'appReview', 'appPitfalls', 'appCulture', 'appCost', 'dawnCnic', 'sharedPhone']],
+  ['Everyday wellbeing', ['nhs5steps', 'disclosure', 'nhsActive', 'dehydration']],
 ]
 // anything added to the list later still shows up here, so the count above and the cards below always agree
 const PLACED = new Set(GROUPS.flatMap(([, ids]) => ids))
 const REST = Object.keys(SOURCES).filter((id) => !PLACED.has(id))
 if (REST.length) GROUPS.push(['More sources', REST])
-const KIND: Record<Source['kind'], string> = { 'health body': 'Health authority', study: 'Research study', review: 'Research review', guide: 'Expert-reviewed guide', listing: 'Price listing' }
+const KIND: Record<Source['kind'], string> = { 'health body': 'Health authority', study: 'Research study', review: 'Research review', guide: 'Expert-reviewed guide', listing: 'News or listing' }
 const FILTERS: [string, Source['kind'][] | null][] = [['All', null], ['Health authorities', ['health body']], ['Research', ['study', 'review']], ['Guides and listings', ['guide', 'listing']]]
 
 const ALL = Object.values(SOURCES)

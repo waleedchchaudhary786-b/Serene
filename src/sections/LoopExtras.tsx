@@ -1,9 +1,10 @@
+import { buzz } from '../native'
 import { LandFoot } from '../components/LandFoot'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, useReducedMotion } from 'motion/react'
 import { motion } from '../utils/loop'
 import { Link } from 'react-router-dom'
-import { Reveal, SplitText, EXHALE, useLive, useTurns, LIQUID } from '../utils/motion'
+import { Reveal, SplitText, EXHALE, useLive, useTurns } from '../utils/motion'
 import { SourceTag } from '../components/SourceTag'
 
 /* ── 1. What happens in the body ─────────────────────────── */
@@ -109,8 +110,18 @@ function Ring({ a, best, className = '' }: { a: Record<number, number>; best?: k
 /** The result wears the colour of the part of the loop its link starts from. */
 const WEAR = { sa: ['#a5472d', '#fff3e6'], ai: ['#dba65a', '#24170a'], is: ['#2f5d50', '#f3ecdf'] } as Record<string, readonly string[]>
 
+/** Rarely, sometimes, often: the same window with the water coming higher. */
+const Tide = ({ v }: { v: number }) => (
+  <svg viewBox="0 0 80 92" aria-hidden="true" className="lq-win">
+    <path d="M0 92V40a40 40 0 0 1 80 0V92Z" fill={['#f2b47e', '#d98a5a', '#5d7686'][v]} /><circle cx="54" cy={[34, 38, 34][v]} r="12" fill="#fbe3b0" opacity={[1, 0.95, 0.75][v]} />
+    <g className="lq-sea"><path d={`M-20 ${[78, 64, 50][v]}q10 -7 20 0t20 0 20 0 20 0 20 0 20 0V92H-20Z`} fill={['#4e7565', '#3f6676', '#2d4a63'][v]} /></g>
+    <path d={`M-10 ${[86, 77, 66][v]}q12 -6 24 0t24 0 24 0 24 0V92H-10Z`} fill={['#2f5d50', '#2d4a63', '#1d3247'][v]} />
+  </svg>
+)
+
 export function LinkQuiz() {
   let [a, setA] = useState<any>({}),
+    [at, setAt] = useState(0),
     done = Object.keys(a).length === QS.length,
     top = useMemo(() => {
       let s: Record<string, number> = { sa: 0, ai: 0, is: 0 }
@@ -123,8 +134,17 @@ export function LinkQuiz() {
     }, [a]),
     box = useRef<any>(null),
     calm = useReducedMotion(),
+    // an answer moves on to the next question that is still open
+    answer = (v: number) => {
+      const n = { ...a, [at]: v }
+      setA(n)
+      buzz(Object.keys(n).length === QS.length ? 'done' : 'latch')
+      const open = [...QS.keys()].map((k) => (at + 1 + k) % QS.length).find((k) => n[k] === undefined)
+      if (open !== undefined) setTimeout(() => setAt(open), calm ? 0 : 320)
+    },
     again = () => {
       setA({})
+      setAt(0)
       let e = document.getElementById('links')
       e && e.getBoundingClientRect().top < 0 && e.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' })
     }
@@ -141,40 +161,22 @@ export function LinkQuiz() {
           <span className="ital text-accent">strongest for you?</span>
         </h2>
         <div className="card mt-8 grid overflow-hidden lg:grid-cols-[1fr_0.9fr]">
-          <ol className="grid gap-6 p-5 sm:p-8" style={{ minWidth: 0, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 21rem), 1fr))', alignContent: 'space-evenly' }}>
-            {QS.map((q, i) => (
-              <motion.li
-                key={q.q}
-                initial={{ opacity: 0, transform: 'translateX(-10px)' }}
-                whileInView={{ opacity: 1, transform: 'none' }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.05, duration: 0.6, ease: EXHALE }}
-                style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
-              >
-                <p id={`link-q${i}`} className="text-[1.02rem]">
-                  <span className="mr-2 font-mono text-[0.8rem] text-muted">0{i + 1}</span>
-                  {q.q}
-                </p>
-                <div role="group" aria-labelledby={`link-q${i}`} className="mt-3 flex gap-1 rounded-full border border-line bg-bg p-1">
+          <div className="lq">
+            <ol className="lq-dots" aria-label="Questions">
+              {QS.map((q, i) => <li key={q.q}><button type="button" onClick={() => { setAt(i); buzz('tick') }} aria-label={`Question ${i + 1}`} aria-current={at === i ? 'step' : undefined} data-done={a[i] !== undefined || undefined}><i /></button></li>)}
+            </ol>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={at} initial={{ opacity: 0, x: calm ? 0 : 26 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: calm ? 0 : -20, transition: { duration: 0.18 } }} transition={{ duration: 0.45, ease: EXHALE }} className="lq-q">
+                <p className="serif" id={`link-q${at}`}>{QS[at].q}</p>
+                <div role="group" aria-labelledby={`link-q${at}`} className="lq-a">
                   {['Rarely', 'Sometimes', 'Often'].map((l, v) => (
-                    <button
-                      key={l}
-                      onClick={() => setA((x: any) => ({ ...x, [i]: v }))}
-                      aria-pressed={a[i] === v}
-                      type="button"
-                      style={{ flex: '1 1 0', padding: '0 .5rem' }}
-                      className={`tap relative rounded-full text-[0.92rem] font-semibold transition-colors duration-500 ${
-                        a[i] === v ? 'text-on-accent' : 'text-ink/70 hover:text-ink'
-                      }`}
-                    >
-                      {a[i] === v && <motion.span layoutId={`q${i}`} className="absolute inset-0 rounded-full bg-accent" transition={LIQUID} />}
-                      <span className="relative">{l}</span>
-                    </button>
+                    <button key={l} type="button" aria-pressed={a[at] === v} onClick={() => answer(v)}><Tide v={v} />{l}</button>
                   ))}
                 </div>
-              </motion.li>
-            ))}
-          </ol>
+              </motion.div>
+            </AnimatePresence>
+            <button type="button" className="lq-back" disabled={at === 0} onClick={() => { setAt(at - 1); buzz('tick') }}>Back a question</button>
+          </div>
           <div
             ref={box}
             className="relative grid overflow-hidden"

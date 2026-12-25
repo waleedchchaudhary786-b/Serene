@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useMotionValueEvent } from 'motion/react'
 import { pageEnd, useScroll } from '../utils/scroll'
 import { motion } from '../utils/loop'
-import { LayoutGrid, MessageCircleHeart } from 'lucide-react'
+import { LayoutGrid } from 'lucide-react'
 import { useHelp } from './HelpContext'
 import { NAV } from './nav'
 import { buzz } from '../native'
@@ -48,17 +48,28 @@ export function MobileSafetyBar() {
     },
   }
   return (
-    <motion.div {...slide} animate={{ y: hidden ? '110%' : '0%' }} transition={{ duration: 0.45, ease: EXHALE }}
-      className="fixed inset-x-0 bottom-0 z-40 touch-pan-y border-t border-line bg-bg/98 lg:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-      <div ref={row} className="mx-auto flex max-w-xl items-center gap-[10px] px-3 max-[374px]:gap-2 py-[10px]">
-        <button type="button" onClick={() => { dispatchEvent(new Event('serene-menu')); buzz('snap') }} aria-label="All pages" className="btn btn-ghost !min-h-[52px] !w-[52px] shrink-0 !px-0"><LayoutGrid size={19} aria-hidden="true" /></button>
-        <Link to="/helplines" className="btn btn-ghost !min-h-[52px] min-w-0 flex-1 !px-2 no-underline max-[374px]:text-[0.88rem]"><Ico n="call" size={17} className="max-[374px]:hidden" />Helplines</Link>
-        <button type="button" onClick={reset} aria-label="One-minute reset" aria-haspopup="dialog"
-          className="tap relative -my-4 grid size-14 shrink-0 place-items-center rounded-full bg-[radial-gradient(circle_at_40%_35%,#f6c08f,#e8955a_60%,#c96f3c)] text-[#2b1a10] shadow-[0_8px_24px_-8px_rgba(201,111,60,0.7)]">
-          <motion.span className="absolute inset-0 rounded-full border-2 border-[#e8955a]" animate={{ scale: [1, 1.27], opacity: [0.6, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: 'easeOut' }} aria-hidden="true" />
-          <span className="font-mono text-[0.7rem] font-semibold tracking-[0.1em] uppercase">Calm</span>
+    <motion.div {...slide} animate={{ y: hidden ? '145%' : '0%' }} transition={{ duration: 0.45, ease: EXHALE }}
+      className="fixed inset-x-0 bottom-0 z-40 touch-pan-y bg-bg lg:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      <svg viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true" className="dkb-edge">
+        <path className="dkb-far" d="M0 40 V20 C140 2 290 6 450 20 S760 4 930 8 1120 24 1200 12 V40Z" />
+        <path className="dkb-near" d="M0 40 V30 C190 14 360 34 560 26 S880 16 1020 24 1140 32 1200 26 V40Z" />
+      </svg>
+      <div ref={row} className="dkb-row mx-auto flex max-w-xl items-center gap-[10px] px-3 max-[374px]:gap-2 py-[10px]">
+        <button type="button" onClick={() => { dispatchEvent(new Event('serene-menu')); buzz('snap') }} aria-label="All pages" className="dkb-pill dkb-door"><LayoutGrid size={19} aria-hidden="true" /></button>
+        <Link to="/helplines" aria-current={pathname === '/helplines' ? 'page' : undefined} className="dkb-pill dkb-help no-underline"><span className="dkb-win" aria-hidden="true"><span className="dkb-phone"><Ico n="call" size={16} /></span></span><span>Helplines</span></Link>
+        <button type="button" onClick={reset} aria-label="One-minute reset" aria-haspopup="dialog" className="dkb-sun">
+          <span className="dkb-halo" aria-hidden="true" />
+          <svg viewBox="0 0 56 56" aria-hidden="true" className="dkb-face">
+            <g className="dkb-rays">{Array.from({ length: 12 }, (_, i) => <path key={i} d="M28 -2.6v-3.4" transform={`rotate(${i * 30} 28 28)`} />)}</g>
+            <circle cx="28" cy="28" r="27" className="dkb-disc" />
+            <path className="dkb-lids" d="M17.5 18.5q3 3.2 6 0M32.5 18.5q3 3.2 6 0" />
+          </svg>
+          <span className="dkb-calm">Calm</span>
         </button>
-        <Link to="/companion" className="btn btn-accent !min-h-[52px] min-w-0 flex-1 !px-2 no-underline max-[374px]:text-[0.88rem]"><MessageCircleHeart size={17} aria-hidden="true" className="max-[374px]:hidden" />Talk</Link>
+        <Link to="/companion" aria-current={pathname === '/companion' ? 'page' : undefined} className="dkb-pill dkb-talk text-on-accent no-underline">
+          <span className="dkb-win" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19"><path className="dkb-bubble" d="M12 4.2c5 0 8.8 3 8.8 7s-3.800 7-8.800 7c-1 0-2-.1-2.900-.4L5 20l.9-3.700C4.200 15 3.200 13.200 3.200 11.200c0-4 3.800-7 8.800-7Z" />{[8, 12, 16].map((x) => <circle key={x} cx={x} cy="11.2" r="1.25" className="dkb-dot" />)}</svg></span>
+          <span>Talk</span>
+        </Link>
       </div>
     </motion.div>
   )

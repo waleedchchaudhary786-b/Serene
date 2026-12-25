@@ -95,7 +95,7 @@ export function Toast({ msg, onUndo, onClose }: { msg: string; onUndo?: () => vo
   useEffect(() => { const t = setTimeout(onClose, 5000); return () => clearTimeout(t) }, [onClose])
   return (
     <motion.div role="status" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }} transition={{ duration: 0.5, ease: EXHALE }}
-      className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-1/2 z-[85] flex -translate-x-1/2 items-center gap-4 overflow-hidden rounded-full bg-ink py-2 pr-2 pl-5 text-bg shadow-xl lg:bottom-8">
+      className="fixed bottom-[calc(6.4rem+env(safe-area-inset-bottom))] left-1/2 z-[85] flex -translate-x-1/2 items-center gap-4 overflow-hidden rounded-full bg-ink py-2 pr-2 pl-5 text-bg shadow-xl lg:bottom-8">
       <span className="text-[0.92rem]">{msg}</span>
       {onUndo && <button onClick={() => { onUndo(); onClose() }} className="tap rounded-full bg-bg px-4 text-[0.85rem] font-semibold text-ink">Undo</button>}
       <motion.span className="absolute bottom-0 left-0 h-0.5 bg-glow" initial={{ width: '100%' }} animate={{ width: '0%' }} transition={{ duration: 5, ease: 'linear' }} />

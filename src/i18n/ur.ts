@@ -4460,6 +4460,7 @@ export const UR: Record<string, string> = {
 "Talking with family · myths about mental illness": "گھر والوں سے بات · ذہنی بیماری کے بارے میں غلط فہمیاں",
 "Ambulance, rescue and fire": "ایمبولینس، ریسکیو اور فائر بریگیڈ",
 "Go straight to": "سیدھا یہاں جائیں",
+"Quick help": "فوری مدد",
 "Skip to content": "مواد پر جائیں",
 "tonight.": "نرمی برتیں۔",
 "myth": "غلط فہمی",

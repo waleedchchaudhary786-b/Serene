@@ -41,7 +41,7 @@ export function Guide({ active, step, onStart, onStep }: { active: RouteKey | nu
         {R && (
           <motion.div key={active} role="status" aria-live="polite"
             initial={{ opacity: 0, y: reduce ? 0 : 40, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: reduce ? 0 : 40 }} transition={{ type: 'spring', stiffness: 260, damping: 26 }}
-            className="fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-xl items-center gap-2 rounded-full border border-line bg-surface/95 p-1.5 pl-4 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.45)] backdrop-blur lg:bottom-6">
+            className="fixed inset-x-3 bottom-[calc(6.4rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-xl items-center gap-2 rounded-full border border-line bg-surface/95 p-1.5 pl-4 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.45)] backdrop-blur lg:bottom-6">
             <span className="hidden font-mono text-[0.7rem] uppercase tracking-[0.12em] text-muted sm:inline">{R.t}</span>
             <ol className="flex flex-1 items-center gap-1 overflow-hidden">
               {R.tools.map((t, i) => (

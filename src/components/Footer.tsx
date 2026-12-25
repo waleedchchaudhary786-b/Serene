@@ -110,7 +110,7 @@ export function Footer() {
       {/* the water the sun rises over */}
       <WaterEdge color="color-mix(in oklab, var(--accent) 16%, var(--zone))" className="-mt-4 h-12 sm:h-16" />
       <div className="bg-[color-mix(in_oklab,var(--accent)_16%,var(--zone))]">
-        <p className="mx-auto flex max-w-[84rem] flex-wrap justify-between gap-2 px-5 py-4 font-mono text-[0.7rem] text-muted">
+        <p className="mx-auto flex max-w-[84rem] flex-wrap justify-between gap-2 px-5 pt-4 pb-14 lg:pb-4 font-mono text-[0.7rem] text-muted">
           <span>Serene · for anyone, anywhere in Pakistan</span>
           <span className="flex flex-wrap gap-x-4 gap-y-1"><span>not a substitute for professional care</span><Link to="/staff" className="-my-3 inline-flex min-h-[44px] items-center text-muted underline-offset-2 hover:text-accent hover:underline">Staff sign in</Link></span>
         </p>

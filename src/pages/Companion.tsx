@@ -381,7 +381,7 @@ export default function Companion() {
         onSubmit={(e) => {
           e.preventDefault(), send(text)
         }}
-        className="sticky bottom-[calc(4.6rem+env(safe-area-inset-bottom))] mt-5 lg:bottom-4"
+        className="sticky bottom-[calc(6.2rem+env(safe-area-inset-bottom))] mt-5 lg:bottom-4"
       >
         <div className="flex items-end gap-2 rounded-[1.6rem] border border-line bg-surface/95 p-2 pl-5 shadow-[0_20px_50px_-30px_rgba(20,25,22,0.5)] backdrop-blur-md focus-within:border-accent">
           <textarea

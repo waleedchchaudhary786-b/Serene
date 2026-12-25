@@ -10,7 +10,8 @@ import { NAV } from './nav'
 import { buzz } from '../native'
 import { EXHALE } from '../utils/motion'
 
-/** Thumb-reach bar on phones: helplines, a one-minute reset and the companion, always one tap away.
+/** Thumb-reach bar on phones, drawn as the foot of the landscape: a hillside with lit windows for the menu, the helplines and
+    the companion, and a sun (the moon at night) that comes up from the valley for the one-minute reset.
     It slips away while you read downwards and comes back the moment you scroll up or stop near the end. */
 export function MobileSafetyBar() {
   const { reset } = useHelp()
@@ -27,9 +28,10 @@ export function MobileSafetyBar() {
   })
   // Slide a thumb along the bar to walk from room to room, the way phones switch between apps.
   const nav = useNavigate(), { pathname } = useLocation()
-  const from = useRef<{ x: number; y: number } | null>(null), slid = useRef(false), row = useRef<HTMLDivElement>(null)
+  const from = useRef<{ x: number; y: number } | null>(null), slid = useRef(false), row = useRef<HTMLDivElement>(null), sky = useRef<HTMLDivElement>(null)
   const rooms = ['/', ...NAV.map((n) => n.to)]
-  const lean = (px: number) => { if (row.current) { row.current.style.transition = px ? 'none' : 'translate 520ms var(--ease-settle)'; row.current.style.translate = px ? `${px}px 0` : '' } }
+  // the windows lean with the thumb, and the sun behind the hill follows a little, because it is further away
+  const lean = (px: number) => { for (const [el, k] of [[row.current, 1], [sky.current, 0.45]] as const) if (el) { el.style.transition = px ? 'none' : 'translate 520ms var(--ease-settle)'; el.style.translate = px ? `${px * k}px 0` : '' } }
   const slide = {
     onTouchStart: (e: React.TouchEvent) => { from.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; slid.current = false },
     onTouchMove: (e: React.TouchEvent) => {
@@ -47,30 +49,33 @@ export function MobileSafetyBar() {
       nav(rooms[(Math.max(0, at) + step + rooms.length) % rooms.length])
     },
   }
+  const here = (to: string) => (pathname === to ? 'page' as const : undefined)
   return (
-    <motion.div {...slide} animate={{ y: hidden ? '145%' : '0%' }} transition={{ duration: 0.45, ease: EXHALE }}
-      className="fixed inset-x-0 bottom-0 z-40 touch-pan-y bg-bg lg:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-      <svg viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true" className="dkb-edge">
-        <path className="dkb-far" d="M0 40 V20 C140 2 290 6 450 20 S760 4 930 8 1120 24 1200 12 V40Z" />
-        <path className="dkb-near" d="M0 40 V30 C190 14 360 34 560 26 S880 16 1020 24 1140 32 1200 26 V40Z" />
-      </svg>
-      <div ref={row} className="dkb-row mx-auto flex max-w-xl items-center gap-[10px] px-3 max-[374px]:gap-2 py-[10px]">
-        <button type="button" onClick={() => { dispatchEvent(new Event('serene-menu')); buzz('snap') }} aria-label="All pages" className="dkb-pill dkb-door"><LayoutGrid size={19} aria-hidden="true" /></button>
-        <Link to="/helplines" aria-current={pathname === '/helplines' ? 'page' : undefined} className="dkb-pill dkb-help no-underline"><span className="dkb-win" aria-hidden="true"><span className="dkb-phone"><Ico n="call" size={16} /></span></span><span>Helplines</span></Link>
-        <button type="button" onClick={reset} aria-label="One-minute reset" aria-haspopup="dialog" className="dkb-sun">
-          <span className="dkb-halo" aria-hidden="true" />
-          <svg viewBox="0 0 56 56" aria-hidden="true" className="dkb-face">
-            <g className="dkb-rays">{Array.from({ length: 12 }, (_, i) => <path key={i} d="M28 -2.6v-3.4" transform={`rotate(${i * 30} 28 28)`} />)}</g>
-            <circle cx="28" cy="28" r="27" className="dkb-disc" />
-            <path className="dkb-lids" d="M17.5 18.5q3 3.2 6 0M32.5 18.5q3 3.2 6 0" />
+    <motion.nav aria-label="Quick help" {...slide} animate={{ y: hidden ? '150%' : '0%' }} transition={{ duration: 0.45, ease: EXHALE }}
+      data-down={hidden || undefined} className="bb touch-pan-y lg:hidden">
+      <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true" className="bb-hill"><path className="bb-far" d="M0 15C46 5 104 8 152 20C192 28 216 34 250 34C286 34 318 14 356 8C376 4 390 5 400 8V100H0Z" /></svg>
+      <div ref={sky} className="bb-row bb-sky" aria-hidden="true">
+        <span className="bb-sun">
+          <span className="bb-halo" />
+          <svg viewBox="-34 -34 68 68" className="bb-disc">
+            <g className="bb-rays">{Array.from({ length: 12 }, (_, i) => <path key={i} d="M0 -29.500v-3.500" transform={`rotate(${i * 30})`} />)}</g>
+            <circle r="25" /><path className="bb-lids" d="M-10 -7q3.200 3.400 6.400 0M3.600 -7q3.200 3.400 6.400 0" />
           </svg>
-          <span className="dkb-calm">Calm</span>
+        </span>
+      </div>
+      <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true" className="bb-hill"><path className="bb-near" d="M0 31C40 18 96 15 142 25C184 34 206 60 250 60C294 60 314 33 346 25C368 19.500 388 22 400 28V100H0Z" /></svg>
+      <div ref={row} className="bb-row">
+        <button type="button" onClick={() => { dispatchEvent(new Event('serene-menu')); buzz('snap') }} aria-label="All pages" className="bb-go bb-menu">
+          <span className="bb-win" aria-hidden="true"><LayoutGrid size={17} /></span><span className="bb-t">Menu</span>
         </button>
-        <Link to="/companion" aria-current={pathname === '/companion' ? 'page' : undefined} className="dkb-pill dkb-talk text-on-accent no-underline">
-          <span className="dkb-win" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19"><path className="dkb-bubble" d="M12 4.2c5 0 8.8 3 8.8 7s-3.800 7-8.800 7c-1 0-2-.1-2.900-.4L5 20l.9-3.700C4.200 15 3.200 13.200 3.200 11.200c0-4 3.800-7 8.800-7Z" />{[8, 12, 16].map((x) => <circle key={x} cx={x} cy="11.2" r="1.25" className="dkb-dot" />)}</svg></span>
-          <span>Talk</span>
+        <Link to="/helplines" aria-current={here('/helplines')} className="bb-go bb-help">
+          <span className="bb-win" aria-hidden="true"><span className="bb-ring"><Ico n="call" size={17} /></span></span><span className="bb-t">Helplines</span>
+        </Link>
+        <button type="button" onClick={reset} aria-label="One-minute reset" aria-haspopup="dialog" className="bb-go bb-calm"><span className="bb-t">Calm</span></button>
+        <Link to="/companion" aria-current={here('/companion')} className="bb-go bb-talk">
+          <span className="bb-win" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path className="bb-bubble" d="M12 4.200c5 0 8.800 3 8.800 7s-3.800 7-8.800 7c-1 0-2-.1-2.900-.4L5 20l.9-3.700C4.200 15 3.200 13.200 3.200 11.200c0-4 3.800-7 8.800-7Z" />{[8, 12, 16].map((x) => <circle key={x} cx={x} cy="11.200" r="1.250" className="bb-dot" />)}</svg></span><span className="bb-t">Talk</span>
         </Link>
       </div>
-    </motion.div>
+    </motion.nav>
   )
 }

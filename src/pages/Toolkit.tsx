@@ -4,7 +4,7 @@ import { BuddyFace } from '../components/chat/Face'
 import type { Expression } from '../services/buddyMood'
 import { useLang } from '../i18n/lang'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { buzz, buzzBreath, holdAwake, stopBuzz } from '../native'
+import { buzz } from '../native'
 import { markShowedUp } from '../services/care'
 import { ThoughtCheck } from '../sections/care/ThoughtCheck'
 import { FeelingsWheel } from '../sections/care/FeelingsWheel'
@@ -15,193 +15,21 @@ import { Untangle } from '../sections/care/Untangle'
 import { UnclenchBody } from '../sections/care/UnclenchBody'
 import { KindWords } from '../sections/care/KindWords'
 import { Guide, ROUTES, Starts, type RouteKey } from '../sections/care/Routes'
+import { BreathTool } from '../sections/care/BreathTool'
+import { SENSES, SensesDial, snCss } from '../sections/care/SensesDial'
 import { useSwipe } from '../utils/swipe'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { Play, Pause, RotateCcw } from 'lucide-react'
+import { Play } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
 import { RoomHero } from '../components/RoomHero'
-import { EXHALE, LIQUID } from '../utils/motion'
+import { EXHALE } from '../utils/motion'
 import { Soundscape } from '../sections/Soundscape'
 import { SourceTag } from '../components/SourceTag'
 import { NextRoom } from '../components/NextRoom'
 
 /* ── Breathe ─────────────────────────────────────────────── */
-type Phase = { k: 'in' | 'hold' | 'out' | 'rest'; s: number; label: string }
-const PATTERNS: Record<string, { name: string; note: string; src: string[]; phases: Phase[] }> = {
-  sigh: { name: 'Cyclic sigh', note: 'Two breaths in through the nose, then a long, slow breath out. In a Stanford study, five minutes a day reduced anxiety and lifted mood.', src: ['cyclicSigh'], phases: [{ k: 'in', s: 3, label: 'Breathe in' }, { k: 'in', s: 1, label: 'One more sip in' }, { k: 'out', s: 6, label: 'Long breath out' }] },
-  '478': { name: '4-7-8', note: 'A popular pattern with a long out-breath. It has little research of its own, but slow breathing in general reduces anxiety.', src: ['slowBreath'], phases: [{ k: 'in', s: 4, label: 'Breathe in' }, { k: 'hold', s: 7, label: 'Hold' }, { k: 'out', s: 8, label: 'Breathe out slowly' }] },
-  box: { name: 'Box', note: 'Four equal sides, steady and easy to follow. It slows your breathing, which studies link to lower anxiety.', src: ['slowBreath'], phases: [{ k: 'in', s: 4, label: 'Breathe in' }, { k: 'hold', s: 4, label: 'Hold' }, { k: 'out', s: 4, label: 'Breathe out' }, { k: 'rest', s: 4, label: 'Rest' }] },
-  long: { name: 'Long exhale', note: 'In for 4, out for 6. Deep, slow breathing like this reduced anxiety after a single session in one study.', src: ['slowBreath'], phases: [{ k: 'in', s: 4, label: 'Breathe in' }, { k: 'out', s: 6, label: 'Breathe out' }] },
-}
-
-function Breathe() {
-  let [pat, setPat] = useState('sigh'),
-    [run, setRun] = useState(false),
-    [i, setI] = useState(0),
-    [t, setT] = useState(0),
-    [rounds, setRounds] = useState(0),
-    reduce = useReducedMotion(),
-    P = PATTERNS[pat].phases,
-    ph = P[i]
-  ;useEffect(() => {
-    setRun(false), setI(0), setT(0), setRounds(0)
-  }, [pat]),
-    useEffect(() => {
-      if (run) return buzzBreath(P[i].k, P[i].s), stopBuzz
-    }, [run, i, P]),
-    useEffect(
-      () => (
-        holdAwake(run),
-        () => {
-          holdAwake(false)
-        }
-      ),
-      [run]
-    ),
-    useEffect(() => {
-      if (!run) return
-      let id = setInterval(() => {
-        setT((x) => {
-          if (x + 1 < P[i].s) return x + 1
-          let n = (i + 1) % P.length
-          return n === 0 && setRounds((r) => (r + 1 === 3 && (markShowedUp('breathe'), buzz('done')), r + 1)), setI(n), 0
-        })
-      }, 1e3)
-      return () => clearInterval(id)
-    }, [run, i, P])
-  let big = run && (ph.k === 'in' || ph.k === 'hold'),
-    progress = (t + 1) / ph.s
-  return (
-    <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
-      <div>
-        <div
-          role="group"
-          aria-label="Breathe"
-          className="relative flex flex-wrap rounded-[1.75rem] border border-line bg-surface/82 shadow-[0_10px_40px_-18px_rgba(20,25,22,0.35)] backdrop-blur-md"
-          style={{ isolation: 'isolate', width: 'fit-content', maxWidth: '100%', padding: 4, gap: 2 }}
-        >
-          {Object.entries(PATTERNS).map(([k, v]) => (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={pat === k}
-              onClick={() => setPat(k)}
-              style={{ animation: 'none', flex: '1 1 auto', paddingInline: 'clamp(.45rem,2.4vw,1.15rem)', fontSize: 'clamp(.8rem,3.9vw,.95rem)' }}
-              className={`tap relative rounded-full whitespace-nowrap transition-colors duration-500 ${pat === k ? 'text-on-accent' : 'text-ink/[0.88] hover:text-ink'}`}
-            >
-              {pat === k && (
-                <motion.span layoutId="breath-pill" aria-hidden="true" className="pointer-events-none absolute inset-0" transition={reduce ? { duration: 0 } : LIQUID}>
-                  <span className="drop block h-full w-full rounded-full bg-accent" />
-                </motion.span>
-              )}
-              <span className="relative" style={{ zIndex: 1 }}>
-                {v.name}
-              </span>
-            </button>
-          ))}
-        </div>
-        <div className="mt-5 text-[1.1rem]" style={{ display: 'grid' }}>
-          {Object.entries(PATTERNS).map(([t, n]) => (
-            <p
-              key={t}
-              style={{
-                gridArea: '1 / 1',
-                opacity: +(pat === t),
-                visibility: pat === t ? 'visible' : 'hidden',
-                transition: pat === t && !reduce ? 'opacity .5s var(--ease-exhale) .08s' : 'none',
-              }}
-            >
-              {n.note} <SourceTag ids={n.src} />
-            </p>
-          ))}
-        </div>
-        <div className="mt-6 flex gap-2">
-          <button onClick={() => setRun((r) => !r)} className="btn btn-accent h-14 px-7">
-            {run ? (
-              <>
-                <Pause size={18} />
-                Pause
-              </>
-            ) : (
-              <>
-                <Play size={18} />
-                Begin
-              </>
-            )}
-          </button>
-          <button
-            onClick={() => {
-              setRun(false), setI(0), setT(0), setRounds(0)
-            }}
-            className="btn btn-ghost h-14"
-            aria-label="Reset"
-          >
-            <RotateCcw size={18} />
-          </button>
-        </div>
-        <p className="label mt-6">
-          {'rounds completed · '}
-          {rounds}
-        </p>
-        <p className="mt-2 text-[0.92rem] text-muted">If you feel light-headed, stop and breathe normally.</p>
-        <p className="touch-only mt-2 text-[0.92rem] text-muted">
-          On most Android phones you can close your eyes and follow the vibration: it grows as you breathe in and fades as you breathe out.
-        </p>
-      </div>
-      <div className="relative mx-auto grid aspect-square w-full max-w-[28rem] place-items-center" aria-live="polite">
-        <svg viewBox="0 0 200 200" className="absolute inset-0 -rotate-90">
-          <circle cx="100" cy="100" r="96" fill="none" stroke="var(--line)" strokeWidth="1.5" />
-          <motion.circle
-            cx="100"
-            cy="100"
-            r="96"
-            fill="none"
-            stroke="var(--glow)"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            animate={{ pathLength: run ? progress : 0 }}
-            transition={{ duration: 1, ease: 'linear' }}
-          />
-        </svg>
-        <div className="relative flex flex-col items-center text-center">
-          <motion.div animate={reduce ? {} : { y: big ? -6 : 4 }} transition={{ duration: ph.k === 'hold' || ph.k === 'rest' ? 0.6 : ph.s, ease: [0.37, 0, 0.63, 1] }}>
-            <BuddyFace
-              size={230}
-              still
-              force={run ? (ph.k === 'in' ? 'inhale' : ph.k === 'out' ? 'exhale' : 'calm') : rounds >= 3 ? 'joy' : 'calm'}
-              breath={run && !reduce ? { phase: ph.k, s: ph.s } : void 0}
-            />
-          </motion.div>
-          <AnimatePresence mode="wait">
-            <motion.p
-              key={run ? `${i}-${ph.label}` : 'idle'}
-              initial={{ opacity: 0, filter: 'blur(8px)' }}
-              animate={{ opacity: 1, filter: 'blur(0px)' }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.6 }}
-              className="serif mt-2 text-[1.9rem]"
-            >
-              {run ? ph.label : 'Press begin'}
-            </motion.p>
-          </AnimatePresence>
-          {run && <p className="font-mono text-lg">{ph.s - t}</p>}
-        </div>
-      </div>
-    </div>
-  )
-}
-
 /* ── Ground: 5-4-3-2-1 ───────────────────────────────────── */
-const SENSES = [
-  { n: 5, verb: 'see', hint: 'A colour, a shadow, the corner of the room…', c: '#2f5d50' },
-  { n: 4, verb: 'feel', hint: 'Your feet on the floor, fabric on your skin…', c: '#4e7565' },
-  { n: 3, verb: 'hear', hint: 'A fan, traffic, your own breath…', c: '#d49a4a' },
-  { n: 2, verb: 'smell', hint: 'Soap, tea, the air near a window…', c: '#c98b6b' },
-  { n: 1, verb: 'taste', hint: 'Toothpaste, water, or just notice your mouth…', c: '#b04a2e' },
-]
-
-// what the companion's face does for each sense: wide eyes to see, a tilt to listen, a deep breath in to smell
 const SENSE_FACE: Record<string, Expression> = { see: 'curious', feel: 'calm', hear: 'listening', smell: 'inhale', taste: 'happy' }
 const URDU_VERB: Record<string, string> = { see: 'دیکھ', feel: 'چھو کر محسوس کر', hear: 'سن', smell: 'سونگھ', taste: 'چکھ' }
 
@@ -210,6 +38,7 @@ function Ground() {
   const [step, setStep] = useState(0)
   const [count, setCount] = useState(0)
   const done = step >= SENSES.length
+  const rm = useReducedMotion()
   useEffect(() => { if (done) { markShowedUp('ground'); buzz('done') } }, [done])
   const s = SENSES[Math.min(step, 4)]
   const [wink, setWink] = useState(false)
@@ -218,16 +47,10 @@ function Ground() {
     if (count + 1 >= s.n) { setStep((x) => x + 1); setCount(0) } else setCount((c) => c + 1)
   }
   return (
-    <div className="grid items-center gap-10 lg:grid-cols-2">
-      <div className="relative mx-auto aspect-square w-full max-w-[26rem]">
-        <svg viewBox="0 0 200 200" className="absolute inset-0">
-          {SENSES.map((x, si) => Array.from({ length: x.n }).map((_, k) => {
-            const ang = (si * 72 + k * (60 / x.n) - 90) * (Math.PI / 180), rad = 40 + si * 12
-            const lit = si < step || (si === step && k < count)
-            return <motion.circle key={`${si}-${k}`} cx={100 + rad * Math.cos(ang)} cy={100 + rad * Math.sin(ang)} r={lit ? 5 : 3} fill={lit ? x.c : 'var(--line)'}
-              animate={{ scale: lit ? [1, 1.6, 1] : 1 }} transition={{ duration: 0.6 }} />
-          }))}
-        </svg>
+    <div className="senses grid items-center gap-10 lg:grid-cols-2">
+      <div className="relative mx-auto aspect-square w-full max-w-[26rem] rounded-full border border-line bg-surface/60">
+        <style data-no-tr>{snCss}</style>
+        <SensesDial step={Math.min(step, 4)} count={count} done={done} still={rm} />
         {/* no counter in the middle: the companion notices with you, winking each time you find one, and lights up at the end */}
         <div className="absolute inset-0 grid place-items-center">
           <div className="w-[40%] [&>svg]:h-auto [&>svg]:w-full">
@@ -247,10 +70,10 @@ function Ground() {
             <motion.div key={step} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.5, ease: EXHALE }}>
               <p className="label">step {step + 1} of 5</p>
               {lang === 'ur'
-                ? <h3 className="mt-3 text-[2.6rem]" data-no-tr>{s.n} {s.n > 1 ? 'چیزیں' : 'چیز'} بتائیں جو آپ <span className="ital" style={{ color: s.c }}>{URDU_VERB[s.verb]} سکتے ہیں۔</span></h3>
-                : <h3 className="mt-3 text-[2.6rem]">Name {s.n} thing{s.n > 1 ? 's' : ''} you can <span className="ital" style={{ color: s.c }}>{s.verb}.</span></h3>}
+                ? <h3 className="mt-3 text-[2.6rem]" data-no-tr>{s.n} {s.n > 1 ? 'چیزیں' : 'چیز'} بتائیں جو آپ <span className="ital" style={{ color: `var(--sn-${s.verb})` }}>{URDU_VERB[s.verb]} سکتے ہیں۔</span></h3>
+                : <h3 className="mt-3 text-[2.6rem]">Name {s.n} thing{s.n > 1 ? 's' : ''} you can <span className="ital" style={{ color: `var(--sn-${s.verb})` }}>{s.verb}.</span></h3>}
               <p className="mt-3 text-muted">{s.hint}</p>
-              <p className="mt-5 flex items-baseline gap-2"><AnimatePresence mode="popLayout"><motion.span key={count} initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -10, opacity: 0 }} className="serif text-[2.6rem] leading-none" style={{ color: s.c }}>{s.n - count}</motion.span></AnimatePresence><span className="label">left to {s.verb}</span></p>
+              <p className="mt-5 flex items-baseline gap-2"><AnimatePresence mode="popLayout"><motion.span key={count} initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -10, opacity: 0 }} className="serif text-[2.6rem] leading-none" style={{ color: `var(--sn-${s.verb})` }}>{s.n - count}</motion.span></AnimatePresence><span className="label">left to {s.verb}</span></p>
               <motion.button whileTap={{ scale: 0.95 }} onClick={tap} className="btn mt-4 h-14 px-8 text-base text-white" style={{ background: s.c }}>I noticed one</motion.button>
               {step === 0 && <p className="mt-5 text-[0.88rem] text-muted">The NHS suggests this 5-4-3-2-1 method when anxiety feels overwhelming. <SourceTag ids={['grounding']} /></p>}
             </motion.div>
@@ -416,7 +239,7 @@ export default function Toolkit() {
         <AnimatePresence mode="wait" custom={dir}>
           <motion.div key={tool} custom={dir} variants={{ from: (d: number) => ({ opacity: 0, transform: reduce ? 'none' : `translateX(${d * 44}px)` }), here: { opacity: 1, transform: 'translateX(0px)', transition: { duration: 0.6, ease: EXHALE } }, to: (d: number) => ({ opacity: 0, transform: reduce ? 'none' : `translateX(${d * -28}px)`, transition: { duration: 0.22, ease: 'easeIn' } }) }} initial="from" animate="here" exit="to">
             {tool === 'ground' ? <Ground /> : tool === 'unclench' ? <Unclench /> : tool === 'worry' ? <WorryTime onPlan={() => setTool('untangle')} /> : tool === 'untangle' ? <Untangle onTool={show} />
-              : tool === 'release' ? <Release /> : tool === 'thought' ? <ThoughtCheck /> : tool === 'kind' ? <KindWords /> : tool === 'sound' ? <Soundscape /> : <Breathe />}
+              : tool === 'release' ? <Release /> : tool === 'thought' ? <ThoughtCheck /> : tool === 'kind' ? <KindWords /> : tool === 'sound' ? <Soundscape /> : <BreathTool />}
           </motion.div>
         </AnimatePresence>
       </section>

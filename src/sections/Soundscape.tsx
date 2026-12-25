@@ -4,8 +4,9 @@ import { StoryScene } from './StoryScene'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Play, Pause } from 'lucide-react'
-import { MODES, levels, pick, setTimer, setVol, toggle, useSound } from '../services/sound'
+import { MODES, pick, setTimer, setVol, toggle, useSound } from '../services/sound'
 import { useHere } from '../components/Island'
+import { SoundWave } from './SoundWave'
 import { Bedtime } from './Bedtime'
 
 
@@ -16,27 +17,11 @@ const TIMERS = [0, 15, 30, 60]
 export function Soundscape() {
   let { mode, on, vol, timer, end } = useSound(),
     box = useRef<any>(null),
-    bars = useRef<any>(null),
     [left, setLeft] = useState(0),
     [view, seen] = useLive<HTMLDivElement>(),
     rm = useReducedMotion()
   return (
     useHere('sound', box),
-    useEffect(() => {
-      if (!on) return
-      let id = 0,
-        data = new Uint8Array(32),
-        tick = () => {
-          let el = bars.current
-          el &&
-            levels(data) &&
-            [...el.children].forEach((b, i) => {
-              b.style.transform = `scaleY(${0.08 + (data[i % 16] / 255) * 1.1})`
-            }),
-            (id = requestAnimationFrame(tick))
-        }
-      return (id = requestAnimationFrame(tick)), () => cancelAnimationFrame(id)
-    }, [on]),
     useEffect(() => {
       if (!end) {
         setLeft(0)
@@ -140,15 +125,7 @@ export function Soundscape() {
               </motion.div>
             </AnimatePresence>
             <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#0b1220]/85 to-transparent" aria-hidden="true" />
-            <div ref={bars} className="absolute bottom-14 flex h-12 items-center gap-1.5 sm:bottom-16 sm:h-16">
-              {Array.from({ length: 28 }).map((_, i) => (
-                <span
-                  key={i}
-                  className="block h-full w-1 origin-center rounded-full bg-[#f3ecdf] sm:w-1.5 transition-transform duration-100"
-                  style={{ transform: 'scaleY(0.08)', opacity: 0.4 + (1 - Math.abs(i - 13.5) / 14) * 0.6 }}
-                />
-              ))}
-            </div>
+            <SoundWave mode={mode} on={on} live={seen} still={rm} />
             <p className="serif ital absolute bottom-4 text-[1.3rem] text-[#f3ecdf] sm:bottom-5 sm:text-[1.4rem]">{on ? MODES[mode].t : 'Press play'}</p>
           </div>
         </div>

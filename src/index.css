@@ -1639,3 +1639,22 @@ html.kbd .bb-go:focus-visible { outline:2px solid #ffdf9f;outline-offset:-3px;bo
 @keyframes bb-dot { 0%,24%,to { transform:translateY(0) } 10% { transform:translateY(-2.4px) } }
 @media (prefers-reduced-motion:reduce) { .bb :is(.bb-halo,.bb-rays,.bb-ring,.bb-dot) { animation:none } .bb-sun { transition:none } }
 html.calm .bb :is(.bb-halo,.bb-rays,.bb-ring,.bb-dot) { animation:none }
+
+/* the energy picture after dark */
+.en-stars{opacity:0;transition:opacity 1s}
+.en-sun{transition:fill 1s,opacity 1s}
+.en-moon{opacity:0;transition:opacity 1s}
+[data-serene=night] .en-sun{opacity:0}
+[data-serene=night] .en-moon{opacity:1}
+[data-serene=night] .en-stars{opacity:.7}
+.en-sky{transition:fill 1.4s}
+[data-serene=night] .en-sky0{fill:#141c22}
+[data-serene=night] .en-sky1{fill:#1a2a2f}
+[data-serene=night] .en-sky2{fill:#22393b}
+[data-serene=night] .en-arc{stroke:#f3ecdf}
+[data-serene=night] .en-halo{fill:#f4e3b4;fill-opacity:.5}
+[data-serene=night] .en-far{fill:#35534a}
+[data-serene=night] .en-mid{fill:#28433b}
+[data-serene=night] .en-near{fill:#1a302a}
+[data-serene=night] .en-stem{stroke:#a3c0a4}
+[data-serene=night] .en-leaf{fill:#a3c0a4}

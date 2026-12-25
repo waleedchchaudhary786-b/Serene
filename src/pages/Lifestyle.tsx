@@ -66,12 +66,19 @@ function Dial({ e, set }: { e: Energy; set: (e: Energy) => void }) {
   return (
     <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-9">
       <svg viewBox="0 0 280 210" className="block w-full max-w-[19rem] shrink-0 rounded-t-full sm:w-64" aria-hidden="true">
-        <motion.rect width="280" height="210" initial={false} animate={{ fill: ['#c98a6b', '#efc39a', '#d9e6dc'][e] }} transition={{ duration: 1.4 }} />
-        <path d="M44 150A98 98 0 0 1 236 150" fill="none" stroke="#1d2320" strokeOpacity=".32" strokeWidth="2" strokeDasharray="1 8" strokeLinecap="round" />
-        <motion.g initial={false} animate={{ x: sx, y: sy }} transition={{ type: 'spring', stiffness: 60, damping: 9 }}><motion.circle r="40" fill="#fbe6c2" initial={false} animate={{ opacity: [0.2, 0.35, 0.5][e], scale: [0.8, 1, 1.2][e] }} transition={{ duration: 1.2 }} /><circle r="21" fill={['#d9743f', '#e8955a', '#f2b04e'][e]} className="transition-[fill] duration-1000" /></motion.g>
-        <path d="M0 138C44 112 96 130 142 134S232 110 280 124V210H0Z" fill="#8fae9c" /><path d="M0 164C60 146 122 166 176 160S244 148 280 154V210H0Z" fill="#5f8a78" />
-        {[0, 1, 2].map((k) => <motion.g key={k} initial={false} animate={{ scale: k <= e ? 1 : 0.35, opacity: k <= e ? 1 : 0.45 }} transition={{ type: 'spring', stiffness: 120, damping: 10, delay: k * 0.08 }} style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}><path d={`M${104 + k * 38} 178V${156 - k * 9}`} stroke="#26493f" strokeWidth="3.4" strokeLinecap="round" /><path d={`M${104 + k * 38} ${164 - k * 8}q-4 -12 -17 -12q2 12 17 12zM${104 + k * 38} ${160 - k * 9}q4 -12 17 -12q-2 12 -17 12z`} fill="#26493f" /></motion.g>)}
-        <path d="M0 184C70 170 140 188 200 180S262 174 280 178V210H0Z" fill="#2f5d50" />
+        <motion.rect className={`en-sky en-sky${e}`} width="280" height="210" initial={false} animate={{ fill: ['#c98a6b', '#efc39a', '#d9e6dc'][e] }} transition={{ duration: 1.4 }} />
+        <path className="en-stars" d="M36 84h.01M68 46h.01M104 26h.01M122 76h.01M176 28h.01M198 62h.01M226 40h.01M246 92h.01M178 98h.01" fill="none" stroke="#f4e3b4" strokeWidth="3" strokeLinecap="round" />
+        <path className="en-arc" d="M44 150A98 98 0 0 1 236 150" fill="none" stroke="#1d2320" strokeOpacity=".32" strokeWidth="2" strokeDasharray="1 8" strokeLinecap="round" />
+        <motion.g initial={false} animate={{ x: sx, y: sy }} transition={{ type: 'spring', stiffness: 60, damping: 9 }}><motion.circle className="en-halo" r="40" fill="#fbe6c2" initial={false} animate={{ opacity: [0.2, 0.35, 0.5][e], scale: [0.8, 1, 1.2][e] }} transition={{ duration: 1.2 }} /><circle r="21" fill={['#d9743f', '#e8955a', '#f2b04e'][e]} className="en-sun" />
+          {/* at night the sun is a moon, and it fills with your energy */}
+          <g className="en-moon">
+            <mask id="en-phase" maskUnits="userSpaceOnUse" x="-24" y="-24" width="48" height="48"><circle r="21" fill="#fff" /><motion.circle cy="-4" r="19" fill="#000" initial={false} animate={{ cx: [9, 19, 46][e] }} transition={{ duration: 1.2, ease: EXHALE }} /></mask>
+            <circle r="21" fill="#2f4246" /><g mask="url(#en-phase)"><circle r="21" fill="#f4ecd6" /><path d="M-13 5a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0 -7 0M-4 13a2.200 2.200 0 1 0 4.400 0a2.200 2.200 0 1 0 -4.400 0M3 -6a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0" fill="#dccfae" /></g>
+          </g>
+        </motion.g>
+        <path className="en-far" d="M0 138C44 112 96 130 142 134S232 110 280 124V210H0Z" fill="#8fae9c" /><path className="en-mid" d="M0 164C60 146 122 166 176 160S244 148 280 154V210H0Z" fill="#5f8a78" />
+        {[0, 1, 2].map((k) => <motion.g key={k} initial={false} animate={{ scale: k <= e ? 1 : 0.35, opacity: k <= e ? 1 : 0.45 }} transition={{ type: 'spring', stiffness: 120, damping: 10, delay: k * 0.08 }} style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}><path className="en-stem" d={`M${104 + k * 38} 178V${156 - k * 9}`} stroke="#26493f" strokeWidth="3.4" strokeLinecap="round" /><path className="en-leaf" d={`M${104 + k * 38} ${164 - k * 8}q-4 -12 -17 -12q2 12 17 12zM${104 + k * 38} ${160 - k * 9}q4 -12 17 -12q-2 12 -17 12z`} fill="#26493f" /></motion.g>)}
+        <path className="en-near" d="M0 184C70 170 140 188 200 180S262 174 280 178V210H0Z" fill="#2f5d50" />
       </svg>
       <div className="grid w-full gap-2">
         {LEVELS.map((l, k) => (

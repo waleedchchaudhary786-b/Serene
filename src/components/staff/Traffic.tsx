@@ -79,28 +79,27 @@ export function Traffic() {
   const lines = useMemo(() => (o ? reading(o) : []), [o])
 
   return (
-    <div className="space-y-6" data-no-tr>
+    <div className="grid gap-4" data-no-tr>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="radiogroup" aria-label="Period" className="flex gap-1 rounded-full border border-line bg-surface p-1">
+        <div role="radiogroup" aria-label="Period" className="sr-range">
           {RANGES.map((r) => (
-            <button key={r.d} type="button" role="radio" aria-checked={days === r.d} onClick={() => setDays(r.d)}
-              className={`rounded-full px-3.5 py-1.5 text-[0.85rem] ${days === r.d ? 'bg-ink text-bg' : 'text-muted hover:text-ink'}`}>{r.t}</button>
+            <button key={r.d} type="button" role="radio" aria-checked={days === r.d} onClick={() => setDays(r.d)}>{r.t}</button>
           ))}
         </div>
-        <button type="button" onClick={() => void load()} className="btn btn-ghost inline-flex h-9 min-h-0 items-center gap-2 px-3.5 text-[0.85rem]">
+        <button type="button" onClick={() => void load()} className="btn btn-ghost">
           <RefreshCw size={14} className={busy ? 'animate-spin' : ''} aria-hidden /> Update
         </button>
       </div>
 
-      {err && <p className="rounded-2xl border border-alert/30 bg-alert/5 p-4 text-[0.92rem]">{err}</p>}
+      {err && <p className="sr-note">{err}</p>}
       {!o && !err && <p className="text-muted">Counting…</p>}
 
       {o && (
-        <motion.div key={o.days} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.22, 0.9, 0.24, 1] }} className="space-y-6">
-          <section className="rounded-3xl border border-line bg-surface p-5 sm:p-6">
+        <motion.div key={o.days} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.22, 0.9, 0.24, 1] }} className="grid gap-4">
+          <section className="sr-card">
             <p className="label">In short</p>
             <p className="serif mt-2 text-[1.15rem] leading-relaxed sm:text-[1.25rem]">{lines.join(' ')}</p>
-            <p className="mt-3 font-mono text-[0.72rem] text-muted">{dayLabel(o.from)} to {dayLabel(o.to)} · today so far {fmt(o.today.visitors)} {o.today.visitors === 1 ? 'visitor' : 'visitors'}, {fmt(o.today.views)} page views</p>
+            <p className="mt-3 text-[0.86rem] text-muted">{dayLabel(o.from)} to {dayLabel(o.to)} · today so far {fmt(o.today.visitors)} {o.today.visitors === 1 ? 'visitor' : 'visitors'}, {fmt(o.today.views)} page views</p>
           </section>
 
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -110,21 +109,21 @@ export function Traffic() {
             <Tile t="Came back" v={pct(o.now.back, o.now.visitors)} unit="%" sub={`${fmt(o.now.new)} new, ${fmt(o.now.back)} returning`} />
           </div>
 
-          <section className="rounded-3xl border border-line bg-surface p-5 sm:p-6">
+          <section className="sr-card">
             <div className="flex items-baseline justify-between gap-3">
-              <h3 className="serif text-[1.3rem]">Visitors each day</h3>
-              <p className="font-mono text-[0.72rem] text-muted">tap or hover a day</p>
+              <h3>Visitors each day</h3>
+              <p className="text-[0.86rem] text-muted">tap or hover a day</p>
             </div>
             <Daily rows={o.daily} />
           </section>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <section className="rounded-3xl border border-line bg-surface p-5 sm:p-6">
-              <h3 className="serif text-[1.3rem]">Most read pages</h3>
+            <section className="sr-card">
+              <h3>Most read pages</h3>
               <Bars rows={o.pages.map((p) => ({ k: pageName(p.k), n: p.n }))} empty="No page views yet." />
             </section>
-            <section className="rounded-3xl border border-line bg-surface p-5 sm:p-6">
-              <h3 className="serif text-[1.3rem]">When people visit</h3>
+            <section className="sr-card">
+              <h3>When people visit</h3>
               <p className="mt-1 text-[0.85rem] text-muted">Visits by hour of the day, Pakistan time.</p>
               <Hours hours={o.hours} />
             </section>
@@ -136,8 +135,8 @@ export function Traffic() {
             <Split t="How they found Serene" rows={o.sources} total={o.now.visits} />
           </div>
 
-          <section className="rounded-3xl border border-line bg-surface p-5 sm:p-6">
-            <h3 className="serif text-[1.3rem]">Community in this period</h3>
+          <section className="sr-card">
+            <h3>Community in this period</h3>
             <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4">
               <Small t="New posts" v={o.community.posts} />
               <Small t="Replies" v={o.community.replies} />
@@ -168,11 +167,11 @@ function Change({ v, prev }: { v: number; prev: number }) {
 
 function Tile({ t, v, prev, sub, unit }: { t: string; v: number; prev?: number; sub: string; unit?: string }) {
   return (
-    <div className="rounded-3xl border border-line bg-surface p-4 sm:p-5">
+    <div className="sr-card">
       <p className="label">{t}</p>
       <p className="serif mt-2 text-[clamp(1.9rem,5vw,2.5rem)] leading-none tabular-nums">{fmt(v)}{unit && <span className="text-[0.6em] text-muted">{unit}</span>}</p>
       <p className="mt-2 text-[0.8rem] text-muted">{sub}</p>
-      {prev !== undefined && <p className="mt-1 font-mono text-[0.72rem] text-muted"><Change v={v} prev={prev} /></p>}
+      {prev !== undefined && <p className="mt-1 text-[0.86rem] text-muted"><Change v={v} prev={prev} /></p>}
     </div>
   )
 }
@@ -301,7 +300,7 @@ function Bars({ rows, empty }: { rows: KV[]; empty: string }) {
 
 function Split({ t, rows, total }: { t: string; rows: KV[]; total: number }) {
   return (
-    <section className="rounded-3xl border border-line bg-surface p-5">
+    <section className="sr-card">
       <h3 className="serif text-[1.15rem]">{t}</h3>
       {!rows.length ? <p className="mt-3 text-muted">Nothing yet.</p> : (
         <ul className="mt-3 space-y-2.5">

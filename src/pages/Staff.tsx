@@ -6,11 +6,15 @@ import { LIQUID } from '../utils/motion'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Session } from '@supabase/supabase-js'
-import { Check, Copy, Eye, EyeOff, Lock, LogOut, Mail, Megaphone, RefreshCw, ShieldCheck, Trash2, X } from 'lucide-react'
+import { Check, Copy, Eye, EyeOff, Lock, LogOut, Mail, Megaphone, RefreshCw, Trash2, X } from 'lucide-react'
 import { supabase } from '../services/supabase'
 import { SPACES } from '../services/forum'
 import { Traffic } from '../components/staff/Traffic'
 import { Activity } from '../components/staff/Activity'
+import { Lodge, StaffWindow } from '../components/staff/StaffArt'
+import { Toggle } from '../components/SettingRow'
+import { useTheme } from '../theme/ThemeProvider'
+import { buzz } from '../native'
 
 type Role = 'member' | 'moderator' | 'owner'
 type Item = { kind: 'thread' | 'reply' | 'wall'; id: string; title?: string; body: string; pseudonym: string; space?: string; status: string; created_at: string; thread_title?: string }
@@ -51,35 +55,48 @@ export default function Staff() {
     document.head.appendChild(m); return () => m.remove()
   }, [])
 
-  return (
-    <main id="main" className="mx-auto min-h-[100svh] max-w-[60rem] px-5 pt-28 pb-24 sm:px-8">
-      <p className="label inline-flex items-center gap-2"><ShieldCheck size={14} aria-hidden /> Staff room</p>
-      {!supabase ? (
-        <Note title="Not connected yet">This copy of Serene has no database, so there is nothing to moderate. Staff tools work on the live site once Supabase is set up (see SETUP.md).</Note>
-      ) : !ready ? null : !signedIn ? (
-        <SignIn />
-      ) : role === null ? (
-        <p className="mt-6 text-muted">Checking your access…</p>
-      ) : role === 'member' ? (
-        <Note title="This account isn’t on the staff list">
-          You’re signed in as <b>{session!.user.email}</b>. If you should have access, ask the owner to add this address.
-          <SignOut />
-        </Note>
-      ) : (
-        <Room role={role} email={session!.user.email!} />
-      )}
-    </main>
+  if (!supabase) return (
+    <Scene title="Not connected yet">
+      <Note>This copy of Serene has no database, so there is nothing to moderate. Staff tools work on the live site once Supabase is set up (see SETUP.md).</Note>
+    </Scene>
   )
+  if (!ready || (signedIn && role === null)) return <Scene title="Staff room" sub={ready ? 'Checking your access…' : undefined} />
+  if (!signedIn) return <SignIn />
+  if (role === 'member') return (
+    <Scene title="This account isn’t on the staff list">
+      <Note>
+        You’re signed in as <b>{session!.user.email}</b>. If you should have access, ask the owner to add this address.
+        <div><SignOut /></div>
+      </Note>
+    </Scene>
+  )
+  return <Room role={role!} email={session!.user.email!} />
 }
 
-function Note({ title, children }: { title: string; children: React.ReactNode }) {
+/** The top of every staff screen: the valley and the lodge, with the words on the left and what follows below. */
+function Scene({ title, sub, say, acts, lit, open, sent, inside, children }: { title: React.ReactNode; sub?: React.ReactNode; say?: string | string[]; acts?: React.ReactNode; lit?: (boolean | 'red')[]; open?: boolean; sent?: boolean; inside?: boolean; children?: React.ReactNode }) {
+  const night = useTheme().theme === 'night'
   return (
-    <div className="mt-6 max-w-[40rem]">
-      <h1 className="serif text-[clamp(2rem,6vw,2.8rem)] leading-tight">{title}</h1>
-      <div className="mt-3 text-muted">{children}</div>
+    <div className="sr" data-night={night || undefined} data-in={inside || undefined}>
+      <header className="sr-top" data-tone={night ? 'dark' : 'light'}>
+        <span className="sr-halo" aria-hidden="true" />
+        {night && <svg className="cb-stars sr-stars" viewBox="0 0 400 120" preserveAspectRatio="xMidYMin slice" aria-hidden="true">{[[24, 64], [70, 92], [118, 40], [262, 58], [318, 88], [368, 46], [296, 32], [150, 76], [214, 28]].map(([x, y], i) => <circle key={x} cx={x} cy={y} r={i % 3 ? 0.8 : 1.2} />)}</svg>}
+        <svg className="sr-hills" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 84C150 34 330 44 500 72S860 104 1000 58S1150 34 1200 46V160H0Z" /></svg>
+        <div className="sr-lodge"><Lodge lit={lit} open={open} sent={sent} /></div>
+        <svg className="sr-hills sr-near" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 104C210 70 400 84 612 98S1010 116 1200 78V161H0Z" /></svg>
+        <div className="sr-who">
+          <h1 className="serif">{title}</h1>
+          {say && <p className="sr-say" role="status">{typeof say === 'string' ? say : say.map((x, i) => <span key={x}>{i > 0 && ', '}<span>{x}</span></span>)}</p>}
+          {sub && <p>{sub}</p>}
+          {acts && <div className="sr-acts">{acts}</div>}
+        </div>
+      </header>
+      <div className="sr-main">{children}</div>
     </div>
   )
 }
+
+const Note = ({ children }: { children: React.ReactNode }) => <div className="sr-card sr-narrow">{children}</div>
 
 function SignIn() {
   const [email, setEmail] = useState('')
@@ -95,7 +112,7 @@ function SignIn() {
       email: mail,
       options: { emailRedirectTo: `${location.origin}${import.meta.env.BASE_URL}staff` },
     })
-    setState(error ? 'error' : 'sent')
+    setState(error ? 'error' : 'sent'); buzz(error ? 'tick' : 'latch')
   }
   // the same email carries a code, for phones where the link opens in another browser or in the app
   const verify = async (e: React.FormEvent) => {
@@ -107,36 +124,39 @@ function SignIn() {
     setCheck(error ? 'wrong' : 'idle')
   }
   return (
-    <div className="mt-6 max-w-[34rem]">
-      <h1 className="serif text-[clamp(2rem,6vw,2.8rem)] leading-tight">Staff <span className="ital text-accent">sign in.</span></h1>
-      <p className="mt-3 text-muted">For the people who run and moderate Serene. We’ll email you a sign-in link and a code. No password needed. Only addresses on the staff list get access.</p>
-      <AnimatePresence mode="wait" initial={false}>
-        {state === 'sent' ? (
-          <motion.div key="sent" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-6 grid gap-4">
-            <p className="flex items-start gap-3 rounded-2xl border border-line bg-surface p-4">
-              <Mail size={18} className="mt-0.5 shrink-0 text-accent" aria-hidden />
-              <span>Check <b>{mail}</b> for an email from Serene. Open the link on this device, or type the code from it below. It can take a minute.</span>
-            </p>
-            <form onSubmit={verify} className="flex flex-col gap-3 sm:flex-row">
-              <label className="sr-only" htmlFor="staff-code">Code from the email</label>
-              <input id="staff-code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => { setCode(e.target.value); setCheck('idle') }} placeholder="6-digit code"
-                className="h-12 min-w-0 rounded-full border border-line bg-surface px-5 font-mono tracking-[0.3em] outline-none focus:border-accent sm:flex-1" />
-              <button type="submit" disabled={check === 'checking' || code.replace(/\D/g, '').length < 6} className="btn btn-accent h-12">{check === 'checking' ? 'Checking…' : 'Sign in'}</button>
-            </form>
-            {check === 'wrong' && <p className="text-[0.9rem] text-alert">That code didn’t work. Check it, or ask for a new email.</p>}
-            <button type="button" onClick={() => { setState('idle'); setCode(''); setCheck('idle') }} className="justify-self-start text-[0.9rem] text-muted underline underline-offset-2 hover:text-accent">Use a different email or send again</button>
-          </motion.div>
-        ) : (
-          <motion.form key="form" onSubmit={send} className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <label className="sr-only" htmlFor="staff-email">Email</label>
-            <input id="staff-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com"
-              className="h-12 min-w-0 rounded-full sm:flex-1 border border-line bg-surface px-5 outline-none focus:border-accent" />
-            <button type="submit" disabled={state === 'sending'} className="btn btn-accent h-12">{state === 'sending' ? 'Sending…' : 'Email me a link'}</button>
-          </motion.form>
-        )}
-      </AnimatePresence>
-      {state === 'error' && <p className="mt-3 text-[0.9rem] text-alert">That didn’t send. Check the address and try again in a minute.</p>}
-    </div>
+    <Scene title={<>Staff <span className="ital">sign in.</span></>} sub="For the people who run and moderate Serene." sent={state === 'sent'} lit={state === 'sent' ? [true, true, true, true] : []}>
+      <div className="sr-card sr-narrow">
+        <AnimatePresence mode="wait" initial={false}>
+          {state === 'sent' ? (
+            <motion.div key="sent" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="grid gap-4">
+              <div>
+                <h2>You have a letter</h2>
+                <p>Check your inbox at <b className="break-all text-ink">{mail}</b> for an email from Serene. Open the link on this device, or type the code from it below. It can take a minute.</p>
+              </div>
+              <form onSubmit={verify} className="grid gap-3">
+                <div>
+                  <label className="sr-label" htmlFor="staff-code">Code from the email</label>
+                  <input id="staff-code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => { setCode(e.target.value); setCheck('idle') }} placeholder="••••••" aria-describedby={check === 'wrong' ? 'staff-wrong' : undefined} className="sr-in sr-code" dir="ltr" />
+                </div>
+                {check === 'wrong' && <p id="staff-wrong" role="alert" className="text-[0.92rem] text-alert">That code didn’t work. Check it, or ask for a new email.</p>}
+                <button type="submit" disabled={check === 'checking' || code.replace(/\D/g, '').length < 6} className="btn btn-accent">{check === 'checking' ? 'Checking…' : 'Sign in'}</button>
+              </form>
+              <button type="button" onClick={() => { setState('idle'); setCode(''); setCheck('idle') }} className="min-h-[2.75rem] justify-self-center text-[0.95rem] text-muted underline underline-offset-4 hover:text-accent">Use a different email or send again</button>
+            </motion.div>
+          ) : (
+            <motion.form key="form" onSubmit={send} exit={{ opacity: 0 }} className="grid gap-4">
+              <p className="text-[1rem] leading-relaxed text-muted">We’ll email you a sign-in link and a code. No password needed. Only addresses on the staff list get access.</p>
+              <div>
+                <label className="sr-label" htmlFor="staff-email">Your staff email</label>
+                <input id="staff-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="sr-in" dir="ltr" />
+              </div>
+              {state === 'error' && <p role="alert" className="text-[0.92rem] text-alert">That didn’t send. Check the address and try again in a minute.</p>}
+              <button type="submit" disabled={state === 'sending'} className="btn btn-accent"><Mail size={17} aria-hidden />{state === 'sending' ? 'Sending…' : 'Email me a link'}</button>
+            </motion.form>
+          )}
+        </AnimatePresence>
+      </div>
+    </Scene>
   )
 }
 
@@ -155,6 +175,7 @@ function Room({ role, email }: { role: Role; email: string }) {
   const [wall, setWall] = useState<Item[]>([])
   const [reports, setReports] = useState<Report[]>([])
   const [busy, setBusy] = useState(false)
+  const [loaded, setLoaded] = useState(false)
   // the main admin gets traffic and the staff activity log, and can lock the owner tools for everyone else
   const [main, setMain] = useState(false)
   const [locked, setLocked] = useState(false)
@@ -215,7 +236,7 @@ function Room({ role, email }: { role: Role; email: string }) {
       rep.forEach((x) => { x.item = found.get(x.target_id) })
     }
     setReports(rep)
-    setBusy(false)
+    setBusy(false); setLoaded(true)
   }, [])
 
   useEffect(() => { void load() }, [load])
@@ -243,30 +264,28 @@ function Room({ role, email }: { role: Role; email: string }) {
     ...(main ? [{ k: 'activity' as Tab, t: 'Activity' }] : []),
   ]
 
+  const need = [waiting.length && `${waiting.length} waiting`, held.length && `${held.length} held`, reports.length && `${reports.length} reported`].filter(Boolean) as string[]
   return (
-    <div className="mt-4">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="serif text-[clamp(2rem,6vw,2.8rem)] leading-tight">{main ? 'Main admin' : role === 'owner' ? 'Owner' : 'Moderator'} <span className="ital text-accent">room.</span></h1>
-          <p className="mt-1 text-[0.9rem] text-muted">Signed in as {email}</p>
-        </div>
-        <div className="flex gap-2">
-          <button type="button" onClick={() => void load()} className="btn btn-ghost inline-flex h-10 min-h-0 items-center gap-2 px-4 text-[0.88rem]"><RefreshCw size={15} className={busy ? 'animate-spin' : ''} aria-hidden /> Refresh</button>
-          <button type="button" onClick={() => supabase?.auth.signOut()} className="btn btn-ghost inline-flex h-10 min-h-0 items-center gap-2 px-4 text-[0.88rem]"><LogOut size={15} aria-hidden /> Sign out</button>
-        </div>
-      </div>
-
-      <div role="tablist" className="mt-6 flex gap-1 overflow-x-auto rounded-full border border-line bg-surface p-1">
+    <Scene inside open lit={[waiting.length > 0, held.length > 0 && 'red', reports.length > 0, wall.length > 0]}
+      title={<>{main ? 'Main admin' : role === 'owner' ? 'Owner' : 'Moderator'} <span className="ital">room.</span></>}
+      say={!loaded ? 'Opening the letters…' : need.length ? need : 'All quiet. Nothing needs you right now.'}
+      sub={<span className="break-all"><span>Signed in as</span> <bdi>{email}</bdi></span>}
+      acts={<>
+        <button type="button" onClick={() => { buzz('tick'); void load() }}><RefreshCw size={15} className={busy ? 'animate-spin' : ''} aria-hidden /> Refresh</button>
+        <button type="button" onClick={() => supabase?.auth.signOut()}><LogOut size={15} aria-hidden /> Sign out</button>
+      </>}>
+      <div role="tablist" aria-label="Staff room" className="sr-tabs">
         {TABS.map((x) => (
-          <button key={x.k} role="tab" aria-selected={tab === x.k} onClick={() => pick(x.k)}
-            className={`relative shrink-0 rounded-full px-4 py-2 text-[0.9rem] ${tab === x.k ? 'text-on-accent' : 'text-muted hover:text-ink'}`}>
-            {tab === x.k && <motion.span layoutId="staff-tab" className="absolute inset-0 rounded-full bg-accent" transition={LIQUID} />}
-            <span className="relative">{x.t}{x.n ? ` · ${x.n}` : ''}</span>
+          <button key={x.k} type="button" role="tab" id={`sr-t-${x.k}`} aria-controls="sr-body" aria-selected={tab === x.k} onClick={() => { buzz('tick'); pick(x.k) }} className="sr-tab">
+            {!!x.n && <span className="sr-n">{x.n}</span>}
+            <StaffWindow k={x.k} />
+            <span className="sr-sill">{tab === x.k && <motion.i layoutId="staff-tab" transition={LIQUID} />}</span>
+            {x.t}
           </button>
         ))}
       </div>
 
-      <div className="mt-6">
+      <div id="sr-body" role="tabpanel" aria-labelledby={`sr-t-${tab}`} className="sr-body">
         {tab === 'waiting' && (
           <List empty="Nothing waiting. Every post has been reviewed." items={waiting} render={(it) => (
             <>
@@ -277,9 +296,9 @@ function Room({ role, email }: { role: Role; email: string }) {
         )}
         {tab === 'held' && (
           <>
-            <p className="mb-4 rounded-2xl border border-alert/30 bg-alert/5 p-4 text-[0.92rem]">
+            <div className="sr-note"><StaffWindow k="held" /><p>
               These contain crisis language. Never publish them. Reply the same day in the thread on the Community page (signed-in staff can see held posts there) with warmth and the helplines. The author keeps seeing their post; remove it only if it breaks the rules.
-            </p>
+            </p></div>
             <List empty="No held posts." items={held} render={(it) => (
               <>
                 <CopyCare />
@@ -290,10 +309,10 @@ function Room({ role, email }: { role: Role; email: string }) {
         )}
         {tab === 'reports' && (
           reports.length === 0 ? <Empty>No reports right now.</Empty> : (
-            <ul className="space-y-3">
+            <ul className="sr-list">
               {reports.map((r) => (
-                <li key={r.id} className="rounded-2xl border border-line bg-surface p-4">
-                  <p className="font-mono text-[0.75rem] text-muted">Reported {when(r.created_at)}</p>
+                <li key={r.id} className="sr-post">
+                  <p className="sr-meta text-alert"><span>Reported</span> <span>{when(r.created_at)}</span></p>
                   {r.item ? <ItemBody it={r.item} /> : <p className="mt-2 text-muted">The post was already deleted.</p>}
                   <div className="mt-3 flex flex-wrap gap-2">
                     {r.item && r.item.status !== 'removed' && <Btn onClick={async () => { await setStatus(r.item!, 'removed'); await clearReport(r) }}><Trash2 size={15} aria-hidden /> Remove post</Btn>}
@@ -315,19 +334,19 @@ function Room({ role, email }: { role: Role; email: string }) {
         {tab === 'settings' && role === 'owner' && <Settings me={email} main={main} locked={locked} setLocked={setLocked} />}
         {tab === 'activity' && main && <Activity me={email} />}
       </div>
-    </div>
+    </Scene>
   )
 }
 
 function ItemBody({ it }: { it: Item }) {
   return (
     <>
-      <p className="mt-1 font-mono text-[0.75rem] text-muted">
-        {[it.kind === 'thread' ? 'Post' : it.kind === 'reply' ? 'Reply' : 'Wall note', spaceName(it.space), it.pseudonym, when(it.created_at)].filter(Boolean).join(' · ')}
+      <p className="sr-meta">
+        {[it.kind === 'thread' ? 'Post' : it.kind === 'reply' ? 'Reply' : 'Wall note', spaceName(it.space), it.pseudonym, when(it.created_at)].filter(Boolean).map((x, i) => <span key={i}>{i > 0 && ' · '}<span data-no-tr={x === it.pseudonym || undefined}>{x}</span></span>)}
       </p>
-      {it.thread_title && <p className="mt-1 text-[0.85rem] text-muted">on “{it.thread_title}”</p>}
+      {it.thread_title && <p className="mt-1 text-[0.85rem] text-muted">{`on “${it.thread_title}”`}</p>}
       {it.title && <p className="serif mt-2 text-[1.25rem] leading-snug">{it.title}</p>}
-      <p className="mt-1 whitespace-pre-wrap text-[0.97rem]">{it.body}</p>
+      <p className="mt-1.5 whitespace-pre-wrap text-[1rem] leading-relaxed" dir="auto">{it.body}</p>
     </>
   )
 }
@@ -335,11 +354,11 @@ function ItemBody({ it }: { it: Item }) {
 function List({ items, empty, render }: { items: Item[]; empty: string; render: (it: Item) => React.ReactNode }) {
   if (!items.length) return <Empty>{empty}</Empty>
   return (
-    <ul className="space-y-3">
+    <ul className="sr-list">
       <AnimatePresence initial={false}>
         {items.map((it) => (
           <motion.li key={it.id} layout exit={{ opacity: 0, transform: 'translateX(24px)', transition: { duration: 0.25 } }}
-            className="rounded-2xl border border-line bg-surface p-4">
+            className="sr-post">
             <ItemBody it={it} />
             <div className="mt-3 flex flex-wrap gap-2">{render(it)}</div>
           </motion.li>
@@ -349,10 +368,10 @@ function List({ items, empty, render }: { items: Item[]; empty: string; render: 
   )
 }
 
-const Empty = ({ children }: { children: React.ReactNode }) => <p className="rounded-2xl border border-dashed border-line p-6 text-center text-muted">{children}</p>
+const Empty = ({ children }: { children: React.ReactNode }) => <div className="sr-empty"><StaffWindow k="quiet" /><p>{children}</p></div>
 
 function Btn({ children, onClick, tone }: { children: React.ReactNode; onClick: () => void; tone?: 'accent' }) {
-  return <button type="button" onClick={onClick} className={`btn ${tone === 'accent' ? 'btn-accent' : 'btn-ghost'} inline-flex h-10 min-h-0 items-center gap-2 px-4 text-[0.88rem]`}>{children}</button>
+  return <button type="button" onClick={onClick} className={`btn ${tone === 'accent' ? 'btn-accent' : 'btn-ghost'} inline-flex min-h-[2.75rem] items-center gap-2 px-4 text-[0.92rem]`}>{children}</button>
 }
 
 function CopyCare() {
@@ -410,44 +429,36 @@ function Settings({ me, main, locked, setLocked }: { me: string; main: boolean; 
   }
 
   return (
-    <div className="space-y-8">
+    <div className="grid gap-4">
       {iAmMain ? (
-        <section className="rounded-2xl border border-accent/40 bg-surface p-5">
-          <h2 className="serif flex items-center gap-2 text-[1.4rem]"><Lock size={18} className="text-accent" aria-hidden /> Only me</h2>
-          <p className="mt-1 text-[0.92rem] text-muted">When on, only you can change staff, settings, updates and helplines. Other owners can still moderate posts, like moderators do. Turn it off to share the owner tools again.</p>
-          <button type="button" role="switch" aria-checked={locked} aria-label="Only me" onClick={toggleLock}
-            className={`mt-4 inline-flex h-8 w-14 items-center rounded-full p-1 transition-colors ${locked ? 'bg-accent' : 'bg-line'}`}>
-            <motion.span className="size-6 rounded-full bg-white shadow" animate={{ x: locked ? 24 : 0 }} transition={{ duration: 0.3, ease: [0.22, 0.9, 0.24, 1] }} />
-          </button>
-          <span className="ml-3 align-middle text-[0.92rem]">{locked ? 'On' : 'Off'}</span>
+        <section className="sr-card">
+          <h2 className="flex items-center gap-2"><Lock size={18} className="text-accent" aria-hidden /> Only me</h2>
+          <p>When on, only you can change staff, settings, updates and helplines. Other owners can still moderate posts, like moderators do. Turn it off to share the owner tools again.</p>
+          <div className="mt-4 flex items-center gap-3"><Toggle on={locked} onChange={() => void toggleLock()} label="Only me" /><span>{locked ? 'On' : 'Off'}</span></div>
         </section>
       ) : locked && (
-        <p className="flex items-start gap-3 rounded-2xl border border-line bg-surface p-4 text-[0.92rem]">
-          <Lock size={16} className="mt-0.5 shrink-0 text-accent" aria-hidden />
+        <p className="sr-note sr-soft">
+          <Lock size={18} className="shrink-0 text-accent" aria-hidden />
           <span>The main admin has locked the owner tools, so for now only she can change staff, settings and updates. You can still moderate posts.</span>
         </p>
       )}
 
-      <section className="rounded-2xl border border-line bg-surface p-5">
-        <h2 className="serif text-[1.4rem]">Review before posting</h2>
-        <p className="mt-1 text-[0.92rem] text-muted">When on, new posts and replies wait here until a moderator publishes them. Crisis language is always held, either way.</p>
-        <button type="button" role="switch" aria-checked={!!premod} onClick={togglePremod} disabled={premod === null || !canRun}
-          className={`mt-4 inline-flex h-8 w-14 items-center rounded-full p-1 transition-colors disabled:opacity-50 ${premod ? 'bg-accent' : 'bg-line'}`}>
-          <motion.span className="size-6 rounded-full bg-white shadow" animate={{ x: premod ? 24 : 0 }} transition={{ duration: 0.3, ease: [0.22, 0.9, 0.24, 1] }} />
-        </button>
-        <span className="ml-3 align-middle text-[0.92rem]">{premod === null ? '' : premod ? 'On' : 'Off'}</span>
+      <section className="sr-card">
+        <h2>Review before posting</h2>
+        <p>When on, new posts and replies wait here until a moderator publishes them. Crisis language is always held, either way.</p>
+        <div className="mt-4 flex items-center gap-3"><Toggle on={!!premod} onChange={() => void togglePremod()} label="Review before posting" disabled={premod === null || !canRun} /><span>{premod === null ? '' : premod ? 'On' : 'Off'}</span></div>
       </section>
 
-      <section className="rounded-2xl border border-line bg-surface p-5">
-        <h2 className="serif text-[1.4rem]">Staff</h2>
-        <p className="mt-1 text-[0.92rem] text-muted">People sign in on this page with their email. Moderators review posts. Owners can also post updates and change staff and settings. Only the main admin adds or removes owners, and nobody can remove the main admin. There is no limit on how many moderators there can be.</p>
-        <ul className="mt-4 divide-y divide-line">
+      <section className="sr-card">
+        <h2>Staff</h2>
+        <p>People sign in on this page with their email. Moderators review posts. Owners can also post updates and change staff and settings. Only the main admin adds or removes owners, and nobody can remove the main admin. There is no limit on how many moderators there can be.</p>
+        <ul className="sr-people">
           {staff.map((s) => (
-            <li key={s.email} className="flex items-center justify-between gap-3 py-3">
-              <span className="min-w-0 break-all">{s.email}</span>
-              <span className="flex shrink-0 items-center gap-2">
-                <span className={`rounded-full px-3 py-1 font-mono text-[0.72rem] uppercase tracking-wider ${s.role === 'owner' ? 'bg-accent text-on-accent' : 'border border-line text-muted'}`}>{s.main ? 'main admin' : s.role}</span>
-                {canRemove(s) && <button type="button" onClick={() => remove(s.email)} aria-label={`Remove ${s.email}`} className="tap grid size-9 place-items-center rounded-full text-muted hover:text-alert"><Trash2 size={16} /></button>}
+            <li key={s.email}>
+              <span className="min-w-0 break-words [overflow-wrap:anywhere]">{s.email}</span>
+              <span className="ms-auto flex min-h-11 shrink-0 items-center gap-2">
+                <span className="sr-role" data-top={s.role === 'owner' || undefined}>{s.main ? 'Main admin' : s.role === 'owner' ? 'Owner' : 'Moderator'}</span>
+                {canRemove(s) && <button type="button" onClick={() => remove(s.email)} aria-label={`Remove ${s.email}`} className="tap grid size-11 place-items-center rounded-full text-muted hover:text-alert"><Trash2 size={16} /></button>}
               </span>
             </li>
           ))}
@@ -455,12 +466,12 @@ function Settings({ me, main, locked, setLocked }: { me: string; main: boolean; 
         {canRun && <form onSubmit={add} className="mt-4 flex flex-col gap-2 sm:flex-row">
           <label className="sr-only" htmlFor="new-staff">Email to add</label>
           <input id="new-staff" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="their@email.com"
-            className="h-11 min-w-0 rounded-full sm:flex-1 border border-line bg-bg px-4 outline-none focus:border-accent" />
-          <select value={role} onChange={(e) => setRole(e.target.value as 'moderator' | 'owner')} aria-label="Role" className="h-11 rounded-full border border-line bg-bg px-4">
+            className="sr-in sm:flex-1" dir="ltr" />
+          <select value={role} onChange={(e) => setRole(e.target.value as 'moderator' | 'owner')} aria-label="Role" className="sr-in sm:w-auto">
             <option value="moderator">Moderator</option>
             {iAmMain && <option value="owner">Owner</option>}
           </select>
-          <button type="submit" className="btn btn-accent h-11">Add</button>
+          <button type="submit" className="btn btn-accent">Add</button>
         </form>}
         {err && <p className="mt-2 text-[0.88rem] text-alert">{err}</p>}
       </section>
@@ -500,37 +511,37 @@ function Updates({ me, canRun }: { me: string; canRun: boolean }) {
   const del = async (u: Update) => { await supabase?.from('site_updates').delete().eq('id', u.id); void load() }
 
   return (
-    <div className="space-y-8">
+    <div className="grid gap-6">
       {!canRun ? (
-        <p className="flex items-start gap-3 rounded-2xl border border-line bg-surface p-4 text-[0.92rem]">
-          <Lock size={16} className="mt-0.5 shrink-0 text-accent" aria-hidden />
+        <p className="sr-note sr-soft">
+          <Lock size={18} className="shrink-0 text-accent" aria-hidden />
           <span>The main admin has locked the owner tools, so only she can post, hide or delete updates for now.</span>
         </p>
-      ) : <form onSubmit={post} className="rounded-2xl border border-line bg-surface p-5">
-        <h2 className="serif flex items-center gap-2 text-[1.4rem]"><Megaphone size={20} className="text-accent" aria-hidden /> Post an update</h2>
-        <p className="mt-1 text-[0.92rem] text-muted">Visitors see the newest update as a small note on the site until they close it. Keep it short and kind.</p>
-        <label className="mt-4 block text-[0.88rem]" htmlFor="up-title">Title</label>
+      ) : <form onSubmit={post} className="sr-card">
+        <h2 className="flex items-center gap-2"><Megaphone size={20} className="text-accent" aria-hidden /> Post an update</h2>
+        <p>Visitors see the newest update as a small note on the site until they close it. Keep it short and kind.</p>
+        <label className="sr-label mt-4" htmlFor="up-title">Title</label>
         <input id="up-title" required minLength={3} maxLength={90} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="New: a sleep course in six weeks"
-          className="mt-1 h-11 w-full rounded-full border border-line bg-bg px-4 outline-none focus:border-accent" />
-        <label className="mt-3 block text-[0.88rem]" htmlFor="up-body">A line or two <span className="text-muted">(optional)</span></label>
+          className="sr-in" />
+        <label className="sr-label mt-4" htmlFor="up-body">A line or two <span className="text-muted">(optional)</span></label>
         <textarea id="up-body" maxLength={600} rows={3} value={body} onChange={(e) => setBody(e.target.value)}
-          className="mt-1 w-full rounded-2xl border border-line bg-bg px-4 py-3 outline-none focus:border-accent" />
-        <label className="mt-3 block text-[0.88rem]" htmlFor="up-link">Link to a page <span className="text-muted">(optional, like /lifestyle)</span></label>
+          className="sr-in" />
+        <label className="sr-label mt-4" htmlFor="up-link">Link to a page <span className="text-muted">(optional, like /lifestyle)</span></label>
         <input id="up-link" value={link} onChange={(e) => setLink(e.target.value)} placeholder="/lifestyle"
-          className="mt-1 h-11 w-full rounded-full border border-line bg-bg px-4 outline-none focus:border-accent" />
+          className="sr-in" />
         {err && <p className="mt-2 text-[0.88rem] text-alert">{err}</p>}
-        <button type="submit" disabled={busy} className="btn btn-accent mt-4 h-11">{busy ? 'Posting…' : 'Post update'}</button>
+        <button type="submit" disabled={busy} className="btn btn-accent mt-5">{busy ? 'Posting…' : 'Post update'}</button>
       </form>}
 
       <section>
-        <h2 className="serif text-[1.4rem]">Posted</h2>
+        <h2 className="serif mb-3 text-[1.5rem]">Posted</h2>
         {list.length === 0 ? <Empty>No updates yet.</Empty> : (
-          <ul className="mt-3 space-y-3">
+          <ul className="sr-list">
             {list.map((u) => (
-              <li key={u.id} className={`rounded-2xl border border-line bg-surface p-4 ${u.published ? '' : 'opacity-60'}`}>
-                <p className="font-mono text-[0.75rem] text-muted">{when(u.created_at)}{u.author_email ? ` · ${u.author_email}` : ''}{u.published ? '' : ' · hidden'}</p>
+              <li key={u.id} className={`sr-post ${u.published ? '' : 'opacity-60'}`}>
+                <p className="sr-meta">{when(u.created_at)}{u.author_email ? ` · ${u.author_email}` : ''}{u.published ? '' : ' · hidden'}</p>
                 <p className="mt-1 font-medium">{u.title}</p>
-                {u.body && <p className="mt-1 text-[0.92rem] text-muted">{u.body}</p>}
+                {u.body && <p>{u.body}</p>}
                 {u.link && <p className="mt-1 font-mono text-[0.8rem] text-accent">{u.link}</p>}
                 {canRun && <div className="mt-3 flex flex-wrap gap-2">
                   <Btn onClick={() => toggle(u)}>{u.published ? <><EyeOff size={15} aria-hidden /> Hide</> : <><Eye size={15} aria-hidden /> Show again</>}</Btn>

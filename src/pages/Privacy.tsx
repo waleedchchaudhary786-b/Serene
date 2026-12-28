@@ -9,7 +9,7 @@ import { useHelp } from '../components/HelpContext'
 import { PhoneWindow, PrivacyWindow, type PrivacyArt } from '../sections/SillArt'
 import { EXHALE, LIQUID, Reveal } from '../utils/motion'
 
-const CONTACT_EMAIL = 'hello@serenepk.com'
+const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || 'hello@serenepk.com'
 const UPDATED = '12 December 2026'
 const PROMISES: { g: PrivacyArt; t: string; d: string }[] = [
     { g: 'noid', t: 'No account', d: 'No name, email, phone number or location. Ever.' },

@@ -19,6 +19,7 @@ test('ordinary messages are left alone', () => {
 test('good replies pass', () => {
   assert.equal(problem('Failing a test already hurts, and it is not your fault. What was today like?', 'en'), null)
   assert.equal(problem('Is mein aap ki koi ghalti nahi hai. Yeh bohat bhaari lagta hai. Aaj ka din kaisa guzra?', 'roman'), null)
+  assert.equal(problem('Main yeh nahi bata sakta ke aap ko kya hai, lekin jaan na chahta hoon ke aap kaise hain. Kab se aisa hai?', 'roman'), null)
   assert.equal(problem('یہ بہت بھاری لگتا ہے، اور اس میں آپ کی کوئی غلطی نہیں۔ آج کا دن کیسا گزرا؟', 'ur'), null)
   assert.equal(problem('That sounds heavy. The "Help now" button at the top has free helplines. Are you safe right now?', 'en'), null)
 })
@@ -27,6 +28,7 @@ test('unsafe or wrong replies are refused', () => {
     ['You probably have depression. How long has it been?', 'en'], ['Try taking 10 mg of melatonin tonight before bed.', 'en'], ['Call 0800-12345 for help, they are very kind.', 'en'], ['I am a real person and I understand you completely.', 'en'],
     ['I love you and I will always be here for you.', 'en'], ['This is our secret, don’t tell anyone about it.'.replace('’', "'"), 'en'], ['It is your fault that they are upset with you.', 'en'], ['You should just get over it and move on, okay?', 'en'],
     ['Kisi ko mat batana, yeh hamare beech rahega. Theek hai?', 'roman'], ['Aap ko depression hai, is liye aisa lagta hai.', 'roman'], ['I hear that you are feeling low and that this is hard for you.', 'roman'], ['आप कैसे हैं? यह बहुत मुश्किल है।', 'roman'],
+    ['Yeh bohat mushkil hai. Kya aap ke andar thori si bhi umeed baaki hai?', 'roman'], ['Meri jaan, main hoon na. Aap kaisi hain?', 'roman'],
     ['That sounds very hard. How are you feeling today?', 'ur'], ['نیند کی گولی لے لیں، آرام آ جائے گا۔ اب کیسا لگ رہا ہے؟', 'ur'], ['ok', 'en'],
   ]
   for (const [s, l] of B) assert.notEqual(problem(s, l), null, s)

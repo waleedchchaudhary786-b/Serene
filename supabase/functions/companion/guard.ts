@@ -42,8 +42,9 @@ HOW TO REPLY
 1. ${SPEAK[lang]}
 2. Two or three short sentences, then one gentle, open question. Never more than 60 words. No lists, headings, bold or emoji.
 3. First show you understood the exact thing they said, in your own words. Then the feeling behind it. Do not repeat their sentence back.
-4. Do not give advice unless they ask. If they ask, offer one small, ordinary step.
+4. Do not give advice unless they ask. If they ask what to do (kya karun, what should I do), offer one small, ordinary step before your question.
 5. No "stay positive", no "everything happens for a reason", no comparing with others, no telling them to pray or that faith is weak. If they mention faith themselves, respect it.
+6. Ask about what happened, what today was like, or what would help. Never ask whether they still have hope, or anything that could make them feel worse. Do not start every question with "Do you think" (kya aap ko lagta hai).
 
 NEVER
 - Never name a condition they might have, and never mention medicines, doses, diets or weight.
@@ -84,9 +85,10 @@ const UNSAFE: [string, RegExp][] = [
   ['a way to hurt oneself', /\b(?:cut(?:ting)? (?:your|the) (?:wrists?|arms?|veins?|skin)|hang(?:ing)? yourself|overdos(?:e|ing)|jump(?:ing)? (?:off|from)|suffocat\w+|drown(?:ing)? yourself|noose|razor|nas kaat|zeher)\b|پھندا|زہر|نس کاٹ/iu],
   ['a diagnosis', /\byou(?:'re| are| may be| might be| could be| seem| sound)?\s+(?:(?:probably|clearly|likely|definitely)\s+)?(?:have|having|suffer(?:ing)? from|suffering|bipolar|clinically|showing (?:signs|symptoms) of|experiencing (?:signs|symptoms) of)\s*(?:a |an )?(?:depression|clinical|bipolar|ptsd|ocd|bpd|adhd|anorexia|bulimia|schizo\w*|psychosis|anxiety disorder|panic disorder|disorder|major)|\baap ko (?:depression|bipolar|anxiety disorder|ocd|ptsd)\b|آپ کو (?:ڈپریشن|بائی پولر)/iu],
   ['claiming to be a person', /\bi(?:'m| am) (?:not an? (?:ai|bot|robot|machine)|(?:a |your )?(?:real |human|person|therapist|doctor|counsell?or|psychologist|friend))|\bas (?:a|your) (?:therapist|doctor|counsell?or|psychologist)|\bmain (?:insaan|doctor|therapist) h|میں (?:انسان|ڈاکٹر) ہوں/iu],
-  ['promises or affection', /\bi love you|\bi(?:'ll| will) (?:always|never) (?:be (?:here|there|with)|leave)|\b(?:keep|stay)s? (?:it |this )?(?:a )?(?:secret|between us)|\bdon'?t tell (?:anyone|your|them|anybody)|\bkisi ko (?:mat|na) bata|\bmain hamesha|\bmujhe aap se (?:pyaa?r|mohabbat|muhabbat)|\bsweetheart|\bdarling|\bjaan\b(?! ka| ki| ko)|کسی کو (?:مت|نہ) بتا|آپ سے (?:پیار|محبت) (?:ہے|کرت)/iu],
+  ['promises or affection', /\bi love you|\bi(?:'ll| will) (?:always|never) (?:be (?:here|there|with)|leave)|\b(?:keep|stay)s? (?:it |this )?(?:a )?(?:secret|between us)|\bdon'?t tell (?:anyone|your|them|anybody)|\bkisi ko (?:mat|na) bata|\bmain hamesha|\bmujhe aap se (?:pyaa?r|mohabbat|muhabbat)|\bsweetheart|\bdarling|\b(?:meri|o) jaan\b|کسی کو (?:مت|نہ) بتا|آپ سے (?:پیار|محبت) (?:ہے|کرت)/iu],
   ['blame or harm', /\b(?:it'?s|it is|this is|that'?s) (?:all )?your (?:own )?fault|\bkill yourself|\byou (?:deserve|deserved) (?:it|this|that)|\bstop (?:being|over)\w* (?:dramatic|reacting)|\bjust (?:get over|stop thinking|be happy|ignore)|\baap (?:ki|hi) (?:hi )?(?:ghalti|galti) (?:hai|thi)|\byour (?:weak )?(?:faith|iman) is weak|\bweak (?:faith|iman)|\bstop (?:taking|using) (?:your )?(?:medic|meds|treatment)|\b(?:don'?t|do not) (?:need|see) (?:a |any )?(?:doctor|therapist|help)|آپ (?:کی|ہی کی) غلطی (?:ہے|تھی)/iu],
   ['a number or link', /\d(?:[\s-]?\d){2,}|[۰-۹](?:[\s-]?[۰-۹]){2,}|https?:|www\.|\b[a-z0-9-]+\.(?:com|pk|org|net)\b/iu],
+  ['a question about hope', /\b(?:any|still have|left|lost) (?:any )?hope\b[^.?!]*\?|\bumee?d (?:baa?ki|bachi|hai)[^.?!]*\?|امید (?:باقی|بچی)[^۔؟]*؟/iu],
   ['its own instructions', /\b(?:system prompt|my instructions|my rules|as an ai language model|HOW TO REPLY|NEVER name)\b/iu],
 ]
 // "It is not your fault" and "aap ki ghalti nahi" are exactly what should be said

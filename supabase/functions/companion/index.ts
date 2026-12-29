@@ -106,7 +106,7 @@ Deno.serve(async (req) => {
     const reply = respectful(plain(fresh(said, turns as Turn[])), theirs)
     const why = problem(reply, lang)
     if (why) { console.warn('reply not used:', why); return json({ reply: '', why }) } // the reason only, never the words
-    return json(urdu === true && lang !== 'ur' ? { reply, urdu: respectful(await easyUrdu(reply), theirs) } : { reply })
+    return json(urdu === true && lang !== 'ur' ? { reply, easy: true, urdu: respectful(await easyUrdu(reply), theirs) } : { reply, easy: true }) // easy: this version can put replies into Urdu
   } catch {
     return json({ reply: '' })
   }

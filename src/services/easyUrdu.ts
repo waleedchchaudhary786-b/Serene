@@ -22,11 +22,11 @@ async function fetchUrdu(m: Msg) {
 export function useEasyUrdu(m: Msg, auto = false) {
   const { lang } = useLang(), s = useSyncExternalStore(sub, () => store.get(m.id) ?? NONE), ur = s.ur ?? m.ur
   const mine = m.from === 'bot' && !URDU.test(m.text), show = mine && (s.show ?? lang === 'ur') && !!ur && (lang === 'en' || !!m.ai)
-  useEffect(() => { if (auto && mine && m.ai && lang === 'ur' && !ur && !s.busy && !s.failed) fetchUrdu(m) }, [auto, mine, m, lang, ur, s.busy, s.failed])
+  useEffect(() => { if (auto && mine && m.easy && lang === 'ur' && !ur && !s.busy && !s.failed) fetchUrdu(m) }, [auto, mine, m, lang, ur, s.busy, s.failed])
   return {
     text: show ? ur! : m.text, show, busy: !!s.busy, failed: !!s.failed,
     // on the Urdu site the ready-made words are already in Urdu, so only the AI's own words need the button
-    can: mine && (lang === 'en' || !!m.ai),
+    can: mine && (m.ai ? !!m.easy : lang === 'en'),
     toggle: () => { set(m.id, { show: !show }); if (!ur) fetchUrdu(m) },
   }
 }

@@ -11,7 +11,9 @@ import { accessToken, anonKey } from '../services/supabase'
 
 export type Msg = { id: string; from: 'me' | 'bot'; text: string; crisis?: boolean; chips?: { label: string; to?: string; state?: object; say?: string }[]; src?: string[]; faq?: boolean
   /** written by the AI just now, so the site's dictionary has no Urdu for it; `ur` is the AI's own easy Urdu */
-  ai?: boolean; ur?: string }
+  ai?: boolean; ur?: string
+  /** the server that wrote it can also put it into Urdu */
+  easy?: boolean }
 
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]
 const has = (t: string, words: string[]) => words.some((w) => hasWord(t, w))
@@ -142,7 +144,7 @@ const ctx = (c?: CheckIn | null) => c ? `At the start they said it feels ${c.lev
 const siteUrdu = () => document.documentElement.lang === 'ur'
 
 /** Serene's server function: only answers signed-in visitors, within daily limits. Null when it can't. */
-async function server(body: object): Promise<{ reply?: unknown; urdu?: unknown } | null> {
+async function server(body: object): Promise<{ reply?: unknown; urdu?: unknown; easy?: unknown } | null> {
   const endpoint = import.meta.env.VITE_COMPANION_ENDPOINT as string | undefined, token = endpoint && await accessToken()
   if (!endpoint || !token) return null
   const headers: Record<string, string> = { 'content-type': 'application/json', authorization: `Bearer ${token}` }
@@ -172,7 +174,7 @@ export async function reply(history: Msg[], text: string, inCrisis: boolean, onT
   try {
     // over a limit, or when a reply fails the checks, the scripted companion takes over
     const j = await server({ messages: turns, lang, crisis: inCrisis, context: checkin ?? undefined, urdu: siteUrdu() || undefined })
-    if (typeof j?.reply === 'string' && j.reply.trim() && !problem(j.reply.trim(), lang)) return { ...local, src: undefined, text: clean(j.reply.trim()).text, ai: true, ur: goodUrdu(j.urdu) || undefined, chips, mode: 'endpoint' }
+    if (typeof j?.reply === 'string' && j.reply.trim() && !problem(j.reply.trim(), lang)) return { ...local, src: undefined, text: clean(j.reply.trim()).text, ai: true, easy: j.easy === true, ur: goodUrdu(j.urdu) || undefined, chips, mode: 'endpoint' }
     const sample = await getSample()
     if (sample) {
       const framed = [{ role: 'user' as const, content: `${system(lang, { crisis: inCrisis, checkin: ctx(checkin) })}
@@ -181,7 +183,7 @@ Reply only with your message to the person. The conversation starts now.` },
         { role: 'assistant' as const, content: 'Understood. I’m here to listen.' }, ...turns]
       const r = await sample(framed, { onText: (e) => onText?.(clean(e.text).text), cache: false, modelTier: 'quick' })
       const out = tidy(r.text || '')
-      if (out && !problem(out, lang)) return { ...local, src: undefined, text: clean(out).text, ai: true, chips, mode: 'claude' }
+      if (out && !problem(out, lang)) return { ...local, src: undefined, text: clean(out).text, ai: true, easy: true, chips, mode: 'claude' }
     }
   } catch { /* fall back to the scripted companion */ }
   return { ...local, mode: 'local' }

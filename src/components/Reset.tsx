@@ -39,6 +39,7 @@ const KIND = [
 export function Reset({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [t, setT] = useState(0)
   const [running, setRunning] = useState(false)
+  const [round, setRound] = useState(0) // goes up with every restart, so the clock starts over even when it is already running
   const [done, setDone] = useState(false)
   const [felt, setFelt] = useState<null | 'lighter' | 'same' | 'heavier'>(null)
   const reduce = useReducedMotion()
@@ -61,7 +62,7 @@ export function Reset({ open, onClose }: { open: boolean; onClose: () => void })
     }
     id = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(id)
-  }, [running]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [running, round]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { holdAwake(open && running); return () => { holdAwake(false) } }, [open, running])
 
@@ -72,7 +73,7 @@ export function Reset({ open, onClose }: { open: boolean; onClose: () => void })
     last.current = idx
     if (step.kind === 'in' || step.kind === 'out') { buzzBreath(step.kind, step.len); return stopBuzz }
     else buzz('tick')
-  }, [idx, running, step.kind])
+  }, [idx, running, step.kind, round])
 
 
   // while grounding, the face looks around with you and winks each time a new thing to notice appears
@@ -80,7 +81,7 @@ export function Reset({ open, onClose }: { open: boolean; onClose: () => void })
   const found = (step.kind === 'see' || step.kind === 'hear' || step.kind === 'feel') && since % 1.4 < 0.55 && since < (step.kind === 'see' ? 3 : step.kind === 'hear' ? 2 : 1) * 1.4
   const look: Expression = step.kind === 'in' ? 'inhale' : step.kind === 'out' ? 'exhale'
     : found ? 'wink' : step.kind === 'see' ? 'curious' : step.kind === 'hear' ? 'listening' : step.kind === 'feel' ? 'calm' : 'happy'
-  const restart = () => { setT(0); setDone(false); setFelt(null); last.current = -1; setRunning(true) }
+  const restart = () => { setT(0); setDone(false); setFelt(null); last.current = -1; setRound((n) => n + 1); setRunning(true); buzz('tick') }
 
   const night = useTheme().theme === 'night' // after dark it is Mahtab, the moon, who climbs
   const turn = reduce ? { duration: 0 } : { duration: step.kind === 'in' || step.kind === 'out' ? step.len : 3, ease: 'easeInOut' as const }
@@ -98,7 +99,7 @@ export function Reset({ open, onClose }: { open: boolean; onClose: () => void })
         <div className="rs-air" aria-hidden="true">
           <motion.div className="rs-sun" initial={false} animate={{ y: `${sunY}%` }} transition={turn}>
             <span className="rs-glow" />
-            <BuddyFace size={180} still force={done ? (felt === 'lighter' ? 'joy' : felt === 'heavier' ? 'caring' : felt === 'same' ? 'calm' : 'happy') : look} breath={running && !reduce && (step.kind === 'in' || step.kind === 'out') ? { phase: step.kind, s: step.len } : undefined} />
+            <BuddyFace key={round} size={180} still force={done ? (felt === 'lighter' ? 'joy' : felt === 'heavier' ? 'caring' : felt === 'same' ? 'calm' : 'happy') : look} breath={running && !reduce && (step.kind === 'in' || step.kind === 'out') ? { phase: step.kind, s: step.len } : undefined} />
           </motion.div>
           <Valley lit={t >= 30 || done ? (step.kind === 'see' && !done ? Math.min(count, Math.floor((t - 30) / 1.4) + 1) : 3) : 0} birds={t >= 38 || done ? (step.kind === 'hear' && !done ? Math.min(2, Math.floor((t - 38) / 1.6) + 1) : 2) : 0} still={!!reduce} day={climb > 0.55} />
         </div>
@@ -111,7 +112,7 @@ export function Reset({ open, onClose }: { open: boolean; onClose: () => void })
               </div>
               <div className="mt-5 flex justify-center gap-3">
                 <button type="button" onClick={() => setRunning((r) => !r)} className="rs-b">{running ? <><Pause size={16} />Pause</> : <><Play size={16} />Resume</>}</button>
-                <button type="button" onClick={restart} className="rs-b !px-4" aria-label="Start again"><RotateCcw size={17} /></button>
+                <button type="button" onClick={restart} className="rs-b !px-4" aria-label="Start again"><motion.span className="inline-flex" initial={false} animate={{ rotate: reduce ? 0 : round * -360 }} transition={{ duration: 0.7, ease: EXHALE }}><RotateCcw size={17} /></motion.span></button>
               </div>
             </>
           ) : (

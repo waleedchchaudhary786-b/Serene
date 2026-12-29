@@ -12,7 +12,7 @@ import { clean } from '../../utils/clean'
 import { AI_ON } from '../../services/ai'
 import { buzz } from '../../native'
 import type { Faq } from '../../data/faq'
-import { BotExtras, SaveToHope, SayIt, faqMsgs } from './ChatBits'
+import { Acts, BotExtras, Say, faqMsgs } from './ChatBits'
 import { Waiting } from './Waiting'
 import { MatterArt } from '../../sections/sitting/Matters'
 import { BuddyFace } from './Face'
@@ -249,13 +249,13 @@ export function ChatBuddy() {
                   {talking && msgs.map((m) => m.id !== 'hello' && (
                     <motion.div key={m.id} data-msg data-me={m.from === 'me' || undefined} className={m.from === 'me' ? 'cb-me' : 'cb-it'} data-new={m.id === fresh.current || undefined}
                       initial={shown.current ? { opacity: 0, y: still ? 0 : m.from === 'me' ? 26 : 10 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EXHALE }}>
-                      <p className="cb-say" dir={m.from === 'me' ? 'auto' : undefined}>{m.text}</p>
+                      <Say m={m} auto={m.id === lastBot} />
                       {m.crisis && <div className="cb-crisis"><CrisisCard compact /></div>}
                       {m.from === 'bot' && <BotExtras m={m.id === lastBot ? m : { ...m, chips: undefined }} onSay={send} small />}
                       {m.id === lastBot && !m.crisis && !thinking && (
                         <div className="cb-act">
                           {m.faq && <button type="button" onClick={goBack} className="cb-more"><ChevronLeft size={16} aria-hidden="true" />More questions</button>}
-                          <SayIt key={m.id} /><SaveToHope key={`k${m.id}`} text={m.text} />
+                          <Acts key={m.id} m={m} />
                         </div>
                       )}
                     </motion.div>

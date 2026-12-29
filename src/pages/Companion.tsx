@@ -9,7 +9,7 @@ import { openStatus } from '../services/care'
 import { buzz } from '../native'
 import { CrisisCard } from '../components/CrisisCard'
 import { EXHALE } from '../utils/motion'
-import { BotExtras, SaveToHope, SayIt, faqMsgs } from '../components/chat/ChatBits'
+import { Acts, BotExtras, Say, faqMsgs } from '../components/chat/ChatBits'
 import { FaqBrowser } from '../components/chat/FaqBrowser'
 import { Waiting } from '../components/chat/Waiting'
 import { ResetPane } from '../components/chat/Buddy'
@@ -167,10 +167,10 @@ export default function Companion() {
           {msgs.map((m) => (
             <motion.div key={m.id} id={`m-${m.id}`} data-msg className={`scroll-mt-32 ${m.from === 'me' ? 'cb-me' : 'cb-it'}`} data-new={m.id === fresh.current || undefined}
               initial={{ opacity: 0, y: m.from === 'me' ? 26 : 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EXHALE }}>
-              <p className="cb-say" dir={m.from === 'me' ? 'auto' : undefined}>{m.text}</p>
+              <Say m={m} auto={m.id === lastBot} />
               {m.crisis && <div className="mt-3"><CrisisCard /></div>}
               {m.from === 'bot' && <BotExtras m={m.id === lastBot ? m : { ...m, chips: undefined }} onSay={send} />}
-              {m.from === 'bot' && m.id !== 'hello' && !m.crisis && <div className="cb-act">{m.id === lastBot && <SayIt />}<SaveToHope text={m.text} /></div>}
+              {m.from === 'bot' && m.id !== 'hello' && !m.crisis && <div className="cb-act"><Acts m={m} listen={m.id === lastBot} /></div>}
             </motion.div>
           ))}
           {stream !== null && <div className="cb-it"><p className="cb-say">{stream}<i className="cb-caret" aria-hidden="true" /></p></div>}

@@ -39,7 +39,7 @@ How people are protected:
   "my name is…" are taken out of the rest, on the device and again on the server.
 - `guard.ts` tells the model how to answer, then checks each reply for medicines, diagnoses, numbers, links, promises, blame,
   claims of being human, and the wrong language. If a reply fails, the visitor gets one of Serene's own.
-- Each visitor gets 6 messages a minute and 40 a day, and the site 500 a day (`COMPANION_PER_MINUTE`, `COMPANION_PER_DAY`,
+- Each visitor gets 10 messages a minute and 60 a day (reading a reply in Urdu counts as one), and the site 500 a day (`COMPANION_PER_MINUTE`, `COMPANION_PER_DAY`,
   `COMPANION_SITE_PER_DAY`), to stay inside Cloudflare's free daily allowance. Past that, Serene's own replies take over.
 - To try another model set `COMPANION_MODEL`. Check its licence first. Tests: `node --experimental-strip-types --test supabase/functions/companion/guard.test.ts`
 

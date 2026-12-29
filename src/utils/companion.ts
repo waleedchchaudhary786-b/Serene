@@ -4,12 +4,14 @@ import { isNightNow, nameFor } from '../services/buddyName'
    Set VITE_COMPANION_ENDPOINT to hand replies to a serverless model; crisis checks still run here first. */
 import { detectCrisis } from './safety'
 import { asksForSex, clean, mostlySwearing } from './clean'
-import { problem, scrub } from '../../supabase/functions/companion/guard'
+import { EASY_URDU, problem, scrub, system, tidy } from '../../supabase/functions/companion/guard'
 import { ROMAN_REPLIES, hasWord, isRoman, romanTheme } from './roman'
 import { matchFaq } from '../data/faq'
 import { accessToken, anonKey } from '../services/supabase'
 
-export type Msg = { id: string; from: 'me' | 'bot'; text: string; crisis?: boolean; chips?: { label: string; to?: string; state?: object; say?: string }[]; src?: string[]; faq?: boolean }
+export type Msg = { id: string; from: 'me' | 'bot'; text: string; crisis?: boolean; chips?: { label: string; to?: string; state?: object; say?: string }[]; src?: string[]; faq?: boolean
+  /** written by the AI just now, so the site's dictionary has no Urdu for it; `ur` is the AI's own easy Urdu */
+  ai?: boolean; ur?: string }
 
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]
 const has = (t: string, words: string[]) => words.some((w) => hasWord(t, w))
@@ -106,19 +108,6 @@ export function localReply(text: string, turns: number, inCrisis: boolean): Msg 
 }
 
 /* ── The AI layer ─────────────────────────────────────── */
-export const SYSTEM = `You are the Serene companion, a warm reflective-listening presence on a mental health awareness website for young people in Pakistan.
-How you respond:
-- Reply in 2 to 4 short sentences. Plain, gentle, everyday language. No lists, no headings, no emoji.
-- Listen first. Reflect back what the person said and how it might feel, then ask one open, caring question.
-- Match their language: reply in Roman Urdu if they write in Roman Urdu, Urdu script if they use Urdu, otherwise English.
-- You are not a therapist, doctor or emergency service. Never diagnose, never give medication or dosage advice.
-- Never describe methods of self-harm or suicide, even if asked. If someone mentions wanting to die, harming themselves or not being safe, respond with warmth, encourage them to contact a helpline right now (Rescue 1122, Rozan 0304-111-1741, Taskeen 0316-8275336, or findahelpline.com) and ask if they are safe.
-- Avoid toxic positivity ("just stay positive"). Validate, don't fix.
-- When it genuinely fits, you may suggest one tool on this site: the Calm Toolkit (breathing, grounding, brain dump, sounds), Daily Shifts (small habits), The Loop (stress, worry and sleep), or Understand (guides). Mention at most one.
-- Gently suggest talking to a counsellor, doctor or trusted person when problems sound long-lasting or heavy.
-- Swear words reach you hidden, as a letter and dots (b•••). Never guess, repeat or use them, and never tell the person off for them. Answer the feeling underneath.
-- Decline sexual or romantic talk kindly in one sentence, then turn back to how they are. If they describe pressure, blackmail or abuse, that is not a request: believe them, say it is not their fault, and point to a helpline.`
-
 type Mode = 'endpoint' | 'claude' | 'local'
 type SampleFn = ((input: { role: 'user' | 'assistant'; content: string }[], opts?: { onText?: (e: { text: string }) => void; cache?: boolean; modelTier?: string }) => Promise<{ text: string }>)
 let sampleP: Promise<SampleFn | null> | null = null
@@ -149,7 +138,28 @@ const toTurns = (history: Msg[], text: string) => {
 
 /** Reply to the latest message. Crisis checks always run here first, before any model is asked. */
 export type CheckIn = { level: number; topics: string[] }
-const ctx = (c?: CheckIn | null) => c ? `At the start they said it feels ${c.level} out of 10${c.topics.length ? `, mostly about ${c.topics.join(', ')}` : ''}. Keep that in mind gently; don't repeat it back word for word.\n` : ''
+const ctx = (c?: CheckIn | null) => c ? `At the start they said it feels ${c.level} out of 10${c.topics.length ? `, mostly about ${c.topics.join(', ')}` : ''}. Keep that in mind gently.` : ''
+const siteUrdu = () => document.documentElement.lang === 'ur'
+
+/** Serene's server function: only answers signed-in visitors, within daily limits. Null when it can't. */
+async function server(body: object): Promise<{ reply?: unknown; urdu?: unknown } | null> {
+  const endpoint = import.meta.env.VITE_COMPANION_ENDPOINT as string | undefined, token = endpoint && await accessToken()
+  if (!endpoint || !token) return null
+  const headers: Record<string, string> = { 'content-type': 'application/json', authorization: `Bearer ${token}` }
+  if (anonKey) headers.apikey = anonKey
+  const r = await fetch(endpoint, { method: 'POST', headers, signal: AbortSignal.timeout?.(28000), body: JSON.stringify(body) })
+  return r.ok ? r.json() : null
+}
+const goodUrdu = (u: unknown) => { const t = typeof u === 'string' ? clean(u.trim()).text : ''; return t && !problem(t, 'ur') ? t : '' }
+
+/** Puts a reply the AI wrote into easy Urdu. Empty when that isn't possible right now. */
+export async function toUrdu(text: string): Promise<string> {
+  try {
+    if (import.meta.env.VITE_COMPANION_ENDPOINT) return goodUrdu((await server({ translate: text }))?.urdu)
+    const sample = await getSample()
+    return sample ? goodUrdu(tidy((await sample([{ role: 'user', content: `${EASY_URDU}\n\nThe message:\n${text}` }], { modelTier: 'quick' })).text || '')) : ''
+  } catch { return '' }
+}
 
 export async function reply(history: Msg[], text: string, inCrisis: boolean, onText?: (t: string) => void, checkin?: CheckIn | null): Promise<Msg & { mode: Mode }> {
   const local = localReply(text, history.filter((m) => m.from === 'me').length, inCrisis)
@@ -158,28 +168,20 @@ export async function reply(history: Msg[], text: string, inCrisis: boolean, onT
   // private details come out here, on the person's own device, before anything is sent
   const turns = toTurns(history, clean(text).text).map((m) => (m.role === 'user' ? { ...m, content: scrub(m.content) } : m))
   const lang = /[\u0600-\u06ff]/.test(text) ? 'ur' as const : isRoman(text) ? 'roman' as const : 'en' as const
-  const endpoint = import.meta.env.VITE_COMPANION_ENDPOINT as string | undefined
+  const chips = inCrisis ? local.chips : undefined
   try {
-    if (endpoint) {
-      // The server only answers signed-in Serene visitors, within daily limits. Over a limit, the scripted companion takes over.
-      const token = await accessToken()
-      if (token) {
-        const headers: Record<string, string> = { 'content-type': 'application/json', authorization: `Bearer ${token}` }
-        if (anonKey) headers.apikey = anonKey
-        const r = await fetch(endpoint, { method: 'POST', headers, signal: AbortSignal.timeout?.(25000), body: JSON.stringify({ messages: turns, lang, crisis: inCrisis, context: checkin ?? undefined }) })
-        if (r.ok) {
-          const j = await r.json()
-          if (typeof j.reply === 'string' && j.reply.trim() && !problem(j.reply.trim(), lang)) return { ...local, text: clean(j.reply.trim()).text, chips: inCrisis ? local.chips : undefined, mode: 'endpoint' }
-        }
-      }
-    }
+    // over a limit, or when a reply fails the checks, the scripted companion takes over
+    const j = await server({ messages: turns, lang, crisis: inCrisis, context: checkin ?? undefined, urdu: siteUrdu() || undefined })
+    if (typeof j?.reply === 'string' && j.reply.trim() && !problem(j.reply.trim(), lang)) return { ...local, src: undefined, text: clean(j.reply.trim()).text, ai: true, ur: goodUrdu(j.urdu) || undefined, chips, mode: 'endpoint' }
     const sample = await getSample()
     if (sample) {
-      const framed = [{ role: 'user' as const, content: `${SYSTEM}\n${ctx(checkin)}${inCrisis ? 'The person said earlier that they may not be safe. Keep gently checking on their safety and encouraging them to contact a helpline.\n' : ''}Reply only with your message to the person. The conversation starts now.` },
+      const framed = [{ role: 'user' as const, content: `${system(lang, { crisis: inCrisis, checkin: ctx(checkin) })}
+
+Reply only with your message to the person. The conversation starts now.` },
         { role: 'assistant' as const, content: 'Understood. I’m here to listen.' }, ...turns]
       const r = await sample(framed, { onText: (e) => onText?.(clean(e.text).text), cache: false, modelTier: 'quick' })
-      const out = (r.text || '').trim()
-      if (out) return { ...local, text: clean(out).text, chips: inCrisis ? local.chips : undefined, mode: 'claude' }
+      const out = tidy(r.text || '')
+      if (out && !problem(out, lang)) return { ...local, src: undefined, text: clean(out).text, ai: true, chips, mode: 'claude' }
     }
   } catch { /* fall back to the scripted companion */ }
   return { ...local, mode: 'local' }

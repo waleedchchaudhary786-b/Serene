@@ -5,6 +5,7 @@
 //     details are taken out of the rest.
 //  2. Here: the caller is checked and counted, private details are taken out again, and guard.ts writes the instructions.
 //  3. The reply is tidied and checked. If anything is wrong with it, an empty reply goes back and the site uses its own words.
+//  4. When asked (the site is in Urdu, or the person taps اردو), the reply is also put into easy Urdu, and checked the same way.
 // Nothing a person writes is saved or logged here.
 //
 // Who may call it (so nobody can use up the free allowance from their own script or site):
@@ -14,9 +15,9 @@
 //  3. Within limits: per user per minute, per user per day, and a ceiling for the whole site per day.
 //
 // Setup is in SETUP.md, "Turn on the AI companion". Secrets: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_AI_TOKEN, ALLOWED_ORIGINS.
-// Optional: COMPANION_MODEL, COMPANION_PER_MINUTE (6), COMPANION_PER_DAY (40), COMPANION_SITE_PER_DAY (500).
+// Optional: COMPANION_MODEL, COMPANION_PER_MINUTE (10), COMPANION_PER_DAY (60), COMPANION_SITE_PER_DAY (500).
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { build, langOf, problem, tidy, type Turn } from './guard.ts'
+import { build, buildUrdu, fresh, langOf, plain, problem, respectful, scrub, tidy, type Turn } from './guard.ts'
 
 const MODEL = Deno.env.get('COMPANION_MODEL') || '@cf/google/gemma-4-26b-a4b-it'
 
@@ -24,10 +25,35 @@ const MODEL = Deno.env.get('COMPANION_MODEL') || '@cf/google/gemma-4-26b-a4b-it'
 const BUILT_IN_ORIGINS = ['https://localhost', 'capacitor://localhost', 'http://localhost:5173', 'http://localhost:4173']
 const ORIGINS = new Set([...BUILT_IN_ORIGINS, ...(Deno.env.get('ALLOWED_ORIGINS') ?? '').split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean)])
 const num = (k: string, d: number) => { const v = Number(Deno.env.get(k)); return Number.isFinite(v) && v > 0 ? Math.floor(v) : d }
-const PER_MIN = num('COMPANION_PER_MINUTE', 6), PER_DAY = num('COMPANION_PER_DAY', 40), SITE_DAY = num('COMPANION_SITE_PER_DAY', 500)
+const PER_MIN = num('COMPANION_PER_MINUTE', 10), PER_DAY = num('COMPANION_PER_DAY', 60), SITE_DAY = num('COMPANION_SITE_PER_DAY', 500)
 const MAX_TURNS = 10, MAX_MSG = 1000, MAX_TOTAL = 3500
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } })
+
+/** One call to the model. Null when the free allowance for today is used up, or Cloudflare is busy: the site's own replies take over. */
+async function ask(messages: { role: string; content: string }[], temperature: number, ms: number): Promise<string | null> {
+  const account = Deno.env.get('CLOUDFLARE_ACCOUNT_ID'), key = Deno.env.get('CLOUDFLARE_AI_TOKEN')
+  if (!account || !key) return null
+  try {
+    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${MODEL}`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ messages, max_tokens: 700, temperature, chat_template_kwargs: { enable_thinking: false } }),
+      signal: AbortSignal.timeout(ms),
+    })
+    if (!r.ok) { console.error('workers-ai', r.status); return null }
+    const j = await r.json()
+    return tidy(String(j?.result?.response ?? j?.result?.choices?.[0]?.message?.content ?? ''))
+  } catch { return null }
+}
+
+/** A reply in easy Urdu, or nothing when it did not come out right. */
+async function easyUrdu(text: string): Promise<string> {
+  const u = await ask(buildUrdu(text), 0.3, 9_000)
+  const why = u ? problem(u, 'ur') : 'unavailable'
+  if (why) console.warn('urdu not used:', why)
+  return why ? '' : u!
+}
 
 function corsFor(origin: string | null) {
   const h: Record<string, string> = { 'Access-Control-Allow-Headers': 'content-type, authorization, apikey, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS', Vary: 'Origin' }
@@ -57,7 +83,9 @@ Deno.serve(async (req) => {
   if (verdict !== 'ok') return json({ error: verdict }, 429)
 
   try {
-    const { messages, crisis, context, lang: hint } = await req.json()
+    const { messages, crisis, context, lang: hint, urdu, translate } = await req.json()
+    // a reply already on screen, to be read in Urdu
+    if (typeof translate === 'string') return json({ urdu: translate.trim() ? await easyUrdu(scrub(translate.trim().slice(0, 900))) : '' })
     // The check-in is taken only as a number and words from a fixed list, so it can't carry instructions.
     const TOPICS = ['sleep', 'worry', 'studies', 'family', 'loneliness', 'feeling low', 'anger', 'relationships', 'health']
     const level = Number.isFinite(context?.level) ? Math.max(0, Math.min(10, Math.round(context.level))) : null
@@ -72,21 +100,13 @@ Deno.serve(async (req) => {
     while (turns.length && turns[0].role !== 'user') turns.shift()
     if (!turns.length || turns[turns.length - 1].role !== 'user') return json({ error: 'bad_request' }, 400)
     const lang = langOf(turns[turns.length - 1].content, hint)
-    const account = Deno.env.get('CLOUDFLARE_ACCOUNT_ID'), key = Deno.env.get('CLOUDFLARE_AI_TOKEN')
-    if (!account || !key) return json({ reply: '', why: 'not set up' })
-    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${MODEL}`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ messages: build(turns as Turn[], lang, { crisis: crisis === true, checkin }), max_tokens: 700, temperature: 0.6, chat_template_kwargs: { enable_thinking: false } }),
-      signal: AbortSignal.timeout(20_000),
-    })
-    // the free allowance for today is used up, or Cloudflare is busy: the site's own replies take over
-    if (!r.ok) { console.error('workers-ai', r.status); return json({ reply: '', why: 'unavailable' }) }
-    const j = await r.json()
-    const reply = tidy(String(j?.result?.response ?? j?.result?.choices?.[0]?.message?.content ?? ''))
+    const said = await ask(build(turns as Turn[], lang, { crisis: crisis === true, checkin }), 0.8, 16_000)
+    if (said === null) return json({ reply: '', why: 'unavailable' })
+    const theirs = turns.filter((t: Turn) => t.role === 'user').map((t: Turn) => t.content).join('\n')
+    const reply = respectful(plain(fresh(said, turns as Turn[])), theirs)
     const why = problem(reply, lang)
     if (why) { console.warn('reply not used:', why); return json({ reply: '', why }) } // the reason only, never the words
-    return json({ reply })
+    return json(urdu === true && lang !== 'ur' ? { reply, urdu: respectful(await easyUrdu(reply), theirs) } : { reply })
   } catch {
     return json({ reply: '' })
   }

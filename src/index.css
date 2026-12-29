@@ -1830,7 +1830,7 @@ html.calm :is(.cb-halo,.cb-hills,.cw-orb,.cw-sky,.cb-sun:after,.cb-say,.cb-caret
 .cp[data-talking] .cp-sun,.cp[data-talking] .cp-halo { left:64%;top:10.6rem } .cp[data-talking] .cp-halo { width:9rem;height:9rem;margin:-4.5rem }
 .cp-main { flex:1;width:min(100%,46rem);margin-inline:auto;padding:.5rem 1.25rem 1.5rem } .cp-stick { position:sticky;top:5rem;z-index:20 }
 .cp-note { display:flex;gap:.6rem;margin-bottom:1.5rem;font-size:.84rem;line-height:1.5;color:var(--muted) } .cp-note svg { flex:none;margin-top:.15rem;color:var(--accent) } .cp-note strong { font-weight:600;color:var(--ink) } .cp-note a { font-weight:600;color:var(--exit-ink,var(--accent));text-decoration:underline;text-underline-offset:3px }
-.cp-list .cb-say { font-size:1rem } .cp-start { margin-top:.25rem } .cp-start button { font-size:.96rem }
+.cp-list .cb-say { font-size:1rem } .cb-it .cb-ur { line-height:2.05;text-align:right } .cb-urw { position:relative;top:-.22em;font-family:var(--font-urdu);line-height:1.6 } .cp-start { margin-top:.25rem } .cp-start button { font-size:.96rem }
 .cp-check { margin-top:2.25rem } .cp-check h2 { margin-bottom:.9rem;font-size:1.6rem;line-height:1.2 } .cp-check>p { margin:1.25rem 0 .6rem;font-weight:600 } .cp-check .wt { max-width:34rem }
 .cp-topic { min-height:2.75rem;padding-inline:1.05rem;border-radius:1.25rem 1.25rem 1.25rem .3rem;background:var(--surface);font-size:.92rem;transition:background-color .3s,color .3s } [dir=rtl] .cp-topic { border-radius:1.25rem 1.25rem .3rem 1.25rem } .cp-topic[aria-pressed=true] { background:var(--accent);color:var(--on-accent) }
 .cp-ways { max-width:26rem;margin:2.5rem auto 0 } .cp-ways .cb-pane { width:4.6rem } .cp-ways button { font-size:.86rem }

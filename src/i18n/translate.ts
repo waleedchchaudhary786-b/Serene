@@ -69,6 +69,9 @@ async function load() {
   await loading
 }
 
+/** The Urdu for a sentence the site knows, even while the site is in English. */
+export async function lookup(s: string) { await load(); return t(s) }
+
 let titleEn = ''
 export async function start() {
   await load()

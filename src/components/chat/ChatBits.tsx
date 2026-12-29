@@ -1,13 +1,40 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { Heart, Square, Volume2 } from 'lucide-react'
+import { Heart, Languages, Square, Volume2 } from 'lucide-react'
 import { local } from '../../services/store'
 import { buzz } from '../../native'
+import { isRoman } from '../../utils/roman'
 import { useLang } from '../../i18n/lang'
 import type { Faq } from '../../data/faq'
 import { SourceTag } from '../SourceTag'
 import type { Msg } from '../../utils/companion'
+import { useEasyUrdu } from '../../services/easyUrdu'
+
+/** The words of one message. A reply can be read in easy Urdu, whatever language it was written in. */
+export function Say({ m, auto }: { m: Msg; auto?: boolean }) {
+  const u = useEasyUrdu(m, auto)
+  return u.show
+    ? <p key="ur" className="cb-say cb-ur" lang="ur" dir="rtl" data-no-tr>{u.text}</p>
+    : <p key="said" className="cb-say" dir={m.from === 'me' || m.ai ? 'auto' : undefined}>{m.text}</p>
+}
+
+/** Under a reply: read it in Urdu and back, hear it, keep it. */
+export function Acts({ m, listen = true }: { m: Msg; listen?: boolean }) {
+  const u = useEasyUrdu(m), { lang } = useLang()
+  return (
+    <>
+      {u.can && (
+        <button type="button" data-no-tr onClick={() => { u.toggle(); buzz('tick') }} disabled={u.busy} aria-pressed={u.show} aria-label={!u.show ? 'اردو میں پڑھیں' : lang === 'ur' ? 'اصل الفاظ دکھائیں' : 'Show the original words'}
+          className="tap inline-flex items-center gap-1.5 rounded-full px-2 text-[0.78rem] text-muted hover:text-accent">
+          <Languages size={15} aria-hidden="true" className={u.busy ? 'animate-pulse' : ''} />
+          {u.show ? <span>{isRoman(m.text) ? 'Roman Urdu' : 'English'}</span> : <span lang="ur" className="cb-urw">{u.busy ? 'ایک لمحہ…' : u.failed ? 'دوبارہ کوشش کریں' : 'اردو'}</span>}
+        </button>
+      )}
+      {listen && <SayIt key={u.show ? 'ur' : 'said'} say={u.show ? 'ur' : undefined} />}<SaveToHope key={`k${m.id}`} text={u.text} />
+    </>
+  )
+}
 
 /** Under a reply: where it comes from, and where to go next. */
 export function BotExtras({ m, onSay, small = false }: { m: Msg; onSay?: (s: string) => void; small?: boolean }) {
@@ -48,8 +75,8 @@ export function SaveToHope({ text }: { text: string }) {
 
 const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null
 /** Reads one reply out loud with the voice already on the phone. Only there when the phone has a voice for this language. */
-export function SayIt() {
-  const { lang } = useLang()
+export function SayIt({ say }: { say?: 'ur' }) {
+  const site = useLang().lang, lang = say ?? site
   const [voices, setVoices] = useState(() => synth?.getVoices() ?? []), [on, setOn] = useState(false)
   useEffect(() => { if (!synth) return; const f = () => setVoices(synth.getVoices()); f(); synth.addEventListener?.('voiceschanged', f); return () => { synth.removeEventListener?.('voiceschanged', f); synth.cancel() } }, [])
   const mine = voices.filter((v) => v.lang.toLowerCase().startsWith(lang)), voice = mine.find((v) => v.localService) ?? mine[0]

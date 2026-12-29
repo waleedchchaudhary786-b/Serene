@@ -7,7 +7,8 @@ import { BuddyFace } from '../components/chat/Face'
 /* One idea runs through every card and page: each place on Serene is a landscape behind an arched window. On a card the
    window is small and opens as you come near; on the page itself the same landscape stands open at the top. */
 
-/** Marks the nearest .rm-card awake while enough of it can be seen, and lets the layers lean with the mouse. */
+/** Marks the nearest .rm-card awake once enough of it can be seen, and lets the layers lean with the mouse.
+    A home card opens once and stays open, however often you scroll past it; out of sight it only holds still (data-rest). */
 function useAwake(open = 0.55) {
   const ref = useRef<HTMLSpanElement>(null)
   useEffect(() => {
@@ -19,7 +20,8 @@ function useAwake(open = 0.55) {
       later()
       // a window standing on a page opens once you stop, not under your moving finger; the sliding cards open as they pass
       if (r >= open) later = open < 0.5 ? whenStill(() => { card.dataset.awake = '1' }) : (card.dataset.awake = '1', () => {})
-      else if (r < 0.25) delete card.dataset.awake
+      else if (open < 0.5 && r < 0.25) delete card.dataset.awake
+      if (open >= 0.5) { if (e[e.length - 1].isIntersecting) delete card.dataset.rest; else card.dataset.rest = '' }
     }, { threshold: [0, 0.24, open, 0.7] })
     seen.observe(card)
     const move = (e: PointerEvent) => {

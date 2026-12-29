@@ -1818,7 +1818,7 @@ html.urdu .cb-hi h2 { line-height:1.7 } html.urdu .cb-say { line-height:2 } html
 html.calm :is(.cb-halo,.cb-hills,.cw-orb,.cw-sky,.cb-sun:after,.cb-say,.cb-caret) { animation:none } @media (prefers-reduced-motion:reduce) { .cb :is(.cb-halo,.cb-hills,.cw-orb,.cw-sky,.cb-say,.cb-caret,.cb-wait,.cb-w,.cb-act),.cb .cb-sun:after { animation:none } .cb-top,.cb-sun,.cb-hills,.cb-who { transition:none } }
 
 /* ---------- The companion's own page: the same valley, full width ---------- */
-.cp { --sky:#f2b47e;--halo:#f9d9a4;--far:#d58a5c;--on:#2a1f1c;--paper:var(--bg);position:relative;display:flex;min-height:100svh;flex-direction:column }
+.cp { padding-bottom:4rem;--sky:#f2b47e;--halo:#f9d9a4;--far:#d58a5c;--on:#2a1f1c;--paper:var(--bg);position:relative;display:flex;min-height:100svh;flex-direction:column }
 .cp[data-night] { --sky:#1d2947;--halo:#31416b;--far:#2b3a60;--on:#f3ecdf } .cp[data-crisis] { --sky:#3f5669;--halo:#587186;--far:#2f4353;--on:#f3ecdf }
 .cp-top { position:relative;isolation:isolate;height:25rem;overflow:hidden;background:var(--sky);color:var(--on);transition:height .8s var(--ease-exhale),background-color .9s } .cp[data-talking] .cp-top { height:14.5rem }
 .cp-halo { position:absolute;z-index:-1;left:50%;top:13.2rem;width:17rem;height:17rem;margin:-8.5rem;border-radius:50%;background:var(--halo);animation:cb-halo 1.1s var(--ease-exhale) .1s both;transition:top .8s var(--ease-exhale),left .8s var(--ease-exhale),width .8s,height .8s,background-color .9s }
@@ -1831,8 +1831,21 @@ html.calm :is(.cb-halo,.cb-hills,.cw-orb,.cw-sky,.cb-sun:after,.cb-say,.cb-caret
 .cp-main { flex:1;width:min(100%,46rem);margin-inline:auto;padding:.5rem 1.25rem 1.5rem } .cp-stick { position:sticky;top:5rem;z-index:20 }
 .cp-note { display:flex;gap:.6rem;margin-bottom:1.5rem;font-size:.84rem;line-height:1.5;color:var(--muted) } .cp-note svg { flex:none;margin-top:.15rem;color:var(--accent) } .cp-note strong { font-weight:600;color:var(--ink) } .cp-note a { font-weight:600;color:var(--exit-ink,var(--accent));text-decoration:underline;text-underline-offset:3px }
 .cp-list .cb-say { font-size:1rem } .cb-it .cb-ur { line-height:2.05;text-align:right } .cb-urw { position:relative;top:-.22em;font-family:var(--font-urdu);line-height:1.6 } .cp-start { margin-top:.25rem } .cp-start button { font-size:.96rem }
-.cp-check { margin-top:2.25rem } .cp-check h2 { margin-bottom:.9rem;font-size:1.6rem;line-height:1.2 } .cp-check>p { margin:1.25rem 0 .6rem;font-weight:600 } .cp-check .wt { max-width:34rem }
-.cp-topic { min-height:2.75rem;padding-inline:1.05rem;border-radius:1.25rem 1.25rem 1.25rem .3rem;background:var(--surface);font-size:.92rem;transition:background-color .3s,color .3s } [dir=rtl] .cp-topic { border-radius:1.25rem 1.25rem .3rem 1.25rem } .cp-topic[aria-pressed=true] { background:var(--accent);color:var(--on-accent) }
+/* the check-in card: the face beside the slider, and a sun that slides along it */
+.kc-card { padding:1.5rem }
+.kc-word { display:block;margin-top:.35rem;font-size:1.9rem;line-height:1.2 } html.urdu .kc-word { margin-top:1rem;line-height:1.7 }
+.kc-slide { --at:.5;position:relative;display:block;height:3.25rem;margin-top:.75rem }
+.kc-track { position:absolute;inset-inline:0;top:50%;height:.5rem;margin-top:-.25rem;border-radius:99px;overflow:hidden;background:color-mix(in oklab,var(--ink) 14%,var(--surface)) }
+.kc-track:before { content:"";position:absolute;inset-block:0;inset-inline-start:0;width:calc(23px + var(--at)*(100% - 46px));background:var(--accent);transition:width .3s var(--ease-exhale) }
+.kc-sun { position:absolute;top:50%;inset-inline-start:calc(var(--at)*(100% - 46px));display:grid;place-items:center;width:46px;height:46px;margin-top:-23px;border-radius:50%;pointer-events:none;transition:inset-inline-start .3s var(--ease-exhale) }
+.kc-range { -webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer }
+.kc-range::-webkit-slider-thumb { -webkit-appearance:none;width:46px;height:46px }
+.kc-range::-moz-range-thumb { width:46px;height:46px;border:0 }
+.kc-slide:has(:focus-visible) .kc-sun { outline:2px solid var(--accent);outline-offset:3px }
+.kc-now { align-items:center;gap:1rem;min-height:4.75rem;display:flex } .kc-said { flex:1;min-width:0 }
+.kc-sun:before { content:"";background:var(--disc);border:3px solid var(--surface);width:2rem;height:2rem;box-shadow:0 0 0 1.5px var(--accent);border-radius:50% }
+@media (min-width:40rem) { .kc-card { padding:1.75rem } }
+@media (prefers-reduced-motion:reduce) { .kc-sun,.kc-track:before { transition:none } }
 .cp-ways { max-width:26rem;margin:2.5rem auto 0 } .cp-ways .cb-pane { width:4.6rem } .cp-ways button { font-size:.86rem }
 .cp-faq { margin-top:1.5rem;padding:.75rem 1.25rem .5rem;border-radius:1.75rem;background:var(--surface) } .cp-faq .cb-qs { overflow:visible }
 .cp-form { position:sticky;z-index:21;bottom:calc(5.9rem + env(safe-area-inset-bottom));width:min(100%,46rem);margin-inline:auto } .cp-form .cb-form { box-shadow:inset 0 0 0 1px var(--line),0 20px 44px -26px rgb(20 25 22/.6);margin-block:.5rem 0 } .cp-form .cb-form:focus-within { box-shadow:inset 0 0 0 2px var(--accent),0 20px 44px -26px rgb(20 25 22/.6) } @media (min-width:64rem) { .cp-form { bottom:1.25rem;padding-inline-end:0 } }
@@ -1849,7 +1862,7 @@ input.st-range::-moz-range-thumb{box-sizing:border-box;width:30px;height:30px;bo
 input.st-range:active::-webkit-slider-thumb{box-shadow:0 0 0 12px rgba(232,149,90,.3)}
 input.st-range:active::-moz-range-thumb{box-shadow:0 0 0 12px rgba(232,149,90,.3)}
 input.st-range:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:99px}
-html.urdu .cp-note { line-height:2 } [dir=rtl] .cp[data-talking] :is(.cp-sun,.cp-halo) { left:36% } html.urdu .cp-check h2 { line-height:1.8 }
+html.urdu .cp-note { line-height:2 } [dir=rtl] .cp[data-talking] :is(.cp-sun,.cp-halo) { left:36% }
 
 /* ---------- Home: what is going on, as a street of small windows ---------- */
 .wf-list { display:grid;align-content:start;gap:.15rem } @media (min-width:48rem) and (max-width:63.9rem) { .wf-list { grid-template-columns:1fr 1fr } }

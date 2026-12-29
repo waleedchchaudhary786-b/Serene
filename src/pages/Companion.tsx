@@ -14,7 +14,7 @@ import { FaqBrowser } from '../components/chat/FaqBrowser'
 import { Waiting } from '../components/chat/Waiting'
 import { ResetPane } from '../components/chat/Buddy'
 import { MatterArt } from '../sections/sitting/Matters'
-import { Weight } from '../sections/sitting/Weight'
+import { BuddyFace } from '../components/chat/Face'
 import { useHelp } from '../components/HelpContext'
 import { useTheme } from '../theme/ThemeProvider'
 import { LivelyFace } from '../components/chat/LivelyFace'
@@ -27,6 +27,7 @@ import { AI_ON } from '../services/ai'
 
 const FAQ_SAFE = new Set(['I’m thinking about ending my life. What do I do?', 'I’ve hurt myself. What should I do?'])
 const TOPICS = ['sleep', 'worry', 'studies', 'family', 'loneliness', 'feeling low', 'anger', 'relationships', 'health']
+const WORD = ['Peaceful', 'Calm', 'Fairly calm', 'Okay', 'Okay-ish', 'Up and down', 'Heavy', 'Heavy', 'Really heavy', 'Very hard', 'Unbearable']
 const UP = { h: { opacity: 0, y: 14 }, s: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EXHALE } } }
 
 /** Before talking: how heavy it feels, 0 to 10, and what it is about. The companion keeps it in mind. */
@@ -35,18 +36,62 @@ function CheckInCard({ onStart }: any) {
     [level, setLevel] = useState(start === null ? 5 : Math.round(start)),
     [topics, setTopics] = useState<any>([])
   return (
-    <div className="cp-check">
-      <h2>Or start with how heavy it feels</h2>
-      <Weight v={level} set={(n) => { setLevel(n); setMood({ level: n }) }} label="How heavy does it feel right now, from 0 to 10" />
-      <p>What is it mostly about? Pick any.</p>
-      <div className="flex flex-wrap gap-2">
+    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.7, ease: EXHALE }} className="card kc-card mt-6">
+      <div>
+        <label className="block">
+          <span className="kc-now">
+            <BuddyFace size={72} level={level} />
+            <span className="kc-said">
+              <span className="label">
+                {'how heavy does it feel right now · '}
+                {level}/10
+              </span>
+              <AnimatePresence mode="wait">
+                <motion.span key={WORD[level]} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} className="serif kc-word">
+                  {WORD[level]}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+          </span>
+          <span className="kc-slide" style={{ '--at': level / 10 } as any}>
+            <span className="kc-track" aria-hidden />
+            <span className="kc-sun" aria-hidden />
+            <input
+              type="range"
+              data-noswipe
+              min={0}
+              max={10}
+              value={level}
+              onChange={(e) => {
+                setLevel(+e.target.value), setMood({ level: +e.target.value }), buzz('tick')
+              }}
+              className="kc-range"
+            />
+          </span>
+        </label>
+      </div>
+      <p className="label mt-4">what is it mostly about? pick any</p>
+      <div className="mt-2 flex flex-wrap gap-2">
         {TOPICS.map((t) => {
-          const on = topics.includes(t)
-          return <motion.button key={t} type="button" whileTap={{ scale: 0.94 }} aria-pressed={on} onClick={() => { setTopics((x: any) => (on ? x.filter((y: any) => y !== t) : [...x, t].slice(-4))); buzz('tick') }} className="cp-topic">{t}</motion.button>
+          let on = topics.includes(t)
+          return (
+            <motion.button
+              key={t}
+              type="button"
+              whileTap={{ scale: 0.94 }}
+              aria-pressed={on}
+              onClick={() => setTopics((x: any) => (on ? x.filter((y: any) => y !== t) : [...x, t].slice(-4)))}
+              className={`tap rounded-full border px-3.5 text-[0.9rem] transition-colors duration-300 ${on ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface'}`}
+            >
+              {t}
+            </motion.button>
+          )
         })}
       </div>
-      <button type="button" onClick={() => onStart({ level, topics })} className="btn btn-accent mt-5">Start talking</button>
-    </div>
+      <button type="button" onClick={() => onStart({ level, topics })} className="btn btn-accent mt-4">
+        Start talking
+      </button>
+    </motion.div>
   )
 }
 

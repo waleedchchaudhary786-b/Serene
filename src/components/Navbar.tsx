@@ -124,12 +124,12 @@ export function Navbar() {
               </li>
             ))}
           </ul>
-          <div className="ml-auto flex items-center gap-1.5 lg:ml-0">
+          <div className="ms-auto flex items-center gap-1.5 lg:ms-0">
             <SearchButton onOpen={() => { setMenu(false); search() }} />
             {/* on phones the language switch lives in the menu, so it never crowds the name */}
             <span className="hidden sm:inline-flex"><LangToggle /></span>
-            {/* on phones the theme switch lives in the menu too: finding things matters more often than changing the light */}
-            <span className="hidden sm:inline-flex"><ThemeToggle /></span>
+            {/* always in view, on phones too, so anyone can change the light the moment they arrive */}
+            <ThemeToggle />
             {/* staff who are signed in get a way back to their room from anywhere */}
             {staff && (
               <Link to="/staff" aria-label="Staff room" title="Staff room" className="nv-staff tap no-underline">
@@ -178,7 +178,7 @@ export function Navbar() {
               {q && <button type="button" onClick={() => { setQ(''); find.current?.focus() }} aria-label="Clear search" className="fd-x tap"><X size={18} aria-hidden="true" /></button>}
             </motion.label>
             {finding && <div className="menu-found"><Suspense fallback={null}><FindResults q={q} setQ={setQ} input={find} onDone={() => setMenu(false)} wide /></Suspense></div>}
-            <motion.div className="mb-2 flex sm:hidden" variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.25, duration: 0.5 } } }}><LangToggle wide /><span className="ms-2 inline-flex"><ThemeToggle /></span></motion.div>
+            <motion.div className="mb-2 flex sm:hidden" variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.25, duration: 0.5 } } }}><LangToggle wide /></motion.div>
             <ul className="menu-rooms">
               {[...NAV, { to: '/topics', label: 'Deeper guides' }].map((n, i) => (
                 <motion.li key={n.to} variants={{ shut: { opacity: 0, y: 18, transition: { duration: 0.15 } }, open: { opacity: 1, y: 0, transition: { delay: 0.3 + i * 0.07, duration: 0.7, ease: EXHALE } } }}

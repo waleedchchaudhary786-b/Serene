@@ -9,6 +9,7 @@ import { useHelp } from '../HelpContext'
 import { EXHALE, useMedia } from '../../utils/motion'
 import type { Msg } from '../../utils/companion'
 import { clean } from '../../utils/clean'
+import { AI_ON } from '../../services/ai'
 import { buzz } from '../../native'
 import type { Faq } from '../../data/faq'
 import { BotExtras, SaveToHope, SayIt, faqMsgs } from './ChatBits'
@@ -31,7 +32,7 @@ const loadFaq = () => import('./FaqBrowser'), loadReply = () => import('../../ut
 const FaqBrowser = lazy(() => loadFaq().then((m) => ({ default: m.FaqBrowser })))
 
 const FACE = 92
-const hello = (): Msg => ({ id: 'hello', from: 'bot', text: `Hi, I’m ${nameFor(isNightNow()).name}. I’m here to listen, or you can pick a common question below. I’m automated, not a person.` })
+const hello = (): Msg => ({ id: 'hello', from: 'bot', text: `Hi, I’m ${nameFor(isNightNow()).name}. I’m here to listen, or you can pick a common question below. ${AI_ON ? 'I’m an AI, not a person.' : 'I’m automated, not a person.'}` })
 const STARTERS = ['I can’t sleep and it’s late', 'My mind won’t stop racing', 'I’m stressed about exams', 'Just let me vent']
 const SAFE_Q = new Set(['I’m thinking about ending my life. What do I do?', 'I’ve hurt myself. What should I do?'])
 
@@ -215,7 +216,7 @@ export function ChatBuddy() {
               <svg className="cb-hills cb-near" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C70 34 132 36 204 46S338 54 400 40V65H0Z" /></svg>
               <motion.div className="cb-bar" variants={calm}>
                 {(talking || faq) && <button type="button" data-nodrag onClick={goBack} aria-label={faq && asked === 'chat' ? 'Back to the conversation' : last?.faq && !faq ? 'Back to the questions' : 'Back to the start'} className="cb-ib cb-bk"><ChevronLeft size={22} /></button>}
-                <div className="cb-who"><BuddyName who={who} className="text-[1.1rem]" /><p>Automated, not a person</p></div>
+                <div className="cb-who"><BuddyName who={who} className="text-[1.1rem]" /><p>{AI_ON ? 'AI, not a person' : 'Automated, not a person'}</p></div>
                 <button type="button" data-nodrag onClick={() => { setMenu((m) => !m); buzz('tick') }} aria-expanded={menu} aria-label="More" className="cb-ib"><MoreHorizontal size={20} /></button>
                 <button type="button" data-nodrag onClick={closeChat} aria-label="Close the chat" className="cb-ib"><X size={20} /></button>
               </motion.div>

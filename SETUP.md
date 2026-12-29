@@ -13,22 +13,34 @@ The site works straight away with built-in helplines, guides and example communi
 5. In Authentication → Sign In / Providers, turn on **Allow anonymous sign-ins**. This lets visitors post without an account while only letting them edit or delete their own posts.
 Now forum threads and replies from one visitor appear for everyone, live.
 
-## 3. Turn on the AI companion
-Do step 2 first. The companion only answers signed-in visitors, and Supabase is what signs them in.
-1. Get an API key from console.anthropic.com. In its **Billing** settings set a monthly spend limit you are comfortable with. That is your hard ceiling whatever happens.
-2. Install the Supabase CLI, then in this folder run:
-   - `supabase functions deploy companion --no-verify-jwt` (the function checks the visitor's token itself)
-   - `supabase secrets set ANTHROPIC_API_KEY=your-key`
-   - `supabase secrets set ALLOWED_ORIGINS=https://your-site-address` (comma-separate several; the apps are allowed already)
-3. Add to `.env.local`: `VITE_COMPANION_ENDPOINT=https://YOUR-PROJECT.supabase.co/functions/v1/companion`
+## 3. Turn on the AI companion (free, off by default)
+Without this the companion answers from its own written replies, on the visitor's device. With it, an open AI model on
+Cloudflare Workers AI writes the replies. Do step 2 first, because Supabase signs visitors in.
 
-How it is protected from people spending your credit:
-- Only visitors with a Serene session can use it. Anonymous sign-ins are rate limited by Supabase per IP address.
-- Other websites are refused by origin.
-- Each visitor gets 6 messages a minute and 60 a day, and the whole site gets 2,000 a day. Change these with the secrets `COMPANION_PER_MINUTE`, `COMPANION_PER_DAY` and `COMPANION_SITE_PER_DAY`.
-- Messages are trimmed before they reach the model, and replies are capped at 300 tokens.
-When a limit is reached the companion quietly switches to its scripted replies. Without any of this, the companion still works using those scripted replies.
-Crisis detection always runs in the browser first.
+Do not swap in Google AI Studio (the Gemini API): its terms forbid sites that under-18s are likely to use.
+
+1. Make a free account at dash.cloudflare.com. Stay on the free plan and add no card, so it can never cost money.
+2. Workers AI → **Use REST API**. Copy the **Account ID**, and create a **Workers AI API token**.
+3. Supabase → Edge Functions → Secrets. Add these three (never put them in the code or in a chat):
+   - `CLOUDFLARE_ACCOUNT_ID`
+   - `CLOUDFLARE_AI_TOKEN`
+   - `ALLOWED_ORIGINS` = `https://serenepk.com,https://www.serenepk.com`
+4. Supabase → Edge Functions → **Deploy a new function → Via editor**. Name it `companion`, paste
+   `supabase/functions/companion/index.ts`, add a second file `guard.ts` with the same file from this folder, and deploy.
+   In its settings turn **Verify JWT** off (the function checks the visitor itself).
+5. Test it well in English, Roman Urdu and Urdu **before** the next step.
+6. Vercel → Settings → Environment Variables: `VITE_COMPANION_ENDPOINT` =
+   `https://YOUR-PROJECT.supabase.co/functions/v1/companion`, then redeploy. This is the on switch. Remove it to switch off.
+   The privacy page, About page and chat change their wording by themselves.
+
+How people are protected:
+- Crisis, blackmail and sexual messages are answered on the device and never sent. Swear words, phone numbers, emails, links and
+  "my name is…" are taken out of the rest, on the device and again on the server.
+- `guard.ts` tells the model how to answer, then checks each reply for medicines, diagnoses, numbers, links, promises, blame,
+  claims of being human, and the wrong language. If a reply fails, the visitor gets one of Serene's own.
+- Each visitor gets 6 messages a minute and 40 a day, and the site 500 a day (`COMPANION_PER_MINUTE`, `COMPANION_PER_DAY`,
+  `COMPANION_SITE_PER_DAY`), to stay inside Cloudflare's free daily allowance. Past that, Serene's own replies take over.
+- To try another model set `COMPANION_MODEL`. Check its licence first. Tests: `node --experimental-strip-types --test supabase/functions/companion/guard.test.ts`
 
 ## 4. Owners
 Staff (the main admin, owners and moderators) are set up by email, before or after they first sign in.

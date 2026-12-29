@@ -8,6 +8,7 @@ import { PageHeader } from '../components/PageHeader'
 import { useHelp } from '../components/HelpContext'
 import { PhoneWindow, PrivacyWindow, type PrivacyArt } from '../sections/SillArt'
 import { EXHALE, LIQUID, Reveal } from '../utils/motion'
+import { AI_ON } from '../services/ai'
 
 const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || 'hello@serenepk.com'
 const UPDATED = '12 December 2026'
@@ -85,14 +86,16 @@ const SECTIONS: { id: PrivacyArt; s?: string; t: string; body: ReactNode }[] = [
     },
     {
       id: 'companion',
-      s: 'Your messages go to an AI model by Anthropic to write a reply, and are not saved in our database. Please leave out names and addresses.',
+      s: AI_ON ? 'An AI on Cloudflare writes the replies. Private details are taken out first, and your messages are not saved.' : 'It answers on your own device. Your messages are not sent anywhere or saved by us.',
       t: 'The companion',
-      body: (
-        <p>
-          When you talk to the companion, your recent messages are sent to Serene’s server function, which passes them to an AI model provided by Anthropic to write a reply.
-          Messages are used only to produce that reply and are not saved in our database. Safety checks for crisis language run on your device before anything is sent. Please do
-          not share your full name, address or other identifying details in the companion.
-        </p>
+      body: AI_ON ? (
+        <>
+          <p>The companion’s replies are written by an AI model, not a person. Safety checks run on your own device first, and messages about crisis, blackmail or abuse of pictures are answered there and never sent.</p>
+          <p>For everything else, swear words, phone numbers, emails, links and your name (if you say “my name is”) are taken out. Your recent messages then pass through Serene’s server to an open AI model run by Cloudflare, which writes the reply. Serene does not save them, and Cloudflare says it does not keep them or use them to train AI.</p>
+          <p>No filter is perfect, so please leave out full names, addresses and schools, yours and other people’s.</p>
+        </>
+      ) : (
+        <p>The companion is not an outside AI. It chooses from replies written by the people behind Serene, on your own device, so what you type is not sent anywhere. The chat is kept only in this browser tab, and is gone when you close it.</p>
       ),
     },
     {
@@ -221,7 +224,7 @@ function DataMap() {
         </span>
         <div>
           <p className="font-semibold">The companion</p>
-          <p className="text-muted">Your messages pass through to write a reply, then are not kept.</p>
+          <p className="text-muted">{AI_ON ? 'Your messages pass through to write a reply, then are not kept.' : 'It answers on your own device. Nothing you type is sent.'}</p>
           {!reduce && (
             <div className="relative mt-2 h-1.5 overflow-hidden rounded-full bg-line" style={{ background: 'var(--line)' }} aria-hidden="true">
               <motion.span

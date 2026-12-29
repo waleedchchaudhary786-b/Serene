@@ -1,34 +1,31 @@
-// Serene companion: a Supabase Edge Function that asks Claude for a reply.
+// Serene companion: a Supabase Edge Function that asks an open AI model on Cloudflare Workers AI for a reply.
 //
-// Who may call it (so nobody can spend your Anthropic credit from their own script or site):
+// What happens to a message:
+//  1. On the person's device: crisis, blackmail and sexual messages are answered there and never sent. Swear words and private
+//     details are taken out of the rest.
+//  2. Here: the caller is checked and counted, private details are taken out again, and guard.ts writes the instructions.
+//  3. The reply is tidied and checked. If anything is wrong with it, an empty reply goes back and the site uses its own words.
+// Nothing a person writes is saved or logged here.
+//
+// Who may call it (so nobody can use up the free allowance from their own script or site):
 //  1. A signed-in Serene user. The site and apps sign visitors in anonymously and send that session token.
 //     Anonymous sign-ups are themselves rate limited by Supabase Auth per IP address.
 //  2. From an allowed origin (your website and the apps). Browsers enforce this; scripts can fake it, which is why 1 exists.
 //  3. Within limits: per user per minute, per user per day, and a ceiling for the whole site per day.
 //
-// Deploy:   supabase functions deploy companion --no-verify-jwt
-//           (the token is checked in code below, so CORS preflight requests are not blocked at the gateway)
-// Secrets:  supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
-//           supabase secrets set ALLOWED_ORIGINS=https://your-site.example
-//           optional: COMPANION_PER_MINUTE (6), COMPANION_PER_DAY (60), COMPANION_SITE_PER_DAY (2000)
-// Then set VITE_COMPANION_ENDPOINT=https://<project>.supabase.co/functions/v1/companion in the site's environment.
+// Setup is in SETUP.md, "Turn on the AI companion". Secrets: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_AI_TOKEN, ALLOWED_ORIGINS.
+// Optional: COMPANION_MODEL, COMPANION_PER_MINUTE (6), COMPANION_PER_DAY (40), COMPANION_SITE_PER_DAY (500).
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { build, langOf, problem, tidy, type Turn } from './guard.ts'
 
-const SYSTEM = `You are the Serene companion, called Kiran (a ray of sunlight) by day and Mahtab (moonlight) at night, a warm reflective-listening presence on a mental health awareness website for young people in Pakistan.
-Reply in 2 to 4 short sentences, plain and gentle, no lists or emoji. Reflect back what the person said, then ask one open, caring question.
-Match their language (English, Roman Urdu or Urdu script).
-You are not a therapist, doctor or emergency service. Never diagnose and never give medication or dosage advice.
-Never describe methods of self-harm or suicide. If someone mentions wanting to die, self-harm or not being safe, respond warmly, urge them to contact a helpline now (Rescue 1122, Rozan 0800-22444, Taskeen 0316-8275336, findahelpline.com) and ask if they are safe.
-Swear words reach you hidden, as a letter and dots (b•••). Never guess, repeat or use them, and never tell the person off for them; answer the feeling underneath.
-Decline sexual or romantic talk kindly in one sentence, then turn back to how they are. If they describe pressure, blackmail or abuse, that is not a request: believe them, say it is not their fault, and point to a helpline.
-Avoid toxic positivity. Validate, don't fix. You may suggest at most one site tool (Calm Toolkit, Daily Shifts, The Loop, Understand) when it fits, and gently suggest a counsellor or trusted person when problems sound heavy or long-lasting.`
+const MODEL = Deno.env.get('COMPANION_MODEL') || '@cf/google/gemma-4-26b-a4b-it'
 
 // The apps load from these origins (Android, iOS) and local development from the Vite ports.
 const BUILT_IN_ORIGINS = ['https://localhost', 'capacitor://localhost', 'http://localhost:5173', 'http://localhost:4173']
 const ORIGINS = new Set([...BUILT_IN_ORIGINS, ...(Deno.env.get('ALLOWED_ORIGINS') ?? '').split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean)])
 const num = (k: string, d: number) => { const v = Number(Deno.env.get(k)); return Number.isFinite(v) && v > 0 ? Math.floor(v) : d }
-const PER_MIN = num('COMPANION_PER_MINUTE', 6), PER_DAY = num('COMPANION_PER_DAY', 60), SITE_DAY = num('COMPANION_SITE_PER_DAY', 2000)
-const MAX_TURNS = 16, MAX_MSG = 1200, MAX_TOTAL = 6000
+const PER_MIN = num('COMPANION_PER_MINUTE', 6), PER_DAY = num('COMPANION_PER_DAY', 40), SITE_DAY = num('COMPANION_SITE_PER_DAY', 500)
+const MAX_TURNS = 10, MAX_MSG = 1000, MAX_TOTAL = 3500
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } })
 
@@ -60,12 +57,12 @@ Deno.serve(async (req) => {
   if (verdict !== 'ok') return json({ error: verdict }, 429)
 
   try {
-    const { messages, crisis, context } = await req.json()
+    const { messages, crisis, context, lang: hint } = await req.json()
     // The check-in is taken only as a number and words from a fixed list, so it can't carry instructions.
     const TOPICS = ['sleep', 'worry', 'studies', 'family', 'loneliness', 'feeling low', 'anger', 'relationships', 'health']
     const level = Number.isFinite(context?.level) ? Math.max(0, Math.min(10, Math.round(context.level))) : null
     const topics = Array.isArray(context?.topics) ? context.topics.filter((t: unknown) => typeof t === 'string' && TOPICS.includes(t)).slice(0, 4) : []
-    const checkin = level === null ? '' : `\nAt the start they said it feels ${level} out of 10${topics.length ? `, mostly about ${topics.join(', ')}` : ''}. Keep that in mind gently.`
+    const checkin = level === null ? '' : `At the start they said it feels ${level} out of 10${topics.length ? `, mostly about ${topics.join(', ')}` : ''}. Keep that in mind gently.`
     let total = 0
     const turns = (Array.isArray(messages) ? messages : [])
       .filter((m: { role: string; content: string }) => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
@@ -74,14 +71,21 @@ Deno.serve(async (req) => {
       .reverse().filter((m: { content: string }) => (total += m.content.length) <= MAX_TOTAL).reverse()
     while (turns.length && turns[0].role !== 'user') turns.shift()
     if (!turns.length || turns[turns.length - 1].role !== 'user') return json({ error: 'bad_request' }, 400)
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
+    const lang = langOf(turns[turns.length - 1].content, hint)
+    const account = Deno.env.get('CLOUDFLARE_ACCOUNT_ID'), key = Deno.env.get('CLOUDFLARE_AI_TOKEN')
+    if (!account || !key) return json({ reply: '', why: 'not set up' })
+    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${MODEL}`, {
       method: 'POST',
-      headers: { 'x-api-key': Deno.env.get('ANTHROPIC_API_KEY') ?? '', 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 300, system: SYSTEM + checkin + (crisis === true ? '\nThe person said earlier they may not be safe. Keep checking on their safety and encouraging a helpline.' : ''), messages: turns }),
+      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ messages: build(turns as Turn[], lang, { crisis: crisis === true, checkin }), max_tokens: 700, temperature: 0.6, chat_template_kwargs: { enable_thinking: false } }),
+      signal: AbortSignal.timeout(20_000),
     })
-    if (!r.ok) return json({ reply: '' })
+    // the free allowance for today is used up, or Cloudflare is busy: the site's own replies take over
+    if (!r.ok) { console.error('workers-ai', r.status); return json({ reply: '', why: 'unavailable' }) }
     const j = await r.json()
-    const reply = j?.content?.find?.((c: { type: string }) => c.type === 'text')?.text ?? ''
+    const reply = tidy(String(j?.result?.response ?? j?.result?.choices?.[0]?.message?.content ?? ''))
+    const why = problem(reply, lang)
+    if (why) { console.warn('reply not used:', why); return json({ reply: '', why }) } // the reason only, never the words
     return json({ reply })
   } catch {
     return json({ reply: '' })

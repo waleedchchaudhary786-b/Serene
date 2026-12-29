@@ -1,6 +1,7 @@
 /* Questions people often bring, answered ahead of time. Plain words, no diagnosis, sources where a claim needs one.
    Each answer can point to a tool on the site. Crisis questions always point to people first. */
 import { hasWord } from '../utils/roman'
+import { AI_ON } from '../services/ai'
 import type { IcoName } from '../components/Ico'
 
 export type Faq = { q: string; a: string; kw: string[]; src?: string[]; chips?: { label: string; to: string; state?: object }[] }
@@ -187,7 +188,7 @@ export const FAQ: FaqGroup[] = [
       a: 'No. I’m an automated companion, not a person, therapist or emergency service. For a real person, the helplines are free and confidential.',
       chips: [{ label: 'Talk to a person', to: '/helplines' }] },
     { q: 'Is this chat saved?', kw: ['saved', 'stored', 'history', 'privacy', 'who can see'],
-      a: 'Serene doesn’t save your conversation. If the AI is switched on, messages are passed to write a reply and not kept. The privacy page has the details.',
+      a: AI_ON ? 'Serene doesn’t save your conversation. Your messages pass through to an AI to write a reply, with private details taken out, and are not kept. The privacy page has the details.' : 'No. I answer on your own device, so what you type isn’t sent anywhere or saved by Serene. The privacy page has the details.',
       chips: [{ label: 'Privacy', to: '/privacy' }] },
     { q: 'What can you help with?', kw: ['what can you do', 'help with', 'how does this work'],
       a: 'I can listen, answer common questions, and point you to tools: breathing, grounding, the worry jar, the sleep course and more. I can’t diagnose or give medical advice, and I’ll always point you to people when it’s serious.' },

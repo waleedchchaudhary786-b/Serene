@@ -4,6 +4,7 @@ import { isNightNow, nameFor } from '../services/buddyName'
    Set VITE_COMPANION_ENDPOINT to hand replies to a serverless model; crisis checks still run here first. */
 import { detectCrisis } from './safety'
 import { asksForSex, clean, mostlySwearing } from './clean'
+import { problem, scrub } from '../../supabase/functions/companion/guard'
 import { ROMAN_REPLIES, hasWord, isRoman, romanTheme } from './roman'
 import { matchFaq } from '../data/faq'
 import { accessToken, anonKey } from '../services/supabase'
@@ -133,10 +134,17 @@ export async function aiMode(): Promise<Mode> {
   return (await getSample()) ? 'claude' : 'local'
 }
 
+/** What was answered on the device stays on the device: later messages never carry an earlier crisis, blackmail or sexual message along. */
+const stays = (t: string) => detectCrisis(t) || BLACKMAIL.test(t) || asksForSex(t)
 const toTurns = (history: Msg[], text: string) => {
-  const turns = [...history.filter((m) => m.id !== 'hello'), { from: 'me', text } as Msg].map((m) => ({ role: m.from === 'me' ? 'user' as const : 'assistant' as const, content: m.text }))
+  const kept = history.filter((m, i) => m.id !== 'hello' && !m.crisis && !stays(m.text) && !(m.from === 'bot' && history[i - 1]?.from === 'me' && stays(history[i - 1].text)))
+  const turns: { role: 'user' | 'assistant'; content: string }[] = []
+  for (const m of [...kept, { from: 'me', text } as Msg]) {
+    const role = m.from === 'me' ? 'user' as const : 'assistant' as const, last = turns[turns.length - 1]
+    if (last?.role === role) last.content += `\n${m.text}`; else turns.push({ role, content: m.text })
+  }
   while (turns.length && turns[0].role === 'assistant') turns.shift()
-  return turns.slice(-16)
+  return turns.slice(-15)
 }
 
 /** Reply to the latest message. Crisis checks always run here first, before any model is asked. */
@@ -147,7 +155,9 @@ export async function reply(history: Msg[], text: string, inCrisis: boolean, onT
   const local = localReply(text, history.filter((m) => m.from === 'me').length, inCrisis)
   // safety and boundaries are answered here, with words a person wrote and checked, never by the model
   if (local.crisis || asksForSex(text) || (BLACKMAIL.test(text) && !inCrisis)) return { ...local, mode: 'local' }
-  const turns = toTurns(history, clean(text).text)
+  // private details come out here, on the person's own device, before anything is sent
+  const turns = toTurns(history, clean(text).text).map((m) => (m.role === 'user' ? { ...m, content: scrub(m.content) } : m))
+  const lang = /[\u0600-\u06ff]/.test(text) ? 'ur' as const : isRoman(text) ? 'roman' as const : 'en' as const
   const endpoint = import.meta.env.VITE_COMPANION_ENDPOINT as string | undefined
   try {
     if (endpoint) {
@@ -156,10 +166,10 @@ export async function reply(history: Msg[], text: string, inCrisis: boolean, onT
       if (token) {
         const headers: Record<string, string> = { 'content-type': 'application/json', authorization: `Bearer ${token}` }
         if (anonKey) headers.apikey = anonKey
-        const r = await fetch(endpoint, { method: 'POST', headers, body: JSON.stringify({ messages: turns, crisis: inCrisis, context: checkin ?? undefined }) })
+        const r = await fetch(endpoint, { method: 'POST', headers, signal: AbortSignal.timeout?.(25000), body: JSON.stringify({ messages: turns, lang, crisis: inCrisis, context: checkin ?? undefined }) })
         if (r.ok) {
           const j = await r.json()
-          if (typeof j.reply === 'string' && j.reply.trim()) return { ...local, text: clean(j.reply.trim()).text, chips: inCrisis ? local.chips : undefined, mode: 'endpoint' }
+          if (typeof j.reply === 'string' && j.reply.trim() && !problem(j.reply.trim(), lang)) return { ...local, text: clean(j.reply.trim()).text, chips: inCrisis ? local.chips : undefined, mode: 'endpoint' }
         }
       }
     }

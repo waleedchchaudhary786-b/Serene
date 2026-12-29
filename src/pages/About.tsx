@@ -1,3 +1,4 @@
+import { AI_ON } from '../services/ai'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
@@ -159,7 +160,9 @@ export default function About() {
                 If you need to leave quickly, Quick exit (or pressing Esc twice) takes you away from the site and out of your back button.
               </SafeRow>
               <SafeRow id="helper" i={2}>
-                The companion is automated. It checks every message for signs of crisis first, and points to people who can help.
+                {AI_ON
+                  ? 'The companion is an AI, not a person, and it can get things wrong. Every message is checked for signs of crisis first. Please don’t use it for medical advice, for anything sexual or harmful, or to share other people’s private details.'
+                  : 'The companion is automated. It checks every message for signs of crisis first, and points to people who can help.'}
               </SafeRow>
             </ul>
             <Reveal delay={0.1} className="card self-start p-6">

@@ -23,6 +23,7 @@ import { useBuddyName } from '../services/buddyName'
 import { setMood, useMood, flashFace } from '../services/buddyMood'
 import { aiMode, openingMessage, reply, type Msg } from '../utils/companion'
 import { clean } from '../utils/clean'
+import { AI_ON } from '../services/ai'
 
 const FAQ_SAFE = new Set(['I’m thinking about ending my life. What do I do?', 'I’ve hurt myself. What should I do?'])
 const TOPICS = ['sleep', 'worry', 'studies', 'family', 'loneliness', 'feeling low', 'anger', 'relationships', 'health']
@@ -143,7 +144,7 @@ export default function Companion() {
         <svg className="cp-hills cp-near" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 118C210 74 400 84 612 108S1010 132 1200 92V161H0Z" /></svg>
         <div className="cp-who">
           <BuddyName who={who} as="h1" className="cp-name" />
-          <p>Automated, not a person</p>
+          <p>{AI_ON ? 'AI, not a person' : 'Automated, not a person'}</p>
           <div className="cp-acts">
             <button type="button" onClick={() => setMeet(true)}>{`Meet ${who.name}`}</button>
             {talking && <button type="button" onClick={clear}><Trash2 size={15} aria-hidden />Clear</button>}
@@ -156,7 +157,7 @@ export default function Companion() {
         <p className="cp-note">
           <ShieldCheck size={17} aria-hidden />
           <span>
-            <strong>I am an automated reflective listening companion, not a therapist, doctor or emergency service.</strong>{' '}
+            <strong>{AI_ON ? 'I am an AI listener, not a person, therapist, doctor or emergency service.' : 'I am an automated reflective listening companion, not a therapist, doctor or emergency service.'}</strong>{' '}
             {mode === 'claude' || mode === 'endpoint' ? 'Replies are written by AI and may get things wrong. Messages are not stored by Serene.' : 'Your messages are not saved.'}
             {' If you are in danger, '}<Link to="/helplines">call a helpline</Link>.
           </span>

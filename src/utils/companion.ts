@@ -3,6 +3,7 @@ import { isNightNow, nameFor } from '../services/buddyName'
    it reflects, validates and asks open questions. It never diagnoses or gives medical advice.
    Set VITE_COMPANION_ENDPOINT to hand replies to a serverless model; crisis checks still run here first. */
 import { detectCrisis } from './safety'
+import { asksForSex, clean, mostlySwearing } from './clean'
 import { ROMAN_REPLIES, hasWord, isRoman, romanTheme } from './roman'
 import { matchFaq } from '../data/faq'
 import { accessToken, anonKey } from '../services/supabase'
@@ -49,6 +50,7 @@ const MOOD: [string, string][] = [
   ['really heavy', 'I’m really glad you reached out on a day like this. You don’t have to explain it neatly. What’s making it so heavy?'],
   ['feels heavy', 'Thank you for telling me. Heavy days are hard to carry. What’s weighing on you most right now?'],
 ]
+const BLACKMAIL = /black\s?mail|\b(?:sent|shared|leaked|posted|showed|spread|has|have|got)\s+(?:all\s+)?my\s+(?:nudes?|naked|private|intimate)|\bmeri\s+(?:\w+\s+)?(?:tasveer\w*|photos?|pics?|video\w*)\s+(?:leak|viral|share|phel|sab ko)|(?:send|bhej\w*)\s+(?:him\s+|her\s+|them\s+)?(?:my\s+)?nudes?|بلیک\s?میل|میری\s+(?:\S+\s+)?(?:تصویر\S*|ویڈیو\S*)\s+(?:لیک|وائرل|پھیلا|شیئر)/iu
 const VENT = ['just vent', 'vent', 'let me talk', 'listen']
 const GENERIC = ['I’m listening. Can you tell me a bit more about that?', 'That sounds hard. What part of it is weighing on you most?', 'Thank you for sharing that with me. How is that sitting with you right now?', 'Mm. Take your time. What else is on your mind?']
 
@@ -65,6 +67,18 @@ export function localReply(text: string, turns: number, inCrisis: boolean): Msg 
   }
   if (inCrisis) {
     return { id, from: 'bot', text: roman ? ru('stay') : 'I’m still here with you. Have you been able to reach someone? If not, would you be willing to call one of the numbers above while we keep talking? You don’t have to explain everything, just say you’re not okay.', chips: [{ label: 'I’m safe right now', say: 'I’m safe right now' }, { label: 'Breathe with me', to: '/toolkit' }] }
+  }
+  if (asksForSex(text)) {
+    return { id, from: 'bot', text: roman ? ru('sexual') : 'I can’t talk about that here. If something around it is worrying you, or someone is pressuring you, you can tell me and I’ll listen. How are you feeling today?' }
+  }
+  // blackmail and leaked pictures, in any of the three ways people write: the full steps and the right helpline, every time
+  if (BLACKMAIL.test(text)) {
+    const f = matchFaq('someone is blackmailing me with my photos')
+    if (f) return { id, from: 'bot', text: roman ? ru('blackmail') : f.a, chips: f.chips, src: f.src }
+  }
+  // swearing is not told off: it is usually hurt or anger looking for a way out. With anything else to go on, that gets the answer
+  if (mostlySwearing(text) && !THEMES.some((th) => has(t, th.w)) && !romanTheme(text)) {
+    return { id, from: 'bot', text: roman ? ru('rude') : 'I’ve hidden a few words, but not the feeling behind them. It’s okay to be this angry here. What happened?', chips: THEMES.find((x) => x.k === 'angry')?.chips }
   }
   const ci = t.match(/^right now it feels about (\d+) out of 10(?:, mostly about (.+?))?\.?$/)
   if (ci) {
@@ -100,7 +114,9 @@ How you respond:
 - Never describe methods of self-harm or suicide, even if asked. If someone mentions wanting to die, harming themselves or not being safe, respond with warmth, encourage them to contact a helpline right now (Rescue 1122, Rozan 0304-111-1741, Taskeen 0316-8275336, or findahelpline.com) and ask if they are safe.
 - Avoid toxic positivity ("just stay positive"). Validate, don't fix.
 - When it genuinely fits, you may suggest one tool on this site: the Calm Toolkit (breathing, grounding, brain dump, sounds), Daily Shifts (small habits), The Loop (stress, worry and sleep), or Understand (guides). Mention at most one.
-- Gently suggest talking to a counsellor, doctor or trusted person when problems sound long-lasting or heavy.`
+- Gently suggest talking to a counsellor, doctor or trusted person when problems sound long-lasting or heavy.
+- Swear words reach you hidden, as a letter and dots (b•••). Never guess, repeat or use them, and never tell the person off for them. Answer the feeling underneath.
+- Decline sexual or romantic talk kindly in one sentence, then turn back to how they are. If they describe pressure, blackmail or abuse, that is not a request: believe them, say it is not their fault, and point to a helpline.`
 
 type Mode = 'endpoint' | 'claude' | 'local'
 type SampleFn = ((input: { role: 'user' | 'assistant'; content: string }[], opts?: { onText?: (e: { text: string }) => void; cache?: boolean; modelTier?: string }) => Promise<{ text: string }>)
@@ -129,8 +145,9 @@ const ctx = (c?: CheckIn | null) => c ? `At the start they said it feels ${c.lev
 
 export async function reply(history: Msg[], text: string, inCrisis: boolean, onText?: (t: string) => void, checkin?: CheckIn | null): Promise<Msg & { mode: Mode }> {
   const local = localReply(text, history.filter((m) => m.from === 'me').length, inCrisis)
-  if (local.crisis) return { ...local, mode: 'local' }
-  const turns = toTurns(history, text)
+  // safety and boundaries are answered here, with words a person wrote and checked, never by the model
+  if (local.crisis || asksForSex(text) || (BLACKMAIL.test(text) && !inCrisis)) return { ...local, mode: 'local' }
+  const turns = toTurns(history, clean(text).text)
   const endpoint = import.meta.env.VITE_COMPANION_ENDPOINT as string | undefined
   try {
     if (endpoint) {
@@ -142,7 +159,7 @@ export async function reply(history: Msg[], text: string, inCrisis: boolean, onT
         const r = await fetch(endpoint, { method: 'POST', headers, body: JSON.stringify({ messages: turns, crisis: inCrisis, context: checkin ?? undefined }) })
         if (r.ok) {
           const j = await r.json()
-          if (typeof j.reply === 'string' && j.reply.trim()) return { ...local, text: j.reply.trim(), chips: inCrisis ? local.chips : undefined, mode: 'endpoint' }
+          if (typeof j.reply === 'string' && j.reply.trim()) return { ...local, text: clean(j.reply.trim()).text, chips: inCrisis ? local.chips : undefined, mode: 'endpoint' }
         }
       }
     }
@@ -150,9 +167,9 @@ export async function reply(history: Msg[], text: string, inCrisis: boolean, onT
     if (sample) {
       const framed = [{ role: 'user' as const, content: `${SYSTEM}\n${ctx(checkin)}${inCrisis ? 'The person said earlier that they may not be safe. Keep gently checking on their safety and encouraging them to contact a helpline.\n' : ''}Reply only with your message to the person. The conversation starts now.` },
         { role: 'assistant' as const, content: 'Understood. I’m here to listen.' }, ...turns]
-      const r = await sample(framed, { onText: (e) => onText?.(e.text), cache: false, modelTier: 'quick' })
+      const r = await sample(framed, { onText: (e) => onText?.(clean(e.text).text), cache: false, modelTier: 'quick' })
       const out = (r.text || '').trim()
-      if (out) return { ...local, text: out, chips: inCrisis ? local.chips : undefined, mode: 'claude' }
+      if (out) return { ...local, text: clean(out).text, chips: inCrisis ? local.chips : undefined, mode: 'claude' }
     }
   } catch { /* fall back to the scripted companion */ }
   return { ...local, mode: 'local' }

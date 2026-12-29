@@ -8,6 +8,7 @@ import { CrisisCard } from '../CrisisCard'
 import { useHelp } from '../HelpContext'
 import { EXHALE, useMedia } from '../../utils/motion'
 import type { Msg } from '../../utils/companion'
+import { clean } from '../../utils/clean'
 import { buzz } from '../../native'
 import type { Faq } from '../../data/faq'
 import { BotExtras, SaveToHope, SayIt, faqMsgs } from './ChatBits'
@@ -148,7 +149,7 @@ export function ChatBuddy() {
 
   const send = async (raw: string) => {
     const t = raw.trim(); if (!t || thinking) return
-    const mine: Msg = { id: crypto.randomUUID(), from: 'me', text: t }
+    const mine: Msg = { id: crypto.randomUUID(), from: 'me', text: clean(t).text } // swear words are hidden on screen; the safety check in reply() still reads what was typed
     setMsgs((m) => [...m, mine]); setText(''); setThinking(true); setFaq(false); setHome(false); streamed.current = false
     const { reply } = await loadReply()
     const r = await reply(msgs, t, crisis, (p) => { streamed.current = true; setThinking(false); setStream(p) })

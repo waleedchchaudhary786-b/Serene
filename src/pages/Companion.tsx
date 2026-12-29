@@ -22,6 +22,7 @@ import { BuddyName } from '../components/chat/BuddyName'
 import { useBuddyName } from '../services/buddyName'
 import { setMood, useMood, flashFace } from '../services/buddyMood'
 import { aiMode, openingMessage, reply, type Msg } from '../utils/companion'
+import { clean } from '../utils/clean'
 
 const FAQ_SAFE = new Set(['I’m thinking about ending my life. What do I do?', 'I’ve hurt myself. What should I do?'])
 const TOPICS = ['sleep', 'worry', 'studies', 'family', 'loneliness', 'feeling low', 'anger', 'relationships', 'health']
@@ -104,7 +105,7 @@ export default function Companion() {
   let send = async (raw: any, ci = checkin) => {
     let t = raw.trim()
     if (!t || thinking) return
-    let mine: any = { id: crypto.randomUUID(), from: 'me', text: t },
+    let mine: any = { id: crypto.randomUUID(), from: 'me', text: clean(t).text }, // swear words are hidden on screen; the safety check in reply() still reads what was typed
       hist = [...msgs, mine]
     setMsgs(hist), setText(''), setThinking(true)
     let streamed = false

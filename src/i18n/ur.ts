@@ -4634,6 +4634,8 @@ export const UR: Record<string, string> = {
 "Some phones call it “Install app”.": "کچھ فونز میں اسے “Install app” کہتے ہیں۔",
 "Tap “Install”.": "“Install” پر ٹیپ کریں۔",
 "Using Samsung Internet? The menu is at the bottom right there.": "سام سنگ انٹرنیٹ استعمال کر رہے ہیں؟ وہاں مینو نیچے دائیں طرف ہے۔",
+"I can’t talk about that here. If something around it is worrying you, or someone is pressuring you, you can tell me and I’ll listen. How are you feeling today?": "اس بارے میں یہاں بات نہیں ہو سکتی۔ اگر اس سے جڑی کوئی بات پریشان کر رہی ہے، یا کوئی آپ پر دباؤ ڈال رہا ہے، تو آپ یہاں بتا سکتے ہیں، بات سنی جائے گی۔ آج آپ کیسا محسوس کر رہے ہیں؟",
+"I’ve hidden a few words, but not the feeling behind them. It’s okay to be this angry here. What happened?": "کچھ الفاظ چھپا دیے ہیں، لیکن ان کے پیچھے کی تکلیف نہیں۔ یہاں اتنا غصہ ہونا ٹھیک ہے۔ کیا ہوا؟",
 "Skip to content": "مواد پر جائیں",
 "tonight.": "نرمی برتیں۔",
 "myth": "غلط فہمی",

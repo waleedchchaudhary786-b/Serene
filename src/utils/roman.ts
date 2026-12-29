@@ -69,7 +69,7 @@ export function romanTheme(text: string): Theme | null {
 }
 
 /** Replies in the same Roman Urdu the person used. No gendered verbs for either side where it can be helped. */
-export const ROMAN_REPLIES: Record<Theme | 'crisis' | 'stay' | 'any', string[]> = {
+export const ROMAN_REPLIES: Record<Theme | 'crisis' | 'stay' | 'any' | 'rude' | 'sexual' | 'blackmail', string[]> = {
   crisis: ['Shukriya ke aap ne yeh baat batayi. Afsos hai ke aap itni takleef mein hain. Aap ko is waqt ek insaan ka saath chahiye, aur yeh mere bas mein nahi. Meharbani kar ke abhi in mein se kisi ko call karein. Kya aap is waqt mehfooz hain?'],
   stay: ['Aap akele nahi hain. Kya kisi se rabta ho saka? Agar nahi, to oopar diye gaye numbers mein se kisi ek par abhi call karein. Sab kuch samjhana zaroori nahi, bas itna kehna kaafi hai ke “main theek nahi hoon”.'],
   sleep: ['Raat bhar jaagna bohat thaka deta hai, aur akela bhi kar deta hai. Jab batti band hoti hai to zehn mein sab se zyada kya chalta hai?', 'Raat mein har baat badi lagti hai. Yeh neend ka masla kab se chal raha hai?'],
@@ -84,5 +84,8 @@ export const ROMAN_REPLIES: Record<Theme | 'crisis' | 'stay' | 'any', string[]> 
   grief: ['Bohat afsos hua. Kisi ko khona har insaan par alag guzarta hai, aur is ka koi sahi tareeqa nahi. Kya aap un ke baare mein kuch batana chahenge?'],
   habit: ['Yeh batana aasaan nahi tha, shukriya. Talab aksar chand minute mein guzar jati hai. Yeh zyada kab uthti hai?'],
   better: ['Yeh sun kar acha laga. Sab se zyada kis cheez ne madad ki? Agli dafa ke liye yaad rakhne wali baat hai.'],
+  rude: ['Kuch alfaaz chhupa diye hain, lekin un ke peeche ki takleef nahi. Yahan itna gussa hona theek hai. Kya hua?'],
+  blackmail: ['Is mein aap ka koi qasoor nahi, chahe kuch bhi bheja ho. Abhi jawab na dein, paise na dein aur kuch na bhejein. Naam, link aur tareekh ke saath screenshots rakh lein, phir Digital Rights Foundation ko 0800-39393 par call karein. Yeh muft hai, peer se jumma, subah 9 se shaam 5 tak. Agar jaan ka khatra ho to 15 par call karein. Kya koi bharosay ka insaan hai jise abhi bata sakein?'],
+  sexual: ['Is baare mein yahan baat nahi ho sakti. Agar is se jurri koi baat pareshan kar rahi hai, ya koi aap par dabao daal raha hai, to bata sakte hain. Aaj kaisa mehsoos ho raha hai?'],
   any: ['Aap ki baat sun li. Thora aur batayenge?', 'Yeh mushkil lagta hai. Is mein sab se bhaari hissa kaun sa hai?', 'Batane ka shukriya. Aaram se, jis tarteeb mein bhi aaye. Aur kya chal raha hai?'],
 }

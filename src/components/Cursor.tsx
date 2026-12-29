@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react'
 import { useMedia } from '../utils/motion'
+import { whenStill } from '../utils/scroll'
 import { usePrefs } from '../services/prefs'
 
 const PRESSABLE = 'a,button,[role=button],[role=tab],[role=switch],[role=radio],[role=slider],label[for],summary,select,input,textarea,[data-cursor],.tilt'
@@ -24,10 +25,13 @@ export function Cursor() {
   useEffect(() => {
     if (!on) return
     const mv = (e: PointerEvent) => { x.set(e.clientX); y.set(e.clientY); setAway(false) }
+    let later = () => {}
     const ov = (e: Event) => {
       const t = e.target as Element
       const p = t.closest?.(PRESSABLE)
-      setHot(!!p || (t instanceof Element && getComputedStyle(t).cursor === 'pointer'))
+      setHot(!!p)
+      // the rare thing that can be pressed without being a button or link; asked once the page has come to rest
+      later(); later = p || !(t instanceof Element) ? () => {} : whenStill(() => { if (t.isConnected && getComputedStyle(t).cursor === 'pointer') setHot(true) })
       setWord((t.closest?.('[data-cursor]') as HTMLElement | null)?.dataset.cursor ?? '')
     }
     const d = () => setDown(true), u = () => setDown(false)
@@ -40,7 +44,7 @@ export function Cursor() {
     mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] })
     sync()
     return () => {
-      removeEventListener('pointermove', mv); removeEventListener('pointerover', ov); removeEventListener('pointerdown', d); removeEventListener('pointerup', u)
+      later(); removeEventListener('pointermove', mv); removeEventListener('pointerover', ov); removeEventListener('pointerdown', d); removeEventListener('pointerup', u)
       document.removeEventListener('pointerout', out); mo.disconnect()
     }
   }, [on, x, y])
@@ -50,7 +54,7 @@ export function Cursor() {
   const ring = (
     <>
       <motion.div aria-hidden className="pointer-events-none fixed top-0 left-0 z-[95] grid place-items-center rounded-full border border-ink/40"
-        style={{ x: sx, y: sy, translateX: '-50%', translateY: '-50%' }}
+        style={{ x: sx, y: sy, translateX: '-50%', translateY: '-50%', willChange: 'transform', contain: 'layout style' }}
         animate={{ width: big, height: big, opacity: away ? 0 : 1, scale: down ? 0.82 : 1, backgroundColor: hot ? 'color-mix(in oklab, var(--glow) 18%, transparent)' : 'rgba(0,0,0,0)' }}
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
         <AnimatePresence>

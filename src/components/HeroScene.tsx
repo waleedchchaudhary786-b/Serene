@@ -30,7 +30,7 @@ export function HeroScene() {
   let mx = useSpring(useMotionValue(0), { stiffness: 40, damping: 18 }),
     my = useSpring(useMotionValue(0), { stiffness: 40, damping: 18 }),
     { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] }),
-    glide = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: 0.4, restDelta: 1e-4, restSpeed: 1e-3 }),
+    glide = useSpring(scrollYProgress, { stiffness: 190, damping: 28, mass: 0.35, restDelta: 1e-4, restSpeed: 1e-3 }),
     q = reduce ? scrollYProgress : glide,
     discY = useTransform(q, (e) => e * 260 * heroK()),
     discScale = useTransform(q, [0, 1], [1, 1.25]),

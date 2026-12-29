@@ -1,73 +1,55 @@
 import { useEffect, useRef } from 'react'
+import { pageEnd, useScroll } from '../utils/scroll'
+
+/** How quickly the sun catches up with the page. */
+const PULL = 12
 
 /** The hills behind the menu bar and the little sun that walks along its rim as you read down the page. Five lanterns light as it passes. */
 export function NavSky({ on: e }: any) {
   let t = useRef<any>(null)
+  const { scrollYProgress } = useScroll()
   return (
     useEffect(() => {
       let n = t.current
       if (!n || !e) return
-      let r = document.documentElement,
-        i = (e: any) => n.querySelector(e),
-        a = i('.nv-run'),
-        s = i('.nv-thread'),
-        c = i('.nv-far'),
-        l = i('.nv-near'),
-        u = [...n.querySelectorAll('.nv-lamp')],
-        d = u.map((e) => e.firstElementChild),
-        f = matchMedia('(prefers-reduced-motion: reduce)'),
-        p = 1,
-        m = -1,
-        h = 0,
-        g = 0,
-        _ = 0,
-        v = 0,
-        y = 0,
-        b = () => {
-          ;(p = Math.max(1, r.scrollHeight - innerHeight)), S()
-        },
-        x = (e: any) => {
-          let t = Math.min(4, Math.max(0.1, (e - y) / 16.7 || 1))
-          y = e
-          let n = scrollY,
-            i = Math.min(1, Math.max(0, n / p)),
-            b = f.matches || r.classList.contains('calm'),
-            S = r.dir === 'rtl' ? -1 : 1
-          let j = m < 0 ? i : m,
-            k = t / 60
-          if (m < 0 || b) (m = i), (_ = 0)
-          else {
-            let q = m - i,
-              z = (_ + 10 * q) * k,
-              A = Math.exp(-10 * k)
-            ;(_ = (_ - 10 * z) * A), (m = Math.min(1, Math.max(0, i + (q + z) * A)))
-          }
-          b
-            ? ((h = 0), (g = 0))
-            : ((g += (Math.max(-1.5, Math.min(1.5, (((j - m) * p) / t) * 0.045)) * S - h * 0.045) * t), (g *= Math.pow(0.93, t)), (h = Math.max(-28, Math.min(28, h + g * t)))),
-            (a.style.transform = `translate3d(${(m * 100 * S).toFixed(3)}%,0,0)`),
-            (s.style.transform = `scaleX(${m.toFixed(4)})`),
-            (c.style.transform = `translate3d(${((0.5 - m) * 6 * S).toFixed(3)}%,0,0)`),
-            (l.style.transform = `translate3d(${((0.5 - m) * 16 * S).toFixed(3)}%,0,0)`),
-            u.forEach((e, t) => {
-              e.classList.toggle('is-on', m >= Number(e.dataset.at) - 0.012), (d[t].style.transform = `rotate(${(h * (1 - (t % 3) * 0.16)).toFixed(2)}deg)`)
-            }),
-            Math.abs(i - m) > 2e-5 || Math.abs(_) > 1e-4 || Math.abs(h) > 0.08 || Math.abs(g) > 0.04 ? (v = requestAnimationFrame(x)) : (v = 0)
-        },
-        S = () => {
-          v || ((y = performance.now()), (v = requestAnimationFrame(x)))
-        },
-        C = new ResizeObserver(b)
-      return (
-        C.observe(document.body),
-        b(),
-        addEventListener('scroll', S, { passive: true }),
-        addEventListener('resize', b),
-        () => {
-          cancelAnimationFrame(v), C.disconnect(), removeEventListener('scroll', S), removeEventListener('resize', b)
+      const root = document.documentElement, pick = (q: string) => n.querySelector(q)
+      const run = pick('.nv-run'), thread = pick('.nv-thread'), far = pick('.nv-far'), near = pick('.nv-near')
+      const lamps = [...n.querySelectorAll('.nv-lamp')].map((el: any) => ({ el, cord: el.firstElementChild, at: Number(el.dataset.at) - 0.012, on: el.classList.contains('is-on') }))
+      const still = matchMedia('(prefers-reduced-motion: reduce)')
+      let sun = -1, v = 0, swing = 0, push = 0, raf = 0, last = 0
+      /* The place on the page comes from utils/scroll, which already knows it. Asking the browser for it here made it work out
+         the whole page's layout a second time on every frame. A style is written only when it has really changed. */
+      const was = new Map<any, string>()
+      const put = (el: any, value: string) => { if (was.get(el) !== value) { was.set(el, value); el.style.transform = value } }
+      const step = (now: number) => {
+        const k = Math.min(4, Math.max(0.1, (now - last) / 16.7 || 1)), dt = k / 60, to = scrollYProgress.get(), before = sun < 0 ? to : sun
+        const calm = still.matches || root.classList.contains('calm'), side = root.dir === 'rtl' ? -1 : 1
+        last = now
+        if (sun < 0 || calm) { sun = to; v = 0 }
+        else {
+          const off = sun - to, z = (v + PULL * off) * dt, fade = Math.exp(-PULL * dt)
+          v = (v - PULL * z) * fade; sun = Math.min(1, Math.max(0, to + (off + z) * fade))
         }
-      )
-    }, [e]),
+        if (calm) { swing = 0; push = 0 }
+        else {
+          push += (Math.max(-1.5, Math.min(1.5, (((before - sun) * pageEnd()) / k) * 0.045)) * side - swing * 0.045) * k
+          push *= Math.pow(0.93, k); swing = Math.max(-28, Math.min(28, swing + push * k))
+        }
+        put(run, `translate3d(${(sun * 100 * side).toFixed(2)}%,0,0)`)
+        put(thread, `scaleX(${sun.toFixed(4)})`)
+        put(far, `translate3d(${((0.5 - sun) * 6 * side).toFixed(3)}%,0,0)`)
+        put(near, `translate3d(${((0.5 - sun) * 16 * side).toFixed(3)}%,0,0)`)
+        lamps.forEach((l, i) => {
+          const on = sun >= l.at; if (on !== l.on) { l.on = on; l.el.classList.toggle('is-on', on) }
+          put(l.cord, `rotate(${(swing * (1 - (i % 3) * 0.16)).toFixed(1)}deg)`)
+        })
+        raf = Math.abs(to - sun) > 2e-5 || Math.abs(v) > 1e-4 || Math.abs(swing) > 0.08 || Math.abs(push) > 0.04 ? requestAnimationFrame(step) : 0
+      }
+      const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(step) } }
+      wake()
+      const off = scrollYProgress.on('change', wake)
+      return () => { cancelAnimationFrame(raf); off() }
+    }, [e]), // eslint-disable-line react-hooks/exhaustive-deps
     (
       <span ref={t} aria-hidden="true" data-on={e || void 0} className="nv-sky">
         <span className="nv-land">

@@ -45,7 +45,7 @@ export function Reveal({ children, delay = 0, stagger, className, as = 'div' }: 
   const item: Variants = {
     hidden: { opacity: 0, transform: reduce ? 'none' : FINE ? 'translateY(38px) scale(0.985)' : 'translateY(26px) scale(0.985)' },
     // written out in full: 'none' would be read as scale(0)
-    show: { opacity: 1, transform: reduce ? 'none' : 'translateY(0px) scale(1)', transition: { duration: 1, ease: EXHALE, ...(stagger ? {} : { delay }) } },
+    show: { opacity: 1, transform: reduce ? 'none' : 'translateY(0px) scale(1)', transition: { duration: 0.85, ease: EXHALE, ...(stagger ? {} : { delay }) } },
   }
   if (!stagger) {
     return (
@@ -138,7 +138,9 @@ export function SplitText({ words, className = '', delay = 0, step = 0.07, inVie
               variants={{
                 // the soft blur is for big screens; on phones the words rise without it, which keeps them on the graphics chip
                 hidden: reduce ? { opacity: 0 } : FINE ? { opacity: 0, transform: 'translateY(0.6em) rotate(4deg)', filter: 'blur(10px)' } : { opacity: 0, transform: 'translateY(0.6em) rotate(4deg)' },
-                show: { opacity: 1, transform: 'translateY(0em) rotate(0deg)', ...(FINE && !reduce ? { filter: 'blur(0px)' } : {}), transition: { duration: 1.1, ease: EXHALE } },
+                show: { opacity: 1, transform: 'translateY(0em) rotate(0deg)', ...(FINE && !reduce ? { filter: 'blur(0px)' } : {}), transition: { duration: 0.95, ease: EXHALE },
+                  // a finished word lets go of its blur; blur(0px) looks the same but keeps a surface of its own for ever
+                  ...(FINE && !reduce ? { transitionEnd: { filter: 'none' } } : {}) },
               }}>{t}</motion.span>{i < words.length - 1 ? ' ' : ''}
           </span>
         )

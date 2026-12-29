@@ -232,6 +232,8 @@
 
   /* a scene that is well off screen holds its place until it comes back (useRest) */
   .asleep, .asleep * { animation-play-state: paused !important; }
+  /* any endless loop that is well off screen (utils/sleep) */
+  [data-zz], [data-zz]::before, [data-zz]::after { animation-play-state: paused !important; }
   .marquee-track { animation: marquee 70s linear infinite; will-change: transform; }
   .marquee:hover .marquee-track { animation-play-state: paused; }
   .edge-fade { mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }

@@ -86,7 +86,7 @@ export function watch(el: Element, cb: (on: boolean) => void) {
   return () => { set.delete(cb); if (!set.size) { io?.unobserve(el); seen.delete(el) } }
 }
 /** What to watch: the whole drawing for a part of one, and the still parent for a moving block (so it cannot move itself out of view). */
-function stage(el: Element): Element {
+export function stage(el: Element): Element {
   let s = (el as SVGElement).ownerSVGElement ?? null
   while (s?.ownerSVGElement) s = s.ownerSVGElement
   if (s) return s
@@ -95,8 +95,17 @@ function stage(el: Element): Element {
 }
 const endless = (el: Element) => el.getAnimations().filter((a) => a.timeline === document.timeline && a.effect?.getTiming().iterations === Infinity)
 
-const first = (v: unknown) => (Array.isArray(v) ? v[0] : v)
-const isLoop = (p: Dict) => { const t = p.transition as Dict | undefined; return !!t && t.repeat === Infinity && !!p.animate && typeof p.animate === 'object' && !Array.isArray(p.animate) && Object.keys(p.animate).length > 0 }
+/* Where a sleeping value waits. It has to differ from the value it loops to, or motion/react sees no change and lets the
+   loop run on unseen: "draw this line from 0 to 1, for ever" used to do that. */
+const asleep = (p: Dict, k: string) => {
+  const v = (p.animate as Dict)[k], t = p.transition as Dict, own = (t[k] as Dict | undefined)?.repeat ?? t.repeat
+  if (Array.isArray(v)) return v[0]
+  const from = p.initial && typeof p.initial === 'object' ? (p.initial as Dict)[k] : undefined
+  return own === Infinity && from !== undefined && !Array.isArray(from) ? from : v
+}
+/** A loop can be set for the whole element, or for one value only: `transition={{ y: { repeat: Infinity } }}`. */
+const goesOn = (t?: Dict) => !!t && (t.repeat === Infinity || Object.values(t).some((v) => !!v && typeof v === 'object' && (v as Dict).repeat === Infinity))
+const isLoop = (p: Dict) => { const t = p.transition as Dict | undefined; return goesOn(t) && !!p.animate && typeof p.animate === 'object' && !Array.isArray(p.animate) && Object.keys(p.animate).length > 0 }
 
 /* Inside a drawing, a fade handed to the browser is lifted onto a layer of its own, and browsers paint that layer at the
    drawing's own small size and stretch it: a face goes blurry for as long as its expression is changing. With an
@@ -115,7 +124,7 @@ function wrap(tag: string) {
     const held = useRef(props.initial === false || born?.initial === false ? values : undefined)
     if (held.current !== values) held.current = undefined
     const loop = isLoop(props) && held.current === undefined
-    const plan = loop ? planFor(props) : null
+    const plan = loop && (props.transition as Dict).repeat === Infinity ? planFor(props) : null
     const [on, setOn] = useState(true)
     const outer = props.ref as Ref<Element> | undefined
     const ref = useCallback((el: Element | null) => {
@@ -141,7 +150,7 @@ function wrap(tag: string) {
       const stop = watch(stage(el), (v) => {
         if (v === live) return // it starts out playing
         live = v; apply(); clearTimeout(again)
-        if (!v) again = window.setTimeout(apply, 600) // loops that motion/react started a moment later
+        if (!v) again = window.setTimeout(() => { apply(); again = window.setTimeout(apply, 2600) }, 600) // loops that motion/react started a moment later
         if (drawn) setOn(v)
       })
       return () => { stop(); clearTimeout(again); mine.forEach((x) => x.cancel()) }
@@ -156,7 +165,7 @@ function wrap(tag: string) {
       next.animate = left.length ? Object.fromEntries(left.map((k) => [k, a[k]])) : undefined
       if (props.initial && typeof props.initial === 'object') next.initial = Object.fromEntries(Object.entries(props.initial as Dict).filter(([k]) => !plan.taken.includes(k)))
     }
-    if (drawn && !on) { next.animate = Object.fromEntries(left.map((k) => [k, first(a[k])])); next.transition = { duration: 0 } }
+    if (drawn && !on) { next.animate = Object.fromEntries(left.map((k) => [k, asleep(props, k)])); next.transition = { duration: 0 } }
     return createElement(Base, next)
   }
   Looping.displayName = `loop.${tag}`

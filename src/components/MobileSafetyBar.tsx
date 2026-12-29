@@ -15,14 +15,14 @@ import { EXHALE } from '../utils/motion'
     It slips away while you read downwards and comes back the moment you scroll up or stop near the end. */
 export function MobileSafetyBar() {
   const { reset } = useHelp()
-  const [hidden, setHidden] = useState(false)
+  const [hidden, setHidden] = useState(false), reading = useRef(false)
   const { scrollY } = useScroll()
   useMotionValueEvent(scrollY, 'change', (y) => {
     const prev = scrollY.getPrevious() ?? 0
     const nearEnd = y > pageEnd() - 160
     // reading on down the page: the companion leans out of the way of the words, and leans back in when you scroll up
-    if (y < 120 || y < prev - 6) document.documentElement.removeAttribute('data-reading')
-    else if (y > prev + 6) document.documentElement.setAttribute('data-reading', '')
+    const lean = y < 120 || y < prev - 6 ? false : y > prev + 6 ? true : reading.current
+    if (lean !== reading.current) { reading.current = lean; document.documentElement.toggleAttribute('data-reading', lean) }
     if (y < 120 || nearEnd || y < prev - 6) setHidden(false)
     else if (y > prev + 10) setHidden(true)
   })

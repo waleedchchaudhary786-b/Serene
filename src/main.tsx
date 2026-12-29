@@ -15,12 +15,13 @@ import { LangProvider } from './i18n/lang'
 import { initPrefs } from './services/prefs'
 import { initRipple } from './utils/ripple'
 import { initTilt } from './utils/tilt'
+import { initSleep } from './utils/sleep'
 import { initInstall } from './services/install'
 import { initHaptics } from './native'
 
 initPrefs()
 initRipple()
-initTilt()
+initTilt(); initSleep()
 initInstall()
 initHaptics()
 

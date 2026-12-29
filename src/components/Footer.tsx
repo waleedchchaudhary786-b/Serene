@@ -62,31 +62,30 @@ function Lockup() {
   )
 }
 
-/** Opens and closes one footer list without ever laying the page out twice. The page takes its final shape at once, and
-    the graphics chip then slides everything below from where it was to where it now is. The list sits in a window whose
-    edge travels with them (the window moves one way, the list inside it the other), so it is uncovered, never squeezed. */
+/** Opens and closes one footer list. The page takes its final shape at once, then the graphics chip slides everything below
+    from where it was to where it now is, like a cover being drawn off the links. The links themselves are never moved,
+    clipped or faded, so whatever happens to an animation, an open list is always readable. */
 function slide(nav: HTMLElement, open: boolean, commit: () => void) {
-  const footer = nav.closest('footer')!, fold = nav.querySelector<HTMLElement>('.foot-fold')!, list = fold.firstElementChild as HTMLElement
-  const H = fold.offsetHeight
+  const footer = nav.closest('footer')!, H = nav.querySelector<HTMLElement>('.foot-fold')!.offsetHeight
+  const all = [...footer.querySelectorAll<HTMLElement>('.foot-col')], low = footer.querySelector<HTMLElement>('.foot-low')!, top = footer.querySelector<HTMLElement>('.foot-top')!
+  const below = all.slice(all.indexOf(nav) + 1)
+  const next = below[0] ?? low
   // tapped again half way: carry on from where it is
-  const shown = fold.getAnimations().length ? Math.max(0, H + new DOMMatrixReadOnly(getComputedStyle(fold).transform).m42) : open ? 0 : H
-  footer.querySelectorAll<HTMLElement>('[data-slide]').forEach((e) => e.getAnimations().forEach((a) => a.cancel()))
+  const off = next.getAnimations().some((a) => a.id === 'foot') ? new DOMMatrixReadOnly(getComputedStyle(next).transform).m42 : 0
+  const shown = Math.min(H, Math.max(0, (open ? 0 : H) + off))
+  ;[...all, low, top].forEach((e) => { delete e.dataset.closing; e.getAnimations().forEach((a) => { if (a.id === 'foot') a.cancel() }) })
   const before = nav.getBoundingClientRect().top
   commit()
   const jump = nav.getBoundingClientRect().top - before // near the end of the page, closing makes the page shorter than the scroll
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !nav.animate) return
-  const all = [...footer.querySelectorAll<HTMLElement>('.foot-col')]
-  const o: KeyframeAnimationOptions = { duration: Math.min(620, 340 + H * 0.7), easing: 'cubic-bezier(.32,.72,.16,1)' }
-  const move = (e: HTMLElement, a: number, b: number) => e.animate([{ transform: `translateY(${a}px)` }, { transform: `translateY(${b}px)` }], o)
+  const move = (e: HTMLElement, from: number) => e.animate([{ transform: `translateY(${from}px)` }, { transform: 'translateY(0px)' }],
+    { id: 'foot', duration: Math.min(620, 340 + H * 0.7), easing: 'cubic-bezier(.32,.72,.16,1)' })
   const start = open ? shown - H : shown
-  all.slice(all.indexOf(nav) + 1).forEach((e) => move(e, start, 0))
-  move(footer.querySelector<HTMLElement>('.foot-low')!, start - jump, 0)
-  if (Math.abs(jump) > 1) move(footer.querySelector<HTMLElement>('.foot-top')!, -jump, 0)
-  if (!open) nav.dataset.closing = ''; else delete nav.dataset.closing
-  const w = move(fold, shown - H, open ? 0 : -H); move(list, H - shown, open ? 0 : H)
-  w.onfinish = () => { delete nav.dataset.closing }
-  if (open) [...list.children].forEach((li, i) => li.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0px)' }],
-    { duration: 460, delay: 70 + i * 26, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }))
+  below.forEach((e) => move(e, start))
+  const last = move(low, start - jump)
+  if (Math.abs(jump) > 1) move(top, -jump)
+  // while it closes the links stay in place, out of the page's flow, until the cover has slid back over them
+  if (!open) { nav.dataset.closing = ''; last.onfinish = () => { delete nav.dataset.closing } }
 }
 
 /** One list of links. On phones only its name shows until it is tapped, because the lanterns above already lead everywhere;
@@ -96,10 +95,10 @@ function FootCol({ title, name, children }: { title: string; name: string; child
   const nav = useRef<HTMLElement>(null)
   const toggle = () => { buzz('snap'); slide(nav.current!, !open, () => flushSync(() => setOpen(!open))) }
   return (
-    <nav ref={nav} aria-label={name} className="foot-col" data-slide data-open={open || undefined}>
+    <nav ref={nav} aria-label={name} className="foot-col" data-open={open || undefined}>
       <button type="button" onClick={toggle} aria-expanded={open} className="foot-head sm:hidden"><span className="serif">{title}</span><span className="foot-ring"><ChevronDown size={18} aria-hidden="true" /></span></button>
       <p className="label mb-3 hidden sm:block">{title}</p>
-      <div className="foot-fold" data-slide><ul data-slide>{children}</ul></div>
+      <div className="foot-fold"><ul>{children}</ul></div>
     </nav>
   )
 }
@@ -113,7 +112,7 @@ export function Footer() {
     <footer className="zone relative mt-auto overflow-hidden">
       <LanternTrail />
       {pathname === '/' && <HelpBand />}
-      <div data-slide className="foot-top mx-auto grid max-w-[84rem] gap-x-10 gap-y-12 px-5 pt-16 pb-12 lg:grid-cols-[1.25fr_2fr] lg:pt-20">
+      <div className="foot-top mx-auto grid max-w-[84rem] gap-x-10 gap-y-12 px-5 pt-16 pb-12 lg:grid-cols-[1.25fr_2fr] lg:pt-20">
         <Reveal className="space-y-4">
           <p className="serif text-[2rem] leading-tight">{night ? 'Be gentle with yourself' : 'Go gently with yourself'} <span className="ital text-accent">{night ? 'tonight.' : 'today.'}</span></p>
           <p className="max-w-[40ch] text-[0.95rem] text-muted">Serene offers information and self-help tools. It is not a medical or emergency service. If you are in danger, call 1122.</p>
@@ -136,7 +135,7 @@ export function Footer() {
           ))}
         </Reveal>
       </div>
-      <div data-slide className="foot-low">
+      <div className="foot-low">
       <div className="relative border-t border-line"><Lockup /><Skyline /></div>
       {/* the water the sun rises over */}
       <WaterEdge color="color-mix(in oklab, var(--accent) 16%, var(--zone))" className="-mt-4 h-12 sm:h-16" />

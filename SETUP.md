@@ -27,7 +27,8 @@ Do not swap in Google AI Studio (the Gemini API): its terms forbid sites that un
    - `ALLOWED_ORIGINS` = `https://serenepk.com,https://www.serenepk.com`
 4. Supabase → Edge Functions → **Deploy a new function → Via editor**. Name it `companion`, paste
    `supabase/functions/companion/index.ts`, add a second file `guard.ts` with the same file from this folder, and deploy.
-   In its settings turn **Verify JWT** off (the function checks the visitor itself).
+   Leave **Verify JWT** on: it works with the way visitors are signed in (checked 30 December 2026). If that ever stops, the
+   function also checks the visitor itself, so it can be turned off.
 5. Test it well in English, Roman Urdu and Urdu **before** the next step.
 6. Vercel → Settings → Environment Variables: `VITE_COMPANION_ENDPOINT` =
    `https://YOUR-PROJECT.supabase.co/functions/v1/companion`, then redeploy. This is the on switch. Remove it to switch off.

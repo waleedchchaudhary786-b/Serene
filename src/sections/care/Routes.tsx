@@ -1,34 +1,32 @@
-import { Ico } from '../../components/Ico'
+import { FeelFace } from '../../components/FeelFace'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, X } from 'lucide-react'
-import { EXHALE, LIQUID } from '../../utils/motion'
+import { LIQUID } from '../../utils/motion'
 import type { ToolKey } from '../../data/tools'
 
 /* Routes: a short chain of tools for a particular moment, one after another, with a pill that shows the way. */
 export const ROUTES = {
-  panic: { t: 'Panicking', g: 'panic', tools: ['breathe', 'ground'] as ToolKey[] },
-  spiral: { t: 'Spiralling', g: 'spiral', tools: ['worry', 'thought'] as ToolKey[] },
-  sleep: { t: 'Can’t sleep', g: 'asleep', tools: ['breathe', 'unclench', 'sound'] as ToolKey[] },
-  angry: { t: 'Angry', g: 'angry', tools: ['unclench', 'breathe', 'release'] as ToolKey[] },
-  numb: { t: 'Numb', g: 'numb', tools: ['ground', 'unclench'] as ToolKey[] },
+  panic: { t: 'Panicking', f: 'panic', tools: ['breathe', 'ground'] as ToolKey[] },
+  spiral: { t: 'Spiralling', f: 'spiral', tools: ['worry', 'thought'] as ToolKey[] },
+  sleep: { t: 'Can’t sleep', f: 'awake', tools: ['breathe', 'unclench', 'sound'] as ToolKey[] },
+  angry: { t: 'Angry', f: 'angry', tools: ['unclench', 'breathe', 'release'] as ToolKey[] },
+  numb: { t: 'Numb', f: 'numb', tools: ['ground', 'unclench'] as ToolKey[] },
 } as const
 export type RouteKey = keyof typeof ROUTES
 const NAMES: Record<ToolKey, string> = { breathe: 'Breathe', ground: 'Ground', release: 'Release', unclench: 'Unclench', sound: 'Sounds', thought: 'Thought check', worry: 'Worry jar', untangle: 'Untangle', kind: 'Kinder words' }
 
 /** The moments people arrive with. Each one starts a short chain of tools. */
-export function Starts({ active, onStart }: { active: RouteKey | null; onStart: (r: RouteKey | null) => void }) {
+export function Starts({ active, onStart, still }: { active: RouteKey | null; onStart: (r: RouteKey | null) => void; still?: boolean }) {
   return (
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="mr-1 text-[0.95rem] text-muted">Right now I’m…</span>
-        {(Object.keys(ROUTES) as RouteKey[]).map((k, i) => (
-          <motion.button key={k} type="button" onClick={() => onStart(active === k ? null : k)} aria-pressed={active === k}
-            initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.06, duration: 0.5, ease: EXHALE }} whileTap={{ scale: 0.95 }}
-            className={`tap relative rounded-full border px-4 text-[0.95rem] transition-colors duration-500 ${active === k ? 'border-transparent text-on-accent' : 'border-line bg-surface/70 hover:border-accent'}`}>
-            {active === k && <motion.span layoutId="route-pill" className="absolute inset-0 rounded-full bg-accent" transition={LIQUID} />}
-            <span className="relative"><Ico n={ROUTES[k].g} lead />{ROUTES[k].t}</span>
-          </motion.button>
-        ))}
-      </div>
+    <div className="sf-now" role="group" aria-label="Right now I’m…">
+      {(Object.keys(ROUTES) as RouteKey[]).map((k) => (
+        <motion.button key={k} type="button" onClick={() => onStart(active === k ? null : k)} aria-pressed={active === k} whileTap={{ scale: 0.96 }}>
+          <FeelFace k={ROUTES[k].f} size={76} still={still} />
+          <span className="serif sf-t">{ROUTES[k].t}</span>
+          <span className="sf-w">{ROUTES[k].tools.map((t, i) => <span key={t}><span>{NAMES[t]}</span>{i < ROUTES[k].tools.length - 1 && <i aria-hidden="true">·</i>}</span>)}</span>
+        </motion.button>
+      ))}
+    </div>
   )
 }
 

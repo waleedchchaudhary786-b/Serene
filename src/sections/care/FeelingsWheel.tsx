@@ -1,4 +1,4 @@
-import { Ico } from '../../components/Ico'
+import { FeelFace } from '../../components/FeelFace'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, useReducedMotion, useInView } from 'motion/react'
 import { motion } from '../../utils/loop'
@@ -6,23 +6,25 @@ import { ArrowRight, RotateCcw } from 'lucide-react'
 import { SourceTag } from '../../components/SourceTag'
 import { EXHALE } from '../../utils/motion'
 import { buzz } from '../../native'
+import { useLang } from '../../i18n/lang'
 import { practise } from '../../services/practice'
 import type { ToolKey } from '../../data/tools'
 
 /* Putting a feeling into words can turn its volume down.
    Six feelings float like petals. Tap one and it blooms in the middle, opening into the words that sit inside it. */
 const CORE = [
-  { k: 'sad', t: 'Sad', g: 'sad', c: '#1d2b45', fg: '#eae5d8', words: ['Lonely', 'Hurt', 'Hopeless', 'Disappointed', 'Grieving'], tool: 'kind', why: 'Sadness is lighter when it is shared, so think of one person you could message. Until then, a kinder word helps.' },
-  { k: 'scared', t: 'Scared', g: 'scared', c: '#e9b48c', fg: '#1d2320', words: ['Anxious', 'Panicky', 'Insecure', 'Worried', 'Overwhelmed'], tool: 'breathe', why: 'A long, slow breath out tells your body the danger has passed.' },
-  { k: 'angry', t: 'Angry', g: 'angry', c: '#b04a2e', fg: '#fff6ec', words: ['Frustrated', 'Irritated', 'Resentful', 'Betrayed', 'Jealous'], tool: 'unclench', why: 'Anger lives in the body. Tensing and letting go burns some of it off safely.' },
-  { k: 'ashamed', t: 'Ashamed', g: 'ashamed', c: '#c98b6b', fg: '#1d2320', words: ['Guilty', 'Embarrassed', 'Worthless', 'Exposed', 'Regretful'], tool: 'thought', why: 'Shame often comes with a harsh thought about yourself. Check it as you would for a friend.' },
-  { k: 'numb', t: 'Numb', g: 'numb', c: '#c9d3c6', fg: '#1d2320', words: ['Empty', 'Flat', 'Tired', 'Disconnected', 'Bored'], tool: 'ground', why: 'When you feel far away, your senses are the quickest way back into the room.' },
-  { k: 'okay', t: 'Okay', g: 'happy', c: '#2f5d50', fg: '#f3ecdf', words: ['Calm', 'Relieved', 'Hopeful', 'Grateful', 'Content'], tool: 'breathe', why: 'Worth staying with. Take one slow minute to enjoy it.' },
+  { k: 'sad', t: 'Sad', c: '#1d2b45', fg: '#eae5d8', words: ['Lonely', 'Hurt', 'Hopeless', 'Disappointed', 'Grieving'], tool: 'kind', why: 'Sadness is lighter when it is shared, so think of one person you could message. Until then, a kinder word helps.' },
+  { k: 'scared', t: 'Scared', c: '#e9b48c', fg: '#1d2320', words: ['Anxious', 'Panicky', 'Insecure', 'Worried', 'Overwhelmed'], tool: 'breathe', why: 'A long, slow breath out tells your body the danger has passed.' },
+  { k: 'angry', t: 'Angry', c: '#b04a2e', fg: '#fff6ec', words: ['Frustrated', 'Irritated', 'Resentful', 'Betrayed', 'Jealous'], tool: 'unclench', why: 'Anger lives in the body. Tensing and letting go burns some of it off safely.' },
+  { k: 'ashamed', t: 'Ashamed', c: '#c98b6b', fg: '#1d2320', words: ['Guilty', 'Embarrassed', 'Worthless', 'Exposed', 'Regretful'], tool: 'thought', why: 'Shame often comes with a harsh thought about yourself. Check it as you would for a friend.' },
+  { k: 'numb', t: 'Numb', c: '#c9d3c6', fg: '#1d2320', words: ['Empty', 'Flat', 'Tired', 'Disconnected', 'Bored'], tool: 'ground', why: 'When you feel far away, your senses are the quickest way back into the room.' },
+  { k: 'okay', t: 'Okay', c: '#2f5d50', fg: '#f3ecdf', words: ['Calm', 'Relieved', 'Hopeful', 'Grateful', 'Content'], tool: 'breathe', why: 'Worth staying with. Take one slow minute to enjoy it.' },
 ] as const
 const TOOL_NAME: Record<string, string> = { kind: 'Find kinder words', breathe: 'Breathe it down', unclench: 'Unclench', thought: 'Check the thought', ground: 'Ground yourself' }
 const at = (r: number, i: number, n: number, turn = 0) => { const a = (i / n) * Math.PI * 2 - Math.PI / 2 + turn; return { x: Math.cos(a) * r, y: Math.sin(a) * r } }
 
 export function FeelingsWheel({ onTool }: { onTool: (t: ToolKey) => void }) {
+  const { lang, t } = useLang()
   const [core, setCore] = useState<number | null>(null)
   const [word, setWord] = useState<string | null>(null)
   const box = useRef<HTMLDivElement>(null)
@@ -38,7 +40,7 @@ export function FeelingsWheel({ onTool }: { onTool: (t: ToolKey) => void }) {
   const C = core === null ? null : CORE[core]
   const pick = (i: number) => { setCore(i); setWord(null); buzz('in') }
   const reset = () => { setCore(null); setWord(null); buzz('tick') }
-  const petal = size * 0.25, R = size * 0.31, Rw = size * 0.37, small = size * 0.12
+  const petal = size * 0.255, R = size * 0.315, Rw = size * 0.37, small = size * 0.12
   const spring = { type: 'spring', stiffness: 120, damping: 16, mass: 0.9 } as const
 
   return (
@@ -75,19 +77,21 @@ export function FeelingsWheel({ onTool }: { onTool: (t: ToolKey) => void }) {
         {CORE.map((c, i) => {
           const chosen = core === i
           const idle = at(R, i, CORE.length)
-          const rim = at(size * 0.43, i, CORE.length, Math.PI / 6) // inside the edge, so nothing is cut off on phones
-          const pos = core === null ? idle : chosen ? { x: 0, y: 0 } : rim
+          // the five that were not chosen stand in the gaps between the five words, inside the edge so nothing is cut off on phones
+          const rim = at(size * 0.43, core === null ? 0 : (i - core - 1 + CORE.length) % CORE.length, CORE.length - 1, 0.25 + Math.PI / 5)
+          const pos = core === null ? idle : chosen ? { x: 0, y: -size * 0.03 } : rim
           const dim = core === null ? petal : chosen ? size * 0.3 : small
           return (
             <motion.button key={c.k} type="button" onClick={() => (chosen ? reset() : pick(i))} aria-pressed={chosen} aria-label={chosen ? `${c.t}, tap to choose again` : c.t}
-              className="absolute top-1/2 left-1/2 z-10 grid place-items-center rounded-full" style={{ color: c.fg }}
-              initial={false} animate={{ x: pos.x - dim / 2, y: pos.y - dim / 2, width: dim, height: dim, opacity: core === null || chosen ? 1 : 0.8 }}
+              className="absolute top-1/2 left-1/2 z-10 grid place-items-center rounded-full"
+              initial={false} animate={{ x: pos.x - dim / 2, y: pos.y - dim / 2, width: dim, height: dim, opacity: core === null || chosen ? 1 : 0.75 }}
               whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.94 }} transition={spring}>
-              {/* the petal: softly lit, its outline breathing on its own rhythm */}
-              <motion.span aria-hidden="true" className="absolute inset-0"
-                style={{ background: c.c, borderRadius: '50%', boxShadow: '0 22px 40px -26px rgba(20,25,22,0.55), inset 0 0 0 1px rgba(0,0,0,0.06)' }}
+              {/* the feeling itself, breathing on its own rhythm */}
+              <motion.span aria-hidden="true" className="absolute inset-0 grid place-items-center"
                 animate={reduce ? { scale: 1 } : { scale: [1, 1.04, 1] }}
-                transition={reduce ? { duration: 0.4 } : { duration: 10, repeat: Infinity, ease: 'easeInOut', delay: i * 1.6 }} />
+                transition={reduce ? { duration: 0.4 } : { duration: 10, repeat: Infinity, ease: 'easeInOut', delay: i * 1.6 }}>
+                <FeelFace k={c.k} size="100%" still={reduce || (core !== null && !chosen)} className="fw-face" />
+              </motion.span>
               {!reduce && core === null && (
                 <motion.span aria-hidden="true" className="absolute inset-0 rounded-full border" style={{ borderColor: c.c }}
                   animate={{ scale: [1, 1.3], opacity: [0.45, 0] }} transition={{ duration: 4, repeat: Infinity, delay: i * 0.7, ease: 'easeOut' }} />
@@ -97,10 +101,9 @@ export function FeelingsWheel({ onTool }: { onTool: (t: ToolKey) => void }) {
                   animate={{ scale: [1, 1.7], opacity: [0.6, 0] }} transition={{ duration: 2.8, repeat: Infinity, delay: k * 1.4, ease: 'easeOut' }} />
               ))}
               <AnimatePresence mode="wait">
-                <motion.span key={chosen && word ? word : c.t} className="serif relative flex flex-col items-center px-1 text-center leading-none"
-                  initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: core !== null && !chosen ? 0 : 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} transition={{ duration: 0.3 }}
-                  style={{ fontSize: chosen ? Math.max(15, size * 0.046) : Math.max(13, size * 0.037) }}>
-                  <Ico n={c.g} size="1.7em" className="mb-1" />
+                <motion.span key={chosen && word ? word : c.t} className="serif fw-name pointer-events-none absolute top-full left-1/2 -translate-x-1/2 leading-none whitespace-nowrap text-ink"
+                  initial={{ opacity: 0 }} animate={{ opacity: core !== null && !chosen ? 0 : 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}
+                  style={{ fontSize: chosen ? Math.max(17, size * 0.052) : Math.max(15, size * 0.042) }}>
                   <span className={chosen && word ? 'ital' : ''}>{chosen && word ? word : c.t}</span>
                 </motion.span>
               </AnimatePresence>
@@ -137,14 +140,14 @@ export function FeelingsWheel({ onTool }: { onTool: (t: ToolKey) => void }) {
         <AnimatePresence mode="wait">
           <motion.div key={`${core}-${word}`} initial={{ opacity: 0, y: 10, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.55, ease: EXHALE }} className="mt-6">
             {!C && <p className="serif text-[1.5rem] text-muted">Which one is closest, right now?</p>}
-            {C && !word && <p className="serif text-[1.6rem]">Some kind of <span className="ital text-accent">{C.t.toLowerCase()}</span>. Which word fits?</p>}
+            {C && !word && <p className="serif text-[1.6rem]">Some kind of <span className="ital text-accent">{lang === 'ur' ? t(C.t) : C.t.toLowerCase()}</span>. Which word fits?</p>}
             {C && word && (
               <div className="card relative overflow-hidden p-5 pl-6">
                 <motion.span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 origin-top" style={{ background: C.c }} initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 0.8, ease: EXHALE }} />
                 <motion.span aria-hidden="true" className="absolute -top-10 -right-10 size-32 rounded-full" style={{ background: `radial-gradient(circle, ${C.c}40, transparent 70%)` }}
                   animate={reduce ? {} : { scale: [1, 1.2, 1] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }} />
                 <p className="label relative">say it once, slowly</p>
-                <p className="serif relative mt-2 text-[1.9rem]">“I feel <span className="ital text-accent">{word.toLowerCase()}</span>.”</p>
+                <p className="serif relative mt-2 text-[1.9rem]">“I feel <span className="ital text-accent">{lang === 'ur' ? t(word) : word.toLowerCase()}</span>.”</p>
                 <p className="relative mt-2 text-muted">Out loud or in your head. That is the whole step. Feelings are information, not instructions.</p>
                 <p className="relative mt-4">{C.why}</p>
                 <button type="button" onClick={() => onTool(C.tool)} className="btn btn-accent relative mt-4">{TOOL_NAME[C.tool]}<ArrowRight size={16} /></button>

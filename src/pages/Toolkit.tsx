@@ -1,5 +1,6 @@
 import { ChaiBand } from '../sections/care/ChaiBand'
 import { Ico } from '../components/Ico'
+import { useRest } from '../utils/loop'
 import { BuddyFace } from '../components/chat/Face'
 import type { Expression } from '../services/buddyMood'
 import { useLang } from '../i18n/lang'
@@ -21,7 +22,7 @@ import { useSwipe } from '../utils/swipe'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Play } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
-import { ChevronDown } from 'lucide-react'
+import { ArrowDown } from 'lucide-react'
 import { RoomHero } from '../components/RoomHero'
 import { EXHALE } from '../utils/motion'
 import { Soundscape } from '../sections/Soundscape'
@@ -196,18 +197,19 @@ export default function Toolkit() {
   const [route, setRoute] = useState<RouteKey | null>(loc.state?.route ?? null)
   const [step, setStep] = useState(0)
   const [tool, setTool] = useState<ToolKey>(resolve(loc.state?.tool ?? (loc.state?.route ? ROUTES[loc.state.route].tools[0] : 'breathe')))
-  const [choose, setChoose] = useState(loc.state?.tool === 'feel' || !!loc.state?.choose)
-  const top = useRef<HTMLDivElement>(null)
+  const top = useRef<HTMLDivElement>(null), feel = useRef<HTMLElement>(null)
+  useRest(feel) // the small faces rest while the section is off screen
+  const toFeel = () => feel.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   // tools slide in from the side they sit on, so the row of tiles and the page move together
   const [dir, setDir] = useState(1)
   const reduce = useReducedMotion()
   const tab = tabOf(tool), at = ORDER.indexOf(tab)
   const pick = (t: ToolKey) => { setDir((ORDER.indexOf(tabOf(t)) >= at ? 1 : -1) * (document.documentElement.dir === 'rtl' ? -1 : 1)); setTool(t); buzz('tick') }
   const show = (t: ToolKey) => { pick(resolve(t)); requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }
-  const startRoute = (r: RouteKey | null) => { setRoute(r); setStep(0); if (r) { setChoose(false); show(ROUTES[r].tools[0]) } }
+  const startRoute = (r: RouteKey | null) => { setRoute(r); setStep(0); if (r) show(ROUTES[r].tools[0]) }
   const goStep = (n: number) => { if (!route) return; const list = ROUTES[route].tools; if (n >= list.length) { setRoute(null); markShowedUp('route'); buzz('done'); return } setStep(n); show(list[n]) }
   // arriving with a tool picked, from a program step, a guide or search: go straight to it
-  useEffect(() => { if (!loc.state?.tool && !loc.state?.route) return; if (loc.state.tool) setTool(resolve(loc.state.tool)); if (loc.state.tool === 'feel') setChoose(true); const t = setTimeout(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 650); return () => clearTimeout(t) }, [loc.state?.tool, loc.key])
+  useEffect(() => { if (!loc.state?.tool && !loc.state?.route) return; if (loc.state.tool) setTool(resolve(loc.state.tool)); const t = setTimeout(() => (loc.state?.tool === 'feel' ? toFeel() : top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })), 650); return () => clearTimeout(t) }, [loc.state?.tool, loc.key])
   const came = useRef(loc.key) // a route picked from search while already here
   useEffect(() => { if (came.current === loc.key) return; came.current = loc.key; if (loc.state?.route) startRoute(loc.state.route) }, [loc.key]) // eslint-disable-line react-hooks/exhaustive-deps
   const swipe = useSwipe(() => pick(ORDER[Math.min(ORDER.length - 1, at + 1)]), () => pick(ORDER[Math.max(0, at - 1)]))
@@ -218,20 +220,9 @@ export default function Toolkit() {
         purpose="Six tools that work in minutes. No login, and anything you write stays on this device. Not sure? Start with the first one." />
       <div ref={top} className="mx-auto max-w-[84rem] scroll-mt-24 px-5">
         <ToolTiles value={tab} onPick={pick} />
-        <button type="button" onClick={() => { setChoose((c) => !c); buzz('tick') }} aria-expanded={choose} aria-controls="choose" className="tap mt-3 inline-flex items-center gap-2 rounded-full px-2 text-[0.98rem] text-accent">
-          <Ico n="question" /><span className="underline decoration-accent/40 underline-offset-4">Not sure? Start from the feeling</span>
-          <motion.span aria-hidden="true" animate={{ rotate: choose ? 180 : 0 }} transition={{ duration: 0.4, ease: EXHALE }}><ChevronDown size={17} /></motion.span>
+        <button type="button" onClick={() => { toFeel(); buzz('tick') }} className="tap mt-3 inline-flex items-center gap-2 rounded-full px-2 text-[0.98rem] text-accent">
+          <Ico n="question" /><span className="underline decoration-accent/40 underline-offset-4">Not sure? Start from the feeling</span><ArrowDown size={16} aria-hidden="true" />
         </button>
-        <AnimatePresence initial={false}>
-          {choose && (
-            <motion.div id="choose" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.55, ease: EXHALE }} className="overflow-hidden">
-              <div className="mt-3 rounded-[1.75rem] border border-line bg-surface/60 p-4 sm:p-7">
-                <Starts active={route} onStart={startRoute} />
-                <div className="mt-8"><FeelingsWheel onTool={(t) => { setChoose(false); show(t) }} /></div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
         <Guide active={route} step={step} onStart={startRoute} onStep={goStep} />
       </div>
       <section className="mx-auto max-w-[84rem] px-5 pt-9 pb-12 sm:pt-12 sm:pb-16" {...swipe}>
@@ -243,7 +234,15 @@ export default function Toolkit() {
           </motion.div>
         </AnimatePresence>
       </section>
-      <ChaiBand className="mx-auto max-w-[84rem] px-5 pb-14 sm:pb-20" />
+      <section ref={feel} aria-labelledby="feel-h" className="sf zone scroll-mt-20">
+        <div className="mx-auto max-w-[84rem] px-5 py-16 sm:py-24">
+          <h2 id="feel-h" className="max-w-[16ch] text-[2.5rem] leading-[1.05] sm:text-[3.6rem]">Not sure what you need? <span className="ital text-accent">Start from the feeling.</span></h2>
+          <p className="mt-4 max-w-[46ch] text-[1.08rem] text-balance text-muted">Tap what is happening right now, and the right tools line up for you, one after another.</p>
+          <Starts active={route} onStart={startRoute} still={!!reduce} />
+          <div className="mt-14 sm:mt-20"><FeelingsWheel onTool={show} /></div>
+        </div>
+      </section>
+      <ChaiBand className="mx-auto max-w-[84rem] px-5 pt-14 pb-14 sm:pt-20 sm:pb-20" />
       <NextRoom from="/toolkit" />
     </>
   )

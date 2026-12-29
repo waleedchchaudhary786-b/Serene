@@ -1969,3 +1969,24 @@ html.calm .nf :is(.nf-halo,.nf-hills) { animation:none } @media (prefers-reduced
 html.calm .sr :is(.sr-halo,.sr-hills) { animation:none } @media (prefers-reduced-motion:reduce) { .sr :is(.sr-halo,.sr-hills) { animation:none } }
 /* the moon, or the sun by day, on a phone: high in the open sky, clear of the words, the buttons and the hills */
 .hero-moon { position: absolute; top: calc(4.5rem + env(safe-area-inset-top)); inset-inline-end: 1.1rem; width: clamp(2.8rem, 14vw, 4rem); aspect-ratio: 1; overflow: visible; }
+
+/* ── Feelings: nine small creatures, and the section that starts from them ── */
+.ff { display:block;overflow:visible } .fw-face { filter:drop-shadow(0 14px 12px rgb(20 25 22/.2)) } .fw-name { margin-top:.1rem }
+.ff-eyes { transform-box:fill-box;transform-origin:50% 50%;animation:ff-blink 5.2s linear infinite } [data-feel=scared] .ff-eyes { animation-duration:3.4s } [data-feel=angry] .ff-eyes { animation-delay:-2s }
+@keyframes ff-blink { 0%,95%,100% { transform:none } 97.5% { transform:scaleY(.08) } }
+.ff-tear { animation:ff-tear 4.6s ease-in infinite } @keyframes ff-tear { 0% { opacity:0;transform:translateY(-3px) scale(.6) } 18% { opacity:1;transform:none } 60% { opacity:1;transform:translateY(9px) } 78%,100% { opacity:0;transform:translateY(20px) } }
+.ff-tear,.ff-sweat,.ff-puff,.ff-sprout,.ff-moon,.ff-swirl { transform-box:fill-box;transform-origin:50% 50% }
+.ff-sweat { animation:ff-sweat 3.2s ease-in infinite } @keyframes ff-sweat { 0% { opacity:0;transform:translateY(-4px) } 25% { opacity:1 } 70% { opacity:1;transform:translateY(8px) } 100% { opacity:0;transform:translateY(14px) } }
+.ff-shake { animation:ff-shake 2.6s linear infinite } .ff-fast { animation-duration:1.5s } @keyframes ff-shake { 0%,58%,100% { transform:none } 62%,74%,86% { transform:translateX(-1.300px) } 68%,80%,92% { transform:translateX(1.300px) } }
+.ff-puff { transform-origin:100% 100%;animation:ff-puff 2.8s ease-out infinite } .ff-puff2 { transform-origin:0 100%;animation-delay:-1.4s } @keyframes ff-puff { 0% { opacity:0;transform:scale(.3) } 35% { opacity:.9;transform:none } 100% { opacity:0;transform:translateY(-9px) scale(1.25) } }
+.ff-sprout { transform-origin:50% 100%;animation:ff-sway 5s ease-in-out infinite } .ff-sway { animation:ff-sway 4.4s ease-in-out infinite } @keyframes ff-sway { 0%,100% { transform:rotate(-4deg) } 50% { transform:rotate(4deg) } }
+.ff-swirl { animation:spin 5s linear infinite } .ff-beat { animation:ff-beat 1.5s ease-out infinite } @keyframes ff-beat { 0%,100% { opacity:.15 } 30% { opacity:1 } }
+.ff-moon { animation:ff-sway 7s ease-in-out infinite }
+.ff-still :is(.ff-eyes,.ff-tear,.ff-sweat,.ff-puff,.ff-sprout,.ff-swirl,.ff-beat,.ff-moon),html.calm .ff *,.ff-still * { animation:none!important } .asleep .ff * { animation-play-state:paused!important } @media (prefers-reduced-motion:reduce) { .ff * { animation:none!important } }
+.sf { overflow:clip } .sf-now { display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.5rem;margin-top:2.25rem }
+.sf-now button { display:flex;flex-direction:column;align-items:center;padding:1.1rem .6rem 1rem;border-radius:1.75rem;text-align:center;transition:background-color .4s } .sf-now button[aria-pressed=true] { background:color-mix(in oklab,var(--accent) 22%,transparent) }
+.sf-now .ff { transition:transform .5s var(--ease-spring) } .sf-t { margin-top:.55rem;font-size:1.35rem;line-height:1.15 } .sf-w { display:flex;flex-wrap:wrap;justify-content:center;max-width:100%;margin-top:.35rem;font-size:.86rem;line-height:1.4;color:var(--muted) } .sf-w i { margin-inline:.35em;font-style:normal }
+@media (min-width:64rem) { .sf-now .ff { width:6.6rem;height:6.6rem } .sf-t { font-size:1.55rem } .sf-w { font-size:.92rem } }
+@media (hover:hover) { .sf-now button:hover { background:color-mix(in oklab,var(--ink) 6%,transparent) } .sf-now button:hover .ff { transform:translateY(-.3rem) scale(1.05) } }
+@media (max-width:47.99rem) { .sf-now { grid-template-columns:repeat(6,minmax(0,1fr));gap:.25rem } .sf-now button { grid-column:span 2;padding:.8rem .2rem } .sf-now button:nth-child(n+4) { grid-column:span 3 } .sf-t { font-size:1.12rem } .sf-w { font-size:.78rem } }
+html.urdu .sf-t { line-height:1.9 } html.urdu .sf-w { line-height:2 } html.urdu .fw-name { line-height:1.7;margin-top:-.15rem }

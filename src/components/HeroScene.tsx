@@ -37,7 +37,7 @@ export function HeroScene() {
     phone = useMedia('(max-width: 640px)'),
     touch = useMedia('(pointer: coarse)'),
     sceneY = useTransform(q, [0, 1], [0, 140]),
-    D = phone ? { cx: 800, cy: 728, r: 70, h: 230 } : { cx: 1100, cy: 320, r: 92, h: 320 }
+    D = phone ? { cx: 800, cy: 728, r: 70, h: 210 } : { cx: 1100, cy: 320, r: 92, h: 320 }
   ;useEffect(() => {
     if (reduce || !matchMedia('(pointer: fine)').matches) return
     let on = (e: PointerEvent) => {
@@ -124,6 +124,11 @@ export function HeroScene() {
           ))}
         </svg>
         {!phone && (touch ? heroSvg(sun) : sun)}
+        {/* On a phone the words and buttons cover the hills, so the moon (by day, the sun) hangs in the open sky
+            beside the heading, where nothing can hide it. */}
+        {phone && (
+          <svg viewBox={`${D.cx - D.r} ${D.cy - D.r} ${D.r * 2} ${D.r * 2}`} className="hero-moon">{disc}</svg>
+        )}
         {heroSvg(
           <Fragment>
             {night ? heroStars : heroClouds}
@@ -137,7 +142,6 @@ export function HeroScene() {
           ? heroSvg(
               HILLS.map((_, i) => (
                 <g key={i}>
-                  {phone && i === 3 && sun}
                   {heroArt[i]}
                 </g>
               )),
@@ -145,7 +149,6 @@ export function HeroScene() {
             )
           : HILLS.map((_, i) => (
               <Fragment key={i}>
-                {phone && i === 3 && sun}
                 <Layer i={i} mx={mx} my={my} scrollY={q} />
               </Fragment>
             ))}

@@ -18,6 +18,8 @@ const standalone = () =>
 export const isIOS = typeof navigator !== 'undefined' &&
   (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
 
+export const isAndroid = typeof navigator !== 'undefined' && /Android/.test(navigator.userAgent)
+
 /** Start listening, and register the offline copy. Called once at start-up. */
 export function initInstall() {
   if (typeof window === 'undefined' || isNative) return
@@ -39,12 +41,14 @@ export type InstallState = {
   canPrompt: boolean
   /** An iPhone or iPad in the browser: show the Add to Home Screen steps instead. */
   ios: boolean
+  /** An Android browser. Pages opened from Gmail and other apps never offer the prompt, so there we show the steps. */
+  android: boolean
 }
 
-let snap: InstallState = { done: false, canPrompt: false, ios: false }
+let snap: InstallState = { done: false, canPrompt: false, ios: false, android: false }
 const read = (): InstallState => {
-  const next = { done: isNative || installed || standalone(), canPrompt: !!deferred, ios: isIOS && !isNative }
-  if (next.done !== snap.done || next.canPrompt !== snap.canPrompt || next.ios !== snap.ios) snap = next
+  const next = { done: isNative || installed || standalone(), canPrompt: !!deferred, ios: isIOS && !isNative, android: isAndroid && !isNative }
+  if (next.done !== snap.done || next.canPrompt !== snap.canPrompt || next.ios !== snap.ios || next.android !== snap.android) snap = next
   return snap
 }
 

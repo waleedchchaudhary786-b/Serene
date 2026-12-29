@@ -1,5 +1,6 @@
 import { Ico } from './Ico'
 import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { ChevronDown } from 'lucide-react'
 import { buzz } from '../native'
 import { WaterEdge } from './WaterEdge'
@@ -16,13 +17,13 @@ import { HelpBand } from '../sections/HelpBand'
 import { Skyline } from '../sections/Skyline'
 
 const COLS: [string, string, [string, string, string?][]][] = [
-  ['read & regulate', 'Sections', [...NAV.map((n): [string, string] => [n.to, n.label]), ['/topics', 'Deeper guides']]],
-  ['get help', 'Get help', [
+  ['Read & regulate', 'Sections', [...NAV.map((n): [string, string] => [n.to, n.label]), ['/topics', 'Deeper guides']]],
+  ['Get help', 'Get help', [
     ['/helplines', 'Crisis helplines', 'font-semibold text-exit-ink'], ['/safe', 'I’m not safe right now', 'font-semibold text-alert'],
     ['/someone', 'Worried about someone'], ['/family', 'Talking with family'], ['/care', 'Your first visit'], ['/check', 'Mood and worry check'], ['/companion', 'Support companion'],
   ]],
-  ['your corner', 'Your corner', [['/progress', 'Your progress'], ['/mirror', 'Your mirror'], ['/sitting', 'One sitting'], ['/programs', 'Programs']]],
-  ['about serene', 'Site information', [['/evidence', 'Our sources'], ['/about', 'About & safety policy'], ['/privacy', 'Privacy policy']]],
+  ['Your corner', 'Your corner', [['/progress', 'Your progress'], ['/mirror', 'Your mirror'], ['/sitting', 'One sitting'], ['/programs', 'Programs']]],
+  ['About Serene', 'Site information', [['/evidence', 'Our sources'], ['/about', 'About & safety policy'], ['/privacy', 'Privacy policy']]],
 ]
 
 /** The logo, large: a sun rising in its arch over still water, then the name in English and Urdu. */
@@ -61,15 +62,44 @@ function Lockup() {
   )
 }
 
+/** Opens and closes one footer list without ever laying the page out twice. The page takes its final shape at once, and
+    the graphics chip then slides everything below from where it was to where it now is. The list sits in a window whose
+    edge travels with them (the window moves one way, the list inside it the other), so it is uncovered, never squeezed. */
+function slide(nav: HTMLElement, open: boolean, commit: () => void) {
+  const footer = nav.closest('footer')!, fold = nav.querySelector<HTMLElement>('.foot-fold')!, list = fold.firstElementChild as HTMLElement
+  const H = fold.offsetHeight
+  // tapped again half way: carry on from where it is
+  const shown = fold.getAnimations().length ? Math.max(0, H + new DOMMatrixReadOnly(getComputedStyle(fold).transform).m42) : open ? 0 : H
+  footer.querySelectorAll<HTMLElement>('[data-slide]').forEach((e) => e.getAnimations().forEach((a) => a.cancel()))
+  const before = nav.getBoundingClientRect().top
+  commit()
+  const jump = nav.getBoundingClientRect().top - before // near the end of the page, closing makes the page shorter than the scroll
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !nav.animate) return
+  const all = [...footer.querySelectorAll<HTMLElement>('.foot-col')]
+  const o: KeyframeAnimationOptions = { duration: Math.min(620, 340 + H * 0.7), easing: 'cubic-bezier(.32,.72,.16,1)' }
+  const move = (e: HTMLElement, a: number, b: number) => e.animate([{ transform: `translateY(${a}px)` }, { transform: `translateY(${b}px)` }], o)
+  const start = open ? shown - H : shown
+  all.slice(all.indexOf(nav) + 1).forEach((e) => move(e, start, 0))
+  move(footer.querySelector<HTMLElement>('.foot-low')!, start - jump, 0)
+  if (Math.abs(jump) > 1) move(footer.querySelector<HTMLElement>('.foot-top')!, -jump, 0)
+  if (!open) nav.dataset.closing = ''; else delete nav.dataset.closing
+  const w = move(fold, shown - H, open ? 0 : -H); move(list, H - shown, open ? 0 : H)
+  w.onfinish = () => { delete nav.dataset.closing }
+  if (open) [...list.children].forEach((li, i) => li.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0px)' }],
+    { duration: 460, delay: 70 + i * 26, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }))
+}
+
 /** One list of links. On phones only its name shows until it is tapped, because the lanterns above already lead everywhere;
     "Get help" is always open. On wider screens every list is open. */
 function FootCol({ title, name, children }: { title: string; name: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(name === 'Get help')
+  const nav = useRef<HTMLElement>(null)
+  const toggle = () => { buzz('snap'); slide(nav.current!, !open, () => flushSync(() => setOpen(!open))) }
   return (
-    <nav aria-label={name} className="foot-col" data-open={open || undefined}>
-      <button type="button" onClick={() => { setOpen((o) => !o); buzz('snap') }} aria-expanded={open} className="foot-head label sm:hidden"><span><span>{title}</span></span><ChevronDown size={18} aria-hidden="true" /></button>
+    <nav ref={nav} aria-label={name} className="foot-col" data-slide data-open={open || undefined}>
+      <button type="button" onClick={toggle} aria-expanded={open} className="foot-head sm:hidden"><span className="serif">{title}</span><span className="foot-ring"><ChevronDown size={18} aria-hidden="true" /></span></button>
       <p className="label mb-3 hidden sm:block">{title}</p>
-      <div className="foot-fold"><ul>{children}</ul></div>
+      <div className="foot-fold" data-slide><ul data-slide>{children}</ul></div>
     </nav>
   )
 }
@@ -83,7 +113,7 @@ export function Footer() {
     <footer className="zone relative mt-auto overflow-hidden">
       <LanternTrail />
       {pathname === '/' && <HelpBand />}
-      <div className="mx-auto grid max-w-[84rem] gap-x-10 gap-y-12 px-5 pt-16 pb-12 lg:grid-cols-[1.25fr_2fr] lg:pt-20">
+      <div data-slide className="foot-top mx-auto grid max-w-[84rem] gap-x-10 gap-y-12 px-5 pt-16 pb-12 lg:grid-cols-[1.25fr_2fr] lg:pt-20">
         <Reveal className="space-y-4">
           <p className="serif text-[2rem] leading-tight">{night ? 'Be gentle with yourself' : 'Go gently with yourself'} <span className="ital text-accent">{night ? 'tonight.' : 'today.'}</span></p>
           <p className="max-w-[40ch] text-[0.95rem] text-muted">Serene offers information and self-help tools. It is not a medical or emergency service. If you are in danger, call 1122.</p>
@@ -91,21 +121,22 @@ export function Footer() {
             <Link to="/companion" className="btn btn-accent no-underline">Talk to the companion →</Link>
             <button type="button" onClick={reset} className="btn btn-ghost"><Ico n="timer" size={17} />One-minute reset</button>
             <ShareSerene />
+            <InstallApp look="button" />
           </div>
         </Reveal>
         {/* four short lists instead of one long one: two across on phones, four on wide screens */}
-        <Reveal stagger={0.08} className="grid grid-cols-1 gap-x-5 sm:grid-cols-4 sm:gap-y-9">
+        <Reveal stagger={0.08} className="foot-cols grid grid-cols-1 gap-x-5 sm:grid-cols-4 sm:gap-y-9">
           {COLS.map(([title, name, links]) => (
             <FootCol key={title} title={title} name={name}>
                 {links.map(([to, t, tone]) => <li key={to}><Link to={to} className={`foot-link tap inline-flex items-center no-underline ${tone ?? 'text-ink hover:text-accent'}`}><span>{t}</span></Link></li>)}
                 {name === 'Your corner' && <>
                   <li><button type="button" onClick={space} className="foot-link tap inline-flex items-center text-start text-ink hover:text-accent"><span>Your space · settings</span></button></li>
-                  <InstallApp look="link" />
                 </>}
             </FootCol>
           ))}
         </Reveal>
       </div>
+      <div data-slide className="foot-low">
       <div className="relative border-t border-line"><Lockup /><Skyline /></div>
       {/* the water the sun rises over */}
       <WaterEdge color="color-mix(in oklab, var(--accent) 16%, var(--zone))" className="-mt-4 h-12 sm:h-16" />
@@ -114,6 +145,7 @@ export function Footer() {
           <span>Serene · for anyone, anywhere in Pakistan</span>
           <span className="flex flex-wrap gap-x-4 gap-y-1"><span>not a substitute for professional care</span><Link to="/staff" className="-my-3 inline-flex min-h-[44px] items-center text-muted underline-offset-2 hover:text-accent hover:underline">Staff sign in</Link></span>
         </p>
+      </div>
       </div>
     </footer>
   )

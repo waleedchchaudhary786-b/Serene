@@ -1,12 +1,43 @@
 {
+  "id": "/",
   "name": "Serene",
   "short_name": "Serene",
   "description": "A calm space for understanding anxiety, sleep and heavy thoughts, with grounding tools and helplines one tap away.",
   "start_url": ".",
+  "scope": ".",
   "display": "standalone",
+  "lang": "en",
+  "categories": [
+    "health",
+    "lifestyle"
+  ],
   "background_color": "#EEE4D3",
   "theme_color": "#EEE4D3",
   "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    },
     {
       "src": "icons/icon-48.webp",
       "type": "image/webp",
@@ -48,6 +79,67 @@
       "type": "image/webp",
       "sizes": "512x512",
       "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Crisis helplines",
+      "short_name": "Helplines",
+      "url": "helplines",
+      "icons": [
+        {
+          "src": "icons/icon-96.webp",
+          "sizes": "96x96",
+          "type": "image/webp"
+        }
+      ]
+    },
+    {
+      "name": "Calm toolkit",
+      "short_name": "Calm",
+      "url": "toolkit",
+      "icons": [
+        {
+          "src": "icons/icon-96.webp",
+          "sizes": "96x96",
+          "type": "image/webp"
+        }
+      ]
+    },
+    {
+      "name": "Support companion",
+      "short_name": "Companion",
+      "url": "companion",
+      "icons": [
+        {
+          "src": "icons/icon-96.webp",
+          "sizes": "96x96",
+          "type": "image/webp"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "shots/home.jpg",
+      "type": "image/jpeg",
+      "sizes": "1080x2160",
+      "form_factor": "narrow",
+      "label": "A quieter place to land"
+    },
+    {
+      "src": "shots/toolkit.jpg",
+      "type": "image/jpeg",
+      "sizes": "1080x2160",
+      "form_factor": "narrow",
+      "label": "Calm tools for right now"
+    },
+    {
+      "src": "shots/helplines.jpg",
+      "type": "image/jpeg",
+      "sizes": "1080x2160",
+      "form_factor": "narrow",
+      "label": "Helplines, one tap away"
     }
   ]
 }

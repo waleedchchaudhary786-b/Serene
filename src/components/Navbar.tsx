@@ -106,7 +106,7 @@ export function Navbar() {
     <>
       <motion.header initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1, ease: EXHALE, delay: 0.1 }}
         className="fixed inset-x-0 top-0 z-50 px-2 pt-[calc(0.5rem+env(safe-area-inset-top))] sm:px-4 sm:pt-[calc(1rem+env(safe-area-inset-top))]">
-        <nav aria-label="Main" data-tone-over={tone ?? undefined}
+        <nav aria-label="Main" data-staff={staff ? '' : undefined} data-tone-over={tone ?? undefined}
           style={!(solid || menu || loc.pathname === '/safe') && tone ? INK[tone] : undefined}
           className={`nv-bar mx-auto flex max-w-[84rem] items-center gap-1 rounded-full py-1.5 pr-1.5 pl-3 transition-[background-color,border-color,box-shadow,color] duration-500 ease-[var(--ease-exhale)] sm:pl-5
             ${solid || menu || loc.pathname === '/safe' ? 'border border-line bg-surface/82 shadow-[0_10px_40px_-18px_rgba(20,25,22,0.35)] backdrop-blur-md' : 'border border-transparent'}`}>
@@ -132,12 +132,12 @@ export function Navbar() {
             <span className="hidden sm:inline-flex"><ThemeToggle /></span>
             {/* staff who are signed in get a way back to their room from anywhere */}
             {staff && (
-              <Link to="/staff" aria-label="Staff room" title="Staff room" className="tap inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-2.5 text-[0.8rem] font-semibold text-ink no-underline transition-colors hover:border-accent hover:text-accent">
-                <ShieldCheck size={15} aria-hidden /><span className="hidden md:inline">Staff</span>
+              <Link to="/staff" aria-label="Staff room" title="Staff room" className="nv-staff tap no-underline">
+                <ShieldCheck size={18} aria-hidden /><span className="nv-staff-w">Staff</span>
               </Link>
             )}
             {/* the streak, one tap from anywhere */}
-            <Link to="/progress" aria-label={`Your progress: ${practice.streak} day streak`} className="nv-extra tap hidden items-center gap-1 rounded-full px-1.5 text-ink no-underline md:inline-flex">
+            <Link to="/progress" aria-label={`Your progress: ${practice.streak} day streak`} className="nv-extra nv-streak tap hidden items-center gap-1 rounded-full px-1.5 text-ink no-underline md:inline-flex">
               <Flame size={17} streak={practice.streak} lit={practice.litToday} pending />
               <span className="font-mono text-[0.85rem] tabular-nums">{practice.streak}</span>
             </Link>

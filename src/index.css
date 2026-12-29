@@ -1465,9 +1465,18 @@ main :is(h2,h3)[id] { scroll-margin-top:7rem }
 .nv-find { display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:1px solid var(--line);border-radius:99rem;color:var(--ink);font-size:.9rem;transition:border-color .4s var(--ease-exhale),color .4s var(--ease-exhale) }
 .nv-find:hover { border-color:var(--accent);color:var(--accent) }
 .nv-find-w { display:none }
-@media (min-width:1200px) { .nv-find { padding-inline:.9rem 1rem } .nv-find-w { display:inline } }
+@media (min-width:1280px) { .nv-find { padding-inline:.9rem 1rem } .nv-find-w { display:inline } }
 /* where the bar is tight, what the menu also holds steps aside, so nothing is ever pushed off the edge */
-@media (min-width:1024px) and (max-width:1199.98px),(min-width:640px) and (max-width:719.98px) { .nv-extra { display:none!important } }
+@media (min-width:1024px) and (max-width:1279.98px),(min-width:640px) and (max-width:719.98px) { .nv-extra { display:none!important } }
+/* the way back to the staff room: a round button like its neighbours, with its name only where there is room.
+   On phones and the narrowest laptops it lives in the menu; on small laptops the streak steps aside for it (it is in the menu too). */
+.nv-staff { display:none;align-items:center;justify-content:center;gap:.4rem;border:1px solid var(--line);border-radius:99rem;color:var(--accent);font-size:.9rem;transition:border-color .4s var(--ease-exhale),color .4s var(--ease-exhale) }
+.nv-staff:hover { border-color:var(--accent) }
+.nv-staff-w { display:none }
+@media (min-width:720px) and (max-width:1023.98px),(min-width:1072px) { .nv-staff { display:inline-flex } }
+@media (min-width:1440px) { .nv-bar[data-staff] { max-width:88rem } }
+@media (min-width:920px) and (max-width:1023.98px) { .nv-staff { padding-inline:.9rem } .nv-staff-w { display:inline } }
+@media (min-width:720px) and (max-width:819.98px),(min-width:1024px) and (max-width:1439.98px) { .nv-bar[data-staff] .nv-streak { display:none!important } }
 @media (max-width:374.98px) { .nv-bar .btn-alert { padding-inline:.7rem;gap:.35rem } }
 
 .fd-wrap { position:fixed;inset:0;z-index:75;display:flex;justify-content:center;align-items:flex-start }
@@ -1549,7 +1558,7 @@ main :is(h2,h3)[id] { scroll-margin-top:7rem }
 html.urdu .fd :is(.fd-t,.fd-s,.fd-best-s,.fd-sos-s,.fd-ans p,.fd-note) { line-height:1.95 } html.urdu .fd :is(.fd-h,.fd-best-t,.fd-sos-t) { line-height:1.75 }
 html.urdu .fd-go { min-height:4.2rem } html.urdu .fd-feel { gap:.1rem;line-height:1.8 }
 .nav-room { white-space:nowrap }
-@media (min-width:1024px) and (max-width:1199.98px) { .nav-room { padding-inline:.42rem;font-size:.88rem } .nv-bar { gap:0 } .nv-bar>span .font-urdu { display:none } }
+@media (min-width:1024px) and (max-width:1279.98px) { .nav-room { padding-inline:.42rem;font-size:.88rem } .nv-bar { gap:0 } .nv-bar>span .font-urdu { display:none } }
 @media (min-width:640px) { .fd-panel { width:min(46rem,100%) } .fd-panel .fd-feels { grid-template-columns:repeat(8,minmax(0,1fr));gap:.25rem } .fd-panel .fd-feel { font-size:.79rem } .fd-panel .fd-feel-win { width:min(100%,4.2rem) } .fd-panel .fd-safe { margin-top:1.2rem;min-height:3rem } }
 /* the companion's check-in: the face sits beside the words, and the slider has a plain disc */
 

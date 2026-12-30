@@ -31,6 +31,7 @@ import { noteVisit } from './services/resume'
 import { lightPlace } from './data/places'
 import { useLang } from './i18n/lang'
 import { applyHead } from './services/head'
+import { Grain } from './components/Grain'
 
 // Every page except Home loads on demand, so a phone has far less to parse before the first screen.
 // Once the app is idle they all load quietly in the background, so moving between rooms (and using them offline) stays instant.
@@ -115,8 +116,8 @@ export default function App() {
   return (
     <HelpCtx.Provider value={{ open: () => setHelp(true), search: () => setSearch(true), reset: () => setReset(true), space: () => setSpace(true), chai: () => setChai(true) }}>
     <MotionConfig reducedMotion={prefs.calm ? 'always' : 'user'}>
-      <div className="grain flex min-h-[100dvh] flex-col pt-[env(safe-area-inset-top)] pb-[calc(3rem+env(safe-area-inset-bottom))] lg:pb-0">
-        <SmoothScroll /><FarRest /><Intro /><Cursor />
+      <div className="flex min-h-[100dvh] flex-col pt-[env(safe-area-inset-top)] pb-[calc(3rem+env(safe-area-inset-bottom))] lg:pb-0">
+        <Grain /><SmoothScroll /><FarRest /><Intro /><Cursor />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2">Skip to content</a>
         <Navbar />
         <main id="main" className="flex flex-1 flex-col">

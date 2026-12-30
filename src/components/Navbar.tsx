@@ -145,7 +145,7 @@ export function Navbar() {
               <motion.span whileHover={{ rotate: 90 }} transition={{ duration: 0.6, ease: EXHALE }} className="inline-flex"><Settings2 size={19} /></motion.span>
             </button>
             <button type="button" onClick={open} className="btn btn-alert whitespace-nowrap px-4 sm:px-5" aria-haspopup="dialog">
-              <motion.span animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }} className="inline-flex"><LifeBuoy size={17} aria-hidden="true" /></motion.span>
+              <LifeBuoy size={17} aria-hidden="true" />
               <span className="sm:hidden">Help now</span><span className="hidden sm:inline">Need help now?</span>
             </button>
             <button type="button" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-controls="menu" aria-label={menu ? 'Close menu' : 'Open menu'}

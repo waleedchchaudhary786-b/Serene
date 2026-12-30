@@ -161,15 +161,14 @@
   .ico { display: inline-block; flex: none; vertical-align: -0.24em; } .ico-lead { margin-inline-end: 0.55em; } .label .ico { width: 1.5em; height: 1.5em; vertical-align: -0.42em; } .label .ico-lead { margin-inline-end: 0.7em; }
   .zone { background: var(--zone); border-top: 3px double var(--line); }
 
-  .grain::after {
-    content: '';
+  .grain-film {
+    will-change: transform;
     position: fixed;
     inset: -5rem;
     pointer-events: none;
     z-index: 90;
     opacity: var(--grain-opacity);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    animation: grain 9s steps(8) infinite;
   }
 
   .btn {
@@ -243,12 +242,6 @@
   .spin-slow { animation: spin 80s linear infinite; will-change: transform; }
 }
 
-@keyframes grain {
-  0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(-54px, 32px); }
-  50% { transform: translate(36px, -48px); }
-  75% { transform: translate(-18px, 48px); }
-}
 @keyframes marquee { to { transform: translateX(-50%); } }
 @keyframes mist { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
 @keyframes bird { from { transform: translateX(-10vw); } to { transform: translateX(110vw); } }
@@ -259,10 +252,8 @@
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 /* While the theme switches, nothing fades on its own: the page changes in one step and only the reveal moves. */
 html.theming, html.theming *, html.theming *::before, html.theming *::after { transition: none !important; }
-html.theming .grain::after { animation-play-state: paused; }
 
 /* Phones: the film grain stays, but still. Animating a full-screen texture costs battery and frames. */
-html.touch .grain::after { animation: none; }
 /* Grid cells and text boxes may shrink below their content's natural width. Without this a sideways scroller or a
    text box inside a card made the whole page wider than a small phone, which then showed the site zoomed out. */
 :is(.grid, [class*="grid-cols"]) > * { min-width: 0; }
@@ -272,7 +263,7 @@ html.touch input[type='range'] { min-height: 2rem; }
 /* Phones: a lighter blur behind the fixed bars, since it is redrawn on every scroll frame. */
 html.touch .backdrop-blur-xl, html.touch .backdrop-blur-md { backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2); }
 /* Low-power phones: no grain, lighter glass. */
-html.lite .grain::after { display: none; }
+html.lite .grain-film { display: none; }
 html.lite .backdrop-blur-xl, html.lite .backdrop-blur-md, html.lite .backdrop-blur { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 /* Phones: no grey flash on tap, no long-press callout on controls, no accidental double-tap zoom on buttons. */
 html.touch { -webkit-tap-highlight-color: transparent; }
@@ -1131,7 +1122,7 @@ html[dir='rtl'] .jump-row { -webkit-mask: linear-gradient(270deg, #000 86%, tran
 .nt-land { position:absolute;inset:0 0 4.6rem;z-index:-1;display:block;pointer-events:none }
 .nt-land svg { position:absolute;inset-inline:0;bottom:0;width:100%;height:13rem;display:block }
 .nt-sun { position:absolute;top:1.1rem;inset-inline-end:1.1rem;width:4.6rem;height:4.6rem;border-radius:50%;background:var(--disc);box-shadow:0 0 0 .8rem color-mix(in oklab,var(--disc-halo) 32%,transparent),0 0 0 1.7rem color-mix(in oklab,var(--disc-halo) 16%,transparent) }
-.nt-star { position:absolute;width:2.5px;height:2.5px;border-radius:50%;background:var(--star);animation:4s ease-in-out infinite g-twinkle }
+.nt-star { position:absolute;width:2.5px;height:2.5px;border-radius:50%;background:var(--star);opacity:.6 }
 .nt-paper { width:calc(100% - 2.5rem);max-width:34rem;margin:2.75rem auto 3rem;padding:1.4rem 1.4rem 1.7rem 2.7rem;border-radius:.5rem 1.6rem .5rem .5rem;background:linear-gradient(90deg,#0000 1.7rem,#d98a7a66 1.7rem 1.78rem,#0000 1.78rem),#fbf5e8 }
 .nt-paper[dir=rtl] { padding:1.4rem 2.7rem 1.7rem 1.4rem;border-radius:1.6rem .5rem .5rem;background:linear-gradient(270deg,#0000 1.7rem,#d98a7a66 1.7rem 1.78rem,#0000 1.78rem),#fbf5e8 }
 .nt-top { display:flex;align-items:flex-start;justify-content:space-between;gap:1rem }
@@ -1193,22 +1184,24 @@ html.calm :is(.os-star,.os-flame) { animation:none }
 .nv-sky[data-on] { opacity:1;visibility:visible;transition:opacity .7s var(--ease-exhale),visibility 0s }
 .nv-land { position:absolute;inset:0;overflow:hidden;border-radius:999px }
 .nv-land svg { will-change:transform;position:absolute;bottom:0;left:-15%;width:130%;max-width:none;display:block }
-.nv-far { height:1.15rem;fill:color-mix(in oklab,var(--accent) 17%,transparent) }
-.nv-near { height:.8rem;fill:color-mix(in oklab,var(--accent) 30%,transparent) }
-.nv-star { position:absolute;width:2px;height:2px;border-radius:50%;background:var(--star);animation:4s ease-in-out infinite g-twinkle }
-.nv-sky:not([data-on]) :is(.nv-star,.nv-eyes) { animation-play-state:paused }
+.nv-near { height:1rem;fill:color-mix(in oklab,var(--accent) 26%,transparent) }
+.nv-star { position:absolute;width:2px;height:2px;border-radius:50%;background:var(--star);opacity:.6 }
+.nv-sky:not([data-on]) .nv-eyes { animation-play-state:paused }
 [data-serene=day] .nv-star { display:none }
 .nv-rim { position:absolute;top:100%;inset-inline:1.9rem;height:0 }
 .nv-thread { will-change:transform;position:absolute;inset-inline:0;top:-1.5px;height:2px;border-radius:2px;background:var(--glow);transform:scaleX(0);transform-origin:0 50% }
 html[dir=rtl] .nv-thread { transform-origin:100% 50% }
 .nv-lamp { position:absolute;top:-1px;width:.95rem;height:1.62rem;margin-inline-start:-.475rem;transform:scaleY(0);transform-origin:50% 0;transition:transform .3s var(--ease-exhale) }
 .nv-sky[data-on] .nv-lamp { transform:none;transition:transform .8s var(--ease-spring) calc(.15s + var(--i)*.09s) }
-.nv-lamp svg { will-change:transform;display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 0 }
+.nv-lamp svg { position:relative;display:block;width:100%;height:100%;overflow:visible }
+/* the glow of a lit lantern is painted once, not a live blur */
+.nv-lamp::before { content:'';position:absolute;inset:-.1rem -.42rem;border-radius:50%;background:radial-gradient(closest-side,#f0a86080,#f0a86033 55%,transparent);opacity:0;transition:opacity .6s }
+.nv-lamp.is-on::before { opacity:1 }
 .nv-cord { fill:none;stroke:color-mix(in oklab,var(--ink) 55%,var(--surface));stroke-width:1px;stroke-linecap:round }
 .nv-cap { fill:color-mix(in oklab,var(--ink) 55%,var(--surface)) }
-.nv-paper { fill:var(--surface);stroke:color-mix(in oklab,var(--ink) 40%,var(--surface));stroke-width:.9px;transition:fill .6s,stroke .6s,filter .6s }
+.nv-paper { fill:var(--surface);stroke:color-mix(in oklab,var(--ink) 40%,var(--surface));stroke-width:.9px;transition:fill .6s,stroke .6s }
 .nv-flame { fill:#fffaf0;opacity:0;transform-origin:7px 15px;transform:scale(.2);transition:opacity .5s,transform .7s var(--ease-spring) }
-.nv-lamp.is-on .nv-paper { fill:#f0a860;stroke:#b96a35;filter:drop-shadow(0 0 4px #f0a860b3) }
+.nv-lamp.is-on .nv-paper { fill:#f0a860;stroke:#b96a35 }
 .nv-lamp.is-on .nv-flame { opacity:1;transform:none }
 .nv-run { position:absolute;top:0;inset-inline:0;height:0;will-change:transform }
 .nv-ball { position:absolute;top:-1rem;inset-inline-start:-1rem;width:2rem;height:2rem;max-width:none;overflow:visible }
@@ -1227,7 +1220,7 @@ html.kbd .nav-idle:focus-visible { background-position:50% 1.35rem }
   .nv-ball { top:-.85rem;inset-inline-start:-.85rem;width:1.7rem;height:1.7rem }
 }
 @media (prefers-reduced-motion:reduce) {
-  .nv-eyes,.nv-star { animation:none!important }
+  .nv-eyes { animation:none!important }
 }
 .mh-now { display:flex;flex-wrap:wrap;align-items:center;gap:1rem;padding:1rem;border:1px solid color-mix(in oklab,var(--alert) 30%,var(--line));border-radius:1.75rem;background:color-mix(in oklab,var(--alert) 8%,var(--surface)) }
 .mh-safe { display:flex;flex:1 1 17rem;align-items:center;gap:.9rem;min-width:0;min-height:44px;color:var(--alert) }
@@ -1479,6 +1472,8 @@ html:not(.urdu) .pv-top h2{line-height:1.12}
 
 /* ---------- search: the window, the menu's own box, and the button in the bar ---------- */
 main :is(h2,h3)[id] { scroll-margin-top:7rem }
+/* the streak flame rests in the navbar and flickers when pointed at */
+.nv-streak:not(:hover,:focus-visible) :is(.flame-l,.flame-glow,.flame-pending) { animation:none }
 .nv-find { display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:1px solid var(--line);border-radius:99rem;color:var(--ink);font-size:.9rem;transition:border-color .4s var(--ease-exhale),color .4s var(--ease-exhale) }
 .nv-find:hover { border-color:var(--accent);color:var(--accent) }
 .nv-find-w { display:none }

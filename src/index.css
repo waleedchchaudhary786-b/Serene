@@ -326,6 +326,9 @@ html { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--accent)
 .zone ::-webkit-scrollbar-track, dialog ::-webkit-scrollbar-track { background: var(--zone); }
 .zone ::-webkit-scrollbar-thumb, dialog ::-webkit-scrollbar-thumb { border-color: var(--zone); }
 
+@font-face { font-family: 'Nastaliq Title'; font-display: swap; font-weight: 400; size-adjust: 68%; src: url('@fontsource/noto-nastaliq-urdu/files/noto-nastaliq-urdu-arabic-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Nastaliq Head'; font-display: swap; font-weight: 400; size-adjust: 80%; src: url('@fontsource/noto-nastaliq-urdu/files/noto-nastaliq-urdu-arabic-400-normal.woff2') format('woff2'); }
+
 /* small handwritten notes, like pencil in the margin */
 .hand { font-family: var(--font-hand); font-weight: 500; line-height: 1.05; letter-spacing: 0.01em; }
 
@@ -336,6 +339,10 @@ html.urdu body { line-height: 2.05; }
 html.urdu :is(h1, h2, h3, h4, .serif, p, li, button, a, span) { letter-spacing: 0 !important; }
 html.urdu :is(h1, h2, h3, h4, .serif) { line-height: 1.8 !important; }
 html.urdu :is([class*="leading-none"], [class*="leading-tight"], [class*="leading-snug"]) { line-height: 1.75 !important; }
+/* Titles: Nastaliq letters stand far taller than Latin ones at the same size, so Urdu titles use a smaller cut of the same font
+   file. Only the Urdu letters shrink; an English name or a number inside the title keeps its size. The lines close up to match. */
+html.urdu.urdu.urdu body h1 { --font-serif: 'Fraunces Variable', 'Nastaliq Title', Georgia, serif; font-family: var(--font-serif); line-height: 1.34 !important; padding-inline-start: 0.1em; text-wrap: balance; }
+html.urdu body :is(h2, h3, h4, .serif):is([class*="text-[2"], [class*="text-[3"], [class*="text-[4"], [class*="text-[5"], [class*="text-[6"], [class*="text-[7"], [class*="text-[8"], [class*="text-[9"]) { --font-serif: 'Fraunces Variable', 'Nastaliq Head', Georgia, serif; font-family: var(--font-serif); line-height: 1.5 !important; }
 html.urdu :is(.ital, em, i) { font-style: normal; }
 html.urdu :is(.label, .font-mono, [class*="uppercase"]) { text-transform: none; }
 html.urdu .label { font-size: 0.82rem; }
@@ -1992,3 +1999,14 @@ html.urdu .sf-t { line-height:1.9 } html.urdu .sf-w { line-height:2 } html.urdu 
 .qa-group { display: grid; gap: 1.5rem; padding-block: 3rem; border-bottom: 1px solid var(--line); }
 .qa-group:last-of-type { border-bottom: 0; }
 @media (min-width: 1024px) { .qa-group { grid-template-columns: 15rem 1fr; gap: 3.5rem; padding-block: 4.5rem; } }
+
+/* ── English ⇄ Urdu: a wave of colour crosses the page in the direction the new language is read, and its name writes itself ── */
+.lsw { position:fixed;inset:0;z-index:2147483000;overflow:clip;pointer-events:auto;direction:ltr }
+.lsw-sheet { position:absolute;inset:0 -1px;background:#2f5d50;transform:translate3d(130%,0,0);will-change:transform }
+.lsw-sheet::before,.lsw-sheet::after { content:'';position:absolute;top:-15%;bottom:-15%;width:26vmax;border-radius:50%;background:inherit }
+.lsw-sheet::before { left:-13vmax } .lsw-sheet::after { right:-13vmax }
+.lsw-word { position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:1.1rem;color:#f4ecdf;opacity:0 }
+.lsw-word b { font:400 clamp(3.4rem,9vw,5.6rem)/1.1 var(--font-serif);padding:.1em .3em .2em }
+.lsw-word[lang=ur] b { font:400 clamp(3rem,8vw,5rem)/1.9 var(--font-urdu);padding:0 .35em .1em }
+.lsw-line { width:7.5rem;height:3px;border-radius:3px;background:#e9b48c }
+[data-serene=night] .lsw-sheet { background:#1d3a33 }

@@ -1,5 +1,12 @@
 {
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/ur/staff",
+      "destination": "/staff",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

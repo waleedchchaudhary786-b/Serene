@@ -9,7 +9,7 @@ import { local } from '../services/store'
 /* The newest update the owners posted from /staff, shown once as a small note under the navbar.
    Closing it (or opening its link) hides that update for good on this device. Never on the crisis or staff pages. */
 type Update = { id: string; title: string; body: string; link: string | null }
-const HIDE = new Set(['/safe', '/staff', '/understand/suicidal-thoughts'])
+const HIDE = new Set(['/safe', '/staff', '/understand/suicidal-thoughts', '/articles/friend-talking-about-suicide', '/articles/panic-attack-or-heart-attack'])
 
 export function WhatsNew() {
   const { pathname } = useLocation()

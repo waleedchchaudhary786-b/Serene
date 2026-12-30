@@ -43,7 +43,7 @@ const pages = {
   Companion: () => import('./pages/Companion'), Evidence: () => import('./pages/Evidence'),
   Safe: () => import('./pages/Safe'), Someone: () => import('./pages/Someone'),
   Check: () => import('./pages/Check'), Family: () => import('./pages/Family'), Progress: () => import('./pages/Progress'),
-  Topics: () => import('./pages/Topics'), Questions: () => import('./pages/Questions'), Care: () => import('./pages/Care'),
+  Topics: () => import('./pages/Topics'), Questions: () => import('./pages/Questions'), Articles: () => import('./pages/Articles'), Care: () => import('./pages/Care'),
   Sitting: () => import('./pages/Sitting'), Mirror: () => import('./pages/Mirror'), Programs: () => import('./pages/Programs'),
 }
 const Helplines = lazy(pages.Helplines), About = lazy(pages.About), Privacy = lazy(pages.Privacy), NotFound = lazy(pages.NotFound)
@@ -57,7 +57,7 @@ const Reset = lazy(() => loadReset().then((m) => ({ default: m.Reset })))
 const Chai = lazy(() => loadChai().then((m) => ({ default: m.Chai })))
 const YourSpace = lazy(() => loadSpace().then((m) => ({ default: m.YourSpace })))
 const Staff = lazy(pages.Staff), Progress = lazy(pages.Progress), Mirror = lazy(pages.Mirror), Programs = lazy(pages.Programs)
-const Sitting = lazy(pages.Sitting), Topics = lazy(pages.Topics), Questions = lazy(pages.Questions), Care = lazy(pages.Care)
+const Sitting = lazy(pages.Sitting), Topics = lazy(pages.Topics), Questions = lazy(pages.Questions), Articles = lazy(pages.Articles), Care = lazy(pages.Care)
 const Safe = lazy(pages.Safe), Someone = lazy(pages.Someone), Check = lazy(pages.Check), Family = lazy(pages.Family)
 
 function prefetchAll() {
@@ -135,6 +135,8 @@ export default function App() {
               <Route path="/family" element={<PageTransition><Family /></PageTransition>} />
               <Route path="/understand/:guide" element={<PageTransition><Understand /></PageTransition>} />
               <Route path="/questions" element={<PageTransition><Questions /></PageTransition>} />
+              <Route path="/articles" element={<PageTransition><Articles /></PageTransition>} />
+              <Route path="/articles/:id" element={<PageTransition><Articles /></PageTransition>} />
               <Route path="/topics" element={<PageTransition><Topics /></PageTransition>} />
               <Route path="/topics/:id" element={<PageTransition><Topics /></PageTransition>} />
               <Route path="/care" element={<PageTransition><Care /></PageTransition>} />

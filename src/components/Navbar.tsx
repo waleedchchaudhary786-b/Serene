@@ -28,7 +28,7 @@ const FindResults = lazy(loadFind)
 const ROOM_NOTE: Record<string, string> = {
   '/understand': 'Plain guides to heavy thoughts, low mood, anxiety and sleep.', '/loop': 'See how stress, worry and bad nights feed each other.',
   '/toolkit': 'Six tools that work in minutes.', '/lifestyle': 'Small habits for however much energy you have.',
-  '/community': 'Lanterns from people who get it.', '/topics': 'Grief, OCD, homesickness, addiction and more.',
+  '/community': 'Lanterns from people who get it.', '/topics': 'Grief, OCD, homesickness, addiction and more.', '/articles': 'Ten short reads for the questions people carry quietly.',
 }
 const HELP: [string, string, string, string?][] = [
   ['/safe', 'I’m not safe right now', 'One calm page with everything you need', 'text-alert'], ['/helplines', 'Crisis helplines', 'Free, confidential support', 'text-exit-ink'],
@@ -45,7 +45,7 @@ const INK = {
 } as unknown as Record<'dark' | 'light', React.CSSProperties>
 
 /** A small unlit lantern beside anything in the menu they have not opened yet. */
-const New = ({ to, seen }: { to: string; seen: string[] }) => seen.includes(to) ? null : <span className="menu-new" role="img" aria-label="not opened yet" />
+const New = ({ to, seen }: { to: string; seen: string[] }) => seen.includes(to) || to === '/articles' ? null : <span className="menu-new" role="img" aria-label="not opened yet" />
 
 export function Navbar() {
   const seen = useSeen()
@@ -180,7 +180,7 @@ export function Navbar() {
             {finding && <div className="menu-found"><Suspense fallback={null}><FindResults q={q} setQ={setQ} input={find} onDone={() => setMenu(false)} wide /></Suspense></div>}
             <motion.div className="mb-2 flex sm:hidden" variants={{ shut: { opacity: 0, transition: { duration: 0.15 } }, open: { opacity: 1, transition: { delay: 0.25, duration: 0.5 } } }}><LangToggle wide /></motion.div>
             <ul className="menu-rooms">
-              {[...NAV, { to: '/topics', label: 'Deeper guides' }].map((n, i) => (
+              {[...NAV, { to: '/topics', label: 'Deeper guides' }, { to: '/articles', label: 'Articles' }].map((n, i) => (
                 <motion.li key={n.to} variants={{ shut: { opacity: 0, y: 18, transition: { duration: 0.15 } }, open: { opacity: 1, y: 0, transition: { delay: 0.3 + i * 0.07, duration: 0.7, ease: EXHALE } } }}
                   className="border-b border-line">
                   <NavLink to={n.to} onClick={() => setMenu(false)} className={({ isActive }) => `flex items-baseline gap-4 py-3 no-underline ${isActive ? 'text-accent' : 'text-ink'}`}>

@@ -23,7 +23,7 @@ export function KiranNote({ chatOpen }: { chatOpen: boolean }) {
   const [note, setNote] = useState<Note | null>(null)
 
   useEffect(() => {
-    if (QUIET.includes(pathname) || chatOpen) return
+    if (QUIET.includes(pathname) || pathname.startsWith('/articles/') || chatOpen) return
     let said = false
     try { said = !!sessionStorage.getItem(SESSION) } catch { /* private mode */ }
     if (said) return

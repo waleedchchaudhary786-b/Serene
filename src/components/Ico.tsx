@@ -67,6 +67,6 @@ export function Ico({ n, size = '1.2em', lead = false, className = '', stroke = 
 
 /** The icon of each place, by its address. */
 export const PLACE_ICON: Record<string, IcoName> = {
-  '/understand': 'mind', '/loop': 'cycle', '/toolkit': 'lotus', '/lifestyle': 'sprout', '/community': 'people', '/companion': 'kiran', '/topics': 'book', '/sitting': 'quarter', '/programs': 'calendar', '/check': 'checkin',
+  '/understand': 'mind', '/loop': 'cycle', '/toolkit': 'lotus', '/lifestyle': 'sprout', '/community': 'people', '/companion': 'kiran', '/topics': 'book', '/articles': 'write', '/sitting': 'quarter', '/programs': 'calendar', '/check': 'checkin',
   '/family': 'family', '/someone': 'support', '/care': 'care', '/helplines': 'call', '/mirror': 'mirror', '/progress': 'pot', '/safe': 'help', '/evidence': 'sources', '/about': 'info', '/privacy': 'lock',
 }

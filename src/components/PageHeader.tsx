@@ -9,7 +9,7 @@ import { useTheme } from '../theme/ThemeProvider'
 import { WaterEdge } from './WaterEdge'
 
 /* The page wears the colour its card has; the three information pages, which have no card, wear quiet house colours. */
-const QUIET: Partial<Record<PageArtKind, [string, string]>> = { evidence: ['#4e7565', '#f3ecdf'], about: ['#2f5d50', '#f3ecdf'], privacy: ['#3f3a34', '#f5ecdc'], questions: ['#2d4a63', '#eef2ec'] }
+const QUIET: Partial<Record<PageArtKind, [string, string]>> = { evidence: ['#4e7565', '#f3ecdf'], about: ['#2f5d50', '#f3ecdf'], privacy: ['#3f3a34', '#f5ecdc'], questions: ['#2d4a63', '#eef2ec'], articles: ['#7b4a34', '#fff1e2'] }
 const dress = (art?: PageArtKind): [string, string] => { const p = PLACES.find((x) => x.to === `/${art}`); return p ? [p.bg, p.fg] : (art && QUIET[art]) || ['#2f5d50', '#f3ecdf'] }
 /* the two pale pages turn down their light at night, so opening one in the dark does not dazzle */
 const AFTER_DARK: Partial<Record<PageArtKind, [string, string]>> = { family: ['#6a4430', '#fbe9d8'], progress: ['#34513f', '#ecf1e4'] }

@@ -5,6 +5,7 @@ import { HELPLINES } from '../data/helplines'
 import { CITIES, SERVICES } from '../data/services'
 import { ALL_FAQ, type Faq } from '../data/faq'
 import { PLACES } from '../data/places'
+import { ARTICLES } from '../data/articles'
 import { TOPICS } from '../data/topics'
 import { PROGRAMS } from '../data/programs'
 import { SPACES } from './forum'
@@ -17,6 +18,19 @@ export type Kind = 'guide' | 'tool' | 'help' | 'answer' | 'near' | 'page'
 export type Entry = {
   t: string; sub: string; g: IcoName; to?: string; state?: object; href?: string; kw?: string; act?: 'reset' | 'space' | 'chai'
   k?: Kind; c?: string; w?: number; call?: string; tel?: string; city?: string; line?: string; faq?: Faq
+}
+/** Each article's small drawing, and the words people might type for it. */
+const ARTICLE_LOOK: Record<string, [Entry['g'], string]> = {
+  'panic-attack-or-heart-attack': ['spiral', 'chest pain heart attack panic seene dard dil 1122 ambulance'],
+  'ghabrahat-at-night': ['asleep', 'ghabrahat night 3am wake sleep raat'],
+  'waswas-or-ocd': ['cycle', 'waswas waswasa ocd wudu repeating checking'],
+  'night-before-board-exam': ['shoulders', 'exam board paper study matric fsc imtihan'],
+  'failed-fsc-or-a-levels': ['tunnel', 'fail failed result fsc a levels marks supply'],
+  'hostel-mental-health-guide': ['roots', 'hostel homesick university alone ghar'],
+  'therapy-cost-pakistan': ['jar', 'therapy cost fee price cheap free therapist'],
+  'verify-psychologist-pakistan': ['mirror', 'verify fake psychologist licence licensed registration pmdc'],
+  'depression-and-imaan': ['beads', 'depression faith imaan iman prayer namaz islam religion'],
+  'friend-talking-about-suicide': ['hope', 'friend suicide suicidal die dost khudkushi worried'],
 }
 export const INDEX: Entry[] = [
   { t: 'Understand', sub: 'Guides to suicidal thoughts, low mood, anxiety and insomnia', g: 'mind', to: '/understand' },
@@ -53,6 +67,8 @@ export const INDEX: Entry[] = [
   { t: 'Hope box', sub: 'Your mirror · reasons, people and memories', g: 'hope', to: '/mirror#hope', kw: 'reasons live hope' },
   { t: 'One sitting', sub: 'Fifteen quiet minutes to feel a little lighter, and one small plan', g: 'quarter', to: '/sitting', kw: 'low mood fifteen minutes plan single session motivation stuck' },
   { t: 'Your first visit', sub: 'Who does what, questions to ask, and a note to take', g: 'care', to: '/care', kw: 'therapist psychiatrist psychologist doctor appointment first session what to say register pmdc fee note' },
+  { t: 'Articles', sub: 'Ten short reads for the questions people carry quietly', g: 'write', to: '/articles', kw: 'article articles read blog mazmoon' },
+  ...ARTICLES.map((a) => ({ t: a.t[0], sub: `Article · ${a.r[0]}`, g: ARTICLE_LOOK[a.id][0], to: `/articles/${a.id}`, c: a.bg, kw: ARTICLE_LOOK[a.id][1], w: 0.9 })),
   { t: 'Deeper guides', sub: 'Grief, trauma, OCD, anger, voices, caring for someone and more', g: 'book', to: '/topics', kw: 'topics guides more' },
   { t: 'Grief and loss', sub: 'Deeper guide · when someone, or something, is gone', g: 'loss', to: '/topics/grief', kw: 'death died bereavement breakup loss miss ghum' },
   { t: 'After something frightening', sub: 'Deeper guide · flashbacks, nightmares, being on guard', g: 'shock', to: '/topics/trauma', kw: 'trauma ptsd flashback nightmare accident assault abuse flood violence' },
@@ -100,7 +116,7 @@ export const INDEX: Entry[] = [
 /* ---- what kind, and which colour: every result wears the colour of the page it opens ---- */
 const base = (p: string) => '/' + (p.split(/[/#]/)[1] ?? '')
 const TOOLS = new Set(['/toolkit', '/lifestyle', '/sitting', '/programs', '/check', '/mirror'])
-const GUIDES = new Set(['/understand', '/topics', '/loop', '/family', '/someone', '/care'])
+const GUIDES = new Set(['/understand', '/articles', '/topics', '/loop', '/family', '/someone', '/care'])
 export const kindOf = (e: Entry): Kind => e.k ?? (e.faq ? 'answer' : e.act && e.act !== 'space' ? 'tool' : !e.to ? 'page' : e.to === '/safe' || base(e.to) === '/helplines' ? 'help' : TOOLS.has(base(e.to)) ? 'tool' : GUIDES.has(base(e.to)) ? 'guide' : 'page')
 export function colourOf(e: Entry): string {
   if (e.c) return e.c

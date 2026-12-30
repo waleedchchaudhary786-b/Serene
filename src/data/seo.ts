@@ -1,16 +1,31 @@
 /* How each page introduces itself in search results and link previews, in English and Urdu.
    Read by services/head.ts while someone moves around the site, and by tools/seo/prerender.mjs, which writes a real page
    for every address at build time. Keep titles under about 60 characters and descriptions under about 155. */
+import { ARTICLES } from './articles'
+
 export const SITE = 'https://serenepk.com'
 /** Change this when the words on the site change in a way worth a fresh look from search engines. */
 export const UPDATED = '2026-12-30'
 
 export type Words = [title: string, description: string]
-export type Page = { path: string; en: Words; ur: Words; /** kept out of search: private, or empty for a stranger */ hide?: true; /** what a health page is about */ about?: string; crumb?: string }
+export type Page = { path: string; en: Words; ur: Words; /** kept out of search: private, or empty for a stranger */ hide?: true; /** what a health page is about */ about?: string; crumb?: string; /** drawn once per language, because its words come in both */ article?: true }
 
 const HOME: Page = { path: '/', en: ['Serene · Free mental health support in Pakistan', 'Free, private help with anxiety, depression and sleep, in English and Urdu. Guides, calming tools and helplines in Pakistan. No login needed.'], ur: ['پُرسکون · پاکستان میں ذہنی صحت کی مفت مدد', 'گھبراہٹ، اداسی اور نیند کے مسائل میں مفت اور نجی مدد، اردو اور انگریزی میں۔ آسان رہنما، سکون کی مشقیں اور پاکستان کی ہیلپ لائنز۔ لاگ اِن کی ضرورت نہیں۔'] }
 
+/** Titles as people would type them, where the article's own title is less direct. */
+const TYPED: Record<string, [string, string]> = {
+  'ghabrahat-at-night': ['Ghabrahat at night: what to do at 3 AM', 'رات کی گھبراہٹ: رات تین بجے کیا کریں'],
+  'waswas-or-ocd': ['Waswas or OCD? Understanding the difference', 'وسوسہ یا او سی ڈی؟ فرق کو سمجھنا'],
+  'failed-fsc-or-a-levels': ['Failed FSc or A Levels? What to do now', 'ایف ایس سی یا اے لیولز میں فیل؟ اب کیا کریں'],
+  'hostel-mental-health-guide': ['Hostel life: a mental health guide for students', 'ہاسٹل کی زندگی: طلبہ کے لیے ذہنی صحت کی رہنمائی'],
+  'verify-psychologist-pakistan': ['How to verify a psychologist in Pakistan', 'پاکستان میں ماہرِ نفسیات کی تصدیق کیسے کریں'],
+  'friend-talking-about-suicide': ['A friend is talking about suicide: how to help', 'دوست خودکشی کی بات کرے تو مدد کیسے کریں'],
+}
+const ABOUT: Record<string, string> = { 'panic-attack-or-heart-attack': 'Panic attack', 'ghabrahat-at-night': 'Anxiety', 'waswas-or-ocd': 'Obsessive-compulsive disorder', 'depression-and-imaan': 'Depression', 'friend-talking-about-suicide': 'Suicidal ideation' }
+
 export const PAGES: Page[] = [
+  { path: '/articles', crumb: 'Articles', en: ['Mental health articles in English and Urdu · Serene', 'Ten short articles for Pakistan: panic or heart attack, ghabrahat at night, waswas or OCD, board exams, therapy cost and more, with sources.'], ur: ['ذہنی صحت کے مضامین، اردو اور انگریزی میں · پُرسکون', 'پاکستان کے لیے دس مختصر مضامین: پینک یا دل کا دورہ، رات کی گھبراہٹ، وسوسہ یا او سی ڈی، بورڈ کے امتحان، تھراپی کا خرچ اور مزید، حوالوں کے ساتھ۔'] },
+  ...ARTICLES.map((a): Page => ({ path: `/articles/${a.id}`, crumb: a.t[0], about: ABOUT[a.id], article: true, en: [`${TYPED[a.id]?.[0] ?? a.t[0]} · Serene`, `${a.r[0].replace(/[.?]?$/, (m) => m || '.')} ${a.s[0]} In English and Urdu, with sources.`], ur: [`${TYPED[a.id]?.[1] ?? a.t[1]} · پُرسکون`, `${a.r[1].replace(/[۔؟]?$/, (m) => m || '۔')} ${a.s[1]} حوالوں کے ساتھ۔`] })),
   HOME,
   { path: '/understand', en: ['Anxiety, depression and insomnia guides · Serene', 'Plain guides to anxiety, depression, insomnia and suicidal thoughts, written for Pakistan in English and Urdu. Every claim links to its source.'], ur: ['گھبراہٹ، ڈپریشن اور نیند کے رہنما · پُرسکون', 'گھبراہٹ، ڈپریشن، بے خوابی اور خودکشی کے خیالات پر آسان رہنما، اردو اور انگریزی میں۔ ہر بات کا ماخذ ساتھ دیا گیا ہے۔'] },
   { path: '/understand/anxiety', crumb: 'Anxiety', about: 'Anxiety', en: ['Anxiety (ghabrahat): symptoms and what helps · Serene', 'What anxiety and panic attacks feel like in the body and mind, why ghabrahat happens, and what calms it. In English and Urdu, with NHS sources.'], ur: ['گھبراہٹ اور بے چینی: علامات اور حل · پُرسکون', 'اینگزائٹی اور پینک اٹیک جسم اور ذہن میں کیسے محسوس ہوتے ہیں، گھبراہٹ کیوں ہوتی ہے، اور کس چیز سے سکون ملتا ہے۔ مستند ذرائع کے ساتھ۔'] },

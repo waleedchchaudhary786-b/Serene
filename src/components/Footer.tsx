@@ -17,7 +17,7 @@ import { HelpBand } from '../sections/HelpBand'
 import { Skyline } from '../sections/Skyline'
 
 const COLS: [string, string, [string, string, string?][]][] = [
-  ['Read & regulate', 'Sections', [...NAV.map((n): [string, string] => [n.to, n.label]), ['/topics', 'Deeper guides'], ['/questions', 'Questions people ask']]],
+  ['Read & regulate', 'Sections', [...NAV.map((n): [string, string] => [n.to, n.label]), ['/topics', 'Deeper guides'], ['/articles', 'Articles'], ['/questions', 'Questions people ask']]],
   ['Get help', 'Get help', [
     ['/helplines', 'Crisis helplines', 'font-semibold text-exit-ink'], ['/safe', 'I’m not safe right now', 'font-semibold text-alert'],
     ['/someone', 'Worried about someone'], ['/family', 'Talking with family'], ['/care', 'Your first visit'], ['/check', 'Mood and worry check'], ['/companion', 'Support companion'],

@@ -3,7 +3,7 @@ import { EXHALE, useTurns } from '../utils/motion'
 
 /* A small living drawing for each of the quieter pages, the same family as the room drawings: one idea per page,
    slow movement, still when it is off screen or when motion is turned down. */
-export type PageArtKind = 'helplines' | 'evidence' | 'about' | 'privacy' | 'check' | 'someone' | 'family' | 'mirror' | 'programs' | 'progress' | 'care' | 'topics' | 'sitting' | 'questions'
+export type PageArtKind = 'helplines' | 'evidence' | 'about' | 'privacy' | 'check' | 'someone' | 'family' | 'mirror' | 'programs' | 'progress' | 'care' | 'topics' | 'sitting' | 'questions' | 'articles'
 
 const A = 'var(--accent)', G = 'var(--glow)', P = 'var(--peach)', D = 'var(--disc)', S = 'var(--surface)', I = 'var(--ink)'
 const ease = 'easeInOut' as const
@@ -22,6 +22,20 @@ export function PageArt({ kind }: { kind: PageArtKind }) {
 const draw = (delay = 0, d = 1.4) => ({ initial: { pathLength: 0 }, animate: { pathLength: 1 }, transition: { duration: d, delay, ease: EXHALE } })
 
 const ART: Record<PageArtKind, (l: boolean) => React.ReactNode> = {
+  // an open book under a lamp, one page lifting as if someone has just begun to read
+  articles: (l) => (
+    <>
+      <motion.path d="M74 34 H146 L196 160 H24Z" fill={G} animate={l ? { opacity: [0.16, 0.3, 0.16] } : { opacity: 0.22 }} transition={loop(7)} />
+      <path d="M110 0 V18" stroke={I} strokeWidth="4" strokeLinecap="round" opacity=".5" /><path d="M86 18 H134 L148 44 H72Z" fill={A} /><circle cx="110" cy="48" r="9" fill={G} />
+      <motion.g initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease: EXHALE }}>
+        <path d="M110 188 C86 170 50 168 20 176 V112 C50 104 86 106 110 124Z" fill={S} /><path d="M110 188 C134 170 170 168 200 176 V112 C170 104 134 106 110 124Z" fill={S} />
+        <path d="M34 126 C54 121 78 124 96 133 M34 140 C54 135 78 138 96 147 M34 154 C50 150 66 151 80 156" fill="none" stroke={A} strokeWidth="4" strokeLinecap="round" opacity=".45" />
+        <path d="M140 152 a22 22 0 0 1 44 -4Z" fill={P} /><path d="M128 156 C146 146 170 144 188 150" fill="none" stroke={A} strokeWidth="4" strokeLinecap="round" opacity=".6" />
+        <motion.path d="M110 124 C122 112 142 104 164 102 V164 C142 166 122 174 110 188Z" fill={S} stroke={A} strokeWidth="1.5" strokeOpacity=".35" animate={l ? { scaleX: [1, 0.45, 1], opacity: [0.95, 0.8, 0.95] } : {}} transition={loop(8, 1)} style={{ transformBox: 'view-box' as const, transformOrigin: '110px 150px' }} />
+        <path d="M110 188 V124 M14 184 C48 174 88 176 110 194 C132 176 172 174 206 184" fill="none" stroke={I} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" opacity=".7" />
+      </motion.g>
+    </>
+  ),
   // a question goes up as a cloud, and the answer comes back with a small light inside it
   questions: (l) => (
     <>

@@ -65,6 +65,7 @@ function facts(p, lang, h1) {
     const trail = [['/', NAME[lang]], ...parts.map((_, i) => { const at = '/' + parts.slice(0, i + 1).join('/'), q = pageFor(at); const en = q.crumb; return [at, (en && (lang === 'ur' ? urduFor(en) ?? q.ur[0].split(/[:؟·]/)[0].trim() : en)) || q[lang][0].split(' · ')[0]] })]
     g.push({ '@type': 'BreadcrumbList', itemListElement: trail.map(([at, name], i) => ({ '@type': 'ListItem', position: i + 1, name, item: address(at, lang) })) })
   }
+  if (p.article) g.push({ '@type': 'Article', '@id': `${url}#article`, headline: h1 || title.split(' · ')[0], description, inLanguage: lang, datePublished: '2026-12-30', dateModified: UPDATED, image: `${SITE}/og.jpg`, author: { '@id': `${SITE}/#org` }, publisher: { '@id': `${SITE}/#org` }, mainEntityOfPage: { '@id': `${url}#page` } })
   if (p.path === '/questions') g.push({ '@type': 'FAQPage', '@id': `${url}#faq`, inLanguage: lang, mainEntity: ASKED.flatMap((x) => x.items).map((f) => ({ '@type': 'Question', name: say(f.q, lang), url: `${url}#${questionId(f.q)}`, acceptedAnswer: { '@type': 'Answer', text: say(f.a, lang) } })) })
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': g }).replace(/</g, '\\u003c')
 }
@@ -96,8 +97,10 @@ function build(p, lang, words, h1) {
 const open = PAGES.filter((p) => !p.hide), report = []
 for (const p of PAGES) {
   const at = p.path === '/' ? '' : p.path.slice(1) + '/'
-  const drawn = p.hide ? '' : await draw(p.path)
+  let drawn = p.hide ? '' : await draw(p.path)
   for (const lang of ['en', 'ur']) {
+    // articles carry their own Urdu, so the page is drawn again in Urdu instead of being translated
+    if (lang === 'ur' && p.path.startsWith('/articles')) { w.localStorage.setItem('sukoon-lang', 'ur'); drawn = await draw(p.path); w.localStorage.removeItem('sukoon-lang') }
     if (p.path === '/staff' && lang === 'ur') continue
     let words = '', h1 = ''
     if (drawn) {

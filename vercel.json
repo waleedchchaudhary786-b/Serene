@@ -5,6 +5,106 @@
       "source": "/ur/staff",
       "destination": "/staff",
       "permanent": false
+    },
+    {
+      "source": "/understand/panic-attack-or-heart-attack",
+      "destination": "/articles/panic-attack-or-heart-attack",
+      "permanent": false
+    },
+    {
+      "source": "/understand/ghabrahat-at-night",
+      "destination": "/articles/ghabrahat-at-night",
+      "permanent": false
+    },
+    {
+      "source": "/understand/waswas-or-ocd",
+      "destination": "/articles/waswas-or-ocd",
+      "permanent": false
+    },
+    {
+      "source": "/students/night-before-board-exam",
+      "destination": "/articles/night-before-board-exam",
+      "permanent": false
+    },
+    {
+      "source": "/students/failed-fsc-or-a-levels",
+      "destination": "/articles/failed-fsc-or-a-levels",
+      "permanent": false
+    },
+    {
+      "source": "/students/hostel-mental-health-guide",
+      "destination": "/articles/hostel-mental-health-guide",
+      "permanent": false
+    },
+    {
+      "source": "/get-help/therapy-cost-pakistan",
+      "destination": "/articles/therapy-cost-pakistan",
+      "permanent": false
+    },
+    {
+      "source": "/get-help/verify-psychologist-pakistan",
+      "destination": "/articles/verify-psychologist-pakistan",
+      "permanent": false
+    },
+    {
+      "source": "/get-help/friend-talking-about-suicide",
+      "destination": "/articles/friend-talking-about-suicide",
+      "permanent": false
+    },
+    {
+      "source": "/family/depression-and-imaan",
+      "destination": "/articles/depression-and-imaan",
+      "permanent": false
+    },
+    {
+      "source": "/ur/understand/panic-attack-or-heart-attack",
+      "destination": "/ur/articles/panic-attack-or-heart-attack",
+      "permanent": false
+    },
+    {
+      "source": "/ur/understand/ghabrahat-at-night",
+      "destination": "/ur/articles/ghabrahat-at-night",
+      "permanent": false
+    },
+    {
+      "source": "/ur/understand/waswas-or-ocd",
+      "destination": "/ur/articles/waswas-or-ocd",
+      "permanent": false
+    },
+    {
+      "source": "/ur/students/night-before-board-exam",
+      "destination": "/ur/articles/night-before-board-exam",
+      "permanent": false
+    },
+    {
+      "source": "/ur/students/failed-fsc-or-a-levels",
+      "destination": "/ur/articles/failed-fsc-or-a-levels",
+      "permanent": false
+    },
+    {
+      "source": "/ur/students/hostel-mental-health-guide",
+      "destination": "/ur/articles/hostel-mental-health-guide",
+      "permanent": false
+    },
+    {
+      "source": "/ur/get-help/therapy-cost-pakistan",
+      "destination": "/ur/articles/therapy-cost-pakistan",
+      "permanent": false
+    },
+    {
+      "source": "/ur/get-help/verify-psychologist-pakistan",
+      "destination": "/ur/articles/verify-psychologist-pakistan",
+      "permanent": false
+    },
+    {
+      "source": "/ur/get-help/friend-talking-about-suicide",
+      "destination": "/ur/articles/friend-talking-about-suicide",
+      "permanent": false
+    },
+    {
+      "source": "/ur/family/depression-and-imaan",
+      "destination": "/ur/articles/depression-and-imaan",
+      "permanent": false
     }
   ],
   "headers": [

@@ -121,6 +121,22 @@ export const SOURCES: Record<string, Source> = {
   carersPindi: { id: 'carersPindi', org: 'Pakistan Armed Forces Medical Journal, 2023', title: 'Depression, anxiety and stress in people caring for a relative with schizophrenia or bipolar disorder, Rawalpindi', url: 'https://doaj.org/article/14203f703d2a4c5cba60c40317edd698', kind: 'study' },
   uptcl: { id: 'uptcl', org: 'Associated Press of Pakistan, May 2026', title: 'PTCL and Ufone offer mothers free psychiatric consultations through the UPTCL app', url: 'https://www.app.com.pk/?p=1207334', kind: 'listing' },
   nhsCravings: { id: 'nhsCravings', org: 'NHS Better Health', title: 'Cravings usually last only a few minutes, so have a distraction ready', url: 'https://www.nhs.uk/better-health/quit-smoking/staying-smoke-free/understand-your-smoking-triggers-and-cravings/', kind: 'health body' },
+  ahaHeart: { id: 'ahaHeart', org: 'American Heart Association', title: 'Warning signs of a heart attack', url: 'https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack', kind: 'health body' },
+  rescue1122: { id: 'rescue1122', org: 'Punjab Emergency Service', title: 'Rescue 1122: official website', url: 'https://www.rescue.gov.pk/', kind: 'listing' },
+  nhsExams: { id: 'nhsExams', org: 'NHS', title: 'Tips on preparing for exams', url: 'https://www.nhs.uk/mental-health/children-and-young-adults/help-for-teenagers-young-adults-and-students/tips-on-preparing-for-exams/', kind: 'health body' },
+  bise: { id: 'bise', org: 'BISE Faisalabad', title: 'Board results, rechecking and examination information', url: 'https://web.bisefsd.edu.pk/', kind: 'listing' },
+  taskeenWell: { id: 'taskeenWell', org: 'Taskeen', title: 'Wellness department: helpline details and hours', url: 'https://taskeen.org/wellness-department/', kind: 'listing' },
+  fmuPsych: { id: 'fmuPsych', org: 'Faisalabad Medical University', title: 'Department of Psychiatry and Behavioural Sciences', url: 'https://www.pmc.edu.pk/Dept-Psychiatry.aspx', kind: 'listing' },
+  hec: { id: 'hec', org: 'Higher Education Commission', title: 'Recognised universities and degree-awarding institutions', url: 'https://www.hec.gov.pk/english/universities/pages/recognised.aspx', kind: 'listing' },
+  hecPqr: { id: 'hecPqr', org: 'HEC Qualification Register', title: 'Pakistan Qualification Register', url: 'https://www.hec.gov.pk/english/services/universities/pqr/Pages/default.aspx', kind: 'listing' },
+  ahpc: { id: 'ahpc', org: 'Allied Health Professionals Council', title: 'Disciplines, including psychology and counselling', url: 'https://mail.ahpc.org.pk/our-disciplines.html', kind: 'listing' },
+  ahpcReg: { id: 'ahpcReg', org: 'AHPC registration', title: 'Online registration portal', url: 'https://mail.ahpc.org.pk/registration.html', kind: 'listing' },
+  phc: { id: 'phc', org: 'Punjab Healthcare Commission', title: 'Check a clinic’s regular licence', url: 'https://os.phc.org.pk/verify.aspx', kind: 'listing' },
+  pmdc: { id: 'pmdc', org: 'Pakistan Medical and Dental Council', title: 'Official website: check a doctor’s registration', url: 'https://pmdc.pk/', kind: 'listing' },
+  nimhOcd: { id: 'nimhOcd', org: 'NIMH', title: 'Obsessive-compulsive disorder: when unwanted thoughts or repetitive behaviours take over', url: 'https://www.nimh.nih.gov/health/publications/obsessive-compulsive-disorder-when-unwanted-thoughts-or-repetitive-behaviors-take-over', kind: 'health body' },
+  whoRights: { id: 'whoRights', org: 'World Health Organization', title: 'Mental health: promoting and protecting human rights', url: 'https://www.who.int/news-room/questions-and-answers/item/mental-health-promoting-and-protecting-human-rights', kind: 'health body' },
+  hostelPk: { id: 'hostelPk', org: 'Journal of Health and Rehabilitation Research', title: 'Interviews with ten new hostel students in Punjab: homesickness, stress and sleep', url: 'https://jhrlmc.com/index.php/home/article/view/1760', kind: 'study' },
+  whoSuicideQa: { id: 'whoSuicideQa', org: 'World Health Organization', title: 'Suicide: questions and answers', url: 'https://www.who.int/news-room/questions-and-answers/item/suicide', kind: 'health body' },
 }
 
 export const src = (...ids: string[]) => ids.map((i) => SOURCES[i])

@@ -56,7 +56,7 @@ export function MoodCheck({ chatOpen, onTalk }: { chatOpen: boolean; onTalk: (sa
     // light answers close themselves after a moment; heavier ones wait for the person
     if (!p.next.length) setTimeout(() => setShow(false), 3800)
   }
-  const visible = show && !chatOpen && !HIDE.has(pathname)
+  const visible = show && !chatOpen && !HIDE.has(pathname) && !pathname.startsWith('/articles/')
 
   return (
     <AnimatePresence>

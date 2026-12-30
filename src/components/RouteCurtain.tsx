@@ -7,7 +7,7 @@ import { arriveAt } from '../services/buddyMood'
 const COLOR: Record<string, string> = {
   '/': '#e9b48c', '/understand': '#2f5d50', '/loop': '#b04a2e', '/toolkit': '#e9b48c', '/lifestyle': '#c9d3c6',
   '/community': '#1f3a33', '/companion': '#d49a4a', '/helplines': '#e4d5bd', '/about': '#e4d5bd', '/privacy': '#e4d5bd', '/evidence': '#e4d5bd',
-  '/safe': '#0f1514', '/questions': '#2d4a63', '/someone': '#e4d5bd', '/care': '#e4d5bd', '/topics': '#e4d5bd', '/topics/grief': '#3b4a6b', '/topics/trauma': '#5a3a2e',
+  '/safe': '#0f1514', '/questions': '#2d4a63', '/articles': '#7b4a34', '/someone': '#e4d5bd', '/care': '#e4d5bd', '/topics': '#e4d5bd', '/topics/grief': '#3b4a6b', '/topics/trauma': '#5a3a2e',
   '/topics/ocd': '#2f4f5a', '/topics/baby': '#8a4f5e', '/topics/online': '#1f3a4d', '/topics/food': '#4b5a3a',
 }
 
@@ -16,9 +16,9 @@ const NAME: Record<string, string> = {
   '/': 'Home', '/understand': 'Understand', '/loop': 'The Loop', '/toolkit': 'Calm Toolkit', '/lifestyle': 'Daily Shifts',
   '/community': 'Community', '/companion': 'Support companion', '/helplines': 'Helplines', '/about': 'About', '/privacy': 'Privacy',
   '/evidence': 'Our sources', '/safe': 'You’re not alone', '/someone': 'Worried about someone', '/family': 'Talking with family',
-  '/check': 'Mood and worry check', '/progress': 'Your progress', '/mirror': 'Your mirror', '/programs': 'Programs', '/topics': 'Deeper guides', '/questions': 'Questions people ask', '/care': 'Your first visit', '/staff': 'Staff room',
+  '/check': 'Mood and worry check', '/progress': 'Your progress', '/mirror': 'Your mirror', '/programs': 'Programs', '/topics': 'Deeper guides', '/questions': 'Questions people ask', '/articles': 'Articles', '/care': 'Your first visit', '/staff': 'Staff room',
 }
-const nameFor = (p: string) => NAME[p] ?? (p.startsWith('/understand/') ? 'Understand' : p.startsWith('/programs/') ? 'Programs' : p.startsWith('/topics/') ? 'Deeper guides' : '')
+const nameFor = (p: string) => NAME[p] ?? (p.startsWith('/understand/') ? 'Understand' : p.startsWith('/articles/') ? 'Articles' : p.startsWith('/programs/') ? 'Programs' : p.startsWith('/topics/') ? 'Deeper guides' : '')
 const dark = (hex: string) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) < 140 }
 
 /* A card that leads to a page can hand over its shape: the curtain then grows out of the card itself. */

@@ -6,9 +6,9 @@ import type { TopicId } from '../data/topics'
 
 /* One painted place for each deeper guide, seen through the same arched window as every other place on Serene.
    Each keeps a single slow movement that says what the guide is about. They rest while off screen. */
-const loop = (d: number, delay = 0) => ({ duration: d, repeat: Infinity, ease: 'easeInOut' as const, delay })
+export const loop = (d: number, delay = 0) => ({ duration: d, repeat: Infinity, ease: 'easeInOut' as const, delay })
 const C = 'currentColor'
-const mid = { transformBox: 'fill-box' as const, transformOrigin: '50% 50%' }
+export const mid = { transformBox: 'fill-box' as const, transformOrigin: '50% 50%' }
 const at = (o: string) => ({ transformBox: 'view-box' as const, transformOrigin: o })
 
 export function TopicArt({ id }: { id: TopicId }) {
@@ -26,17 +26,17 @@ export function TopicArt({ id }: { id: TopicId }) {
 }
 
 /** A light with two soft rings round it. */
-const Glow = ({ x, y, r, c, l, d = 7 }: { x: number; y: number; r: number; c: string; l: boolean; d?: number }) => (
+export const Glow = ({ x, y, r, c, l, d = 7 }: { x: number; y: number; r: number; c: string; l: boolean; d?: number }) => (
   <g>
     <motion.circle cx={x} cy={y} r={r * 2.3} fill={c} opacity=".13" animate={l ? { scale: [1, 1.12, 1] } : {}} transition={loop(d)} style={mid} />
     <circle cx={x} cy={y} r={r * 1.55} fill={c} opacity=".2" /><circle cx={x} cy={y} r={r} fill={c} />
   </g>
 )
-const Hills = ({ a, b, y = 0 }: { a: string; b: string; y?: number }) => (
+export const Hills = ({ a, b, y = 0 }: { a: string; b: string; y?: number }) => (
   <g transform={`translate(0 ${y})`}><path d="M0 176C34 152 78 160 120 168S204 150 240 164V280H0Z" fill={a} /><path d="M0 202C46 186 92 200 136 196S208 182 240 192V280H0Z" fill={b} /></g>
 )
-const Stars = ({ l, p }: { l: boolean; p: [number, number, number][] }) => <g fill="#fdf0cf">{p.map(([x, y, r], k) => <motion.circle key={x} cx={x} cy={y} r={r} animate={l ? { opacity: [0.35, 1, 0.35] } : { opacity: 0.8 }} transition={loop(4 + (k % 3), k * 0.7)} />)}</g>
-const Steam = ({ l, xs, y, c = '#fff6e4' }: { l: boolean; xs: number[]; y: number; c?: string }) => (
+export const Stars = ({ l, p }: { l: boolean; p: [number, number, number][] }) => <g fill="#fdf0cf">{p.map(([x, y, r], k) => <motion.circle key={x} cx={x} cy={y} r={r} animate={l ? { opacity: [0.35, 1, 0.35] } : { opacity: 0.8 }} transition={loop(4 + (k % 3), k * 0.7)} />)}</g>
+export const Steam = ({ l, xs, y, c = '#fff6e4' }: { l: boolean; xs: number[]; y: number; c?: string }) => (
   <g fill="none" stroke={c} strokeWidth="4" strokeLinecap="round">{xs.map((x, k) => <motion.path key={x} d={`M${x} ${y}q-7 -9 0 -18t0 -18`} animate={l ? { opacity: [0, 0.8, 0], y: [6, -8] } : { opacity: 0.55 }} transition={{ duration: 4.2, repeat: l ? Infinity : 0, delay: k * 1.1, ease: 'easeInOut' }} />)}</g>
 )
 

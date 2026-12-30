@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Link, useLocation } from 'react-router-dom'
+import { Phone } from 'lucide-react'
+import { Link, useLocation, useParams } from 'react-router-dom'
+import NotFound from './NotFound'
+import { useLang } from '../i18n/lang'
+import { HAS_ADDRESS } from '../i18n/address'
+import { applyHead } from '../services/head'
 import { noteSpot, GUIDES } from '../services/resume'
 import { RoomHero } from '../components/RoomHero'
 import { Tabs } from '../components/Tabs'
@@ -28,7 +33,7 @@ function Sources({ ids }: { ids: string[] }) {
         {ids.map((id, i) => <li key={id} className={fold && i > 3 ? 'max-sm:hidden' : undefined}><SourceRow s={SOURCES[id]} /></li>)}
       </ul>
       {fold && <button type="button" onClick={() => setAll(true)} className="btn btn-ghost mt-3 w-full sm:hidden">Show every source for this guide</button>}
-      <p className="mt-4 text-[0.85rem] text-muted">General information, not a diagnosis. <Link to="/evidence" className="text-exit-ink underline underline-offset-4">See all of our sources →</Link></p>
+      <p className="mt-4 text-[0.85rem] text-muted">General information, not a diagnosis. <Link to="/evidence" className="text-exit-ink underline underline-offset-4">See all of our sources →</Link> <Link to="/questions" className="text-exit-ink underline underline-offset-4">Questions people ask →</Link></p>
     </div>
   )
 }
@@ -238,23 +243,55 @@ function Sleep() {
   )
 }
 
+/** Turning to another guide changes the address in place: the page stays where it is, and Back still leaves it. */
+function showAddress(k: Guide, lang: 'en' | 'ur') {
+  const path = `/understand/${GUIDE_AT[k]}`
+  if (HAS_ADDRESS) history.replaceState(history.state, '', (lang === 'ur' ? '/ur' : '') + path)
+  applyHead(path, lang)
+}
+
+/* Each guide has an address of its own, so it can be shared, found in search and opened straight away. */
+const GUIDE_AT: Record<Guide, string> = { thoughts: 'suicidal-thoughts', low: 'depression', anxiety: 'anxiety', sleep: 'insomnia' }
+const guideAt = (s?: string) => (Object.keys(GUIDE_AT) as Guide[]).find((k) => GUIDE_AT[k] === s)
+const OPENING: Record<Guide, [title: string, purpose: string]> = {
+  thoughts: ['Living through suicidal thoughts', 'If you are having thoughts of ending your life, or love someone who is. The warning signs, the next hour, and a safety plan. In danger now? Call 1122.'],
+  low: ['Understand depression', 'When udaasi stays for weeks. How depression differs from sadness, the signs to look for, and what helps it lift.'],
+  anxiety: ['Understand anxiety', 'You may call it ghabrahat, bechaini or tension. How anxiety and panic attacks feel, why they happen, and what calms them.'],
+  sleep: ['Understand insomnia', 'When neend nahi aati, night after night. Check if it is insomnia, build a bedtime, and learn what sleep specialists suggest first.'],
+}
+
 export default function Understand() {
-  const loc = useLocation() as { key: string; state?: { guide?: Guide } }
-  const [g, setG] = useState<Guide>(loc.state?.guide ?? 'thoughts')
+  const { guide } = useParams(), opened = guideAt(guide)
+  if (guide && !opened) return <NotFound />
+  return <Guides opened={opened} />
+}
+
+function Guides({ opened }: { opened?: Guide }) {
+  const loc = useLocation() as { key: string; state?: { guide?: Guide } }, { lang } = useLang()
+  const [g, setG] = useState<Guide>(opened ?? loc.state?.guide ?? 'thoughts')
+  const [picked, setPicked] = useState(false), named = opened || picked // the page takes the name of the guide on show
+  const [title, purpose] = named ? OPENING[g] : ['Make sense of what you feel', 'Short, hands-on guides to suicidal thoughts, low mood, anxiety and sleepless nights. Tap, flip and explore. Every claim links to its source.']
   const read = useRef<HTMLDivElement>(null)
   // a guide you were sent to (or came back to) is the one to offer next time
-  useEffect(() => { const k = loc.state?.guide; if (k) noteSpot('/understand', 'Understand', GUIDES[k], { guide: k }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const k = opened ?? loc.state?.guide; if (k) noteSpot('/understand', 'Understand', GUIDES[k], { guide: k }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   // picked from search while already here: turn to that guide
   const came = useRef(loc.key)
   useEffect(() => { if (came.current === loc.key) return; came.current = loc.key; const k = loc.state?.guide; if (!k) return; setG(k); const t = setTimeout(() => document.getElementById('guide-top')?.scrollIntoView({ behavior: 'smooth' }), 350); return () => clearTimeout(t) }, [loc.key]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <ReadProgress />
-      <RoomHero n="01" label="Understand" art="understand" bg="#2f5d50" fg="#f3ecdf" title="Make sense of what you feel"
-        purpose="Short, hands-on guides to suicidal thoughts, low mood, anxiety and sleepless nights. Tap, flip and explore. Every claim links to its source." />
+      <RoomHero n="01" label="Understand" art="understand" bg="#2f5d50" fg="#f3ecdf" title={title} purpose={purpose}>
+        {/* someone may have come here straight from a search, on a very hard night: a person is the first thing to offer */}
+        {named && g === 'thoughts' && (
+          <div className="mt-6 flex flex-wrap gap-2">
+            <a href="tel:1122" className="btn btn-alert no-underline"><Phone size={17} aria-hidden="true" />Call 1122 now</a>
+            <Link to="/safe" className="btn border border-current/40 no-underline" style={{ color: 'inherit' }}>I’m not safe right now</Link>
+          </div>
+        )}
+      </RoomHero>
       <div className="sticky top-[4.5rem] z-30 mx-auto max-w-[84rem] px-5 py-3 sm:top-[5.2rem]">
-        <Tabs id="guide" value={g} onChange={(k) => { setG(k); noteSpot('/understand', 'Understand', GUIDES[k], { guide: k }); document.getElementById('guide-top')?.scrollIntoView({ behavior: 'smooth' }) }}
-          tabs={[{ key: 'thoughts', label: 'Suicidal thoughts' }, { key: 'low', label: 'Low mood' }, { key: 'anxiety', label: 'Anxiety' }, { key: 'sleep', label: 'Insomnia' }]} />
+        <Tabs id="guide" value={g} onChange={(k) => { setG(k); setPicked(true); showAddress(k, lang); noteSpot('/understand', 'Understand', GUIDES[k], { guide: k }); document.getElementById('guide-top')?.scrollIntoView({ behavior: 'smooth' }) }}
+          tabs={(['thoughts', 'low', 'anxiety', 'sleep'] as const).map((key) => ({ key, label: GUIDES[key], to: `/understand/${GUIDE_AT[key]}` }))} />
       </div>
       <div id="guide-top" ref={read} className="mx-auto max-w-[84rem] scroll-mt-28 px-5 pb-16">
         <Listen target={read} resetKey={g} className="mt-2" />

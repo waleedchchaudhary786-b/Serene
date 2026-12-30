@@ -30,9 +30,14 @@
         // Serene's own name for it: host pages (such as the preview) write their own data-theme on this element
         document.documentElement.dataset.serene = t === 'night' ? 'night' : 'day';
       } catch (e) {}
-      // and the language, so Urdu readers never see the page flip from left to right
-      try { if (localStorage.getItem('sukoon-lang') === 'ur') { var h = document.documentElement; h.lang = 'ur'; h.dir = 'rtl'; h.classList.add('urdu') } } catch (e) {}
+      // and the language, so Urdu readers never see the page flip from left to right. An address under /ur is always Urdu.
+      try { if (/^\/ur(\/|$)/.test(location.pathname) || localStorage.getItem('sukoon-lang') === 'ur') { var h = document.documentElement; h.lang = 'ur'; h.dir = 'rtl'; h.classList.add('urdu') } } catch (e) {}
+      // The page's words are also in the file itself (tools/seo), for search engines and for anyone whose phone cannot run the
+      // site. They stay out of sight while the site starts. If it has not started after twelve seconds, they are shown.
+      document.documentElement.classList.add('js');
+      setTimeout(function () { var h = document.documentElement; if (!h.classList.contains('app-up')) h.classList.remove('js') }, 12000);
     </script>
+    <!--seo-->
   </head>
   <body>
     <div id="root"></div>

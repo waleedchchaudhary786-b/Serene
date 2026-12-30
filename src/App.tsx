@@ -30,15 +30,7 @@ import { countView } from './services/traffic'
 import { noteVisit } from './services/resume'
 import { lightPlace } from './data/places'
 import { useLang } from './i18n/lang'
-import { t as tr } from './i18n/translate'
-
-/* each page names itself in the browser tab and in search results */
-const TITLES: Record<string, string> = {
-  '/understand': 'Understand', '/loop': 'The Loop', '/toolkit': 'Calm Toolkit', '/lifestyle': 'Daily Shifts', '/community': 'Community',
-  '/companion': 'Support companion', '/helplines': 'Helplines & care', '/about': 'About', '/privacy': 'Privacy', '/evidence': 'Our sources',
-  '/safe': 'You’re not alone', '/someone': 'Worried about someone', '/family': 'Talking with family', '/check': 'Mood and worry check',
-  '/progress': 'Your progress', '/mirror': 'Your mirror', '/sitting': 'One sitting', '/programs': 'Programs', '/topics': 'Deeper guides', '/care': 'Your first visit', '/staff': 'Staff room',
-}
+import { applyHead } from './services/head'
 
 // Every page except Home loads on demand, so a phone has far less to parse before the first screen.
 // Once the app is idle they all load quietly in the background, so moving between rooms (and using them offline) stays instant.
@@ -50,7 +42,7 @@ const pages = {
   Companion: () => import('./pages/Companion'), Evidence: () => import('./pages/Evidence'),
   Safe: () => import('./pages/Safe'), Someone: () => import('./pages/Someone'),
   Check: () => import('./pages/Check'), Family: () => import('./pages/Family'), Progress: () => import('./pages/Progress'),
-  Topics: () => import('./pages/Topics'), Care: () => import('./pages/Care'),
+  Topics: () => import('./pages/Topics'), Questions: () => import('./pages/Questions'), Care: () => import('./pages/Care'),
   Sitting: () => import('./pages/Sitting'), Mirror: () => import('./pages/Mirror'), Programs: () => import('./pages/Programs'),
 }
 const Helplines = lazy(pages.Helplines), About = lazy(pages.About), Privacy = lazy(pages.Privacy), NotFound = lazy(pages.NotFound)
@@ -64,7 +56,7 @@ const Reset = lazy(() => loadReset().then((m) => ({ default: m.Reset })))
 const Chai = lazy(() => loadChai().then((m) => ({ default: m.Chai })))
 const YourSpace = lazy(() => loadSpace().then((m) => ({ default: m.YourSpace })))
 const Staff = lazy(pages.Staff), Progress = lazy(pages.Progress), Mirror = lazy(pages.Mirror), Programs = lazy(pages.Programs)
-const Sitting = lazy(pages.Sitting), Topics = lazy(pages.Topics), Care = lazy(pages.Care)
+const Sitting = lazy(pages.Sitting), Topics = lazy(pages.Topics), Questions = lazy(pages.Questions), Care = lazy(pages.Care)
 const Safe = lazy(pages.Safe), Someone = lazy(pages.Someone), Check = lazy(pages.Check), Family = lazy(pages.Family)
 
 function prefetchAll() {
@@ -114,11 +106,8 @@ export default function App() {
   useSearchShortcut(() => setSearch(true))
   const loc = useLocation()
   useEffect(() => { countView(loc.pathname); noteVisit(loc.pathname); lightPlace(loc.pathname) }, [loc.pathname])
-  const { lang, ready } = useLang()
-  useEffect(() => {
-    const n = TITLES[loc.pathname] ?? (loc.pathname.startsWith('/programs/') ? 'Programs' : loc.pathname.startsWith('/topics/') ? 'Deeper guides' : '')
-    document.title = n ? `${(lang === 'ur' && tr(n)) || n} · Serene` : (lang === 'ur' && tr('Serene · a quieter place to land')) || 'Serene · a quieter place to land'
-  }, [loc.pathname, lang, ready]) // ready: again once the Urdu words have loaded
+  const { lang } = useLang()
+  useEffect(() => { applyHead(loc.pathname, lang) }, [loc.pathname, lang]) // the tab title, search text and share preview
   useQuickExitShortcut()
   const nav = useNavigate()
   useEffect(() => { initNative(() => nav(-1)) }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -143,6 +132,8 @@ export default function App() {
               <Route path="/someone" element={<PageTransition><Someone /></PageTransition>} />
               <Route path="/check" element={<PageTransition><Check /></PageTransition>} />
               <Route path="/family" element={<PageTransition><Family /></PageTransition>} />
+              <Route path="/understand/:guide" element={<PageTransition><Understand /></PageTransition>} />
+              <Route path="/questions" element={<PageTransition><Questions /></PageTransition>} />
               <Route path="/topics" element={<PageTransition><Topics /></PageTransition>} />
               <Route path="/topics/:id" element={<PageTransition><Topics /></PageTransition>} />
               <Route path="/care" element={<PageTransition><Care /></PageTransition>} />

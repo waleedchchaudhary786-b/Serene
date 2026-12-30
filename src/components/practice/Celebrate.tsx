@@ -1,3 +1,4 @@
+import { URDU } from '../../i18n/address'
 import { BadgeIcon } from './BadgeIcon'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -22,7 +23,7 @@ export function Celebrate() {
   const timer = useRef(0)
 
   useEffect(() => onPractice((e) => {
-    if (QUIET.has(location.pathname)) return
+    if (QUIET.has(location.pathname.replace(URDU, '') || '/')) return
     if (e.gained > 0) {
       setPill(e); clearTimeout(timer.current)
       timer.current = window.setTimeout(() => setPill(null), 2900)

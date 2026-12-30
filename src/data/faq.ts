@@ -34,7 +34,7 @@ export const FAQ: FaqGroup[] = [
   { k: 'feel', t: 'Feelings', g: 'happy', items: [
     { q: 'What is anxiety?', kw: ['anxiety', 'anxious', 'what is anxiety', 'nervous'],
       a: 'Anxiety is your body’s alarm system: worry, tension and a racing heart that help in real danger. It becomes a problem when it is strong or constant even when you are safe. It is very common, and it is treatable.',
-      src: ['nhsGad'], chips: [{ label: 'Anxiety guide', to: '/understand', state: { guide: 'anxiety' } }] },
+      src: ['nhsGad'], chips: [{ label: 'Anxiety guide', to: '/understand/anxiety' }] },
     { q: 'Why does my chest feel tight when I’m stressed?', kw: ['chest', 'tight', 'stomach', 'body', 'shaking', 'sweating'],
       a: 'Stress hormones tighten muscles, speed your heart and change your breathing. That can feel like pressure in the chest or a knot in the stomach. Slow breathing and relaxing the muscles can ease it. If the pain is new, severe or spreading, get it checked.',
       src: ['nhsGad', 'pmr'], chips: [{ label: 'Unclench', ...T('unclench') }] },
@@ -43,7 +43,7 @@ export const FAQ: FaqGroup[] = [
       src: ['worryPost', 'reframe'], chips: [{ label: 'Worry jar', ...T('worry') }, { label: 'Thought check', ...T('thought') }] },
     { q: 'What’s the difference between sadness and depression?', kw: ['depression', 'depressed', 'sad', 'sadness', 'low mood'],
       a: 'Sadness comes and goes, often with a reason. Depression is a low mood or loss of interest most of the day, nearly every day, for two weeks or more, often with sleep, appetite and energy changes. If that sounds like you, it is worth seeing a doctor.',
-      src: ['whoDep', 'depSigns'], chips: [{ label: 'Low mood guide', to: '/understand', state: { guide: 'low' } }, { label: 'Take the check', to: '/check' }] },
+      src: ['whoDep', 'depSigns'], chips: [{ label: 'Low mood guide', to: '/understand/depression' }, { label: 'Take the check', to: '/check' }] },
     { q: 'Why do I feel numb?', kw: ['numb', 'empty', 'feel nothing', 'flat', 'disconnected'],
       a: 'Feeling numb can be the mind’s way of protecting itself after too much stress or pain. It is not a sign that something is wrong with you. Gentle grounding through your senses can help you come back. If it lasts weeks, talk to someone.',
       src: ['grounding'], chips: [{ label: 'Ground yourself', ...T('ground') }, { label: 'Name the feeling', ...T('feel') }] },
@@ -210,3 +210,8 @@ export function matchFaq(text: string) {
   // a single loose word is not enough, unless the message is a short question
   return score >= 2 || (score === 1 && t.length < 40 && /\?|how|what|why|can|should|is |do i/.test(t)) ? best : null
 }
+
+/** The groups shown on the Questions page: everything except the questions about the chat itself. */
+export const ASKED = FAQ.filter((g) => g.k !== 'about')
+/** A question's own address on that page. */
+export const questionId = (q: string) => q.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').split('-').slice(0, 9).join('-')

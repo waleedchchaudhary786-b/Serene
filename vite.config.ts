@@ -93,10 +93,25 @@ self.addEventListener('notificationclick', (e) => {
   }
 }
 
+/** Two things a page may use only in a browser, stood in for while the search pages are written (tools/seo):
+    pop-ups, which are drawn into the page body, are left out, and stored settings answer with their starting value. */
+function forSearchPages(): Plugin {
+  return {
+    name: 'for-search-pages', enforce: 'pre',
+    transform(code, id, opts) {
+      if (!opts?.ssr || !id.includes('/src/') || !/createPortal|useSyncExternalStore/.test(code)) return
+      let out = code
+      if (/import \{[^}]*\bcreatePortal\b[^}]*\} from 'react-dom'/.test(out)) out = out.replace(/(import \{[^}]*)\bcreatePortal\b([^}]*\} from 'react-dom')/, '$1createPortal as _portal$2') + '\nfunction createPortal(..._: any[]): any { return null }\n'
+      if (/import \{[^}]*\buseSyncExternalStore\b[^}]*\} from 'react'/.test(out)) out = out.replace(/(import \{[^}]*)\buseSyncExternalStore\b([^}]*\} from 'react')/, '$1useSyncExternalStore as _store$2') + '\nfunction useSyncExternalStore(s: any, g: any): any { return _store(s, g, g) }\n'
+      return { code: out, map: null }
+    },
+  }
+}
+
 // base can be set to '/<repo>/' for GitHub Pages project sites via VITE_BASE
 export default defineConfig({
   base: process.env.VITE_BASE || '/',
-  plugins: [react(), tailwindcss(), preloadFirstFonts(), offlineCopy()],
+  plugins: [forSearchPages(), react(), tailwindcss(), preloadFirstFonts(), offlineCopy()],
   build: {
     rollupOptions: {
       output: {

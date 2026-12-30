@@ -11,11 +11,10 @@ export function Expand({ lead, children }: { lead: ReactNode; children: ReactNod
   return (
     <div>
       <p className="text-[1.12rem] leading-relaxed">{lead}</p>
-      <AnimatePresence initial={false}>
-        {o && <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.6, ease: EXHALE }} className="overflow-hidden">
-          <div className="space-y-4 pt-4 text-muted">{children}</div>
-        </motion.div>}
-      </AnimatePresence>
+      {/* folded, not removed: search engines and the page's own search can still read it */}
+      <motion.div initial={false} animate={o ? { height: 'auto', opacity: 1 } : { height: 0, opacity: 0 }} transition={{ duration: 0.6, ease: EXHALE }} inert={!o} className="overflow-hidden">
+        <div className="space-y-4 pt-4 text-muted">{children}</div>
+      </motion.div>
       <button onClick={() => setO((x) => !x)} aria-expanded={o} className="tap mt-2 inline-flex items-center gap-1.5 text-[0.92rem] font-semibold text-accent">
         {o ? 'Show less' : 'Read a little more'}<motion.span animate={{ rotate: o ? 180 : 0 }}><ChevronDown size={16} /></motion.span>
       </button>

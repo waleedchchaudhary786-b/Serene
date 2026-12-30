@@ -33,3 +33,6 @@ graphify-out/
 
 # Private SQL with real email addresses (never commit)
 supabase/*.private.sql
+
+# built by npm run build, see tools/seo
+.seo

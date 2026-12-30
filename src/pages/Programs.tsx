@@ -259,6 +259,10 @@ function Today({ p, k, state, just, note, setNote, onDone, onBack }: { p: Progra
     </section>
   )
 }
+/** The same fold, with its words left on the page while it is shut, so search engines and find-in-page can still read them. */
+const Folded = ({ open, children }: { open: boolean; children: React.ReactNode }) => (
+  <motion.div initial={false} animate={open ? { height: 'auto', opacity: 1 } : { height: 0, opacity: 0 }} transition={{ duration: 0.5, ease: EXHALE }} inert={!open} className="overflow-hidden">{children}</motion.div>
+)
 const Fold = ({ open, children }: { open: boolean; children: React.ReactNode }) => (
   <AnimatePresence initial={false}>{open && <motion.div className="overflow-hidden" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.4, ease: EXHALE }}>{children}</motion.div>}</AnimatePresence>
 )
@@ -337,12 +341,14 @@ function About({ p }: { p: Program }) {
     <Reveal>
       <section className="pg-about">
         <button type="button" aria-expanded={more} onClick={() => { setMore(!more); buzz('tick') }} className="pg-about-b"><span className="serif">About this program</span><ChevronDown size={20} aria-hidden className={more ? 'rotate-180' : ''} /></button>
-        <Fold open={more}>
+        <Folded open={more}>
           <div className="space-y-4 pb-2 pt-3 text-[1rem]">
             <ul className="space-y-1.5">{p.forWho.map((w) => <li key={w} className="flex gap-3"><span className="mt-2.5 size-1.5 shrink-0 rounded-full" style={{ background: p.colour }} />{w}</li>)}</ul>
             <p className="max-w-[62ch]">{p.based} <SourceTag ids={p.src} /></p>
+            <h2 className="serif pt-3 text-[1.35rem] leading-tight">What each step is about</h2>
+            <ol className="max-w-[62ch] space-y-3">{p.steps.map((x, i) => <li key={x.t} className="flex gap-3"><span aria-hidden="true" className="serif w-6 shrink-0 text-[1.1rem] leading-snug opacity-60">{i + 1}</span><div><h3 className="text-[1.02rem] font-semibold [font-family:inherit]">{x.t}</h3><p className="text-muted">{x.why}</p></div></li>)}</ol>
           </div>
-        </Fold>
+        </Folded>
         <p className="mt-2 text-[0.92rem] text-muted">These steps support you, they do not replace care from a professional. If things feel too heavy, <button type="button" onClick={open} className="text-accent underline underline-offset-4">talk to someone now</button>.</p>
       </section>
     </Reveal>

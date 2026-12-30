@@ -22,7 +22,7 @@ const PAGES: Record<string, string> = {
   '/': 'Home', '/understand': 'Understand', '/loop': 'The loop', '/toolkit': 'Toolkit', '/lifestyle': 'Lifestyle',
   '/community': 'Community', '/companion': 'Companion', '/helplines': 'Helplines', '/safe': 'I’m not safe',
   '/someone': 'Worried about someone', '/check': 'Check in', '/family': 'For families', '/about': 'About',
-  '/privacy': 'Privacy', '/evidence': 'Evidence', '/progress': 'Progress', '/mirror': 'Mirror', '/programs': 'Programs',
+  '/privacy': 'Privacy', '/evidence': 'Evidence', '/questions': 'Questions', '/progress': 'Progress', '/mirror': 'Mirror', '/programs': 'Programs',
   '/other': 'Other pages',
 }
 const pageName = (p: string) => PAGES[p] ?? (p.startsWith('/programs/') ? `Program · ${p.slice(10)}` : p)

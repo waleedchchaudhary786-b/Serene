@@ -21,7 +21,7 @@ export default function Helplines() {
   useEffect(() => { getHelplines().then(setList) }, [])
   return (
     <div className="zone min-h-full">
-      <PageHeader art="helplines" label="Directory" title="Helplines & care"
+      <PageHeader art="helplines" label="Directory" title="Helplines and care in Pakistan"
         purpose="Free, confidential lines you can call today, and places across Pakistan where you can be seen in person or online." />
       <Jump className="pb-9" items={[['who-h', 'Who to call'], ['lines', 'All helplines'], ['mine-h', 'My people'], ['say-h', 'What to say'], ['lock-h', 'For your lock screen'], ['cities-h', 'Care near you']]} />
       <div className="mx-auto max-w-[84rem] space-y-12 px-5 pb-16">

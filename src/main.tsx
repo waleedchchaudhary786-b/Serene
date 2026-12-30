@@ -1,7 +1,7 @@
 import './services/shared'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, MemoryRouter } from 'react-router-dom'
+import { MemoryRouter } from 'react-router-dom'
 import '@fontsource-variable/fraunces/full.css'
 import '@fontsource-variable/plus-jakarta-sans'
 import '@fontsource-variable/jetbrains-mono'
@@ -12,6 +12,7 @@ import './index.css'
 import App from './App'
 import { ThemeProvider } from './theme/ThemeProvider'
 import { LangProvider } from './i18n/lang'
+import { SiteRouter } from './i18n/address'
 import { initPrefs } from './services/prefs'
 import { initRipple } from './utils/ripple'
 import { initTilt } from './utils/tilt'
@@ -31,13 +32,14 @@ try {
   if (r) { sessionStorage.removeItem('sukoon-redirect'); history.replaceState(null, '', r) }
 } catch { /* storage unavailable */ }
 
+document.documentElement.classList.add('app-up') // the page is ours now (see index.html)
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {import.meta.env.VITE_ROUTER === 'memory' ? (
       // Preview hosts that cannot serve deep links keep navigation in memory.
       <MemoryRouter><ThemeProvider><LangProvider><App /></LangProvider></ThemeProvider></MemoryRouter>
     ) : (
-      <BrowserRouter basename={import.meta.env.BASE_URL}><ThemeProvider><LangProvider><App /></LangProvider></ThemeProvider></BrowserRouter>
+      <SiteRouter><ThemeProvider><LangProvider><App /></LangProvider></ThemeProvider></SiteRouter>
     )}
   </StrictMode>,
 )

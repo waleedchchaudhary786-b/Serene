@@ -1,10 +1,5 @@
 {
-  "rewrites": [
-    {
-      "source": "/((?!assets/|icons/|.*\\..*).*)",
-      "destination": "/index.html"
-    }
-  ],
+  "trailingSlash": false,
   "headers": [
     {
       "source": "/(.*)",

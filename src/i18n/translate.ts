@@ -100,3 +100,6 @@ export function stop() {
   }
   if (titleEn) document.title = titleEn
 }
+
+/** Puts a finished piece of page into Urdu once, without watching it. Used when the site is built. */
+export async function intoUrdu(root: Element) { await load(); sweep(root) }

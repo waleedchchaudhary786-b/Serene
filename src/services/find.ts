@@ -20,10 +20,10 @@ export type Entry = {
 }
 export const INDEX: Entry[] = [
   { t: 'Understand', sub: 'Guides to suicidal thoughts, low mood, anxiety and insomnia', g: 'mind', to: '/understand' },
-  { t: 'Suicidal thoughts guide', sub: 'Understand · warning signs, the next hour, safety plan', g: 'tunnel', to: '/understand', state: { guide: 'thoughts' }, kw: 'suicide die hopeless warning signs friend safety plan' },
-  { t: 'Low mood guide', sub: 'Understand · sadness or depression, the spiral, what helps', g: 'rain', to: '/understand', state: { guide: 'low' }, kw: 'depression depressed sad empty hopeless low mood udaas udasi numb' },
-  { t: 'Anxiety guide', sub: 'Understand · body map, panic, what helps', g: 'alarm', to: '/understand', state: { guide: 'anxiety' }, kw: 'panic attack worry worried anxious nervous heart chest tension stress' },
-  { t: 'Insomnia guide', sub: 'Understand · bedtime builder, sleep resets', g: 'bed', to: '/understand', state: { guide: 'sleep' }, kw: 'sleep sleeping sleepless cant sleep night awake bedtime tired' },
+  { t: 'Suicidal thoughts guide', sub: 'Understand · warning signs, the next hour, safety plan', g: 'tunnel', to: '/understand/suicidal-thoughts', kw: 'suicide die hopeless warning signs friend safety plan' },
+  { t: 'Low mood guide', sub: 'Understand · sadness or depression, the spiral, what helps', g: 'rain', to: '/understand/depression', kw: 'depression depressed sad empty hopeless low mood udaas udasi numb' },
+  { t: 'Anxiety guide', sub: 'Understand · body map, panic, what helps', g: 'alarm', to: '/understand/anxiety', kw: 'panic attack worry worried anxious nervous heart chest tension stress' },
+  { t: 'Insomnia guide', sub: 'Understand · bedtime builder, sleep resets', g: 'bed', to: '/understand/insomnia', kw: 'sleep sleeping sleepless cant sleep night awake bedtime tired' },
   { t: 'The Loop', sub: 'How stress, worry and poor sleep feed each other', g: 'cycle', to: '/loop', kw: 'cycle quiz week stress stressed burnout tired exhausted' },
   { t: 'One-minute reset', sub: 'Breathe, ground, one kind line. Sixty seconds.', g: 'timer', act: 'reset', kw: 'calm now panic quick fast minute anxious heart racing' },
   { t: 'One cup of chai', sub: 'Ten minutes to sit out an urge: a smoke, a message, a fight', g: 'coffee', act: 'chai', kw: 'urge craving smoke vape cigarette quit text ex regret impulse anger fight stop myself wait delay' },
@@ -91,6 +91,7 @@ export const INDEX: Entry[] = [
   { t: 'All helplines', sub: 'Free, confidential support', g: 'call', to: '/helplines', kw: 'call help number crisis' },
   ...HELPLINES.map((h) => ({ t: h.name, sub: `${h.phone ?? 'findahelpline.com'} · ${h.hours}`, g: 'phone' as const, href: h.tel ? `tel:${h.tel}` : h.url, call: h.phone, k: 'help' as const, c: h.kind === 'emergency' ? '#9c2f24' : '#9c3f26', line: h.id, kw: `call helpline number phone ${h.kind === 'emergency' ? 'emergency ambulance danger' : h.kind}` })),
   ...SERVICES.map((v) => ({ t: v.name, sub: `${v.city} · ${v.phone ?? v.address ?? 'website'}`, g: 'hospital' as const, to: '/helplines', state: { city: v.city }, k: 'near' as const, c: '#4e7565', tel: v.tel, call: v.phone, city: v.city, kw: `${v.city} hospital psychiatrist psychologist therapist clinic near me care` })),
+  { t: 'Questions people ask', sub: 'Short answers about feelings, sleep, exams, family and therapy', g: 'thought', to: '/questions', kw: 'faq questions answers sawal jawab help' },
   { t: 'Our sources', sub: 'Where our advice comes from', g: 'sources', to: '/evidence', kw: 'research evidence' },
   { t: 'About & safety policy', sub: 'What Serene is and isn’t', g: 'info', to: '/about' },
   { t: 'Privacy policy', sub: 'What Serene stores and where', g: 'lock', to: '/privacy' },

@@ -13,10 +13,10 @@ export function ReadingProgress() {
   // reaching the end of a long guide counts as practice ("Reading a page"), once a day
   const READ = ['/understand', '/loop', '/lifestyle', '/family', '/someone', '/evidence', '/toolkit', '/care']
   useMotionValueEvent(scrollYProgress, 'change', (v) => {
-    if (v > 0.92 && (READ.includes(pathname) || pathname.startsWith('/topics/')) && pageEnd() > innerHeight * 2) practise('read')
+    if (v > 0.92 && (READ.includes(pathname) || /^\/(topics|understand)\//.test(pathname)) && pageEnd() > innerHeight * 2) practise('read')
   })
   // Understand already has its own progress line
-  if (pathname === '/' || pathname === '/safe' || pathname === '/understand') return null
+  if (pathname === '/' || pathname === '/safe' || pathname.startsWith('/understand')) return null
   return (
     <motion.div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-[env(safe-area-inset-top)] z-[60] h-[3px] origin-left bg-accent/80 rtl:origin-right"
       style={{ scaleX: reduce ? scrollYProgress : scaleX, willChange: 'transform' }} />

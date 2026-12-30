@@ -25,7 +25,7 @@ const THEMES: { k: string; w: string[]; r: string[]; chips?: Msg['chips'] }[] = 
     r: ['I’m so sorry that happened to you. It was not your fault. You don’t have to tell me any details. If you are in danger now, call 15. Is there one safe person who could know?'] },
   { k: 'sleep', w: ['nightmare', 'نیند', 'سو نہیں', 'sleep', 'insomnia', 'awake', 'night', '3am', '3 am', 'neend', 'so nahi', 'bed'],
     r: ['Lying awake while your mind keeps going is exhausting, and lonely too. What tends to show up in your head when the lights go off?', 'Nights can make everything feel bigger than it is in daylight. How long has sleep been this hard for you?'],
-    chips: [{ label: 'Try the can’t-sleep route', to: '/toolkit', state: { route: 'sleep' } }, { label: 'Build a bedtime', to: '/understand', state: { guide: 'sleep' } }] },
+    chips: [{ label: 'Try the can’t-sleep route', to: '/toolkit', state: { route: 'sleep' } }, { label: 'Build a bedtime', to: '/understand/insomnia' }] },
   { k: 'anxiety', w: ['panicking', 'anxiously', 'گھبراہٹ', 'پریشان', 'ڈر', 'بے چین', 'anxious', 'anxiety', 'panic', 'racing', 'heart', 'chest', 'nervous', 'scared', 'worry', 'worried', 'overthink', 'ghabrahat', 'dar'],
     r: ['That sounds really uncomfortable, like your body is on high alert. Where do you notice it most right now?', 'When your mind is racing it can feel impossible to slow down. You’re not overreacting. What’s the loudest worry at the moment?'],
     chips: [{ label: 'Ground myself (5-4-3-2-1)', to: '/toolkit', state: { tool: 'ground' } }, { label: 'Slow my breathing', to: '/toolkit', state: { tool: 'breathe' } }, { label: 'Park the worry', to: '/toolkit', state: { tool: 'worry' } }] },

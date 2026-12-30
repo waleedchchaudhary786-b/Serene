@@ -3,7 +3,7 @@ import { EXHALE, useTurns } from '../utils/motion'
 
 /* A small living drawing for each of the quieter pages, the same family as the room drawings: one idea per page,
    slow movement, still when it is off screen or when motion is turned down. */
-export type PageArtKind = 'helplines' | 'evidence' | 'about' | 'privacy' | 'check' | 'someone' | 'family' | 'mirror' | 'programs' | 'progress' | 'care' | 'topics' | 'sitting'
+export type PageArtKind = 'helplines' | 'evidence' | 'about' | 'privacy' | 'check' | 'someone' | 'family' | 'mirror' | 'programs' | 'progress' | 'care' | 'topics' | 'sitting' | 'questions'
 
 const A = 'var(--accent)', G = 'var(--glow)', P = 'var(--peach)', D = 'var(--disc)', S = 'var(--surface)', I = 'var(--ink)'
 const ease = 'easeInOut' as const
@@ -22,6 +22,23 @@ export function PageArt({ kind }: { kind: PageArtKind }) {
 const draw = (delay = 0, d = 1.4) => ({ initial: { pathLength: 0 }, animate: { pathLength: 1 }, transition: { duration: d, delay, ease: EXHALE } })
 
 const ART: Record<PageArtKind, (l: boolean) => React.ReactNode> = {
+  // a question goes up as a cloud, and the answer comes back with a small light inside it
+  questions: (l) => (
+    <>
+      <motion.g initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease: EXHALE }}>
+        <motion.g animate={l ? { y: [0, -5, 0] } : {}} transition={loop(8)}>
+          <path d="M34 40 H118 a16 16 0 0 1 16 16 V88 a16 16 0 0 1 -16 16 H70 L50 122 V104 H34 a16 16 0 0 1 -16 -16 V56 a16 16 0 0 1 16 -16Z" fill={S} opacity=".55" />
+          <motion.path d="M65 64 a11 11 0 1 1 15 10 c-4 2 -4 5 -4 8" fill="none" stroke={A} strokeWidth="5" strokeLinecap="round" {...draw(0.4, 1.2)} /><circle cx="76" cy="91" r="3.4" fill={A} />
+        </motion.g>
+      </motion.g>
+      <motion.g initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, delay: 0.5, ease: EXHALE }}>
+        <motion.g animate={l ? { y: [0, -4, 0] } : {}} transition={loop(9, 1)}>
+          <path d="M116 112 H186 a16 16 0 0 1 16 16 V156 a16 16 0 0 1 -16 16 H178 V190 L158 172 H116 a16 16 0 0 1 -16 -16 V128 a16 16 0 0 1 16 -16Z" fill={A} opacity=".9" />
+          <circle cx="151" cy="142" r="13" fill={G} /><motion.circle cx="151" cy="142" r="20" fill={G} opacity=".25" animate={l ? { opacity: [0.14, 0.34, 0.14] } : {}} transition={loop(6)} />
+        </motion.g>
+      </motion.g>
+    </>
+  ),
   // a street at night: someone's window is always lit
   helplines: (l) => (
     <>

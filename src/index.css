@@ -1992,3 +1992,8 @@ html.calm .sr :is(.sr-halo,.sr-hills) { animation:none } @media (prefers-reduced
 @media (hover:hover) { .sf-now button:hover { background:color-mix(in oklab,var(--ink) 6%,transparent) } .sf-now button:hover .ff { transform:translateY(-.3rem) scale(1.05) } }
 @media (max-width:47.99rem) { .sf-now { grid-template-columns:repeat(6,minmax(0,1fr));gap:.25rem } .sf-now button { grid-column:span 2;padding:.8rem .2rem } .sf-now button:nth-child(n+4) { grid-column:span 3 } .sf-t { font-size:1.12rem } .sf-w { font-size:.78rem } }
 html.urdu .sf-t { line-height:1.9 } html.urdu .sf-w { line-height:2 } html.urdu .fw-name { line-height:1.7;margin-top:-.15rem }
+
+/* ── Questions page ── */
+.qa-group { display: grid; gap: 1.5rem; padding-block: 3rem; border-bottom: 1px solid var(--line); }
+.qa-group:last-of-type { border-bottom: 0; }
+@media (min-width: 1024px) { .qa-group { grid-template-columns: 15rem 1fr; gap: 3.5rem; padding-block: 4.5rem; } }

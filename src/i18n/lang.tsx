@@ -1,10 +1,11 @@
+import { inUrdu, moveTo } from './address'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 
 /* English or Urdu. The choice is kept on this device, set before first paint (index.html),
    and turns the whole page right-to-left with Nastaliq type when Urdu is on. */
 export type Lang = 'en' | 'ur'
 const KEY = 'sukoon-lang'
-const read = (): Lang => { try { return localStorage.getItem(KEY) === 'ur' ? 'ur' : 'en' } catch { return 'en' } }
+const read = (): Lang => { if (inUrdu()) return 'ur'; try { return localStorage.getItem(KEY) === 'ur' ? 'ur' : 'en' } catch { return 'en' } }
 
 type Ctx = { lang: Lang; ready: boolean; setLang: (l: Lang) => void; toggle: () => void; t: (s: string) => string }
 const LangCtx = createContext<Ctx>({ lang: 'en', ready: true, setLang: () => {}, toggle: () => {}, t: (s) => s })
@@ -22,6 +23,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
     root.lang = lang === 'ur' ? 'ur' : 'en'
     root.dir = lang === 'ur' ? 'rtl' : 'ltr'
     root.classList.toggle('urdu', lang === 'ur')
+    moveTo(lang)
     try { localStorage.setItem(KEY, lang) } catch { /* private mode */ }
     let live = true
     // the Urdu words are only downloaded by people who choose Urdu

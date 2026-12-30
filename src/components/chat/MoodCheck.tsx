@@ -20,7 +20,7 @@ const PICKS: Pick[] = [
   { label: 'Really struggling', e: 'caring', level: 9, say: 'I’m really glad you’re here. Talking to a real person can help right now.', next: ['help', 'talk'] },
 ]
 const KEY = 'sukoon-asked'
-const HIDE = new Set(['/safe', '/companion', '/check'])
+const HIDE = new Set(['/safe', '/companion', '/check', '/understand/suicidal-thoughts'])
 
 export function MoodCheck({ chatOpen, onTalk }: { chatOpen: boolean; onTalk: (said: string) => void }) {
   const { pathname } = useLocation()

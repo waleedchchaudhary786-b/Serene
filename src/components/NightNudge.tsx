@@ -10,7 +10,7 @@ import { EXHALE } from '../utils/motion'
 export function NightNudge() {
   const { theme, toggle } = useTheme()
   const [show, setShow] = useState(false)
-  const { pathname } = useLocation(), quiet = pathname === '/companion' || pathname === '/safe' // never over someone's words, or on the crisis page
+  const { pathname } = useLocation(), quiet = pathname === '/companion' || pathname === '/safe' || pathname === '/understand/suicidal-thoughts' // never over someone's words, or on the crisis page
   useEffect(() => {
     const h = new Date().getHours()
     let seen = false

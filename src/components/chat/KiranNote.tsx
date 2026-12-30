@@ -12,7 +12,7 @@ import { buzz } from '../../native'
 import { useFling } from '../../utils/fling'
 import { EXHALE } from '../../utils/motion'
 
-const QUIET = ['/safe', '/staff', '/companion', '/helplines', '/someone']
+const QUIET = ['/safe', '/staff', '/companion', '/helplines', '/someone', '/understand/suicidal-thoughts']
 const SESSION = 'sukoon-kiran-note'
 
 export function KiranNote({ chatOpen }: { chatOpen: boolean }) {

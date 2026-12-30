@@ -59,7 +59,7 @@ export function KiranNote({ chatOpen }: { chatOpen: boolean }) {
     <AnimatePresence>
       {note && (
         <motion.div ref={away.ref} {...away.drag} role="status" aria-live="polite"
-          className="kiran-note pointer-events-auto absolute bottom-[calc(100%+0.9rem)] right-0 w-[min(19rem,calc(100vw-2rem))] origin-bottom-right rounded-[1.5rem] border border-line bg-surface/95 p-4 pr-10 shadow-[0_24px_60px_-24px_rgba(20,25,22,0.55)] backdrop-blur-md"
+          className="kiran-note pointer-events-auto absolute bottom-[calc(100%+0.9rem)] end-0 w-[min(19rem,calc(100vw-2rem))] origin-bottom-right rtl:origin-bottom-left rounded-[1.5rem] border border-line bg-surface/95 p-4 pe-10 shadow-[0_24px_60px_-24px_rgba(20,25,22,0.55)] backdrop-blur-md"
           initial={{ opacity: 0, transform: 'translateY(14px) scale(0.9)' }} animate={{ opacity: 1, transform: 'translateY(0px) scale(1)' }}
           exit={{ opacity: 0, transform: 'translateY(8px) scale(0.95)' }} transition={{ duration: 0.5, ease: EXHALE }}>
           <div className="flex gap-3">
@@ -69,9 +69,9 @@ export function KiranNote({ chatOpen }: { chatOpen: boolean }) {
               {note.label && <button type="button" onClick={act} className="mt-2.5 rounded-full bg-accent px-3.5 py-1.5 text-[0.85rem] text-on-accent">{note.label}</button>}
             </div>
           </div>
-          <button type="button" onClick={() => setNote(null)} aria-label="Close" className="absolute right-2.5 top-2.5 grid size-7 place-items-center rounded-full text-muted hover:text-ink"><X size={15} /></button>
+          <button type="button" onClick={() => setNote(null)} aria-label="Close" className="absolute end-2.5 top-2.5 grid size-7 place-items-center rounded-full text-muted hover:text-ink"><X size={15} /></button>
           {/* the tail points down at Kiran */}
-          <span aria-hidden className="absolute -bottom-[7px] right-6 size-3.5 rotate-45 border-b border-r border-line bg-surface" />
+          <span aria-hidden className="absolute -bottom-[7px] end-6 size-3.5 rotate-45 border-b border-r border-line bg-surface" />
         </motion.div>
       )}
     </AnimatePresence>

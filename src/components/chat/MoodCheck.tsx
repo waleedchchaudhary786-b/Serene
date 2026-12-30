@@ -67,15 +67,15 @@ export function MoodCheck({ chatOpen, onTalk }: { chatOpen: boolean; onTalk: (sa
             shut: { opacity: 0, transform: 'translate(0px, 16px) scale(0.6)', transition: { duration: 0.32, ease: [0.55, 0, 0.45, 1] } },
             open: { opacity: 1, transform: 'translate(0px, 0px) scale(1)', transition: { duration: 0.55, ease: [0.22, 0.9, 0.24, 1] } },
           }}
-          style={{ transformOrigin: 'calc(100% - 2rem) calc(100% + 2.5rem)' }}
-          className="fixed right-3 bottom-[calc(9.25rem+env(safe-area-inset-bottom))] z-[44] w-[min(22rem,calc(100vw-1.5rem))] rounded-[1.6rem] border border-line bg-surface/95 p-4 shadow-[0_24px_60px_-26px_rgba(20,25,22,0.55)] backdrop-blur-md lg:right-6 lg:bottom-24">
+          style={{ transformOrigin: `${document.documentElement.dir === 'rtl' ? '2rem' : 'calc(100% - 2rem)'} calc(100% + 2.5rem)` }}
+          className="fixed end-3 bottom-[calc(9.25rem+env(safe-area-inset-bottom))] z-[44] w-[min(22rem,calc(100vw-1.5rem))] rounded-[1.6rem] border border-line bg-surface/95 p-4 shadow-[0_24px_60px_-26px_rgba(20,25,22,0.55)] backdrop-blur-md lg:end-6 lg:bottom-24">
           {/* a little tail pointing at the companion */}
-          <span aria-hidden className="absolute -bottom-[7px] right-9 size-3.5 rotate-45 border-r border-b border-line bg-surface" />
-          <button type="button" onClick={done} aria-label="Not now" className="tap absolute top-1.5 right-1.5 grid size-9 place-items-center rounded-full text-muted hover:text-ink"><X size={16} /></button>
+          <span aria-hidden className="absolute -bottom-[7px] end-9 size-3.5 rotate-45 border-r border-b border-line bg-surface" />
+          <button type="button" onClick={done} aria-label="Not now" className="tap absolute top-1.5 end-1.5 grid size-9 place-items-center rounded-full text-muted hover:text-ink"><X size={16} /></button>
           <AnimatePresence mode="wait" initial={false}>
             {!picked ? (
               <motion.div key="ask" exit={{ opacity: 0, transition: { duration: 0.15 } }}>
-                <p className="serif pr-8 text-[1.2rem] leading-snug">{question}</p>
+                <p className="serif pe-8 text-[1.2rem] leading-snug">{question}</p>
                 <p className="mt-0.5 text-[0.84rem] text-muted">Just a tap. It stays on this device.</p>
                 <div className="mt-3 grid grid-cols-5 gap-1">
                   {PICKS.map((p, i) => (

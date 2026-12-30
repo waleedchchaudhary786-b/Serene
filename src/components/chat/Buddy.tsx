@@ -195,7 +195,7 @@ export function ChatBuddy() {
         <AnimatePresence>
           {!open && !met && msgs.length === 1 && (
             <motion.span initial={{ opacity: 0, scale: 0 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0 }} transition={{ delay: 2.5, type: 'spring', stiffness: 300, damping: 18 }}
-              className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-accent font-mono text-[0.6rem] text-on-accent">1</motion.span>
+              className="absolute -top-1 -end-1 grid size-5 place-items-center rounded-full bg-accent font-mono text-[0.6rem] text-on-accent">1</motion.span>
           )}
         </AnimatePresence>
       </motion.button>

@@ -6,11 +6,11 @@ import { scrollToTop } from './SmoothScroll'
 import { EXHALE, useMedia } from '../utils/motion'
 import { ChatBuddy } from './chat/Buddy'
 
-/** Bottom-right button back to the top. Its ring fills as you scroll down the page. */
+/** Button back to the top, in the corner across from where the words begin (bottom right; bottom left in Urdu). Its ring fills as you scroll down the page. */
 export function Dock() {
   // the chat companion and the back-to-top button share one corner; the chat slides aside when the arrow appears
   return (
-    <div className="dock pointer-events-none fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 lg:right-6 lg:bottom-6 [&>*]:pointer-events-auto">
+    <div className="dock pointer-events-none fixed end-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 lg:end-6 lg:bottom-6 [&>*]:pointer-events-auto">
       <ChatBuddy />
       <BackToTop />
     </div>

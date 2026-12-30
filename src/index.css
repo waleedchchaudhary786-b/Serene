@@ -748,6 +748,7 @@ html:not(.urdu) :is(h1, h2) .ital.text-accent { background: linear-gradient(98de
 @media (max-width: 1023px) {
   .buddy-seat { transition: transform .55s var(--ease-settle), opacity .35s; }
   html[data-reading] .buddy-seat:not([data-open]):not(:has(.kiran-note)):not(:has(~ button)) { transform: translateX(calc(100% - .1rem)) rotate(-14deg); }
+  html[dir=rtl][data-reading] .buddy-seat:not([data-open]):not(:has(.kiran-note)):not(:has(~ button)) { transform: translateX(calc(-100% + .1rem)) rotate(14deg); }
   html[data-reading] .buddy-seat:not([data-open]):not(:has(~ button)) .bg-accent { opacity: 0 !important; }
   html[data-menu] .dock { opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
 }
@@ -1769,7 +1770,7 @@ html.calm .st-ease{transition:none}
 .cb { --sky:#f2b47e;--halo:#f9d9a4;--far:#d58a5c;--on:#2a1f1c;--paper:var(--zone);position:fixed;z-index:45;isolation:isolate;display:flex;flex-direction:column;overflow:hidden;background:var(--paper);color:var(--ink);font-size:.9rem;will-change:transform }
 .cb[data-night] { --sky:#1d2947;--halo:#31416b;--far:#2b3a60;--on:#f3ecdf } .cb[data-crisis] { --sky:#3f5669;--halo:#587186;--far:#2f4353;--on:#f3ecdf }
 @media (max-width:639px) { .cb { inset:auto 0 var(--kb,0px);height:min(42rem,calc(100dvh - 5.5rem - env(safe-area-inset-top)));max-height:calc(100dvh - var(--kb,0px) - 5.5rem);border-radius:2rem 2rem 0 0 } }
-@media (min-width:640px) { .cb { right:1.5rem;bottom:1.5rem;width:25rem;height:min(40rem,calc(100dvh - 7rem));border-radius:2rem;box-shadow:0 34px 80px -34px rgba(20,25,22,.65) } }
+@media (min-width:640px) { .cb { inset-inline-end:1.5rem;bottom:1.5rem;width:25rem;height:min(40rem,calc(100dvh - 7rem));border-radius:2rem;box-shadow:0 34px 80px -34px rgba(20,25,22,.65) } }
 @media (prefers-reduced-motion:no-preference) { .cb { opacity:1!important } }
 .cb-dim { position:fixed;inset:0;z-index:44;background:rgb(18 24 21/.5);touch-action:none }
 .cb-fly { position:fixed;left:-46px;top:-46px;z-index:47;width:92px;height:92px;pointer-events:none;will-change:transform } .cb-fly svg { display:block }

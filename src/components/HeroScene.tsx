@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef } from 'react'
 import { useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from 'motion/react'
 import { useScroll } from '../utils/scroll'
 import { motion, useRest } from '../utils/loop'
+import { useLang } from '../i18n/lang'
 import { useTheme } from '../theme/ThemeProvider'
 import { EXHALE, useMedia } from '../utils/motion'
 import { DEPTH, HILLS, heroArt, heroClouds, heroCraters, heroK, heroStars, heroSvg } from './heroLand'
@@ -36,8 +37,9 @@ export function HeroScene() {
     discScale = useTransform(q, [0, 1], [1, 1.25]),
     phone = useMedia('(max-width: 640px)'),
     touch = useMedia('(pointer: coarse)'),
+    { lang } = useLang(),
     sceneY = useTransform(q, [0, 1], [0, 140]),
-    D = phone ? { cx: 800, cy: 728, r: 70, h: 210 } : { cx: 1100, cy: 320, r: 92, h: 320 }
+    D = phone ? { cx: 800, cy: 728, r: 70, h: 210 } : { cx: lang === 'ur' ? 500 : 1100, cy: 320, r: 92, h: 320 } // always across from the words, which sit on the right in Urdu
   ;useEffect(() => {
     if (reduce || !matchMedia('(pointer: fine)').matches) return
     let on = (e: PointerEvent) => {

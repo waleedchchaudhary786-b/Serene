@@ -35,6 +35,12 @@
       // The page's words are also in the file itself (tools/seo), for search engines and for anyone whose phone cannot run the
       // site. They stay out of sight while the site starts. If it has not started after twelve seconds, they are shown.
       document.documentElement.classList.add('js');
+      // A dropped connection can lose the site's own code: try once more, then show the words.
+      addEventListener('error', function (e) {
+        if (!e.target || e.target.tagName !== 'SCRIPT') return;
+        try { if (!sessionStorage.getItem('srn-again')) { sessionStorage.setItem('srn-again', '1'); location.reload(); return } } catch (x) {}
+        document.documentElement.classList.remove('js');
+      }, true);
       setTimeout(function () { var h = document.documentElement; if (!h.classList.contains('app-up')) h.classList.remove('js') }, 12000);
     </script>
     <!--seo-->

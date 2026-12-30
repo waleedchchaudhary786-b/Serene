@@ -33,6 +33,7 @@ try {
 } catch { /* storage unavailable */ }
 
 document.documentElement.classList.add('app-up') // the page is ours now (see index.html)
+try { sessionStorage.removeItem('srn-again') } catch { /* private mode */ }
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {import.meta.env.VITE_ROUTER === 'memory' ? (
